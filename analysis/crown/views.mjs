@@ -1,6 +1,10 @@
 // Named still views for the Crown pass. `main` is each realm's own opening
-// frame; the extra Skymall views are the ones CROWN.md asks to be proven.
-// `act` runs once inside the page with (e, w) before the scene settles.
+// frame; the extra views are the ones CROWN.md asks to be proven.
+//   pos/look/fov  camera for the still        t       scene time (default 6.5)
+//   fresh         rebuild the realm first     settle  simulated 50 ms steps before the still
+//   stand         where the visitor waits while the scene settles
+//   act           runs once in the page with (e, w) before settling
+//   before        runs with (journey) before the realm is built
 const main={name:'main'}
 export const views={
   mall:[
@@ -21,11 +25,32 @@ export const views={
     {name:'near',fresh:true,pos:[-13.1,1.67,-18.4],look:[-16,2,-18],fov:66,settle:60},
     {name:'riders',pos:[0,1.67,-7],look:[6.4,3.4,-22],fov:60,t:44},
   ],
-  arcade:[main],lobby:[main],suite:[main],wardrobe:[main],procession:[main],
-  curtain:[main],organ:[main],cathedral:[main],ritual:[main],
-  pool:[main],gallery:[main],
-  valley:[main],reservoir:[main],citadel:[main],
-  bubbles:[main],spores:[main],desert:[main],park:[main],gorge:[main],
-  pyramids:[main],forest:[main],temple:[main],canal:[main],villa:[main],cloud:[main],
-  emerge:[main],spires:[main],apex:[main],
+  arcade:[main],
+  lobby:[main],
+  suite:[main],
+  wardrobe:[main],
+  procession:[main],
+  curtain:[main],
+  organ:[main],
+  cathedral:[main],
+  ritual:[main],
+  pool:[main],
+  gallery:[main],
+  valley:[main],
+  reservoir:[main],
+  citadel:[main],
+  bubbles:[main],
+  spores:[main],
+  desert:[main],
+  park:[main],
+  gorge:[main],
+  pyramids:[main],
+  forest:[main],
+  temple:[main],
+  canal:[main],
+  villa:[main],
+  cloud:[main],
+  emerge:[main],
+  spires:[main],
+  apex:[main],
 }

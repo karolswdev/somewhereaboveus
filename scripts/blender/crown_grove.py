@@ -1,0 +1,19 @@
+"""Crown kit -> public/models/crown_grove.glb
+
+  /Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/blender/crown_grove.py
+"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from crown_clay import *  # noqa: E402,F401
+
+
+def marker():
+    c = Clay()
+    c.box(0, .05, 0, .1, .1, .1)
+    c.finish('Marker_grove', smooth=False)
+
+
+begin()
+marker()
+export('crown_grove.glb')
