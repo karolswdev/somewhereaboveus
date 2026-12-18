@@ -187,3 +187,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/10-arcade-stairhead.jpg`
+
+## 11 · Parquet, carpet and sand underfoot
+
+- **Heard (in the code):** footsteps knew three grounds — wet tile, stone
+  and soil — so the Solarium's parquet, the Vestments' carpet, the Red
+  Basilica's runner and the Ochre Basin's dunes all rang like stone or soil.
+- **Changed:** `Room.ground(pos)` in `src/audio/index.ts` picks what is
+  underfoot, by realm and position: **wood** in the Solarium (a dry knock
+  with the board's note, heel then toe), **carpet** in the Vestments and on
+  the Basilica's 6 m runner only (no click, a soft low press; step off the
+  runner and the terrazzo answers again), **sand** in the Ochre Basin (a
+  soft give and a short run of grains after it). Same `burst`/`tone` voices,
+  same panning and bus, levels at or under the existing steps.
+- **Honest note:** I cannot listen. This was checked by meter only —
+  `analysis/overnight/steps.mjs` walks each realm for 3 s under an
+  AudioWorklet: 0 non-finite samples, walking peaks 0.34–0.43 against
+  0.18–0.39 for the untouched Skymall and Valley, RMS within 10 % of
+  standing still. Please give the four realms a listen; each recipe is
+  four lines and easy to retune or drop.
+- **Verified:** tsc 0 errors; build clean, `sound` chunk 39.9 kB; Crown
+  check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

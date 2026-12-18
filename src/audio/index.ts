@@ -341,6 +341,17 @@ class Room {
     s.after(sources, () => p.disconnect())
   }
 
+  /** What is underfoot here: a few realms have their own ground. */
+  private ground(pos: Point): Room['surface'] | 'wood' | 'carpet' | 'sand' {
+    switch (this.id) {
+      case 'suite': return 'wood'
+      case 'wardrobe': return 'carpet'
+      case 'cathedral': return Math.abs(pos.x) < 3 ? 'carpet' : this.surface
+      case 'desert': return 'sand'
+      default: return this.surface
+    }
+  }
+
   update(dt: number, speed: number, pos: Point, wet: boolean, ride: number, altitude = 0, rides?: Environment['rides']) {
     const s = this.synth, t = s.c.currentTime
     const wind = control(rides?.wind ?? 0)
@@ -367,12 +378,28 @@ class Room {
     else this.distance += dt * Math.min(speed, 6)
     if (speed > .35 && this.distance >= 1.48) {
       this.distance = 0
-      const soil = this.surface === 'soil', tile = this.surface === 'tile'
+      const ground = this.ground(pos)
+      const soil = ground === 'soil', tile = ground === 'tile'
       const p = s.c.createStereoPanner()
       p.pan.value = this.foot++ % 2 ? .14 : -.14
       p.connect(this.bus)
       const vel = contact * clamp(speed / 3.4) * (.8 + Math.random() * .2)
-      const footstep = [
+      const footstep = ground === 'wood' ? [
+        // Parquet: a dry knock with the board's own note, heel then toe.
+        s.burst(p, t, 330, .2 * vel, .14, 1.4),
+        s.burst(p, t + .012, 1900, .04 * vel, .07),
+        s.tone('sine', p, t, 172, .06 * vel, .002, .004, .16, 180),
+        s.tone('sine', p, t + .085, 214, .022 * vel, .002, .003, .1, 120)
+      ] : ground === 'carpet' ? [
+        // Pile swallows the click and leaves a soft low press.
+        s.burst(p, t, 170, .22 * vel, .2, .7, .008),
+        s.tone('sine', p, t, 82, .04 * vel, .004, .006, .2, 120)
+      ] : ground === 'sand' ? [
+        // Dry sand gives under the foot and runs a moment after it.
+        s.burst(p, t, 820, .11 * vel, .36, .6, .03),
+        s.burst(p, t + .05, 2300, .035 * vel, .3, .7, .04),
+        s.burst(p, t + .16, 1300, .03 * vel, .22, .6, .03)
+      ] : [
         s.burst(p, t, soil ? 470 : 225, .28 * vel, .32),
         s.burst(p, t + .028, soil ? 1360 : 2630, (soil ? .045 : .066) * vel, soil ? .48 : .19),
         s.tone('sine', p, t, tile ? 159 : 103, .052 * vel, .002, .004, .31, 240)
