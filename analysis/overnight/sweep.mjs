@@ -33,6 +33,8 @@ try{
         const f=[b[0]-a[0],b[2]-a[2]],m=Math.hypot(...f)||1,side=view.kind==='mid'?1:-1
         pos=[a[0],w.floor(a[0],a[2])+1.67,a[2]];look=[a[0]-f[1]/m*8*side,pos[1]+.8,a[2]+f[0]/m*8*side]
       }
+      if(view.kind==='end'){const a=path[path.length-1]||s,b=path[Math.max(0,path.length-3)]||l;pos=[a[0]*.9+b[0]*.1,a[1],a[2]*.9+b[2]*.1];look=[s[0],s[1]+1.2,s[2]]}
+      if(view.kind==='side'){const a=path[Math.floor(path.length*.6)]||s;pos=[a[0],w.floor(a[0],a[2])+1.67,a[2]];look=[a[0]+d[2]*8,pos[1]+2.5,a[2]-d[0]*8]}
       if(view.kind==='high'){pos=[s[0],s[1]+(view.rise||7),s[2]];look=[s[0]+d[0]*12,s[1]-1,s[2]+d[2]*12]}
       if(view.pos){pos=view.pos;look=view.look}
       c.position.set(...pos)
@@ -51,7 +53,7 @@ try{
   const custom=args.filter(a=>a.includes('@'))
   const wanted=args.filter(a=>!a.includes('@'))
   if(!custom.length||wanted.length)for(const id of wanted.length?wanted:ids)
-    for(const kind of ['back','up','mid','mid2','high','down'])await still(id,kind,{kind})
+    for(const kind of (process.env.KINDS||'back,up,mid,mid2,high,down').split(','))await still(id,kind,{kind})
   let k=0
   for(const c of custom){
     const [id,cam,fov]=c.split('@'),[pos,look]=cam.split('>').map(v=>v.split(',').map(Number))

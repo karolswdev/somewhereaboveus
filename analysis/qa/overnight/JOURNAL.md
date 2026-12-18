@@ -169,3 +169,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/09-arcade-rear-bays.jpg`
+
+## 10 · The Arcade's stairhead stops bleaching
+
+- **Seen:** a second sweep (`KINDS=end,side`: look back from each exit,
+  look sideways late on the path) showed the top of the Arcade's grand
+  stair — where the visitor stands before leaving — as a bare mauve block
+  under a lamp so strong that floor and arches burned out to flat white,
+  with blank dark walls either side.
+- **Changed:** the landing is tiled, the nave's terracotta runner with its
+  pale edge lines is carried up to the far arch, each flank closes with a
+  blind arch and a jewel light, and the landing lamp is turned down
+  (78 → 30) so stone keeps its tone.
+- **Why it is better:** the last view of the Arcade, looking back down the
+  stair into the spectrum, is now framed by finished architecture instead
+  of an overexposed stage block. The opening frame is unchanged.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/10-arcade-stairhead.jpg`

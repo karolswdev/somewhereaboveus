@@ -228,7 +228,7 @@ export function arcade(w:World){
     w.box(w.mat('#4a3428','metal',.12),x*.985,y-.03,0,.07,.07,26).castShadow=false
   }
   const columns=kit(w,'ArcadeColumn',stone,16),collars=kit(w,'ArcadeColumnBrass',brass,16)
-  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),16,false)
+  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),18,false)
   const ember=graze(w,'#ff9c58',.36),light=spectralCaustic(w,.5,.045,false)
   for(const s of sides){
     const x=s*6
@@ -309,11 +309,23 @@ export function arcade(w:World){
     w.box('#67465f',0,i*.1+.1,z,22,.2*(i+1),.501)
     w.box(flat(w,'#efdaff',1.22),0,i*.2+.18,z+.25,8-i*.28,.055,.061)
   }
-  w.box('#a78da2',0,1.5,-22.25,22,3,7.5)
+  // The stairhead: tiled landing, the nave's runner carried up to the
+  // far arch, and a jewel-lit blind arch closing each flank.
+  w.box(w.mat('#7d6a88','tile'),0,1.5,-22.25,22,3,7.5)
+  w.box('#8a3820',0,3.006,-22.2,3.5,.011,7.2).castShadow=false
+  for(const s of sides){
+    w.box('#f3b594',s*1.79,3.012,-22.2,.04,.02,7.2).castShadow=false
+    bays(s*10.56,3,-21.6,'#96627c',-s*pi/2)
+    const c=glass[s===1?5:3]
+    pane(w,flat(w,c,1.05),s*10.965,3.62,-21.6,.62,3.1,-s*pi/2)
+    w.arch(w.mat('#5a4030','metal',.1),s*10.95,3.62,-21.6,.62,3.1,.05,.05,-s*pi/2).castShadow=false
+    w.glow(c,s*10.8,5.3,-21.6,3.4,.2)
+  }
   for(const s of sides)w.cyl('#693c49',s*4.25,7.14,-14,0,1.7,2.58,8)
   for(let i=0;i<4;i++)w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
-    w.point(c,x,6.2,z,78,13);pool(w,c,x,.04,z,7,9,.33)
+    // The last lamp hangs low over the landing: keep the stairhead from bleaching.
+    w.point(c,x,6.2,z,z===-20?30:78,13);pool(w,c,x,.04,z,7,9,.33)
   }
   // Spectral shafts fall from the vault and wander; their colours pool as
   // moving caustics on the mirrored marble and climb the fluted piers.
