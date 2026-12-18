@@ -80,3 +80,13 @@ views.canal.push({name:'mid',pos:[0,1.6,12],look:[-6,3.9,3],fov:40},{name:'midr'
 views.gorge.push({name:'bow',fresh:true,act:'w.u.tm.value=5.1;w.resonance.send()'})
 views.gorge[2].settle=views.gorge[3].settle=30
 for(const id of ['bubbles','spores','desert'])views[id][1].settle=30
+const walked="for(const id of ['pyramids','wardrobe','organ','masks','disc','gallery','valley','sanctum','forest','cloud','temple','villa','ritual','canal'])journey.visit(id)"
+const converge="for(const l of [0,1]){};w.camera.position.set(0,1.67,8);w.resonance.send()"
+views.mall.push(
+  {name:'convergence',fresh:true,before:walked,stand:[0,1.67,8],act:converge,settle:110,pos:[0,1.67,19.5],look:[0,4.6,2],fov:64},
+  {name:'convergence-floor',fresh:true,stand:[0,1.67,8],act:converge,settle:120,pos:[-7.5,7,17],look:[1,0,4],fov:66},
+  {name:'constellation',fresh:true,before:walked,settle:260,pos:[0,1.67,1.5],look:[0,13,-.5],fov:78},
+  {name:'witness',fresh:true,before:walked,pos:[0,1.67,-12],look:[0,6.4,-27.7],fov:42},
+  {name:'atrium-vitrines',fresh:true,pos:[0,1.67,-3],look:[-15,1.9,-9],fov:66},
+  {name:'atrium-vitrines-right',fresh:true,pos:[0,1.67,3],look:[15,1.9,9],fov:66},
+)

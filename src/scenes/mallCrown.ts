@@ -24,10 +24,13 @@ export type Atrium={
   lenses:Map<number,{radiance:{value:number},turn:{value:number},awake:number}>
   /** Share of the other realms already walked, 0..1. */
   memory:number
+  /** Twin-disc harmonic convergence, 0..1, and where its shafts stand. */
+  converge:{value:number}
+  focus:{x:number,z:number,born:number}
 }
 export function atrium():Atrium{
   const others=['emerge','sanctum','organ','ritual','valley','pyramids','forest','cloud','spires','masks','apex','disc']
-  return {breath:{value:1},unfurl:{value:1},shaft:{value:.4},dust:{value:1},lenses:new Map(),memory:journey.share(others)}
+  return {breath:{value:1},unfurl:{value:1},shaft:{value:.4},dust:{value:1},lenses:new Map(),memory:journey.share(others),converge:{value:0},focus:{x:0,z:8,born:-100}}
 }
 
 // ---------------------------------------------------------------- structure
@@ -148,6 +151,7 @@ function pressedGlass(w:World,lens:{radiance:{value:number},turn:{value:number}}
 
 /** Tiered coffers, night-glass fissures and the pressed-glass oculi. */
 export function skyCeiling(w:World,a:Atrium){
+  const naveLids:[number,number,number,number][]=[],aisles:[number,number,number,number][]=[]
   const lining=w.mat('#2b2438','metal',.1),edge=w.mat('#a07a4c','metal',.32)
   const shell=(m:Parameters<World['box']>[0],x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{
     const b=w.box(m,x,y,z,sx,sy,sz);b.castShadow=false;return b
@@ -197,7 +201,9 @@ export function skyCeiling(w:World,a:Atrium){
     const lid=w.mesh(new T.PlaneGeometry(sx*.7,sz*.7).rotateX(pi/2),nave?stars:w.mat('#0d0b14','plaster'),cx,soffit+1.09,cz)
     lid.castShadow=false
     if(!nave)shell(lamp,cx,soffit+1.05,cz,.16,.04,.16)
+    ;(nave?naveLids:aisles).push([cx,cz,sx*.7,sz*.7])
   }
+  return {lids:[...naveLids,...aisles],y:soffit+1.05}
 }
 
 /** The descending cobalt-and-gold shaft, its floor pool and the dust it lights. */
@@ -248,8 +254,8 @@ function jewel(st:Tale,{tint='#ffffff',rim='#ffd9ae',glow=0,gloss=.35,inner=0,pa
         if(dot(n,v)<0.)n=-n;
         float nv=dot(n,v),top=.5+.5*n.y;
         vec3 base=tint*paint;
-        vec3 c=base*(.13+.6*top*top+.3*nv)*(.74+.46*near);
-        c+=rim*pow(1.-nv,2.6)*(.26+1.05*near);
+        vec3 c=base*(.2+.66*top*top+.34*nv)*(.98+.5*near);
+        c+=rim*pow(1.-nv,2.6)*(.5+1.05*near);
         c+=vec3(1.,.93,.82)*pow(max(0.,reflect(-v,n).y),22.)*gloss*(.6+.7*near);
         c+=base*glow*(1.+.7*near);
         c+=vec3(1.,.86,.7)*inner*smoothstep(0.,1.,lp.y)*(.62+.38*sin(clock*.9+lp.y*7.))*(.7+.6*near);
@@ -265,7 +271,7 @@ function lumen(st:Tale,body:string,tint:string,strength=1,extra:Record<string,{v
       vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec2 v;varying vec3 N,wp;uniform float near,memory,clock,strength;uniform vec3 tint;uniform sampler2D pigment;
       void main(){vec2 p=v*2.-1.;float a=0.;vec3 c=tint;${body}
-        gl_FragColor=vec4(c,a*strength*(.66+.5*near));}`})
+        gl_FragColor=vec4(c,a*strength*(.9+.55*near));}`})
 }
 const halo='float r=dot(p,p);a=(exp(-r*5.)*.6+exp(-r*22.)*.4)*(1.-smoothstep(.8,1.,r));'
 
@@ -283,7 +289,7 @@ const sill=.55
 const tales:{realms:string[],hue:string,build:Scene}[]=[
   {realms:['pyramids'],hue:'#b65a86',build:({group:g,tale:st})=>{
     put(g,piece('Plinth',jewel(st,{tint:'#2a1d33',gloss:.5})),0,sill,-.72,[2.9,.34,2.5])
-    const rose=jewel(st,{tint:'#f6b9d2',rim:'#ffc4e6',glow:.3})
+    const rose=jewel(st,{tint:'#f6b9d2',rim:'#ffc4e6',glow:.62})
     const eye=jewel(st,{tint:'#ffd27a',glow:2.6,painted:false})
     const orb=jewel(st,{tint:'#ffcf73',glow:1.3,gloss:1.2,painted:false})
     const ball=new T.SphereGeometry(1,14,10)
@@ -305,19 +311,20 @@ const tales:{realms:string[],hue:string,build:Scene}[]=[
   {realms:['wardrobe'],hue:'#8a3344',build:({group:g,tale:st,x,y,z,turn},w)=>{
     const robe=vestment(w,'Gown2','#4a3bc4')
     const cloth=robe.material as T.MeshStandardMaterial
-    cloth.emissive=new T.Color('#3b2ab8');cloth.emissiveIntensity=.2
+    cloth.emissive=new T.Color('#4a38e0');cloth.emissiveIntensity=.85
     robe.scale.set(.56,.52,.5);robe.rotation.y=turn
     robe.castShadow=robe.receiveShadow=false
     w.scene.add(robe)
     const ox=x+sin(turn)*-.72,oz=z+cos(turn)*-.72
-    put(g,sprite(lumen(st,halo,'#ffb07a',.55),2.5),0,1.9,-1.3)
-    put(g,new T.Mesh(new T.PlaneGeometry(1.1,.9).rotateX(-pi/2),lumen(st,'float r=dot(p,p);a=(1.-smoothstep(.1,1.,r))*.5;','#7a5cff',.6)),0,sill+.012,-.72)
+    put(g,sprite(lumen(st,halo,'#8f7bff',.95),2.7),0,1.95,-1.3)
+    put(g,new T.Mesh(new T.PlaneGeometry(1.1,.9).rotateX(-pi/2),lumen(st,'float r=dot(p,p);a=(1.-smoothstep(.1,1.,r))*.5;','#8f74ff',1.1)),0,sill+.012,-.72)
     return t=>robe.position.set(ox,y+1.02+.045*sin(t*.62),oz)
   }},
   {realms:['organ','temple'],hue:'#3c4f94',build:({group:g,tale:st})=>{
     put(g,piece('Plinth',jewel(st,{tint:'#e9dcc6'})),0,sill,-.72,[.95,.62,.95])
-    const metal=jewel(st,{tint:'#f0bd72',gloss:1.5,rim:'#fff0c8',glow:.1})
-    const rings=[.6,.49,.39].map(s=>put(g,piece('ArmillaryRing',metal),0,1.72,-.72,s))
+    // Five dichroic rings, each its own colour of the spectrum.
+    const rings=([[.64,'#7df0ff'],[.56,'#ff9ad8'],[.48,'#ffc66a'],[.4,'#a9b4ff'],[.32,'#ff9a5c']] as const).map(([r,tint])=>
+      put(g,new T.Mesh(new T.TorusGeometry(r,.0135,8,72),jewel(st,{tint,rim:'#ffffff',gloss:1.4,glow:1.35,painted:false})),0,1.72,-.72))
     const crystal=put(g,piece('CrystalSpire',new T.ShaderMaterial({side:T.DoubleSide,
       uniforms:{near:st.near,memory:st.memory,clock:st.clock},
       vertexShader:`varying vec3 N,wp,lp;void main(){lp=position;N=mat3(modelMatrix)*normal;
@@ -339,25 +346,28 @@ const tales:{realms:string[],hue:string,build:Scene}[]=[
           gl_PointSize=clamp(15./-q.z,1.,6.);gl_Position=projectionMatrix*q;}`,
       fragmentShader:`varying vec3 hue;varying float e;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(hue,e*exp(-r*r*5.));}`})),0,1.72,-.72)
     glints.frustumCulled=false
-    put(g,sprite(lumen(st,halo,'#8fa8ff',.42),2.4),0,1.75,-1.36)
+    put(g,sprite(lumen(st,halo,'#8fd0ff',.7),2.5),0,1.75,-1.36)
     return t=>{
       rings[0].rotation.set(.42,t*.19,.2)
       rings[1].rotation.set(t*.23,.6,1.1+.1*sin(t*.3))
       rings[2].rotation.set(1.2,t*-.31,t*.17)
+      rings[3].rotation.set(t*-.27,1.9,.5+t*.11)
+      rings[4].rotation.set(.3+t*.34,t*.21,2.2)
       crystal.rotation.y=t*.12
     }
   }},
   {realms:['masks','emerge'],hue:'#8a5a2c',build:({group:g,tale:st})=>{
     put(g,piece('Plinth',jewel(st,{tint:'#4a3a36',gloss:.5})),0,sill,-.78,[1.05,1.22,1.05])
-    const face=put(g,new T.Mesh(emergeGeometry('Oracle'),jewel(st,{tint:'#fff1dc',rim:'#ffc27a',gloss:.9,glow:.12,mono:true})),0,2.02,-.74,2.25)
+    const face=put(g,new T.Mesh(emergeGeometry('Oracle'),jewel(st,{tint:'#fff1dc',rim:'#ffc27a',gloss:.9,glow:.34,mono:true})),0,2.02,-.74,2.25)
     const cone=put(g,new T.Mesh(new T.CylinderGeometry(.1,.78,2.3,28,1,true),lumen(st,`
       float facing=pow(abs(dot(normalize(N),normalize(cameraPosition-wp))),1.6);
       a=facing*smoothstep(0.,.2,v.y)*(.25+.75*v.y)*.5;`,'#ffb45c',.7)),0,2.42,-.74)
     cone.renderOrder=2
-    put(g,sprite(lumen(st,halo,'#ffa650',.5),2.3),0,2.05,-1.3)
+    const nimbus=put(g,new T.Mesh(new T.TorusGeometry(.66,.02,10,72),jewel(st,{tint:'#ffc874',rim:'#fff2cf',gloss:1.2,glow:2.1,painted:false})),0,2.02,-.92)
+    put(g,sprite(lumen(st,halo,'#ffa650',.8),2.5),0,2.05,-1.3)
     put(g,new T.Mesh(new T.PlaneGeometry(1.5,1.5).rotateX(-pi/2),lumen(st,halo,'#ffb86a',.7)),0,sill+.79,-.78)
     return t=>{
-      face.position.y=2.02+.05*sin(t*.55)
+      face.position.y=nimbus.position.y=2.02+.05*sin(t*.55)
       face.rotation.set(.05*sin(t*.31),.16*sin(t*.23),0)
     }
   }},
@@ -410,14 +420,14 @@ const tales:{realms:string[],hue:string,build:Scene}[]=[
       float fall=texture2D(pigment,vec2(v.x*2.6,v.y*.32+clock*.33)).r;
       float thread=texture2D(pigment,vec2(v.x*9.+fall*.05,v.y*.6+clock*.55)).g;
       a=(pow(max(0.,fall+.28),2.4)*.8+pow(max(0.,thread+.1),5.)*1.6)*smoothstep(0.,.1,v.x)*(1.-smoothstep(.9,1.,v.x))*(.5+.5*v.y);
-      c=mix(tint,vec3(1.3),pow(max(0.,thread+.1),5.));`,'#bcd0ff',.9)),0,sill+1.32,-1.24)
+      c=mix(tint,vec3(1.3),pow(max(0.,thread+.1),5.));`,'#bcd0ff',1.5)),0,sill+1.32,-1.24)
     veil.renderOrder=2
     put(g,piece('Monolith',jewel(st,{tint:'#d9c08e',gloss:1.2,glow:.2})),0,sill+2.52,-1.3,[5.4,.09,1.1])
     put(g,sprite(lumen(st,halo,'#9fb8ff',.7),1.9),0,sill+.3,-.95)
   }},
   {realms:['valley','spires'],hue:'#6d6684',build:({group:g,tale:st})=>{
     put(g,piece('Plinth',jewel(st,{tint:'#d8cbb8'})),0,sill,-.72,[2.1,.3,2.1])
-    const pearl=jewel(st,{tint:'#f7efe0',rim:'#ffe0f0',gloss:1.1,glow:.18,inner:1.25})
+    const pearl=jewel(st,{tint:'#f7efe0',rim:'#ffe0f0',gloss:1.1,glow:.42,inner:1.4})
     const city=put(g,piece('NeedleCluster',pearl),0,sill+.19,-.72,[1.75,2.55,1.75])
     put(g,sprite(lumen(st,halo,'#ffd9c4',.5),2.8),0,1.9,-1.36)
     put(g,new T.Mesh(new T.PlaneGeometry(2.,2.).rotateX(-pi/2),lumen(st,`
@@ -427,13 +437,13 @@ const tales:{realms:string[],hue:string,build:Scene}[]=[
   }},
   {realms:['sanctum'],hue:'#541a3e',build:({group:g,tale:st})=>{
     put(g,piece('Plinth',jewel(st,{tint:'#2b2230',gloss:.6})),0,sill,-.74,[1.5,.3,1.5])
-    put(g,piece('Monolith',jewel(st,{tint:'#2a1d33',rim:'#ff6aa0',gloss:1.4})),0,sill+.19,-.74,[1.5,1.95,1.5]).rotation.y=.35
+    put(g,piece('Monolith',jewel(st,{tint:'#3a2040',rim:'#ff5a96',gloss:1.4,glow:.35})),0,sill+.19,-.74,[1.5,1.95,1.5]).rotation.y=.35
     const beamBody=`float facing=abs(dot(normalize(N),normalize(cameraPosition-wp)));
       float pulse=.75+.25*sin(v.y*30.-clock*2.2);
       a=pow(facing,.6)*pulse;c=mix(vec3(1.5,.12,.3),vec3(.75,.3,1.5),v.y);`
     const axis=new T.Vector3(.86,.34,.1).normalize()
     const quat=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis)
-    for(const [r,k] of [[.0075,1.6],[.035,.22]]){
+    for(const [r,k] of [[.012,2.3],[.05,.36]]){
       const beam=put(g,new T.Mesh(new T.CylinderGeometry(r,r,3.1,10,1,true),lumen(st,beamBody,'#ff2a5a',k)),0,1.72,-.74)
       beam.quaternion.copy(quat);beam.renderOrder=3
     }
@@ -441,7 +451,7 @@ const tales:{realms:string[],hue:string,build:Scene}[]=[
       const p=axis.clone().multiplyScalar(side*.3)
       put(g,sprite(lumen(st,halo,side<0?'#ff3d6a':'#b45cff',.8),.5),p.x,1.72+p.y,-.74+p.z+.24)
     }
-    put(g,sprite(lumen(st,halo,'#c2306a',.34),2.6),0,1.7,-1.36)
+    put(g,sprite(lumen(st,halo,'#d8386f',.62),2.6),0,1.7,-1.36)
   }}
 ]
 
@@ -460,7 +470,7 @@ function shopfront(w:World,x:number,y:number,z:number,s:number,width:number,heig
 
 /** Eight bespoke vitrines, sixteen below and eight above. Each foreshadows
  * a realm, answers a nearby visitor, and remembers where they have been. */
-export function vitrines(w:World){
+export function vitrines(w:World,a:Atrium){
   const brass=gilt(w)
   const frame=kit(w,'VitrineFrame',brass,24,false)
   const wallM=w.mat('#5a3148','plaster',.2),kiosk=w.mat('#5c3246','plaster',.2)
@@ -552,7 +562,9 @@ export function vitrines(w:World){
       const s=Math.sign(c.x)
       const d=hypot(p.x-(c.x-s*.35),p.z-c.z)
       const level=Math.abs(p.y-1.67-c.y)<2.4?1:0
-      const target=level*(1-smoothstep(d,1.5,2.6))
+      const close=level*(1-smoothstep(d,1.5,2.6))
+      // In a convergence every window swells in sympathy, wherever the visitor stands.
+      const target=Math.max(close,.9*a.converge.value)
       const st=c.tale
       const before=st.near.value
       st.near.value=damp(before,target,target>before?3.2:1.5,dt)
@@ -561,7 +573,7 @@ export function vitrines(w:World){
       aura.setXY(c.i,st.near.value,st.memory.value)
       c.group.visible=hypot(p.x-c.x,p.z-c.z)<46
       if(c.group.visible)c.update?.(st.clock.value)
-      if(before<.5&&st.near.value>=.5&&t>c.ready){
+      if(before<.5&&st.near.value>=.5&&close>.4&&t>c.ready){
         c.ready=t+7
         w.play('shimmer',{x:c.x-s*.3,y:c.y+1.9,z:c.z},.75+.25*st.memory.value)
       }
@@ -575,7 +587,8 @@ export function vitrines(w:World){
 
 /** Pilgrims who ride both escalators, walkers on the floor and watchers at
  * the brass rail. `witness` is 0..1 while the atrium is revealing itself. */
-export function pilgrims(w:World,witness:{amount:number,x:number,z:number}){
+export type Witness={amount:number,x:number,z:number,hold:number}
+export function pilgrims(w:World,witness:Witness){
   // One closed circuit: up the right escalator, across the rear gallery,
   // down the left, then through the foot of the shaft.
   const route:[number,number,number,boolean][]=[
@@ -589,7 +602,7 @@ export function pilgrims(w:World,witness:{amount:number,x:number,z:number}){
   const riders=[robes[0],robes[3],robes[4]].map((c,i)=>{
     const actor=w.figure(6.37,0,-3.5,c,0,undefined,1,true)
     actor.name='Escalator pilgrim '+(i+1)
-    return {actor,offset:total*(i/3+.07*i),yaw:0}
+    return {actor,travel:total*(i/3+.07*i),glide:false,yaw:0}
   })
   const strollers=([[-5,0,-10,-5,0,-2,robes[0]],[5,0,10,5,0,2,robes[2]]] as const).map(([x0,y,z0,x1,,z1,c],i)=>{
     const actor=w.figure(x0,y,z0,c,0,undefined,1,true)
@@ -605,25 +618,29 @@ export function pilgrims(w:World,witness:{amount:number,x:number,z:number}){
   const turnTo=(from:number,to:number,k:number)=>from+atan2(sin(to-from),cos(to-from))*k
   w.tick((t,dt)=>{
     for(const r of riders){
-      let d=T.MathUtils.euclideanModulo(t*beltSpeed+r.offset,total)
+      // On the level they stop for a convergence; the moving stairs carry on.
+      r.travel+=dt*beltSpeed*(r.glide?1:1-smoothstep(witness.hold,.05,.6))
+      let d=T.MathUtils.euclideanModulo(r.travel,total)
       for(const leg of legs){
         if(d>leg.length){d-=leg.length;continue}
         const u=d/leg.length,{a,b}=leg
         r.actor.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u))
-        r.actor.userData.glide=leg.glide
-        r.yaw=turnTo(r.yaw,atan2(b[0]-a[0],b[2]-a[2]),1-Math.exp(-dt*3.2))
+        r.actor.userData.glide=r.glide=leg.glide
+        const ahead=atan2(b[0]-a[0],b[2]-a[2]),p=r.actor.position
+        const facing=turnTo(ahead,atan2(witness.x-p.x,witness.z-p.z),leg.glide?0:smoothstep(witness.hold,.2,.9))
+        r.yaw=turnTo(r.yaw,facing,1-Math.exp(-dt*3.2))
         r.actor.rotation.y=r.yaw
         break
       }
     }
     for(const s of strollers){
       // Walkers slow to a standstill, then turn to face what has woken.
-      s.phase+=dt*.124*(1-smoothstep(witness.amount,.05,.5))
+      s.phase+=dt*.124*(1-smoothstep(Math.max(witness.amount,witness.hold),.05,.5))
       const u=(1-cos(s.phase))*.5
       const x=lerp(s.x0,s.x1,u),z=lerp(s.z0,s.z1,u)
       s.actor.position.set(x,0,z)
       const heading=atan2(s.x1-s.x0,s.z1-s.z0)+pi*(.5-.5*Math.tanh(sin(s.phase)*12))
-      const facing=turnTo(heading,atan2(witness.x-x,witness.z-z),.55*smoothstep(witness.amount,.2,.9))
+      const facing=turnTo(heading,atan2(witness.x-x,witness.z-z),Math.max(.55*smoothstep(witness.amount,.2,.9),.92*smoothstep(witness.hold,.2,.9)))
       s.yaw=turnTo(s.yaw,facing,1-Math.exp(-dt*2.4))
       s.actor.rotation.y=s.yaw
     }
@@ -636,27 +653,34 @@ export function pilgrims(w:World,witness:{amount:number,x:number,z:number}){
 type Disc={x:number,z:number,heat:{value:number}}
 /** Pause on an inlaid disc, or sound Dream Resonance there, and a veil of
  * gold and violet rises to the lens above while the room turns to watch. */
-export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:{amount:number,x:number,z:number}){
+export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:Witness){
   const links=discs.map(d=>{
     const lensZ=d.z<14?8:22
     const awake={value:0},unfurl={value:0},sheer={value:0},heart={value:0}
     const top=soffit-.2,h=top-.03
-    const veil=lightCone(w,d.x,d.z,top,.03,.95,2.42,'#a98cff','#ffc566',sheer,unfurl,true)
+    const veil=lightCone(w,d.x,d.z,top,.03,.95,2.42,'#6f86ff','#b08cff',sheer,unfurl,true)
     // Lean the veil so its crown meets the lens.
     veil.mesh.geometry.applyMatrix4(new T.Matrix4().makeShear(0,0,-d.x/h,(lensZ-d.z)/h,0,0))
     veil.mesh.geometry.translate(-d.x/2,0,(lensZ-d.z)/2)
-    const core=lightCone(w,d.x,d.z,top,.03,.3,1.1,'#d9c8ff','#fff0c2',heart,unfurl,true)
+    // A warm core of gold and amber climbs inside the cool veil.
+    const core=lightCone(w,d.x,d.z,top,.03,.22,1.25,'#ffd98a','#ffab3d',heart,unfurl,true)
     core.mesh.geometry.applyMatrix4(new T.Matrix4().makeShear(0,0,-d.x/h,(lensZ-d.z)/h,0,0))
     core.mesh.geometry.translate(-d.x/2,0,(lensZ-d.z)/2)
-    const rising=motes(w,{count:220,centre:[d.x/2,6.2,(d.z+lensZ)/2],size:[5.6,12,5.6],tint:'#ffd58a',tint2:'#c7a6ff',
+    const rising=motes(w,{count:220,centre:[d.x/2,6.2,(d.z+lensZ)/2],size:[5.6,12,5.6],tint:'#ffcf7a',tint2:'#9fa8ff',
       rise:.55,sway:.16,pixels:34,energy:awake,answer:.4})
     rising.points.name='Disc shimmer'
     return {d,lensZ,awake,unfurl,sheer,heart,veil,core,rising,dwell:0,until:-1,sung:false}
   })
   // One warm lamp serves whichever disc is most awake.
   const lamp=w.point('#ffc46a',0,2.2,8,0,9)
+  let converging=-100
   w.resonance.heard(origin=>{
-    for(const l of links)if(hypot(origin.x-l.d.x,origin.z-l.d.z)<2.6&&origin.y<3)l.until=w.u.tm.value+11
+    if(origin.y>=3)return
+    for(const l of links){
+      // A note sung between a pair of discs wakes them both at once.
+      const between=hypot(origin.x,origin.z-l.d.z)<1.5
+      if(between||hypot(origin.x-l.d.x,origin.z-l.d.z)<2.6)l.until=w.u.tm.value+11
+    }
   })
   w.tick((t,dt)=>{
     let most=0
@@ -671,21 +695,41 @@ export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:{amount:numb
       l.awake.value=damp(l.awake.value,live?1:0,live?.95:.42,dt)
       l.unfurl.value=damp(l.unfurl.value,live?1:0,live?.8:.5,dt)
       const k=l.awake.value
-      l.sheer.value=.4*k;l.heart.value=.22*k
+      l.sheer.value=.34*k*(1+.5*a.converge.value);l.heart.value=.9*k*(1+.5*a.converge.value)
       l.veil.mesh.visible=l.core.mesh.visible=l.rising.points.visible=k>.004
       const lens=a.lenses.get(l.lensZ)
       if(lens)lens.awake=Math.max(lens.awake,k)
       if(k>most){most=k;witness.x=l.d.x;witness.z=l.d.z;lamp.position.set(l.d.x,2.2,l.d.z)}
     }
-    witness.amount=most
-    lamp.intensity=most*26
+    // Two discs awake together lock the oculi into harmonic convergence.
+    const awake=links.filter(l=>t<l.until)
+    if(awake.length>1&&t-converging>16){
+      converging=t
+      const [p,q]=awake
+      a.focus.x=(p.d.x+q.d.x)/2;a.focus.z=(p.d.z+q.d.z)/2;a.focus.born=t
+      for(const l of awake)l.until=Math.max(l.until,t+10.5)
+      w.play('convergence',{x:a.focus.x,y:3,z:a.focus.z},1)
+    }
+    const age=t-converging
+    const locked=age>=0&&age<10
+    a.converge.value=damp(a.converge.value,locked?1:0,locked?1.3:.5,dt)
+    const c=a.converge.value
+    witness.hold=c
+    witness.amount=Math.max(most,c)
+    if(c>.02){witness.x=a.focus.x;witness.z=a.focus.z}
+    lamp.intensity=most*26*(1+.6*c)
     const primary=a.lenses.get(-6)
     if(primary)primary.awake=Math.max(primary.awake,most*.55)
+    let side=1
     for(const lens of a.lenses.values()){
-      // The pressed glass turns faster and burns deeper while a disc is awake.
-      lens.turn.value+=dt*(.034+.05*a.memory+.3*lens.awake)
-      lens.radiance.value=(.5+.5*a.breath.value)*(1+.42*lens.awake+.1*a.memory)
+      // The pressed glass turns faster and burns deeper while a disc is awake;
+      // in convergence neighbouring oculi wheel against one another.
+      lens.awake=Math.max(lens.awake,c)
+      lens.turn.value+=dt*(.034+.05*a.memory+.3*lens.awake)*(1+(side*1.9-1)*c)
+      lens.radiance.value=(.5+.5*a.breath.value)*(1+.42*lens.awake+.1*a.memory+.34*c*(.8+.2*sin(t*2.1+side)))
+      side=-side
     }
+    a.shaft.value=.4+.3*c
   })
 }
 
@@ -694,11 +738,13 @@ export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:{amount:numb
 /** Two and a half seconds in which the room wakes around a new visitor.
  * It only ever moves light and lens, so control is never taken away. */
 export function arrivalBreath(w:World,a:Atrium){
-  let began=-1,held=false,lens=0
+  let began=-1,held=false,lens=0,freed=false
   const settle=()=>{a.breath.value=a.unfurl.value=a.dust.value=1;w.lens=0}
   w.arrival={
-    hold(){held=true;began=-1;a.breath.value=0;a.unfurl.value=0;a.dust.value=.2;lens=w.lens=6.5},
-    begin(){if(held){held=false;began=w.u.tm.value}}
+    hold(){held=true;began=-1;freed=false;a.breath.value=0;a.unfurl.value=0;a.dust.value=.2;lens=w.lens=6.5},
+    begin(){if(held){held=false;began=w.u.tm.value}},
+    // Any look or step hands the lens straight back; the light finishes alone.
+    release(){if(!held)freed=true}
   }
   w.tick((t,dt)=>{
     if(held||began<0)return
@@ -708,8 +754,8 @@ export function arrivalBreath(w:World,a:Atrium){
     a.unfurl.value=smoothstep(u,.08,.92)
     a.dust.value=.2+.8*smoothstep(u,.25,1)
     // The lens narrows with the breath, and lets go at once if the visitor moves.
-    const moving=w.presence.active&&w.presence.speed>.25
-    lens=moving?lens*Math.exp(-dt*14):Math.min(lens,6.5*(1-ease))
+    if(w.presence.active&&w.presence.speed>.25)freed=true
+    lens=freed?lens*Math.exp(-dt*14):Math.min(lens,6.5*(1-ease))
     w.lens=lens<.01?0:lens
     if(u>=1){began=-1;settle()}
   })

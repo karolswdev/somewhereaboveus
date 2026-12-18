@@ -165,7 +165,7 @@ def rotunda():
         return 3.22-2.5*d, 5.86+2.05*(1-(1-d)**2.1)
     profile = [(4.02, 0, .6), (4.02, .15, .95), (3.86, .15, 1), (3.86, .3, .95), (3.7, .3, 1), (3.7, .45, .95),
                (2.86, .45, .78)]
-    stone.lathe(profile, 72)
+    stone.lathe(profile, 48)
     # Entablature, attic and ribbed shell.
     upper = [(2.86, 4.42, .5), (3.72, 4.42, .62), (3.72, 4.56, .95), (3.66, 4.6, .9), (3.66, 4.94, 1), (3.72, 4.98, .9),
              (3.9, 5.06, 1), (3.98, 5.1, 1), (3.98, 5.2, .96), (3.4, 5.2, .74), (3.4, 5.3, .9), (3.4, 5.72, 1),
@@ -179,7 +179,7 @@ def rotunda():
             return .05*g, .82+.18*g
         return 0., 1.
     stone.lathe(upper, 96, relief=frieze)
-    shell = [(*dome(i/18), .8+.2*smooth(0, .5, i/18)) for i in range(19)]
+    shell = [(*dome(i/12), .8+.2*smooth(0, .5, i/12)) for i in range(13)]
     def ribs(a, r, y):
         g = (.5+.5*cos(16*a))**6
         return .06*g, .8+.2*g
@@ -188,14 +188,14 @@ def rotunda():
     # Sixteen fluted columns stand clear of the glass.
     col = Clay()
     shaft = [(.3, .45, .8), (.3, .53, 1), (.26, .56, .85), (.25, .64, 1), (.21, .68, .86)]
-    shaft += [(.2-.022*smooth(.7, 4.1, y), y, 1) for y in (.72, 1.5, 2.4, 3.3, 4.0)]
+    shaft += [(.2-.022*smooth(.7, 4.1, y), y, 1) for y in (.72, 2.4, 4.0)]
     shaft += [(.19, 4.08, .86), (.23, 4.14, 1), (.23, 4.22, .96), (.29, 4.26, 1), (.31, 4.34, 1), (.31, 4.42, .95)]
     def flutes(a, r, y):
         if .7 < y < 4.05:
-            g = .5+.5*cos(8*a)
+            g = .5+.5*cos(6*a)
             return -.016*g, 1-.34*g
         return 0., 1.
-    col.lathe(shaft, 16, relief=flutes)
+    col.lathe(shaft, 12, relief=flutes, sharp=80)
     for i in range(16):
         a = tau*(i+.5)/16
         stone.merge(col, 3.42*sin(a), 0, 3.42*cos(a))
@@ -212,14 +212,14 @@ def rotunda():
 
     brass = Clay()
     for y, r in ((5.2, 3.99), (5.86, 3.51), (4.56, 3.73), (.45, 3.71)):
-        brass.lathe([(r-.02, y-.01, .6), (r+.035, y, 1), (r+.035, y+.055, 1), (r-.02, y+.065, .7)], 96)
+        brass.lathe([(r-.02, y-.01, .6), (r+.035, y, 1), (r+.035, y+.055, 1), (r-.02, y+.065, .7)], 64)
     for i in range(16):
         a = tau*i/16
         path = []
-        for j in range(15):
-            r, y = dome(j/14*.99)
+        for j in range(10):
+            r, y = dome(j/9*.99)
             path.append(((r+.07)*sin(a), y+.012, (r+.07)*cos(a)))
-        brass.tube(path, .034, 5, 1)
+        brass.tube(path, .034, 4, 1)
     # Lantern cage and spire.
     brass.lathe([(.8, 8.08, .7), (.84, 8.1, 1), (.84, 8.18, 1), (.64, 8.18, .7)], 32)
     for i in range(8):
@@ -382,4 +382,5 @@ gardens()
 cumulus('CumulusA', 7)
 cumulus('CumulusB', 91, .1)
 apex()
-export('crown_gardens.glb')
+# These wear only vertex-lit stone, brass and cloth, which never read a UV.
+export('crown_gardens.glb', plain='Rotunda RotundaBrass Pavilion PavilionBrass MarqueeArch Pilaster'.split())

@@ -119,12 +119,12 @@ function hoodEyes(w:World,actor:T.Group,m:T.MeshStandardMaterial,phase:number){
   })
 }
 
-export function pilgrim(w:World,tint:string,phase:number,walking:boolean){
+export function pilgrim(w:World,tint:string,phase:number,walking:boolean,eyes=false){
   const group=new T.Group()
   const train=['gallery','curtain','valley','emerge'].includes(w.id)
   const robe=vestment(w,train?'Train':walking?'Stride':'Vigil',tint)
   group.add(robe)
-  if(wakes(w.id,w.actors.length))hoodEyes(w,group,robe.material,phase)
+  if(eyes||wakes(w.id,w.actors.length))hoodEyes(w,group,robe.material,phase)
   const contact=new T.Mesh(new T.PlaneGeometry(1.43,train?2.36:1.56),new T.ShaderMaterial({
     vertexShader:vert,transparent:true,depthWrite:false,
     fragmentShader:`varying vec2 v;void main(){float a=1.-smoothstep(.10,.48,length(v-.5));gl_FragColor=vec4(.002,.001,.005,a*.69);}`}))

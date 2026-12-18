@@ -160,7 +160,7 @@ def oculus_frame():
     c = Clay()
     c.lathe([(1.5, -.44, .5), (1.52, 0, .7), (1.52, .07, .95), (1.4, .07, 1), (1.37, .13, 1), (1.24, .13, 1), (1.21, .06, .7),
              (1.12, .06, .9), (1.1, .02, .8), (1.06, .0, .85), (1.03, -.2, .6), (1.0, -.42, .42), (.96, -.44, .5)],
-            96, sharp=30)
+            72, sharp=30)
     # Eight small keyed blocks break the outer ring like a compass rose.
     for k in range(8):
         a = tau*k/8
@@ -240,7 +240,7 @@ def drape():
     rod at y = 10, then falling full, its few broad folds bellying forward
     and sweeping aside toward the hem as if a slow draught held it. Faces +Z."""
     c = Clay()
-    rows, cols = 38, 91
+    rows, cols = 32, 75
     def fn(i, j):
         v = i/(rows-1)            # 0 hem .. 1 rod
         u = j/(cols-1)-.5
@@ -273,4 +273,5 @@ cypress()
 censer()
 keystone()
 drape()
-export('crown_ceremony.glb')
+# These wear only vertex-lit stone, brass and cloth, which never read a UV.
+export('crown_ceremony.glb', plain='FlutedColumn SlimColumn CofferedArch OculusFrame FlutedUrn VaultRibs Swag Censer Drape'.split())

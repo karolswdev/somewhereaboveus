@@ -13,7 +13,7 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival'
+export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament'
 type Levels = { music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
@@ -210,10 +210,10 @@ class Room {
 
   play(kind: Exclude<SoundKind, 'shutter'>, pos: Point, value: number) {
     const s = this.synth, t = s.c.currentTime
-    const cooldown = kind === 'shimmer' ? .5 : kind === 'swell' ? 3 : kind === 'rustle' ? .85 : kind === 'brush' ? .36 : kind === 'wade' ? .12 : kind === 'lap' ? .085 : 0
+    const cooldown = kind === 'shimmer' ? .5 : kind === 'swell' ? 3 : kind === 'convergence' ? 9 : kind === 'threshold' ? 2.4 : kind === 'filament' ? .22 : kind === 'rustle' ? .85 : kind === 'brush' ? .36 : kind === 'wade' ? .12 : kind === 'lap' ? .085 : 0
     if (t - (this.last.get(kind) ?? -1) < cooldown) return
     this.last.set(kind, t)
-    const p = this.pan(pos, kind === 'monolith' || kind === 'swell' || kind === 'arrival' ? 8 : kind === 'organ' ? 3.2 : 1.95)
+    const p = this.pan(pos, kind === 'monolith' || kind === 'swell' || kind === 'arrival' || kind === 'convergence' ? 8 : kind === 'organ' ? 3.2 : 1.95)
     const v = clamp(value)
     const sources: AudioScheduledSourceNode[] = []
     if (kind === 'resonance' || kind === 'monolith') {
@@ -250,6 +250,35 @@ class Room {
         s.tone('vowel', p, t + .2, third * 2, level * .46, attack * 1.2, 1., 5.),
         s.tone('glass', p, t + attack * .8, root * 4, level * .34, .5, .4, 6.2),
         s.tone('sine', p, t, root * .5, level * .9, attack, 1.6, 4.4)
+      )
+    } else if (kind === 'convergence') {
+      // Root, fifth and octave stacked into one long breath of the hall.
+      const root = this.score.pitch(0), fifth = this.score.pitch(4)
+      p.connect(gain(s.c, 1.6, this.reverb))
+      const level = .036 * v
+      sources.push(
+        s.tone('sine', p, t, root * .5, level, 2.2, 2.4, 7.6),
+        s.tone('vowel', p, t, root, level, 2.4, 2.2, 7.8),
+        s.tone('choir', p, t + .3, fifth, level * .8, 2.6, 2., 7.4),
+        s.tone('vowel', p, t + .7, root * 2, level * .6, 2.6, 1.8, 7.),
+        s.tone('choir', p, t + 1.2, fifth * 2, level * .34, 2.8, 1.6, 6.6),
+        s.tone('glass', p, t + 2.6, root * 4, level * .3, .7, .6, 6.8),
+        s.tone('glass', p, t + 3.4, fifth * 4, level * .2, .7, .6, 6.2)
+      )
+    } else if (kind === 'threshold') {
+      // The air of a doorway: one soft partial of the room beyond.
+      const root = this.score.pitch([0, 4, 2][Math.floor(clamp(value) * 2.99)])
+      p.connect(gain(s.c, 1.2, this.reverb))
+      sources.push(
+        s.tone('vowel', p, t, root, .012, 1.1, .8, 3.4),
+        s.tone('sine', p, t + .2, root * 3, .004, .9, .6, 3.)
+      )
+    } else if (kind === 'filament') {
+      const root = this.score.pitch(Math.round(clamp(value/7)*7)) * 4
+      p.connect(gain(s.c, 1.1, this.reverb))
+      sources.push(
+        s.tone('glass', p, t + .12, root, .012, .08, .2, 3.6),
+        s.tone('sine', p, t + .3, root * 1.5, .005, .2, .3, 4.2)
       )
     } else if (kind === 'organ') {
       const root = this.score.pitch(Math.round(clamp(value/7)*7))

@@ -262,7 +262,7 @@ def spa_lotus():
         t = clamp((y-.1)/.98)
         lobe = abs(cos(a*5+t*.5))
         return .1*(lobe-.5)*sin(pi*t)**.7, .78+.3*lobe
-    spin(c, P, 60, relief)
+    spin(c, P, 50, relief)
     return c.finish('SpaLotus'), count(c)
 
 
@@ -292,7 +292,7 @@ def spire(c, n=16, dx=0., dz=0., scale=1., lean=1.):
     def hue(a, r, y):
         base = cmix(ROSE, IVORY, smooth(.02, .7, y))
         return cmix(SHADOW, base, smooth(.0, .16, y)*.85+.15)
-    spin(part, [(r*lean, y, k) for r, y, k in P], n, relief, hue)
+    spin(part, [(r*lean, y, k) for r, y, k in P], n, relief, hue, sharp=38. if n > 8 else 80.)
     c.merge(part, dx, 0, dz, 0, scale)
 
 
@@ -308,15 +308,15 @@ def spire_cluster():
     spire(c, 16)
     places = [(.15, .02, .74), (-.13, .07, .62), (.05, .17, .55), (-.06, -.16, .68), (.2, -.12, .43), (-.22, -.05, .38), (.1, -.21, .5), (-.17, .19, .31)]
     for i, (x, z, s) in enumerate(places):
-        spire(c, 10, x, z, s, 1.15)
+        spire(c, 8, x, z, s, 1.15)
         # A slender arc from the lesser spire to the great one.
         y0, y1 = .3*s, .16+.1*hsh(i, 2)
         path = []
-        for k in range(9):
-            t = k/8
+        for k in range(7):
+            t = k/6
             path.append((x*(1-t), mix(y0, y1, t)+.05*sin(pi*t), z*(1-t), .007, .92))
         bridge = Clay(cmix(ROSE, IVORY, .4))
-        bridge.tube(path, .007, 5)
+        bridge.tube(path, .007, 4)
         c.merge(bridge)
     drum = Clay()
     P = [(.25, -.02, .7), (.25, .03, .9), (.23, .04, 1.), (.21, .1, .96), (.22, .105, 1.), (.22, .115, 1.), (.12, .14, .9)]
@@ -344,7 +344,7 @@ def rock_hue(x, y, z, ledge, ridge, seed=0.):
 def arch_crag():
     """Cliff face wrapped round the Pink Arch (gate 3.14 x 5.25 m), tall to the right."""
     c = Clay()
-    n, m = 120, 30
+    n, m = 90, 22
     cy = 3.68
 
     def fn(j, i):
@@ -380,7 +380,7 @@ def arch_crag():
 def crag(name, seed, tall):
     """Free-standing splintered outcrop, 2 m wide and `tall` high before scaling."""
     c = Clay()
-    n, m = 40, 22
+    n, m = 32, 17
 
     def fn(i, j):
         a, v = tau*j/n, i/m
@@ -482,7 +482,7 @@ def sluice_tower():
         elif y < 1.6:
             k = course(y, a*20/tau*.62, .36)
         elif 5.76 <= y <= 6.17:
-            arch = max(0., cos(a*18))
+            arch = max(0., cos(a*12))
             dr, k = -.14*(1-arch)*smooth(5.76, 5.9, y)*(1-smooth(6.08, 6.16, y)), .7+.3*arch
         elif 6.5 <= y <= 7.62 and abs(r-.8) < .01:
             k = course(y, a*14/tau*.62, .28)
@@ -491,7 +491,7 @@ def sluice_tower():
                 if u < da*(1 if v < .1 else max(0., 1-((v-.1)/.2)**2)**.5) and -dy < v < dy:
                     dr, k = -.09, .16
         return dr, k
-    spin(c, P, 72, relief)
+    spin(c, P, 48, relief)
     for i in range(12):
         m = Clay()
         m.box(0, 6.82, 1.195, .4, .4, .15, 1., top=1.1)
@@ -589,8 +589,8 @@ def dome():
     for i in range(1, 9):
         P.append((1., .08+.42*i/8, 1.))
     P += [(1.09, .53, 1.), (1.09, .6, 1.05), (.95, .63, .82)]
-    for i in range(1, 17):
-        th = i/16*1.36
+    for i in range(1, 13):
+        th = i/12*1.36
         P.append((.95*cos(th)+.0, .63+.9*sin(th), .86+.18*sin(th)))
     P += [(.2, 1.5, .8), (.2, 1.72, 1.), (.25, 1.74, 1.), (.25, 1.79, 1.), (.1, 1.93, .95), (.035, 1.98, 1.)]
     P += arc(.0, 2.04, .06, -50, 90, 5, 1.1)[:-1]+[(.012, 2.1, 1.), (.003, 2.62, 1.)]
@@ -608,7 +608,7 @@ def dome():
             rib = max(0., cos(a*12))**5
             return .04*rib, .92+.16*rib
         return 0., 1.
-    spin(c, P, 72, relief)
+    spin(c, P, 60, relief)
     return c.finish('Dome'), count(c)
 
 
@@ -645,7 +645,7 @@ def fluted_tower():
             if abs(wrap(a-b)) < da*.9 and abs(y-yc) < dy and r > .09:
                 k = .2
         return dr, k
-    spin(c, P, 60, relief)
+    spin(c, P, 40, relief)
     return c.finish('FlutedTower'), count(c)
 
 
@@ -687,4 +687,5 @@ for make in (spa_pilaster, spa_niche, mosaic_band, oculus_collar, arch_reveal, s
     total += tris
     print(f'  {obj.name:<16}{tris:>7} tris')
 print(f'  crown_exteriors {total:>7} tris')
-export('crown_exteriors.glb')
+# These wear only vertex-lit stone, brass and cloth, which never read a UV.
+export('crown_exteriors.glb', plain='ArchCrag CragTall CragBroad SluiceTower SluiceRoof Dome FlutedTower SpireCluster NeedleSpire Buttress Battlement SpaPilaster OculusCollar'.split())

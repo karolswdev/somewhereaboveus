@@ -6,6 +6,7 @@ import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel} from 
 import {shaft} from '../materials/hallLight'
 import {stainedVault,alabaster,spectralCaustic,graze,grazePlane} from './privateCrown'
 import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
+import {constellations,convergenceFloor,balconyWitness} from './mallMemory'
 
 function escalator(w:World,s:number){
   const x=s*6.37, base=-14, rise=5.2, run=13
@@ -73,7 +74,8 @@ export function mall(w:World){
   // twin floor discs and stacked oculi, rebuilt around the Crown castings.
   room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'')
   const feel=atrium()
-  skyCeiling(w,feel)
+  const vault=skyCeiling(w,feel)
+  constellations(w,feel,vault.lids,vault.y)
   architecture(w)
   w.light('#cce5ff','#b98b80',.89,'#ffecb6',1.86,[-12,14,9])
   w.fog('#1b1024',26,99)
@@ -185,10 +187,13 @@ export function mall(w:World){
     rib.scale.y=.15;rib.castShadow=false
   }
   shaftOfLight(w,feel)
-  vitrines(w)
-  const witness={amount:0,x:0,z:8}
+  vitrines(w,feel)
+  const witness={amount:0,x:0,z:8,hold:0}
   pilgrims(w,witness)
+  balconyWitness(w)
   harmonicDiscs(w,feel,discs,witness)
+  convergenceFloor(w,feel)
+  w.scene.userData.atrium=feel
   arrivalBreath(w,feel)
   w.point('#ffd579',-5,3.2,12,35,12)
   w.point('#93c7ff',5,4.2,12,49,12)

@@ -40,7 +40,7 @@ export class World extends Surfaces {
   bud?:(x:number,z:number,strength:number)=>void
   /** Extra degrees of lens while a room draws its first breath. */
   lens=0
-  arrival?:{hold:()=>void,begin:()=>void}
+  arrival?:{hold:()=>void,begin:()=>void,release:()=>void}
   bounds=[-20,20,-20,20]
   floor: (x:number,z:number)=>number=()=>0
   gates:Gate[]=[]
@@ -220,9 +220,9 @@ export class World extends Surfaces {
       fragmentShader:`varying float a;void main(){gl_FragColor=vec4(1.,1.48,2.13,a*max(0.,1.-2.*length(gl_PointCoord-.5)));}`}))
     obj.position.set(x,y,z);obj.frustumCulled=false;this.scene.add(obj)
   }
-  figure(x:number,y:number,z:number,c:string,yaw=0,to?:Pt,scale=1,walking=!!to){
+  figure(x:number,y:number,z:number,c:string,yaw=0,to?:Pt,scale=1,walking=!!to,eyes=false){
     const phase=this.rand()*6.28
-    const group=pilgrim(this,c,phase,walking)
+    const group=pilgrim(this,c,phase,walking,eyes)
     group.userData.walking=walking
     group.scale.setScalar(scale)
     this.scene.add(group)

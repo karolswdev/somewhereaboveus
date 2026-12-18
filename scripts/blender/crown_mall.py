@@ -121,23 +121,23 @@ def oculus():
         return dome+petals+beads
     glass = Clay()
     def fn(i, j):
-        r = (i/40)**.86
-        a = tau*j/144
+        r = (i/33)**.86
+        a = tau*j/120
         groove = abs(sin(12*a))*smooth(.34, .5, r)*(1-smooth(.86, .97, r))
         return r*sin(a), height(r, a), r*cos(a), .74+.26*groove+.05*cos(r*pi*14)
-    glass.grid(41, 144, fn, loop=True)
+    glass.grid(34, 120, fn, loop=True)
     glass.finish('Oculus')
     ribs = Clay()
     for k in range(12):
         a = tau*k/12
         ribs.tube([(r*sin(a), height(r, a+pi/24)-.012, r*cos(a), .011+.006*bell((r-.14)/.08)+.005*bell((r-1)/.07))
-                   for r in [.13+.87*i/14 for i in range(15)]], .011, 6)
+                   for r in [.13+.87*i/10 for i in range(11)]], .011, 5)
     for r, t in ((.14, .02), (.36, .011), (.68, .012)):
-        ribs.lathe([(r+t*cos(b), height(r, 0)-.014+t*sin(b), .8+.2*cos(b)) for b in [tau*i/8 for i in range(9)]], 72, sharp=80)
+        ribs.lathe([(r+t*cos(b), height(r, 0)-.014+t*sin(b), .8+.2*cos(b)) for b in [tau*i/6 for i in range(7)]], 60, sharp=80)
     ribs.ball(0, .1, 0, .05, .03, .05, 1, 6, 12)
     # Stepped collar that carries the lens in the soffit.
     ribs.lathe([(.985, .0, .6), (.985, -.03, .9), (1.03, -.03, .7), (1.03, -.062, 1), (1.075, -.062, .7),
-                (1.075, -.098, 1), (1.13, -.098, .75), (1.13, 0, .9)], 96)
+                (1.075, -.098, 1), (1.13, -.098, .75), (1.13, 0, .9)], 72)
     ribs.finish('OculusRibs')
 
 
@@ -233,9 +233,9 @@ def miniatures():
     # Armillary band with engraved degree marks.
     c = Clay()
     def ticks(a, r, y):
-        fine = 1-.42*smooth(.72, .92, cos(a*48))
-        return 0, fine*(1-.3*smooth(.9, .98, cos(a*12)))
-    c.lathe([(1., -.034, .7), (1.014, -.034, 1), (1.014, .034, 1), (1., .034, .7), (1., -.034, .55)], 144, relief=ticks, sharp=60)
+        fine = 1-.42*smooth(.72, .92, cos(a*32))
+        return 0, fine*(1-.3*smooth(.9, .98, cos(a*8)))
+    c.lathe([(1., -.034, .7), (1.014, -.034, 1), (1.014, .034, 1), (1., .034, .7), (1., -.034, .55)], 96, relief=ticks, sharp=60)
     for s in (-1, 1):
         c.tube([(0, s*.99, 0), (0, s*1.09, 0)], .016, 6)
         c.ball(0, s*1.1, 0, .028)
@@ -253,8 +253,8 @@ def miniatures():
         r = .042+.02*hh
         c.lathe([(r*1.5, 0, .5), (r*1.5, .04*hh, .7), (r, .07*hh, .7), (r*.92, .44*hh, .85), (r*1.22, .46*hh, .9),
                  (r*1.22, .49*hh, .9), (r*.7, .52*hh, .9), (r*.56, .72*hh, 1), (r*.8, .735*hh, 1), (r*.34, .77*hh, 1),
-                 (.002, hh, 1)], 10, cx=x, cz=z, sharp=50)
-    c.lathe([(.46, 0, .5), (.46, .03, .8), (.4, .045, .7), (.0, .045, .6)], 40, sharp=40)
+                 (.002, hh, 1)], 8, cx=x, cz=z, sharp=50)
+    c.lathe([(.46, 0, .5), (.46, .03, .8), (.4, .045, .7), (.0, .045, .6)], 32, sharp=40)
     c.finish('NeedleCluster')
 
     c = Clay()
@@ -293,4 +293,5 @@ vitrine()
 plinth()
 miniatures()
 keystone()
-export('skymall_crown.glb')
+# These wear only vertex-lit stone, brass and cloth, which never read a UV.
+export('skymall_crown.glb', plain='Oculus OculusRibs Pier PierBrass FasciaTrim'.split())

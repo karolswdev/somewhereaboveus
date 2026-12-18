@@ -290,6 +290,7 @@ function interact(event?:PointerEvent){
 }
 
 function look(dx:number,dy:number){
+  if(dx||dy)engine.world.arrival?.release()
   if(arc.active)return
   const sensitivity=.0023*Math.tan(camera.fov*Math.PI/360)/Math.tan(engine.world.fov*Math.PI/360)
   engine.yaw-=dx*sensitivity
@@ -440,6 +441,7 @@ function animate(now:number){
   let speed=0
   const steering=stick.lengthSq()>.005||controller.move.lengthSq()>.005||moves.slice(0,8).some(k=>buttons.has(k))
   if(steering&&arc.active)arc.cancel(engine)
+  if(steering&&entered)engine.world.arrival?.release()
   arc.update(engine,dt,load)
   const w=engine.world
   if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
