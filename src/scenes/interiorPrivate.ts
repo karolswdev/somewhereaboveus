@@ -10,7 +10,7 @@ import {spectralCaustic,alabaster,frostedLens,velvet,parquet,wash,graze,grazePla
 
 // Treat the arches as windows onto one horizon. Every ridge and forest layer
 // is sampled at a different distance, so closer treetops move on the stairs.
-function twilight(w:World,veil=false){
+function twilight(w:World,veil=false,across=veil){
   return new T.ShaderMaterial({transparent:veil,depthWrite:!veil,
     uniforms:{tm:w.u.tm,bloom:w.resonance.bloom},
     vertexShader:vert,fragmentShader:/* glsl */`
@@ -40,7 +40,7 @@ function twilight(w:World,veil=false){
     }
     void main(){
       vec3 ray=normalize(wp-cameraPosition);
-      vec2 p=vec2(${veil?'atan(ray.x,abs(ray.z))':'atan(ray.z,abs(ray.x))'},asin(ray.y));
+      vec2 p=vec2(${across?'atan(ray.x,abs(ray.z))':'atan(ray.z,abs(ray.x))'},asin(ray.y));
       float cover=0.;
       float polar=smoothstep(.35,1.26,abs(p.x));
       vec3 horizon=mix(vec3(1.,.72,.56),vec3(1.53,.81,.39),polar);
@@ -51,7 +51,7 @@ function twilight(w:World,veil=false){
       vec2 star=p*71.;
       float pin=hash(floor(star));
       sky+=vec3(.8,.68,1.)*step(.986,pin)*(1.-smoothstep(.0,.18,length(fract(star)-.5)));
-      vec2 observer=vec2(cameraPosition.z,cameraPosition.y-1.67);
+      vec2 observer=vec2(cameraPosition.${across&&!veil?'x':'z'},cameraPosition.y-1.67);
       for(int i=0;i<3;i++){
         float k=float(i);
         vec2 q=p+observer/(184.-61.*k);
@@ -107,6 +107,12 @@ export function lobby(w:World){
   w.round(-1,.5,3.34)
   const horizon=twilight(w)
   w.box('#79679d',4.45,4.63,-12.94,12.95,9.55,.09)
+  // The wall you arrive through opens on the same dusk as the flanks.
+  const dusk=twilight(w,false,true)
+  for(const x of [-6.3,6.3]){
+    pane(w,dusk,x,0,12.99,4.13,6.46,pi)
+    w.arch('#b96152',x,0,12.99,4.13,6.46,.33,.72,pi)
+  }
   const stone=finish(w,'rotunda stone',{rough:.66,glow:.05}),brass=gilt(w)
   const reveals=kit(w,'RoundReveal',stone,11,false)
   // Ceiling oculi: bevelled drums with frosted lenses that breathe moonlight.

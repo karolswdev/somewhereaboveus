@@ -54,7 +54,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   worst 95th 16.8 ms.
 - **Shots:** `shots/02-villa-lodges.jpg`
 
-## 03 · Vaulted porches for the Prism Chapel
+## 03 · Vaulted porches for the Prism Chapel (`22d624d`)
 
 - **Seen:** the organ hall is a round drum inside a square box, and both
   thresholds were bare slots cut the full 18 m height of the drum. Looking
@@ -72,3 +72,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean, `realms-indoor` 157.3 kB; Crown
   check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/03-organ-porches.jpg`
+
+## 04 · Dusk windows in the Lobby's arrival wall
+
+- **Seen:** the Moon Lobby's flanks open on a twilight treeline through
+  tall arched windows, but the wall you arrive through was a blank maroon
+  slab with one small arch in it — the flattest back wall of the interiors.
+- **Changed:** two more of the same arched windows, one either side of the
+  entry, looking out on the same dusk. The `twilight()` horizon shader gained
+  an `across` switch so it can face along z as well as x (the Suite's veil
+  is untouched). Two panes and two mouldings; no new materials or lights.
+- **Why it is better:** turning round now gives horizon on three sides, so
+  the room reads as a pavilion in a landscape rather than a box.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
+- **Shots:** `shots/04-lobby-dusk.jpg`
