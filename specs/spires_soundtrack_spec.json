@@ -1,0 +1,500 @@
+{
+  "name": "VI · Spires",
+  "source": {
+    "file": "inputs/spires.webm",
+    "audio": "analysis/spires/audio.wav",
+    "codec": "Opus",
+    "channel_count": 2,
+    "sample_rate_hz": 48000,
+    "decoded_seconds": 51.687625,
+    "analysis_format": "24-bit stereo PCM, used only offline",
+    "container_seconds": 51.701
+  },
+  "basis": {
+    "analysis": "analysis/spires/sound/measure.py",
+    "probes": [
+      "probe.json",
+      "measurements.json",
+      "peaks.csv",
+      "chroma.csv",
+      "motifs.csv",
+      "dynamics.csv"
+    ],
+    "pitch": "Hann windows of 1 s, 250 ms hop. Quadratic interpolation of spectral maxima. Circular mean of the six strongest peak offsets weighted by amplitude, relative to A440. The chromagram and eighth-note samples remove the measured tuning offset.",
+    "pulse": "Autocorrelation of band amplitudes and positive spectral flux. Four traversals of a rising bass pattern support the 4/4 reading.",
+    "scope": "Full stereo mix. Harmony is inferred from persistent partials and listening. The final suspended chord leaves the tonal center ambiguous."
+  },
+  "tempo": {
+    "bpm": 76.433,
+    "meter": "4/4",
+    "beat_s": 0.785,
+    "eighth_s": 0.3925,
+    "bar_s": 3.14,
+    "phrase_s": 12.56,
+    "phrase_count": 4,
+    "opening_pickup_s": 1.4,
+    "detail": "The bass pattern repeats every 12.565 s and the brighter lead every 6.275 s. Spectral flux emphasizes 0.79 and 0.395 s. Kinetic energy comes from short, rising notes and rests over the unbroken bass rather than a drum kit.",
+    "correlations": [
+      {
+        "source": "20–108 Hz energy",
+        "lag_sec_and_correlation": [
+          [
+            12.565,
+            0.516
+          ],
+          [
+            25.105,
+            0.369
+          ],
+          [
+            37.635,
+            0.194
+          ],
+          [
+            2.135,
+            0.164
+          ],
+          [
+            38.335,
+            0.151
+          ],
+          [
+            36.965,
+            0.118
+          ],
+          [
+            10.42,
+            0.091
+          ],
+          [
+            39.04,
+            0.09
+          ]
+        ]
+      },
+      {
+        "source": "125–520 Hz energy",
+        "lag_sec_and_correlation": [
+          [
+            12.57,
+            0.486
+          ],
+          [
+            3.14,
+            0.383
+          ],
+          [
+            9.425,
+            0.37
+          ],
+          [
+            25.1,
+            0.356
+          ],
+          [
+            0.74,
+            0.327
+          ],
+          [
+            21.975,
+            0.294
+          ],
+          [
+            11.8,
+            0.293
+          ],
+          [
+            2.365,
+            0.246
+          ]
+        ]
+      },
+      {
+        "source": "500–1500 Hz energy",
+        "lag_sec_and_correlation": [
+          [
+            6.275,
+            0.494
+          ],
+          [
+            12.56,
+            0.462
+          ],
+          [
+            0.785,
+            0.378
+          ],
+          [
+            18.845,
+            0.307
+          ],
+          [
+            5.505,
+            0.258
+          ],
+          [
+            7.05,
+            0.253
+          ],
+          [
+            11.79,
+            0.207
+          ],
+          [
+            3.145,
+            0.203
+          ]
+        ]
+      },
+      {
+        "source": "1500–3500 Hz energy",
+        "lag_sec_and_correlation": [
+          [
+            6.285,
+            0.48
+          ],
+          [
+            12.56,
+            0.464
+          ],
+          [
+            0.775,
+            0.386
+          ],
+          [
+            18.845,
+            0.33
+          ],
+          [
+            7.05,
+            0.267
+          ],
+          [
+            5.52,
+            0.213
+          ],
+          [
+            11.79,
+            0.197
+          ],
+          [
+            19.605,
+            0.186
+          ]
+        ]
+      },
+      {
+        "source": "positive spectral flux",
+        "lag_sec_and_correlation": [
+          [
+            0.79,
+            0.411
+          ],
+          [
+            6.28,
+            0.402
+          ],
+          [
+            0.395,
+            0.395
+          ],
+          [
+            5.49,
+            0.373
+          ],
+          [
+            3.14,
+            0.357
+          ],
+          [
+            5.89,
+            0.348
+          ],
+          [
+            12.565,
+            0.321
+          ],
+          [
+            4.705,
+            0.315
+          ]
+        ]
+      }
+    ]
+  },
+  "harmony": {
+    "home": "C major pitch collection. The sustained D–A–E–G and recurring B over D suggest a D Dorian color. The bass also supports an A minor reading.",
+    "concert_offset_cents": 43,
+    "measured_cents": 42.6,
+    "concentration": 0.828,
+    "tape_drift": "Phrase averages move from +41.65 to +43.51 cents. The independent motion of each partial is wider, e.g. 177–181 Hz on F3. Some maxima cross the nearest semitone boundary. The peaks CSV retains this raw motion.",
+    "phrase_offsets_cents": [
+      41.65,
+      42.29,
+      42.99,
+      43.51
+    ],
+    "progression": [
+      {
+        "bar": 1,
+        "symbol": "Fmaj9",
+        "root_Hz": 44.73,
+        "bass_midi": [
+          29,
+          41,
+          53
+        ],
+        "upper_midi": [
+          57,
+          60,
+          64,
+          67
+        ]
+      },
+      {
+        "bar": 2,
+        "symbol": "G6sus4 → G6",
+        "root_Hz": 50.23,
+        "bass_midi": [
+          31,
+          43,
+          55
+        ],
+        "upper_midi": [
+          60,
+          62,
+          64,
+          67,
+          72,
+          71
+        ]
+      },
+      {
+        "bar": 3,
+        "symbol": "Am7 / Am9",
+        "root_Hz": 56.38,
+        "bass_midi": [
+          33,
+          45,
+          57
+        ],
+        "upper_midi": [
+          59,
+          60,
+          64,
+          67
+        ]
+      },
+      {
+        "bar": 4,
+        "symbol": "D9sus4 with B, sometimes passing through E",
+        "root_Hz": 37.63,
+        "bass_midi": [
+          26,
+          38,
+          50
+        ],
+        "upper_midi": [
+          57,
+          64,
+          67,
+          72,
+          71
+        ],
+        "passing_note": "An E bass around 84 Hz briefly replaces D near 13.2 and 38.5 s."
+      }
+    ],
+    "lead": "A3–C4–G4–E4, then G4–E4, G3–C4–G4 and the C5–B4 answer. The second two bars echo the same gesture above A and D. The last two phrases add D4, B3 and a gliding G5/E5 response."
+  },
+  "arc": [
+    {
+      "s": [
+        0,
+        1.4
+      ],
+      "gesture": "An exposed D–A–E–G suspended pad and tape-warped high answer."
+    },
+    {
+      "s": [
+        1.4,
+        13.96
+      ],
+      "gesture": "Octave bass and very round electric-key plucks play an ascending broken figure. The E and G halo stays in place."
+    },
+    {
+      "s": [
+        13.96,
+        26.52
+      ],
+      "gesture": "The bass climbs F to G to A and folds down to D again. The small gaps before the high answering dyad articulate the phrase."
+    },
+    {
+      "s": [
+        26.52,
+        39.08
+      ],
+      "gesture": "A quieter parallel line thickens the gaps before a glassy E5 and G5 answer over G and A. A low B and the step back through E lead into the last phrase."
+    },
+    {
+      "s": [
+        39.08,
+        51.687625
+      ],
+      "gesture": "The brighter bell and a scooped high voice bend upward over the open-string pad. The last C to B still floats over D when the film ends."
+    }
+  ],
+  "timbre": {
+    "listening": "Weighty octave bass with a wavering fundamental and conspicuous harmonics. Dark rounded electric piano, quick attack, long diffuse tails and soft tape flutter. Higher, more brittle bell partials and an upward vowel glide emerge in the second half.",
+    "energy": "70.71% of mid-channel energy lies below 250 Hz. The 95% energy boundary rises from 462 Hz to 673 Hz as the glass answer arrives. Average level remains within about 0.4 dB between the four main phrases. The high lift comes chiefly from changing timbre.",
+    "bands_hz": [
+      0,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      24001
+    ],
+    "segments": [
+      {
+        "start": 0,
+        "end": 51.687625,
+        "peak_dBFS": -2.287,
+        "rms_dBFS": -13.172,
+        "side_rel_mid_dB": -8.383,
+        "LR": 0.7468,
+        "energy_below_Hz_95pct": 539,
+        "band_energy_pct": [
+          35.63,
+          35.08,
+          21.41,
+          6.33,
+          1.48,
+          0.06,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "start": 0,
+        "end": 1.4,
+        "peak_dBFS": -3.535,
+        "rms_dBFS": -18.215,
+        "side_rel_mid_dB": -6.94,
+        "LR": 0.6707,
+        "energy_below_Hz_95pct": 673,
+        "band_energy_pct": [
+          0.4,
+          49.5,
+          42.39,
+          4.95,
+          2.69,
+          0.07,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "start": 1.4,
+        "end": 13.96,
+        "peak_dBFS": -2.512,
+        "rms_dBFS": -12.884,
+        "side_rel_mid_dB": -8.841,
+        "LR": 0.7698,
+        "energy_below_Hz_95pct": 462,
+        "band_energy_pct": [
+          37.66,
+          36.17,
+          21.37,
+          3.65,
+          1.13,
+          0.03,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "start": 13.96,
+        "end": 26.52,
+        "peak_dBFS": -2.408,
+        "rms_dBFS": -13.044,
+        "side_rel_mid_dB": -8.566,
+        "LR": 0.7561,
+        "energy_below_Hz_95pct": 533,
+        "band_energy_pct": [
+          37.26,
+          35.95,
+          20.36,
+          4.71,
+          1.7,
+          0.03,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "start": 26.52,
+        "end": 39.08,
+        "peak_dBFS": -2.287,
+        "rms_dBFS": -13.155,
+        "side_rel_mid_dB": -8.017,
+        "LR": 0.7275,
+        "energy_below_Hz_95pct": 662,
+        "band_energy_pct": [
+          33.93,
+          34.25,
+          22.4,
+          7.94,
+          1.39,
+          0.09,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "start": 39.08,
+        "end": 51.687625,
+        "peak_dBFS": -2.333,
+        "rms_dBFS": -13.286,
+        "side_rel_mid_dB": -8.161,
+        "LR": 0.7352,
+        "energy_below_Hz_95pct": 673,
+        "band_energy_pct": [
+          34.88,
+          32.66,
+          21.23,
+          9.41,
+          1.71,
+          0.1,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "loudest_windows": [
+      {
+        "window_s": 1,
+        "begin_s": 8.0,
+        "rms_dBFS": -11.292
+      },
+      {
+        "window_s": 4,
+        "begin_s": 20.25,
+        "rms_dBFS": -12.277
+      },
+      {
+        "window_s": 12,
+        "begin_s": 6.75,
+        "rms_dBFS": -12.856
+      }
+    ]
+  },
+  "adaptation": {
+    "score": "An exposed pickup leads into four passes of the rising F, G, A, D bass cycle. Keep the notes breathing by letting each decay overlap its answer. The final D is shared with I.",
+    "duration_s": 51.64,
+    "instruments": "Synthesized electric tine, hollow octave bass, low analog voice choir, bell reflections and an octave answer with portamento. Preserve the existing tape motors, stereo delays, hall and saturation. No audio from the film enters playback.",
+    "world": "Layer the sky wind and facade waterfalls spatially. Chute pitch rises with speed and a softly pitched mist thrum marks landing. Five small glass voices answer E at one sixteenth each, tuned to the current movement. Place small crackles above the Apex city hum."
+  }
+}

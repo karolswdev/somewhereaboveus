@@ -1,0 +1,15 @@
+{
+ "playback":{"default":"Worn VHS","alternates":["1970s Print","Clean Digital"],"grain":0.52,"halation":0.72,"bloom":0.69,"chroma":1.55,"lines":0.73,"stationaryPeakLimitPhysicalPx":0.45,"test":"../analysis/emerge/optics/audit.json","exceptions":["portal tracking","controlled ascent"]},
+ "signal":"AV1, 3840x2160p30, limited BT.709 4:2:0. Luma estimates in display RGB, 102 stills resized to 256x144.",
+ "lumaPercentiles":[1,5,50,95,99],
+ "averageLevels8bit":[4.98,8,60.05,133.66,160.24],
+ "flatResidualRMS8bit":"0.52–0.61 at half source resolution. Bluish shadow noise. Keep simulated grain subtle.",
+ "tonalDirection":"Dark toe, near-black violet floor, saturated primaries in midtones, gentle highlight compression. Keep pure orange luminous, cobalt skies and indigo fill. No blanket haze.",
+ "estimatesAt1080p":{
+  "halation":"Local cool-white spread around oculi, warmer bleed under orange spheres. Half and quarter resolution, 4–40px, threshold 0.56 linear peak.",
+  "softness":"~1px luma, 2–3 px horizontal YIQ chroma, 0.8px radial fringe.",
+  "grain":"Fine moving monochrome texture around 1–2/255. Faint line structure. Wobble and scanlines are optional stylization, not strong source features.",
+  "vignette":"soft 15% corner attenuation",
+  "motion":"Hard edits interleaved with long optical superpositions (39–42s, 62–65s, 71–74s, 127–130s). Fade at tail. Use a short tracking swell and luminous dissolve for crossings."
+ }
+}

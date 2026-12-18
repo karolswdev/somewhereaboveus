@@ -1,0 +1,3965 @@
+{
+  "source": "inputs/World-Input.webm",
+  "spires": {
+    "source": "inputs/spires.webm",
+    "samples": "spires/NNN is the midpoint of second NNN",
+    "probe": "../analysis/spires/probe.json",
+    "shots": "../analysis/spires/cuts.json"
+  },
+  "emerge": {
+    "source": "inputs/EMERGE.webm",
+    "samples": "emerge/NNN is the midpoint of second NNN",
+    "probe": "../analysis/emerge/probe.json",
+    "shots": "../analysis/emerge/cuts.json"
+  },
+  "second": {
+    "source": "inputs/second.webm",
+    "samples": "second/NNN is the midpoint of second NNN",
+    "probe": "../analysis/second/probe.json",
+    "shots": "../analysis/second/cuts.json"
+  },
+  "probe": "../analysis/probe.json",
+  "method": "4 Hz RGB difference peaks, 1.25s suppression, supplemental inspection of dissolves (lettered frames). Swatches from 256px median bands, luminance tails and median-cut quantization. Accent, water/fill, fog and lenses are art direction estimates.",
+  "shots": [
+    {
+      "start": 0.0,
+      "end": 2.5,
+      "frame": 1.25
+    },
+    {
+      "start": 2.5,
+      "end": 5.5,
+      "frame": 4.0
+    },
+    {
+      "start": 5.5,
+      "end": 9.0,
+      "frame": 7.25
+    },
+    {
+      "start": 9.0,
+      "end": 13.0,
+      "frame": 11.0
+    },
+    {
+      "start": 13.0,
+      "end": 15.5,
+      "frame": 14.25
+    },
+    {
+      "start": 15.5,
+      "end": 18.0,
+      "frame": 16.75
+    },
+    {
+      "start": 18.0,
+      "end": 20.5,
+      "frame": 19.25
+    },
+    {
+      "start": 20.5,
+      "end": 28.0,
+      "frame": 24.25
+    },
+    {
+      "start": 28.0,
+      "end": 32.5,
+      "frame": 30.25
+    },
+    {
+      "start": 32.5,
+      "end": 46.5,
+      "frame": 39.5
+    },
+    {
+      "start": 46.5,
+      "end": 51.5,
+      "frame": 49.0
+    },
+    {
+      "start": 51.5,
+      "end": 54.75,
+      "frame": 53.0
+    },
+    {
+      "start": 54.75,
+      "end": 69.0,
+      "frame": 61.75
+    },
+    {
+      "start": 69.0,
+      "end": 75.0,
+      "frame": 72.0
+    },
+    {
+      "start": 75.0,
+      "end": 77.5,
+      "frame": 76.25
+    },
+    {
+      "start": 77.5,
+      "end": 80.25,
+      "frame": 78.75
+    },
+    {
+      "start": 80.25,
+      "end": 83.0,
+      "frame": 81.5
+    },
+    {
+      "start": 83.0,
+      "end": 87.5,
+      "frame": 85.25
+    },
+    {
+      "start": 87.5,
+      "end": 89.75,
+      "frame": 88.5
+    },
+    {
+      "start": 89.75,
+      "end": 96.75,
+      "frame": 93.25
+    },
+    {
+      "start": 96.75,
+      "end": 99.5,
+      "frame": 98.0
+    },
+    {
+      "start": 99.5,
+      "end": 103.0,
+      "frame": 101.25
+    },
+    {
+      "start": 103.0,
+      "end": 109.25,
+      "frame": 106.0
+    },
+    {
+      "start": 109.25,
+      "end": 111.75,
+      "frame": 110.5
+    },
+    {
+      "start": 111.75,
+      "end": 114.25,
+      "frame": 113.0
+    },
+    {
+      "start": 114.25,
+      "end": 116.75,
+      "frame": 115.5
+    },
+    {
+      "start": 116.75,
+      "end": 119.0,
+      "frame": 117.75
+    },
+    {
+      "start": 119.0,
+      "end": 121.5,
+      "frame": 120.25
+    },
+    {
+      "start": 121.5,
+      "end": 124.0,
+      "frame": 122.75
+    },
+    {
+      "start": 124.0,
+      "end": 126.5,
+      "frame": 125.25
+    },
+    {
+      "start": 126.5,
+      "end": 134.75,
+      "frame": 130.5
+    },
+    {
+      "start": 134.75,
+      "end": 137.5,
+      "frame": 136.0
+    },
+    {
+      "start": 137.5,
+      "end": 143.75,
+      "frame": 140.5
+    },
+    {
+      "start": 143.75,
+      "end": 148.25,
+      "frame": 146.0
+    },
+    {
+      "start": 148.25,
+      "end": 153.0,
+      "frame": 150.5
+    },
+    {
+      "start": 153.0,
+      "end": 155.0,
+      "frame": 154.0
+    },
+    {
+      "start": 155.0,
+      "end": 157.0,
+      "frame": 156.0
+    },
+    {
+      "start": 157.0,
+      "end": 160.75,
+      "frame": 158.75
+    },
+    {
+      "start": 160.75,
+      "end": 164.25,
+      "frame": 162.5
+    },
+    {
+      "start": 164.25,
+      "end": 168.0,
+      "frame": 166.0
+    },
+    {
+      "start": 168.0,
+      "end": 171.75,
+      "frame": 169.75
+    },
+    {
+      "start": 171.75,
+      "end": 174.0,
+      "frame": 172.75
+    },
+    {
+      "start": 174.0,
+      "end": 180.0,
+      "frame": 177.0
+    },
+    {
+      "start": 180.0,
+      "end": 187.25,
+      "frame": 183.5
+    },
+    {
+      "start": 187.25,
+      "end": 201.0,
+      "frame": 194.0
+    },
+    {
+      "start": 201.0,
+      "end": 208.75,
+      "frame": 204.75
+    },
+    {
+      "start": 208.75,
+      "end": 218.75,
+      "frame": 213.75
+    },
+    {
+      "start": 218.75,
+      "end": 223.25,
+      "frame": 221.0
+    },
+    {
+      "start": 223.25,
+      "end": 225.25,
+      "frame": 224.25
+    },
+    {
+      "start": 225.25,
+      "end": 226.75,
+      "frame": 226.0
+    },
+    {
+      "start": 226.75,
+      "end": 242.5,
+      "frame": 234.5
+    },
+    {
+      "start": 242.5,
+      "end": 252.75,
+      "frame": 247.5
+    },
+    {
+      "start": 252.75,
+      "end": 265.0,
+      "frame": 258.75
+    },
+    {
+      "start": 265.0,
+      "end": 275.25,
+      "frame": 270.0
+    },
+    {
+      "start": 275.25,
+      "end": 290.5,
+      "frame": 282.75
+    },
+    {
+      "start": 290.5,
+      "end": 298.25,
+      "frame": 294.25
+    },
+    {
+      "start": 298.25,
+      "end": 305.0,
+      "frame": 301.5
+    },
+    {
+      "start": 305.0,
+      "end": 313.25,
+      "frame": 309.0
+    },
+    {
+      "start": 313.25,
+      "end": 331.0,
+      "frame": 322.0
+    },
+    {
+      "start": 331.0,
+      "end": 339.75,
+      "frame": 335.25
+    },
+    {
+      "start": 339.75,
+      "end": 347.75,
+      "frame": 343.75
+    },
+    {
+      "start": 347.75,
+      "end": 356.0,
+      "frame": 351.75
+    },
+    {
+      "start": 356.0,
+      "end": 359.75,
+      "frame": 357.75
+    },
+    {
+      "start": 359.75,
+      "end": 363.75,
+      "frame": 361.75
+    },
+    {
+      "start": 363.75,
+      "end": 367.75,
+      "frame": 365.75
+    },
+    {
+      "start": 367.75,
+      "end": 371.0,
+      "frame": 369.25
+    },
+    {
+      "start": 371.0,
+      "end": 372.75,
+      "frame": 371.75
+    },
+    {
+      "start": 372.75,
+      "end": 375.5,
+      "frame": 374.0
+    },
+    {
+      "start": 375.5,
+      "end": 377.25,
+      "frame": 376.25
+    },
+    {
+      "start": 377.25,
+      "end": 379.75,
+      "frame": 378.5
+    },
+    {
+      "start": 379.75,
+      "end": 382.25,
+      "frame": 381.0
+    },
+    {
+      "start": 382.25,
+      "end": 386.0,
+      "frame": 384.0
+    },
+    {
+      "start": 386.0,
+      "end": 388.5,
+      "frame": 387.25
+    },
+    {
+      "start": 388.5,
+      "end": 391.75,
+      "frame": 390.0
+    },
+    {
+      "start": 391.75,
+      "end": 398.0,
+      "frame": 394.75
+    },
+    {
+      "start": 398.0,
+      "end": 400.5,
+      "frame": 399.25
+    },
+    {
+      "start": 400.5,
+      "end": 403.0,
+      "frame": 401.75
+    },
+    {
+      "start": 403.0,
+      "end": 405.5,
+      "frame": 404.25
+    },
+    {
+      "start": 405.5,
+      "end": 407.75,
+      "frame": 406.5
+    },
+    {
+      "start": 407.75,
+      "end": 410.25,
+      "frame": 409.0
+    },
+    {
+      "start": 410.25,
+      "end": 412.75,
+      "frame": 411.5
+    },
+    {
+      "start": 412.75,
+      "end": 415.25,
+      "frame": 414.0
+    },
+    {
+      "start": 415.25,
+      "end": 417.5,
+      "frame": 416.25
+    },
+    {
+      "start": 417.5,
+      "end": 420.0,
+      "frame": 418.75
+    },
+    {
+      "start": 420.0,
+      "end": 422.5,
+      "frame": 421.25
+    },
+    {
+      "start": 422.5,
+      "end": 429.75,
+      "frame": 426.0
+    },
+    {
+      "start": 429.75,
+      "end": 430.0,
+      "frame": 429.75
+    }
+  ],
+  "scenes": [
+    {
+      "id": "mall",
+      "title": "Skymall",
+      "group": "interior",
+      "frames": [
+        "54",
+        "59"
+      ],
+      "prev": "maze",
+      "next": "emerge",
+      "links": [
+        "gallery",
+        "pool",
+        "forest",
+        "cloud",
+        "terrace",
+        "arcade",
+        "spires"
+      ],
+      "architecture": "Two-storey gallery, orange cornice, recessed shops, stained irises and inverted cones of light",
+      "lighting": "Blue vertical shafts, warm diffuse wall wash, soft-edged shadows",
+      "motion": "Apricot balcony sentry and trailing robes",
+      "palette": {
+        "skyCeiling": "#594259",
+        "shadow": "#000000",
+        "primary": "#714547",
+        "accent": "#da7539",
+        "emissive": "#bed6d6",
+        "waterOrCoolFill": "#b6c9ff",
+        "fog": "#7487c5"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "54": {
+          "ceilingOrSkyBand": "#594259",
+          "shadow": "#000000",
+          "highlight": "#bed6d6",
+          "dominant": [
+            "#000000",
+            "#714547",
+            "#49405b",
+            "#291a1d",
+            "#89888e",
+            "#572823",
+            "#0b0a13",
+            "#6e5e67"
+          ]
+        },
+        "59": {
+          "ceilingOrSkyBand": "#59529d",
+          "shadow": "#000000",
+          "highlight": "#aacff6",
+          "dominant": [
+            "#000000",
+            "#95a5d3",
+            "#5c5a69",
+            "#443438",
+            "#1b1411",
+            "#9685a5",
+            "#040904",
+            "#956868"
+          ]
+        }
+      }
+    },
+    {
+      "id": "emerge",
+      "title": "Hall of Emergence",
+      "group": "interior",
+      "frames": [
+        "emerge/012",
+        "emerge/021",
+        "emerge/026",
+        "emerge/032",
+        "emerge/043",
+        "emerge/054",
+        "emerge/187"
+      ],
+      "prev": "mall",
+      "next": "sanctum",
+      "links": [
+        "ritual",
+        "curtain",
+        "masks"
+      ],
+      "architecture": "Divided ceremonial disc and carved moon gallery beneath a three-orb vault",
+      "lighting": "Cyan window shafts across rose velvet and gold reflected in black lacquer, soft-edged shadows",
+      "motion": "Porcelain court and a standing circle of initiates",
+      "palette": {
+        "skyCeiling": "#25235f",
+        "shadow": "#050401",
+        "primary": "#3a3c5d",
+        "accent": "#fc8063",
+        "emissive": "#b1d7f2",
+        "waterOrCoolFill": "#b1beff",
+        "fog": "#160e2b"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 61,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "emerge/012": {
+          "ceilingOrSkyBand": "#25235f",
+          "shadow": "#050401",
+          "highlight": "#b1d7f2",
+          "dominant": [
+            "#351816",
+            "#3a3c5d",
+            "#0f0603",
+            "#6f5669",
+            "#59211f",
+            "#663e49",
+            "#9a8990",
+            "#1f172d"
+          ]
+        },
+        "emerge/021": {
+          "ceilingOrSkyBand": "#1c1615",
+          "shadow": "#000000",
+          "highlight": "#77acc0",
+          "dominant": [
+            "#160b0b",
+            "#6b4142",
+            "#010001",
+            "#642321",
+            "#2c2028",
+            "#6b729d",
+            "#390f0f",
+            "#050304"
+          ]
+        },
+        "emerge/026": {
+          "ceilingOrSkyBand": "#443047",
+          "shadow": "#010101",
+          "highlight": "#95836b",
+          "dominant": [
+            "#2f284f",
+            "#622b28",
+            "#030102",
+            "#471617",
+            "#25182f",
+            "#6c544c",
+            "#150f1c",
+            "#68383d"
+          ]
+        },
+        "emerge/032": {
+          "ceilingOrSkyBand": "#262b4a",
+          "shadow": "#050605",
+          "highlight": "#ccb37a",
+          "dominant": [
+            "#714c64",
+            "#270f0e",
+            "#51394e",
+            "#86392d",
+            "#0a0503",
+            "#0d0908",
+            "#5c1b13",
+            "#97767c"
+          ]
+        },
+        "emerge/043": {
+          "ceilingOrSkyBand": "#550f16",
+          "shadow": "#000000",
+          "highlight": "#adc1c8",
+          "dominant": [
+            "#6e3276",
+            "#4f0918",
+            "#000000",
+            "#6f0b29",
+            "#851b3d",
+            "#8d5a93",
+            "#21040c",
+            "#661c3d"
+          ]
+        },
+        "emerge/054": {
+          "ceilingOrSkyBand": "#131133",
+          "shadow": "#080503",
+          "highlight": "#c5a7c1",
+          "dominant": [
+            "#0c060a",
+            "#14102a",
+            "#80484a",
+            "#773731",
+            "#491813",
+            "#a4737e",
+            "#502f31",
+            "#22121d"
+          ]
+        },
+        "emerge/187": {
+          "ceilingOrSkyBand": "#543b5c",
+          "shadow": "#190f11",
+          "highlight": "#959b88",
+          "dominant": [
+            "#3c395d",
+            "#753b3c",
+            "#4a2020",
+            "#2e2b43",
+            "#291418",
+            "#632720",
+            "#7b6761",
+            "#654a58"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sanctum",
+      "title": "Forest Sanctum of Crimson Beams",
+      "group": "exterior",
+      "frames": [
+        "emerge/106",
+        "emerge/086",
+        "emerge/089",
+        "emerge/121",
+        "emerge/128",
+        "emerge/134"
+      ],
+      "prev": "emerge",
+      "next": "arcade",
+      "links": [
+        "pyramids",
+        "forest",
+        "ritual"
+      ],
+      "architecture": "Fluted concrete parasols, rock tunnel and recessed forest shrine",
+      "lighting": "Ember oculi and a descending crimson fan amid blue pines, crisp silhouettes with diffuse distance",
+      "motion": "Slow procession beside a hovering saucer and midnight gathering",
+      "palette": {
+        "skyCeiling": "#3949e0",
+        "shadow": "#020101",
+        "primary": "#433867",
+        "accent": "#ee6545",
+        "emissive": "#52627c",
+        "waterOrCoolFill": "#8394ff",
+        "fog": "#302b60"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 46,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "emerge/106": {
+          "ceilingOrSkyBand": "#3949e0",
+          "shadow": "#020101",
+          "highlight": "#52627c",
+          "dominant": [
+            "#3a47bb",
+            "#433867",
+            "#060109",
+            "#29142f",
+            "#160a20",
+            "#0b051a",
+            "#2b3485",
+            "#44538c"
+          ]
+        },
+        "emerge/086": {
+          "ceilingOrSkyBand": "#4c486b",
+          "shadow": "#120806",
+          "highlight": "#cb8cad",
+          "dominant": [
+            "#635a88",
+            "#24182b",
+            "#3f2c40",
+            "#453f5b",
+            "#2f233a",
+            "#7371b1",
+            "#160b12",
+            "#5a486d"
+          ]
+        },
+        "emerge/089": {
+          "ceilingOrSkyBand": "#1d262d",
+          "shadow": "#010101",
+          "highlight": "#8895de",
+          "dominant": [
+            "#0f0c0f",
+            "#5b5956",
+            "#0a090a",
+            "#6b788b",
+            "#060302",
+            "#262f2b",
+            "#6a364b",
+            "#2f0d16"
+          ]
+        },
+        "emerge/121": {
+          "ceilingOrSkyBand": "#586ca4",
+          "shadow": "#080707",
+          "highlight": "#78a8ef",
+          "dominant": [
+            "#304a6d",
+            "#415e87",
+            "#584980",
+            "#0f0d12",
+            "#182332",
+            "#5f84c2",
+            "#62334c",
+            "#302841"
+          ]
+        },
+        "emerge/128": {
+          "ceilingOrSkyBand": "#0a121d",
+          "shadow": "#000000",
+          "highlight": "#9e6048",
+          "dominant": [
+            "#000202",
+            "#05100c",
+            "#191f1a",
+            "#020406",
+            "#010204",
+            "#36362c",
+            "#181316",
+            "#0b0607"
+          ]
+        },
+        "emerge/134": {
+          "ceilingOrSkyBand": "#381235",
+          "shadow": "#0e0612",
+          "highlight": "#f17eaa",
+          "dominant": [
+            "#3b315c",
+            "#241637",
+            "#121121",
+            "#100917",
+            "#77456b",
+            "#a95c80",
+            "#6c355e",
+            "#441b43"
+          ]
+        }
+      }
+    },
+    {
+      "id": "arcade",
+      "title": "Spectrum Arcade",
+      "group": "interior",
+      "frames": [
+        "57",
+        "58"
+      ],
+      "prev": "sanctum",
+      "next": "lobby",
+      "links": [
+        "curtain",
+        "mall"
+      ],
+      "architecture": "Barrel of colored glass, ramp, pendant discs and palms",
+      "lighting": "Mosaic daylight overhead, low orange bounce, soft-edged shadows",
+      "motion": "Slow advance under passing panels",
+      "palette": {
+        "skyCeiling": "#a48d8b",
+        "shadow": "#000000",
+        "primary": "#382a2e",
+        "accent": "#ed9355",
+        "emissive": "#d7fbc3",
+        "waterOrCoolFill": "#edffb3",
+        "fog": "#7972b2"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "57": {
+          "ceilingOrSkyBand": "#a48d8b",
+          "shadow": "#000000",
+          "highlight": "#d7fbc3",
+          "dominant": [
+            "#000000",
+            "#382a2e",
+            "#807789",
+            "#4c4951",
+            "#662e26",
+            "#abb8ac",
+            "#834f4e",
+            "#161114"
+          ]
+        },
+        "58": {
+          "ceilingOrSkyBand": "#8f4329",
+          "shadow": "#000000",
+          "highlight": "#94bbad",
+          "dominant": [
+            "#49364d",
+            "#010000",
+            "#1f0e14",
+            "#3a2733",
+            "#040102",
+            "#0b0407",
+            "#70605c",
+            "#271f38"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lobby",
+      "title": "Lunar Rotunda",
+      "group": "interior",
+      "frames": [
+        "41",
+        "42",
+        "47",
+        "52",
+        "65"
+      ],
+      "prev": "arcade",
+      "next": "suite",
+      "links": [
+        "villa"
+      ],
+      "architecture": "Scalloped stair, circular basin, globes",
+      "lighting": "Oval overhead milk glass, sharp side spill, soft-edged shadows",
+      "motion": "Quiescent surface",
+      "palette": {
+        "skyCeiling": "#050507",
+        "shadow": "#000000",
+        "primary": "#070709",
+        "accent": "#ec905e",
+        "emissive": "#cdf3fb",
+        "waterOrCoolFill": "#879cd9",
+        "fog": "#665783"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "41": {
+          "ceilingOrSkyBand": "#050507",
+          "shadow": "#000000",
+          "highlight": "#cdf3fb",
+          "dominant": [
+            "#6e4f70",
+            "#070709",
+            "#1e1011",
+            "#020303",
+            "#000000",
+            "#31273d",
+            "#9e8896",
+            "#5b2f3a"
+          ]
+        },
+        "42": {
+          "ceilingOrSkyBand": "#22282d",
+          "shadow": "#000000",
+          "highlight": "#d6facf",
+          "dominant": [
+            "#747294",
+            "#010502",
+            "#4e292e",
+            "#000000",
+            "#58527b",
+            "#1d1820",
+            "#7e565b",
+            "#a4abac"
+          ]
+        },
+        "47": {
+          "ceilingOrSkyBand": "#3a1a43",
+          "shadow": "#000000",
+          "highlight": "#95a8f0",
+          "dominant": [
+            "#000000",
+            "#643f4f",
+            "#2d202f",
+            "#24080e",
+            "#090205",
+            "#57282f",
+            "#010101",
+            "#766192"
+          ]
+        },
+        "52": {
+          "ceilingOrSkyBand": "#4e6bda",
+          "shadow": "#000000",
+          "highlight": "#cacae4",
+          "dominant": [
+            "#6e5153",
+            "#878aa0",
+            "#161010",
+            "#422d2b",
+            "#010001",
+            "#262021",
+            "#404b66",
+            "#6e6b7b"
+          ]
+        },
+        "65": {
+          "ceilingOrSkyBand": "#181816",
+          "shadow": "#090a03",
+          "highlight": "#808dcb",
+          "dominant": [
+            "#0b0b06",
+            "#273162",
+            "#121319",
+            "#522f32",
+            "#4c496f",
+            "#69689c",
+            "#0d0f0f",
+            "#2d1d1d"
+          ]
+        }
+      }
+    },
+    {
+      "id": "suite",
+      "title": "Solarium",
+      "group": "interior",
+      "frames": [
+        "64",
+        "69"
+      ],
+      "prev": "lobby",
+      "next": "wardrobe",
+      "links": [],
+      "architecture": "Brown chamber with divided arched window and drapes",
+      "lighting": "Raking blue sunlight from left, sconce, soft-edged shadows",
+      "motion": "Dust in sunlight",
+      "palette": {
+        "skyCeiling": "#3c372e",
+        "shadow": "#190f08",
+        "primary": "#706d98",
+        "accent": "#f99e5f",
+        "emissive": "#b5abef",
+        "waterOrCoolFill": "#abacff",
+        "fog": "#746688"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "64": {
+          "ceilingOrSkyBand": "#3c372e",
+          "shadow": "#190f08",
+          "highlight": "#b5abef",
+          "dominant": [
+            "#4d2c1d",
+            "#706d98",
+            "#36190d",
+            "#9b8fc3",
+            "#1f140e",
+            "#604740",
+            "#352924",
+            "#4b403d"
+          ]
+        },
+        "69": {
+          "ceilingOrSkyBand": "#0d0603",
+          "shadow": "#090501",
+          "highlight": "#71a4c2",
+          "dominant": [
+            "#19141c",
+            "#35373f",
+            "#84362a",
+            "#0e080a",
+            "#6a6d82",
+            "#584c60",
+            "#221314",
+            "#521b13"
+          ]
+        }
+      }
+    },
+    {
+      "id": "wardrobe",
+      "title": "Vestments",
+      "group": "interior",
+      "frames": [
+        "32",
+        "33",
+        "33a",
+        "33b"
+      ],
+      "prev": "suite",
+      "next": "procession",
+      "links": [],
+      "architecture": "Paired racks, tiled lights, mannequin gathering and portrait",
+      "lighting": "Fluorescent overhead, moon at exit, soft-edged shadows",
+      "motion": "Immobile hanging robes",
+      "palette": {
+        "skyCeiling": "#69658c",
+        "shadow": "#040202",
+        "primary": "#5d332c",
+        "accent": "#dd8151",
+        "emissive": "#95a1e8",
+        "waterOrCoolFill": "#aabeef",
+        "fog": "#896c8c"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "32": {
+          "ceilingOrSkyBand": "#69658c",
+          "shadow": "#040202",
+          "highlight": "#95a1e8",
+          "dominant": [
+            "#494659",
+            "#5d332c",
+            "#50261e",
+            "#10060a",
+            "#7b5f6f",
+            "#928992",
+            "#7b4641",
+            "#2f222e"
+          ]
+        },
+        "33": {
+          "ceilingOrSkyBand": "#221e56",
+          "shadow": "#0b070a",
+          "highlight": "#af93a9",
+          "dominant": [
+            "#676d7a",
+            "#a57787",
+            "#7f383d",
+            "#545563",
+            "#2b275b",
+            "#171126",
+            "#542e48",
+            "#8c5359"
+          ]
+        },
+        "33a": {
+          "ceilingOrSkyBand": "#0a0606",
+          "shadow": "#020300",
+          "highlight": "#c1b4b1",
+          "dominant": [
+            "#060503",
+            "#893626",
+            "#44314e",
+            "#8d91ab",
+            "#030202",
+            "#80607a",
+            "#1d101e",
+            "#481a20"
+          ]
+        },
+        "33b": {
+          "ceilingOrSkyBand": "#23205c",
+          "shadow": "#040304",
+          "highlight": "#b89faf",
+          "dominant": [
+            "#342a5d",
+            "#9b4b36",
+            "#09050c",
+            "#73261c",
+            "#b2776f",
+            "#5b6d57",
+            "#504265",
+            "#1f2051"
+          ]
+        }
+      }
+    },
+    {
+      "id": "procession",
+      "title": "Processional Way",
+      "group": "interior",
+      "frames": [
+        "03",
+        "04",
+        "38"
+      ],
+      "prev": "wardrobe",
+      "next": "curtain",
+      "links": [
+        "gallery"
+      ],
+      "architecture": "Color blocking into dark tiled arch march",
+      "lighting": "Small zenith lamps with long diagonal shadows, soft-edged shadows",
+      "motion": "Yellow, coral and lilac procession",
+      "palette": {
+        "skyCeiling": "#0d0806",
+        "shadow": "#030302",
+        "primary": "#a386a1",
+        "accent": "#ffd932",
+        "emissive": "#c79ba0",
+        "waterOrCoolFill": "#ebdeef",
+        "fog": "#696482"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "03": {
+          "ceilingOrSkyBand": "#0d0806",
+          "shadow": "#030302",
+          "highlight": "#c79ba0",
+          "dominant": [
+            "#030402",
+            "#a386a1",
+            "#161116",
+            "#3b3049",
+            "#401819",
+            "#070804",
+            "#8d4043",
+            "#925e6b"
+          ]
+        },
+        "04": {
+          "ceilingOrSkyBand": "#251211",
+          "shadow": "#040204",
+          "highlight": "#fbf35a",
+          "dominant": [
+            "#21212b",
+            "#8578a4",
+            "#4d1415",
+            "#0f090d",
+            "#cab7b0",
+            "#695678",
+            "#36151a",
+            "#32454c"
+          ]
+        },
+        "38": {
+          "ceilingOrSkyBand": "#0f0a0c",
+          "shadow": "#000000",
+          "highlight": "#cbc8e1",
+          "dominant": [
+            "#000000",
+            "#ab6a58",
+            "#552f34",
+            "#675f6a",
+            "#a38988",
+            "#241a1c",
+            "#0b0607",
+            "#ada89b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "curtain",
+      "title": "The Star Drapes",
+      "group": "interior",
+      "frames": [
+        "56",
+        "66"
+      ],
+      "prev": "procession",
+      "next": "organ",
+      "links": [
+        "arcade",
+        "disc",
+        "emerge"
+      ],
+      "architecture": "Pleated curtains, round cutouts and celestial ceiling",
+      "lighting": "Yellow pink side pools, soft-edged shadows",
+      "motion": "Silent approach to black arch",
+      "palette": {
+        "skyCeiling": "#0b0a10",
+        "shadow": "#000000",
+        "primary": "#5c5663",
+        "accent": "#ec935d",
+        "emissive": "#d1e383",
+        "waterOrCoolFill": "#d9e567",
+        "fog": "#786992"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "56": {
+          "ceilingOrSkyBand": "#0b0a10",
+          "shadow": "#000000",
+          "highlight": "#d1e383",
+          "dominant": [
+            "#000000",
+            "#5c5663",
+            "#282027",
+            "#9d5c60",
+            "#95837b",
+            "#b3be88",
+            "#5d3538",
+            "#0a070c"
+          ]
+        },
+        "66": {
+          "ceilingOrSkyBand": "#24225c",
+          "shadow": "#060501",
+          "highlight": "#b5dced",
+          "dominant": [
+            "#361816",
+            "#393b5b",
+            "#100604",
+            "#695363",
+            "#58201f",
+            "#663d47",
+            "#9b858a",
+            "#1e172c"
+          ]
+        }
+      }
+    },
+    {
+      "id": "organ",
+      "title": "Prism Chapel",
+      "group": "interior",
+      "frames": [
+        "39",
+        "40"
+      ],
+      "prev": "curtain",
+      "next": "cathedral",
+      "links": [],
+      "architecture": "Lancets, organ and conical rainbow fountain",
+      "lighting": "Magenta backlight, prismatic caustics, soft-edged shadows",
+      "motion": "Orange keyboard player",
+      "palette": {
+        "skyCeiling": "#130d10",
+        "shadow": "#000000",
+        "primary": "#806fa4",
+        "accent": "#fc80db",
+        "emissive": "#abd9e0",
+        "waterOrCoolFill": "#82fff7",
+        "fog": "#804ba0"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "39": {
+          "ceilingOrSkyBand": "#130d10",
+          "shadow": "#000000",
+          "highlight": "#abd9e0",
+          "dominant": [
+            "#302334",
+            "#806fa4",
+            "#000000",
+            "#dd9bcd",
+            "#433e63",
+            "#532028",
+            "#160f17",
+            "#714d6c"
+          ]
+        },
+        "40": {
+          "ceilingOrSkyBand": "#141c30",
+          "shadow": "#000000",
+          "highlight": "#c2eaea",
+          "dominant": [
+            "#5a5576",
+            "#000000",
+            "#18191e",
+            "#3b3a50",
+            "#3a233b",
+            "#04090a",
+            "#8b8f92",
+            "#5a3e6a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cathedral",
+      "title": "Red Basilica",
+      "group": "interior",
+      "frames": [
+        "60"
+      ],
+      "prev": "organ",
+      "next": "ritual",
+      "links": [
+        "temple"
+      ],
+      "architecture": "Red colonnade, far orange sun in blue apse",
+      "lighting": "Left clerestory red spill, soft-edged shadows",
+      "motion": "Light ebbs on stone",
+      "palette": {
+        "skyCeiling": "#070103",
+        "shadow": "#000000",
+        "primary": "#000000",
+        "accent": "#dc202b",
+        "emissive": "#e08772",
+        "waterOrCoolFill": "#ff672e",
+        "fog": "#8c232e"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "60": {
+          "ceilingOrSkyBand": "#070103",
+          "shadow": "#000000",
+          "highlight": "#e08772",
+          "dominant": [
+            "#e62535",
+            "#000000",
+            "#8c141f",
+            "#bb1a28",
+            "#b35868",
+            "#a72435",
+            "#c2364b",
+            "#360914"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ritual",
+      "title": "The Anointing",
+      "group": "pools",
+      "frames": [
+        "20",
+        "31",
+        "31a"
+      ],
+      "prev": "cathedral",
+      "next": "pool",
+      "links": [
+        "emerge",
+        "sanctum",
+        "disc"
+      ],
+      "architecture": "Amber containment cylinder, central violet ritual fountain in circle of fins",
+      "lighting": "Axial amber and silver-violet beams, soft-edged shadows",
+      "motion": "Multicolor circle of worshippers",
+      "palette": {
+        "skyCeiling": "#0f090b",
+        "shadow": "#040200",
+        "primary": "#090301",
+        "accent": "#ffa032",
+        "emissive": "#fae684",
+        "waterOrCoolFill": "#dd96ff",
+        "fog": "#5e4769"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "20": {
+          "ceilingOrSkyBand": "#0f090b",
+          "shadow": "#040200",
+          "highlight": "#fae684",
+          "dominant": [
+            "#756082",
+            "#090301",
+            "#eea54e",
+            "#856280",
+            "#6a4b5f",
+            "#7b515d",
+            "#976f86",
+            "#34232f"
+          ]
+        },
+        "31": {
+          "ceilingOrSkyBand": "#440f1c",
+          "shadow": "#000001",
+          "highlight": "#fcf1fd",
+          "dominant": [
+            "#87494f",
+            "#702633",
+            "#55446e",
+            "#afad9f",
+            "#0c0207",
+            "#4b1d31",
+            "#2c162d",
+            "#88678b"
+          ]
+        },
+        "31a": {
+          "ceilingOrSkyBand": "#0e1014",
+          "shadow": "#090502",
+          "highlight": "#f3af42",
+          "dominant": [
+            "#120c0d",
+            "#8a3b29",
+            "#090503",
+            "#7d626f",
+            "#4f3e50",
+            "#b49666",
+            "#0b0a0a",
+            "#451715"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pool",
+      "title": "The Bathers",
+      "group": "pools",
+      "frames": [
+        "02",
+        "13",
+        "13a",
+        "13b"
+      ],
+      "prev": "ritual",
+      "next": "gallery",
+      "links": [
+        "mall"
+      ],
+      "architecture": "Open roof, pink supports, yellow coping, orange slide, waterfall",
+      "lighting": "Cold lateral moonlight, sky pool, soft-edged shadows",
+      "motion": "Four dark robes drift and dip with clinging foam and expanding wakes",
+      "palette": {
+        "skyCeiling": "#5960a7",
+        "shadow": "#000400",
+        "primary": "#020502",
+        "accent": "#f18544",
+        "emissive": "#85a6d6",
+        "waterOrCoolFill": "#654dba",
+        "fog": "#474775"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "02": {
+          "ceilingOrSkyBand": "#5960a7",
+          "shadow": "#000400",
+          "highlight": "#85a6d6",
+          "dominant": [
+            "#354377",
+            "#020502",
+            "#634855",
+            "#5b5b7b",
+            "#4d2520",
+            "#0f0f11",
+            "#6c789c",
+            "#272438"
+          ]
+        },
+        "13": {
+          "ceilingOrSkyBand": "#1f316d",
+          "shadow": "#181420",
+          "highlight": "#c1d6ea",
+          "dominant": [
+            "#231822",
+            "#8693d5",
+            "#774156",
+            "#a5c0e8",
+            "#67699b",
+            "#26335e",
+            "#453142",
+            "#93668c"
+          ]
+        },
+        "13a": {
+          "ceilingOrSkyBand": "#0e0c12",
+          "shadow": "#060507",
+          "highlight": "#6ed4f6",
+          "dominant": [
+            "#6763a1",
+            "#201724",
+            "#080608",
+            "#934f6c",
+            "#100c13",
+            "#4a2836",
+            "#727fb7",
+            "#554b6d"
+          ]
+        },
+        "13b": {
+          "ceilingOrSkyBand": "#0d0c10",
+          "shadow": "#080509",
+          "highlight": "#bddcf9",
+          "dominant": [
+            "#786ea2",
+            "#09060a",
+            "#0f0c10",
+            "#4c293b",
+            "#211928",
+            "#514a6b",
+            "#8faada",
+            "#8a4f69"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gallery",
+      "title": "Silver Pools",
+      "group": "pools",
+      "frames": [
+        "34",
+        "35",
+        "36",
+        "37"
+      ],
+      "prev": "pool",
+      "next": "valley",
+      "links": [
+        "mall",
+        "procession",
+        "terrace"
+      ],
+      "architecture": "Silver water walls, tile, apertures, ramps and slides",
+      "lighting": "Skylight spots and shadows below arches, soft-edged shadows",
+      "motion": "Black and orange watchers",
+      "palette": {
+        "skyCeiling": "#6d5693",
+        "shadow": "#020400",
+        "primary": "#6e737d",
+        "accent": "#f7a545",
+        "emissive": "#abcef6",
+        "waterOrCoolFill": "#839ee8",
+        "fog": "#595581"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 63,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "34": {
+          "ceilingOrSkyBand": "#6d5693",
+          "shadow": "#020400",
+          "highlight": "#abcef6",
+          "dominant": [
+            "#5b4259",
+            "#6e737d",
+            "#070501",
+            "#829bb7",
+            "#160e09",
+            "#6f5f6d",
+            "#392738",
+            "#5f596b"
+          ]
+        },
+        "35": {
+          "ceilingOrSkyBand": "#0f0d09",
+          "shadow": "#060702",
+          "highlight": "#9bc6db",
+          "dominant": [
+            "#3c2729",
+            "#655d6d",
+            "#080803",
+            "#1e1b1e",
+            "#6a4950",
+            "#747d8e",
+            "#11100e",
+            "#3c3850"
+          ]
+        },
+        "36": {
+          "ceilingOrSkyBand": "#020202",
+          "shadow": "#000000",
+          "highlight": "#aee3d9",
+          "dominant": [
+            "#000000",
+            "#3f2025",
+            "#8d7792",
+            "#404975",
+            "#aea5b1",
+            "#7f565d",
+            "#131127",
+            "#020203"
+          ]
+        },
+        "37": {
+          "ceilingOrSkyBand": "#080803",
+          "shadow": "#000000",
+          "highlight": "#f6d7eb",
+          "dominant": [
+            "#3e446d",
+            "#040602",
+            "#b06470",
+            "#000000",
+            "#4c2828",
+            "#c193aa",
+            "#904a51",
+            "#0f100d"
+          ]
+        }
+      }
+    },
+    {
+      "id": "valley",
+      "title": "Valley of Spires",
+      "group": "exterior",
+      "frames": [
+        "05",
+        "26",
+        "27",
+        "28",
+        "78",
+        "79",
+        "80",
+        "83"
+      ],
+      "prev": "gallery",
+      "next": "reservoir",
+      "links": [
+        "mall"
+      ],
+      "architecture": "Arch in stone above green valley, waterfall, blue needles",
+      "lighting": "Sun from upper left, distinct long shadows, crisp silhouettes with diffuse distance",
+      "motion": "Apricot queue, dancers",
+      "palette": {
+        "skyCeiling": "#517acc",
+        "shadow": "#0a0c06",
+        "primary": "#0e0e0c",
+        "accent": "#e99688",
+        "emissive": "#bbcde9",
+        "waterOrCoolFill": "#708acc",
+        "fog": "#948cba"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "05": {
+          "ceilingOrSkyBand": "#517acc",
+          "shadow": "#0a0c06",
+          "highlight": "#bbcde9",
+          "dominant": [
+            "#3a3f3e",
+            "#0e0e0c",
+            "#76779a",
+            "#425a5d",
+            "#9799c8",
+            "#773c31",
+            "#7a6268",
+            "#222e3d"
+          ]
+        },
+        "26": {
+          "ceilingOrSkyBand": "#5873c9",
+          "shadow": "#0b0f05",
+          "highlight": "#a5bce8",
+          "dominant": [
+            "#404c38",
+            "#21211c",
+            "#161811",
+            "#0e1009",
+            "#60707b",
+            "#67545c",
+            "#362d31",
+            "#7c9190"
+          ]
+        },
+        "27": {
+          "ceilingOrSkyBand": "#3f4b9a",
+          "shadow": "#100e0f",
+          "highlight": "#adafee",
+          "dominant": [
+            "#543f4b",
+            "#181519",
+            "#434e89",
+            "#2b2d3c",
+            "#875156",
+            "#7c83b6",
+            "#5a2a2a",
+            "#656377"
+          ]
+        },
+        "28": {
+          "ceilingOrSkyBand": "#5073d6",
+          "shadow": "#030201",
+          "highlight": "#90d1f6",
+          "dominant": [
+            "#668bc9",
+            "#5a3f3a",
+            "#5d5f5a",
+            "#0d0508",
+            "#1e1620",
+            "#4e2b2b",
+            "#5b6f79",
+            "#4d585f"
+          ]
+        },
+        "78": {
+          "ceilingOrSkyBand": "#5873c9",
+          "shadow": "#0b0f05",
+          "highlight": "#a6bce8",
+          "dominant": [
+            "#3f4a37",
+            "#20201b",
+            "#161811",
+            "#665359",
+            "#0e1009",
+            "#606f7b",
+            "#352c30",
+            "#7c918f"
+          ]
+        },
+        "79": {
+          "ceilingOrSkyBand": "#3f4b9a",
+          "shadow": "#100e0f",
+          "highlight": "#adafee",
+          "dominant": [
+            "#533f4b",
+            "#181519",
+            "#434e8a",
+            "#875156",
+            "#2b2d3c",
+            "#7c83b6",
+            "#5a2a2b",
+            "#656378"
+          ]
+        },
+        "80": {
+          "ceilingOrSkyBand": "#5073d6",
+          "shadow": "#030201",
+          "highlight": "#90d1f6",
+          "dominant": [
+            "#59403a",
+            "#668bc9",
+            "#5c5f5b",
+            "#0d0507",
+            "#1e1620",
+            "#4e2b2b",
+            "#5b6f79",
+            "#4d595f"
+          ]
+        },
+        "83": {
+          "ceilingOrSkyBand": "#517acc",
+          "shadow": "#090c07",
+          "highlight": "#bacde9",
+          "dominant": [
+            "#393f3e",
+            "#0e0e0c",
+            "#76779a",
+            "#425a5d",
+            "#9799c8",
+            "#783c31",
+            "#7a6268",
+            "#212d3d"
+          ]
+        }
+      }
+    },
+    {
+      "id": "reservoir",
+      "title": "Cascade Gardens",
+      "group": "exterior",
+      "frames": [
+        "06",
+        "07",
+        "24",
+        "25",
+        "29",
+        "30",
+        "76",
+        "77",
+        "81",
+        "82",
+        "84",
+        "85",
+        "emerge/159"
+      ],
+      "prev": "valley",
+      "next": "citadel",
+      "links": [],
+      "architecture": "Silver spillway castle, domed silos and outflows",
+      "lighting": "Side sun, cool deep recesses, crisp silhouettes with diffuse distance",
+      "motion": "Swimmers below falls",
+      "palette": {
+        "skyCeiling": "#4845a1",
+        "shadow": "#060a04",
+        "primary": "#443f69",
+        "accent": "#e28959",
+        "emissive": "#8d8aba",
+        "waterOrCoolFill": "#627eb3",
+        "fog": "#696c98"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "06": {
+          "ceilingOrSkyBand": "#4845a1",
+          "shadow": "#060a04",
+          "highlight": "#8d8aba",
+          "dominant": [
+            "#565d44",
+            "#443f69",
+            "#584f5c",
+            "#0d0d0b",
+            "#242320",
+            "#3c3059",
+            "#5c714c",
+            "#454d5e"
+          ]
+        },
+        "07": {
+          "ceilingOrSkyBand": "#545ebc",
+          "shadow": "#120e08",
+          "highlight": "#96a0c6",
+          "dominant": [
+            "#665372",
+            "#2d281f",
+            "#595ca2",
+            "#18100d",
+            "#4b2f40",
+            "#82749d",
+            "#4d4355",
+            "#425385"
+          ]
+        },
+        "24": {
+          "ceilingOrSkyBand": "#8983b3",
+          "shadow": "#0a0803",
+          "highlight": "#a0b7c0",
+          "dominant": [
+            "#5b625d",
+            "#768597",
+            "#0e0c05",
+            "#393031",
+            "#0c0803",
+            "#91a0a5",
+            "#191311",
+            "#7a7085"
+          ]
+        },
+        "25": {
+          "ceilingOrSkyBand": "#5a6090",
+          "shadow": "#100f06",
+          "highlight": "#b8b0dc",
+          "dominant": [
+            "#62638b",
+            "#62546c",
+            "#303b30",
+            "#242b19",
+            "#16120e",
+            "#453a42",
+            "#3c4d3c",
+            "#7479ab"
+          ]
+        },
+        "29": {
+          "ceilingOrSkyBand": "#4e5499",
+          "shadow": "#080201",
+          "highlight": "#8395a8",
+          "dominant": [
+            "#84777f",
+            "#0b0406",
+            "#332d30",
+            "#606154",
+            "#523a49",
+            "#5e5660",
+            "#191513",
+            "#47545a"
+          ]
+        },
+        "30": {
+          "ceilingOrSkyBand": "#5566ba",
+          "shadow": "#060405",
+          "highlight": "#99b0c0",
+          "dominant": [
+            "#465970",
+            "#614148",
+            "#778796",
+            "#272a2f",
+            "#0c090a",
+            "#615d69",
+            "#3d4551",
+            "#656b72"
+          ]
+        },
+        "76": {
+          "ceilingOrSkyBand": "#8882b3",
+          "shadow": "#0a0803",
+          "highlight": "#a0b7c0",
+          "dominant": [
+            "#5b635e",
+            "#0d0c05",
+            "#768597",
+            "#383131",
+            "#0c0803",
+            "#91a0a5",
+            "#1a1312",
+            "#7a7085"
+          ]
+        },
+        "77": {
+          "ceilingOrSkyBand": "#5a6090",
+          "shadow": "#100f06",
+          "highlight": "#b8b0dc",
+          "dominant": [
+            "#62638b",
+            "#303b30",
+            "#63546c",
+            "#242b19",
+            "#15120e",
+            "#453a42",
+            "#3c4d3d",
+            "#7479aa"
+          ]
+        },
+        "81": {
+          "ceilingOrSkyBand": "#4e5499",
+          "shadow": "#080201",
+          "highlight": "#8296a8",
+          "dominant": [
+            "#84777f",
+            "#0b0506",
+            "#606153",
+            "#332d30",
+            "#523a49",
+            "#5e5660",
+            "#1a1513",
+            "#47545a"
+          ]
+        },
+        "82": {
+          "ceilingOrSkyBand": "#5666bb",
+          "shadow": "#060405",
+          "highlight": "#9ab0c0",
+          "dominant": [
+            "#475a70",
+            "#614148",
+            "#778796",
+            "#272a2f",
+            "#0c090a",
+            "#635d69",
+            "#3d4452",
+            "#656b71"
+          ]
+        },
+        "84": {
+          "ceilingOrSkyBand": "#4845a1",
+          "shadow": "#060a03",
+          "highlight": "#8f8cbc",
+          "dominant": [
+            "#565d45",
+            "#443f69",
+            "#584f5c",
+            "#0d0c0b",
+            "#242320",
+            "#3c3059",
+            "#5c714c",
+            "#454d5f"
+          ]
+        },
+        "85": {
+          "ceilingOrSkyBand": "#545ebc",
+          "shadow": "#110d08",
+          "highlight": "#a4a0c8",
+          "dominant": [
+            "#675372",
+            "#2c261d",
+            "#595ca2",
+            "#17100c",
+            "#4a2e40",
+            "#81749d",
+            "#4c4354",
+            "#435383"
+          ]
+        },
+        "emerge/159": {
+          "ceilingOrSkyBand": "#5767bb",
+          "shadow": "#070506",
+          "highlight": "#a1b3c3",
+          "dominant": [
+            "#485c75",
+            "#7a8995",
+            "#553a3e",
+            "#0f0b0d",
+            "#2b313a",
+            "#655f68",
+            "#4e4f59",
+            "#676d74"
+          ]
+        }
+      }
+    },
+    {
+      "id": "citadel",
+      "title": "Vesper Falls",
+      "group": "exterior",
+      "frames": [
+        "01"
+      ],
+      "prev": "reservoir",
+      "next": "bubbles",
+      "links": [],
+      "architecture": "Dusk castle above terraces and cascades",
+      "lighting": "Rear orange sun, violet fill, crisp silhouettes with diffuse distance",
+      "motion": "Streaming water",
+      "palette": {
+        "skyCeiling": "#582b32",
+        "shadow": "#010101",
+        "primary": "#181616",
+        "accent": "#e9552e",
+        "emissive": "#a779ab",
+        "waterOrCoolFill": "#757eb7",
+        "fog": "#804967"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "01": {
+          "ceilingOrSkyBand": "#582b32",
+          "shadow": "#010101",
+          "highlight": "#a779ab",
+          "dominant": [
+            "#020202",
+            "#181616",
+            "#89403d",
+            "#3c1818",
+            "#29282d",
+            "#8a5f89",
+            "#672c34",
+            "#060a08"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bubbles",
+      "title": "Bubble Causeway",
+      "group": "exterior",
+      "frames": [
+        "23",
+        "23a",
+        "75"
+      ],
+      "prev": "citadel",
+      "next": "spores",
+      "links": [],
+      "architecture": "Ripple road, organic hills, clear bubbles",
+      "lighting": "Pink reflected side light, crisp silhouettes with diffuse distance",
+      "motion": "Drifting droplets",
+      "palette": {
+        "skyCeiling": "#3c436e",
+        "shadow": "#121017",
+        "primary": "#454c6d",
+        "accent": "#ff977b",
+        "emissive": "#a189ad",
+        "waterOrCoolFill": "#8b6096",
+        "fog": "#665385"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "23": {
+          "ceilingOrSkyBand": "#3c436e",
+          "shadow": "#121017",
+          "highlight": "#a189ad",
+          "dominant": [
+            "#283839",
+            "#454c6d",
+            "#695b88",
+            "#826d95",
+            "#532f4b",
+            "#1b1925",
+            "#614062",
+            "#754d77"
+          ]
+        },
+        "23a": {
+          "ceilingOrSkyBand": "#3e4f87",
+          "shadow": "#160914",
+          "highlight": "#ca82c0",
+          "dominant": [
+            "#2d433a",
+            "#875c97",
+            "#a36fac",
+            "#1a0e1a",
+            "#4b606e",
+            "#4d255b",
+            "#684471",
+            "#3c5261"
+          ]
+        },
+        "75": {
+          "ceilingOrSkyBand": "#3c446f",
+          "shadow": "#121017",
+          "highlight": "#a487ae",
+          "dominant": [
+            "#28393a",
+            "#464d6d",
+            "#685b88",
+            "#826d95",
+            "#54304c",
+            "#1c1925",
+            "#754e78",
+            "#614163"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spores",
+      "title": "Spore Metropolis",
+      "group": "exterior",
+      "frames": [
+        "08",
+        "08a",
+        "08b",
+        "86",
+        "86a",
+        "87"
+      ],
+      "prev": "bubbles",
+      "next": "desert",
+      "links": [],
+      "architecture": "Floating red orbs and spiny lavender spores, needle city",
+      "lighting": "Peach reflected mist, overhead oculus, crisp silhouettes with diffuse distance",
+      "motion": "Drifting overhead forms",
+      "palette": {
+        "skyCeiling": "#723437",
+        "shadow": "#140f12",
+        "primary": "#8b69a4",
+        "accent": "#df5838",
+        "emissive": "#9982d0",
+        "waterOrCoolFill": "#be94da",
+        "fog": "#a48fa6"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "08": {
+          "ceilingOrSkyBand": "#723437",
+          "shadow": "#140f12",
+          "highlight": "#9982d0",
+          "dominant": [
+            "#6a5a73",
+            "#8b69a4",
+            "#181517",
+            "#493e3f",
+            "#792c25",
+            "#28272b",
+            "#482c31",
+            "#76425d"
+          ]
+        },
+        "08a": {
+          "ceilingOrSkyBand": "#cb7475",
+          "shadow": "#0d140a",
+          "highlight": "#f9bdd5",
+          "dominant": [
+            "#936785",
+            "#53646b",
+            "#15150c",
+            "#53464c",
+            "#a2949e",
+            "#3a3538",
+            "#26262d",
+            "#817872"
+          ]
+        },
+        "08b": {
+          "ceilingOrSkyBand": "#3a2f72",
+          "shadow": "#191212",
+          "highlight": "#9c92bf",
+          "dominant": [
+            "#5f517f",
+            "#22151b",
+            "#917fa7",
+            "#2f244a",
+            "#8c6b8c",
+            "#965679",
+            "#783555",
+            "#423365"
+          ]
+        },
+        "86": {
+          "ceilingOrSkyBand": "#6e3039",
+          "shadow": "#120d10",
+          "highlight": "#957dcc",
+          "dominant": [
+            "#88659f",
+            "#67576f",
+            "#453c3d",
+            "#161314",
+            "#752925",
+            "#262528",
+            "#442a2e",
+            "#714059"
+          ]
+        },
+        "86a": {
+          "ceilingOrSkyBand": "#3c3072",
+          "shadow": "#191113",
+          "highlight": "#9d92bf",
+          "dominant": [
+            "#615280",
+            "#23151c",
+            "#30254b",
+            "#927fa7",
+            "#8a6b8d",
+            "#97577a",
+            "#783757",
+            "#443467"
+          ]
+        },
+        "87": {
+          "ceilingOrSkyBand": "#1f193c",
+          "shadow": "#0d0908",
+          "highlight": "#534e66",
+          "dominant": [
+            "#322b43",
+            "#120b0e",
+            "#4d4459",
+            "#191427",
+            "#4b394b",
+            "#502e41",
+            "#3f1c2d",
+            "#231b36"
+          ]
+        }
+      }
+    },
+    {
+      "id": "desert",
+      "title": "Ochre Basin",
+      "group": "exterior",
+      "frames": [
+        "09",
+        "17",
+        "18",
+        "19"
+      ],
+      "prev": "spores",
+      "next": "park",
+      "links": [],
+      "architecture": "Mesas, cacti, dunes, road sign",
+      "lighting": "High contrast midday key and cobalt sky, crisp silhouettes with diffuse distance",
+      "motion": "Drifting approach",
+      "palette": {
+        "skyCeiling": "#050446",
+        "shadow": "#020101",
+        "primary": "#c1817c",
+        "accent": "#ff9a57",
+        "emissive": "#c5929e",
+        "waterOrCoolFill": "#6371ed",
+        "fog": "#a87a83"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "09": {
+          "ceilingOrSkyBand": "#050446",
+          "shadow": "#020101",
+          "highlight": "#c5929e",
+          "dominant": [
+            "#192b9c",
+            "#c1817c",
+            "#03021f",
+            "#a56b62",
+            "#7e6462",
+            "#0e0b4d",
+            "#a17d7d",
+            "#503d53"
+          ]
+        },
+        "17": {
+          "ceilingOrSkyBand": "#111e75",
+          "shadow": "#050202",
+          "highlight": "#9e86e4",
+          "dominant": [
+            "#624559",
+            "#0b060f",
+            "#4b2f3c",
+            "#6963c8",
+            "#3a4181",
+            "#141f5c",
+            "#605181",
+            "#282646"
+          ]
+        },
+        "18": {
+          "ceilingOrSkyBand": "#1942e3",
+          "shadow": "#180a17",
+          "highlight": "#ab9bfa",
+          "dominant": [
+            "#1b45ed",
+            "#a7676f",
+            "#201435",
+            "#a16164",
+            "#a179b0",
+            "#2e2f75",
+            "#484a9c",
+            "#4e57c2"
+          ]
+        },
+        "19": {
+          "ceilingOrSkyBand": "#444892",
+          "shadow": "#020202",
+          "highlight": "#8f676b",
+          "dominant": [
+            "#1d3c8d",
+            "#6b5756",
+            "#110301",
+            "#191d32",
+            "#050202",
+            "#0e0606",
+            "#1c2e64",
+            "#544b66"
+          ]
+        }
+      }
+    },
+    {
+      "id": "park",
+      "title": "Evapopark",
+      "group": "exterior",
+      "frames": [
+        "10",
+        "10a",
+        "13c",
+        "14",
+        "14a",
+        "14b",
+        "15",
+        "16"
+      ],
+      "prev": "desert",
+      "next": "gorge",
+      "links": [
+        "pool"
+      ],
+      "architecture": "Evapopark gate, orange coaster, ribbon path and dark figure",
+      "lighting": "Hard yellow key and blue ambient, crisp silhouettes with diffuse distance",
+      "motion": "Solitary guest",
+      "palette": {
+        "skyCeiling": "#192971",
+        "shadow": "#060603",
+        "primary": "#46394c",
+        "accent": "#ff7630",
+        "emissive": "#786d8a",
+        "waterOrCoolFill": "#405ebb",
+        "fog": "#726082"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "10": {
+          "ceilingOrSkyBand": "#192971",
+          "shadow": "#060603",
+          "highlight": "#786d8a",
+          "dominant": [
+            "#223685",
+            "#46394c",
+            "#0c0911",
+            "#3a1d1d",
+            "#685465",
+            "#141f54",
+            "#231a2f",
+            "#454774"
+          ]
+        },
+        "10a": {
+          "ceilingOrSkyBand": "#1a2c81",
+          "shadow": "#070502",
+          "highlight": "#ba6e55",
+          "dominant": [
+            "#56434d",
+            "#0b070a",
+            "#431e18",
+            "#2e397f",
+            "#384897",
+            "#6f596d",
+            "#141e57",
+            "#261c32"
+          ]
+        },
+        "13c": {
+          "ceilingOrSkyBand": "#3f73f0",
+          "shadow": "#0c0706",
+          "highlight": "#c29abf",
+          "dominant": [
+            "#292638",
+            "#4d82f3",
+            "#62372a",
+            "#150d11",
+            "#8c829f",
+            "#562417",
+            "#455690",
+            "#7f5654"
+          ]
+        },
+        "14": {
+          "ceilingOrSkyBand": "#303e54",
+          "shadow": "#16211d",
+          "highlight": "#bfabbd",
+          "dominant": [
+            "#5b6084",
+            "#444a64",
+            "#8c7a8f",
+            "#a992a0",
+            "#324055",
+            "#746885",
+            "#1e282f",
+            "#664b5c"
+          ]
+        },
+        "14a": {
+          "ceilingOrSkyBand": "#435570",
+          "shadow": "#182722",
+          "highlight": "#eecfea",
+          "dominant": [
+            "#546693",
+            "#283f52",
+            "#d8b5cd",
+            "#304d6a",
+            "#9c8eb6",
+            "#47556d",
+            "#1d2e36",
+            "#897083"
+          ]
+        },
+        "14b": {
+          "ceilingOrSkyBand": "#030710",
+          "shadow": "#020204",
+          "highlight": "#8c9196",
+          "dominant": [
+            "#030307",
+            "#414550",
+            "#6a5f74",
+            "#151a31",
+            "#382325",
+            "#907a5d",
+            "#080f1e",
+            "#634552"
+          ]
+        },
+        "15": {
+          "ceilingOrSkyBand": "#233d81",
+          "shadow": "#020001",
+          "highlight": "#b8883b",
+          "dominant": [
+            "#653f3d",
+            "#243873",
+            "#766c8d",
+            "#0c0508",
+            "#7f5853",
+            "#a8764d",
+            "#41313e",
+            "#4d5272"
+          ]
+        },
+        "16": {
+          "ceilingOrSkyBand": "#4b66cb",
+          "shadow": "#060404",
+          "highlight": "#d6807b",
+          "dominant": [
+            "#6a6ab8",
+            "#40282b",
+            "#844945",
+            "#0f0706",
+            "#281a1c",
+            "#612e22",
+            "#47528f",
+            "#8073b6"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gorge",
+      "title": "Violet Rift",
+      "group": "exterior",
+      "frames": [
+        "11",
+        "12"
+      ],
+      "prev": "park",
+      "next": "pyramids",
+      "links": [],
+      "architecture": "Black cliffs, violet opening, silver stream",
+      "lighting": "Magenta backlight on creeping fog, crisp silhouettes with diffuse distance",
+      "motion": "Apricot file, violet heads",
+      "palette": {
+        "skyCeiling": "#142079",
+        "shadow": "#020204",
+        "primary": "#010303",
+        "accent": "#c072e7",
+        "emissive": "#bf5bed",
+        "waterOrCoolFill": "#7549bf",
+        "fog": "#9471cb"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "11": {
+          "ceilingOrSkyBand": "#142079",
+          "shadow": "#020204",
+          "highlight": "#bf5bed",
+          "dominant": [
+            "#452a31",
+            "#010303",
+            "#443b50",
+            "#414752",
+            "#191c52",
+            "#0d0910",
+            "#6d4a97",
+            "#242a50"
+          ]
+        },
+        "12": {
+          "ceilingOrSkyBand": "#3a3147",
+          "shadow": "#000000",
+          "highlight": "#9789ca",
+          "dominant": [
+            "#030201",
+            "#695b8a",
+            "#43213f",
+            "#5a3653",
+            "#1b1316",
+            "#11060d",
+            "#000000",
+            "#010201"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pyramids",
+      "title": "Sea of Pyramids",
+      "group": "exterior",
+      "frames": [
+        "10b",
+        "67"
+      ],
+      "prev": "gorge",
+      "next": "forest",
+      "links": [
+        "sanctum"
+      ],
+      "architecture": "Pyramid field, finials and conifers",
+      "lighting": "Lateral moon and low lavender luminous clouds, crisp silhouettes with diffuse distance",
+      "motion": "Fog below facets",
+      "palette": {
+        "skyCeiling": "#11154f",
+        "shadow": "#010101",
+        "primary": "#32353f",
+        "accent": "#ff9262",
+        "emissive": "#6990ee",
+        "waterOrCoolFill": "#7697db",
+        "fog": "#8378b0"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "10b": {
+          "ceilingOrSkyBand": "#11154f",
+          "shadow": "#010101",
+          "highlight": "#6990ee",
+          "dominant": [
+            "#08090b",
+            "#32353f",
+            "#3b4e59",
+            "#020203",
+            "#1d2a4f",
+            "#5a71ac",
+            "#0e1636",
+            "#161b44"
+          ]
+        },
+        "67": {
+          "ceilingOrSkyBand": "#2e53bf",
+          "shadow": "#140f03",
+          "highlight": "#8189b8",
+          "dominant": [
+            "#1b1a1b",
+            "#2a449e",
+            "#50447c",
+            "#646bab",
+            "#171307",
+            "#3a2c4e",
+            "#4d57a3",
+            "#21274a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "forest",
+      "title": "Luminous Grove",
+      "group": "exterior",
+      "frames": [
+        "21",
+        "22",
+        "43",
+        "44",
+        "48",
+        "49",
+        "50",
+        "62",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74"
+      ],
+      "prev": "pyramids",
+      "next": "temple",
+      "links": [
+        "mall",
+        "sanctum"
+      ],
+      "architecture": "Bridge, lamp procession, saucer shrines, black trees",
+      "lighting": "Rose shafts through blue trees, crisp silhouettes with diffuse distance",
+      "motion": "Circle dance and mist",
+      "palette": {
+        "skyCeiling": "#3a366e",
+        "shadow": "#070200",
+        "primary": "#6474c0",
+        "accent": "#ff8144",
+        "emissive": "#7397e7",
+        "waterOrCoolFill": "#6856ad",
+        "fog": "#61568d"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "21": {
+          "ceilingOrSkyBand": "#3a366e",
+          "shadow": "#070200",
+          "highlight": "#7397e7",
+          "dominant": [
+            "#160b0b",
+            "#6474c0",
+            "#5b536f",
+            "#303140",
+            "#2b1921",
+            "#0b0202",
+            "#1f1115",
+            "#483c56"
+          ]
+        },
+        "22": {
+          "ceilingOrSkyBand": "#2c112f",
+          "shadow": "#0a050c",
+          "highlight": "#ec7ca4",
+          "dominant": [
+            "#342f58",
+            "#1c142f",
+            "#0b0f19",
+            "#714368",
+            "#0a0710",
+            "#a45a7c",
+            "#64335a",
+            "#3b1a3e"
+          ]
+        },
+        "43": {
+          "ceilingOrSkyBand": "#060923",
+          "shadow": "#000000",
+          "highlight": "#4d69d5",
+          "dominant": [
+            "#000000",
+            "#3a4d9e",
+            "#232134",
+            "#05090f",
+            "#0f0d1a",
+            "#111c27",
+            "#2c324a",
+            "#010305"
+          ]
+        },
+        "44": {
+          "ceilingOrSkyBand": "#31325c",
+          "shadow": "#000000",
+          "highlight": "#6f866d",
+          "dominant": [
+            "#000000",
+            "#7e6475",
+            "#4a64a9",
+            "#2d3447",
+            "#07080c",
+            "#010404",
+            "#181925",
+            "#564864"
+          ]
+        },
+        "48": {
+          "ceilingOrSkyBand": "#1f2147",
+          "shadow": "#000000",
+          "highlight": "#bdc39c",
+          "dominant": [
+            "#b66a83",
+            "#2d2339",
+            "#000001",
+            "#3e3c5a",
+            "#0c0c14",
+            "#714c72",
+            "#1a1a2d",
+            "#bd8da0"
+          ]
+        },
+        "49": {
+          "ceilingOrSkyBand": "#161436",
+          "shadow": "#000000",
+          "highlight": "#f9b273",
+          "dominant": [
+            "#171729",
+            "#000000",
+            "#cd8c86",
+            "#68426d",
+            "#39334b",
+            "#2a1f32",
+            "#0c0f1c",
+            "#9c6083"
+          ]
+        },
+        "50": {
+          "ceilingOrSkyBand": "#171838",
+          "shadow": "#000000",
+          "highlight": "#c6c99d",
+          "dominant": [
+            "#483d50",
+            "#6e457b",
+            "#1e1c2f",
+            "#000001",
+            "#c68a88",
+            "#9d5e78",
+            "#0c0f1b",
+            "#392743"
+          ]
+        },
+        "62": {
+          "ceilingOrSkyBand": "#474fa9",
+          "shadow": "#000000",
+          "highlight": "#6684f6",
+          "dominant": [
+            "#7d6ab0",
+            "#2a313b",
+            "#000000",
+            "#151519",
+            "#22212a",
+            "#443c5f",
+            "#080b0d",
+            "#604d6a"
+          ]
+        },
+        "70": {
+          "ceilingOrSkyBand": "#3948de",
+          "shadow": "#010101",
+          "highlight": "#556381",
+          "dominant": [
+            "#3b46b6",
+            "#433867",
+            "#06010a",
+            "#291431",
+            "#160b23",
+            "#0b051d",
+            "#2b3487",
+            "#45538e"
+          ]
+        },
+        "71": {
+          "ceilingOrSkyBand": "#111125",
+          "shadow": "#010101",
+          "highlight": "#596178",
+          "dominant": [
+            "#020102",
+            "#190b0c",
+            "#41211b",
+            "#0c060d",
+            "#040303",
+            "#3c3030",
+            "#1c1a27",
+            "#4c495b"
+          ]
+        },
+        "72": {
+          "ceilingOrSkyBand": "#150f0a",
+          "shadow": "#060b04",
+          "highlight": "#745894",
+          "dominant": [
+            "#080c06",
+            "#4a4d86",
+            "#41437d",
+            "#1d2d3e",
+            "#1f1b2b",
+            "#101516",
+            "#373766",
+            "#0a120f"
+          ]
+        },
+        "73": {
+          "ceilingOrSkyBand": "#3a376d",
+          "shadow": "#070200",
+          "highlight": "#7397e7",
+          "dominant": [
+            "#170b0b",
+            "#6473bd",
+            "#5a526e",
+            "#0b0202",
+            "#303040",
+            "#2b1921",
+            "#1f1115",
+            "#483b55"
+          ]
+        },
+        "74": {
+          "ceilingOrSkyBand": "#2d112f",
+          "shadow": "#0a050c",
+          "highlight": "#eb7ca4",
+          "dominant": [
+            "#342f58",
+            "#1c142f",
+            "#0b0f19",
+            "#714368",
+            "#0a0710",
+            "#a45a7c",
+            "#64335a",
+            "#3a193e"
+          ]
+        }
+      }
+    },
+    {
+      "id": "temple",
+      "title": "Chromatic Spires",
+      "group": "exterior",
+      "frames": [
+        "55",
+        "61"
+      ],
+      "prev": "forest",
+      "next": "canal",
+      "links": [
+        "cathedral"
+      ],
+      "architecture": "Needle towers, illuminated rods and stairs",
+      "lighting": "Backlit indigo, pink flare, crisp silhouettes with diffuse distance",
+      "motion": "Pulsing magenta light",
+      "palette": {
+        "skyCeiling": "#3f4dbb",
+        "shadow": "#000000",
+        "primary": "#111617",
+        "accent": "#fd6f3a",
+        "emissive": "#a1b4f6",
+        "waterOrCoolFill": "#7354ac",
+        "fog": "#aa50bc"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "55": {
+          "ceilingOrSkyBand": "#3f4dbb",
+          "shadow": "#000000",
+          "highlight": "#a1b4f6",
+          "dominant": [
+            "#38449d",
+            "#111617",
+            "#8b4669",
+            "#000000",
+            "#827dbe",
+            "#040808",
+            "#32242e",
+            "#735b97"
+          ]
+        },
+        "61": {
+          "ceilingOrSkyBand": "#7c63d9",
+          "shadow": "#000000",
+          "highlight": "#d79ec5",
+          "dominant": [
+            "#3a0c23",
+            "#250b1c",
+            "#9649b8",
+            "#a02494",
+            "#ae74d7",
+            "#43204d",
+            "#020101",
+            "#4b0d31"
+          ]
+        }
+      }
+    },
+    {
+      "id": "canal",
+      "title": "Canal District",
+      "group": "exterior",
+      "frames": [
+        "45",
+        "51",
+        "51a"
+      ],
+      "prev": "temple",
+      "next": "villa",
+      "links": [],
+      "architecture": "Cube villas, canal, hedges and reflected windows",
+      "lighting": "Amber interiors in twilight, crisp silhouettes with diffuse distance",
+      "motion": "Lateral water ripples",
+      "palette": {
+        "skyCeiling": "#425fe4",
+        "shadow": "#000000",
+        "primary": "#3c262b",
+        "accent": "#f79844",
+        "emissive": "#98b179",
+        "waterOrCoolFill": "#263982",
+        "fog": "#6369ac"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "45": {
+          "ceilingOrSkyBand": "#425fe4",
+          "shadow": "#000000",
+          "highlight": "#98b179",
+          "dominant": [
+            "#3d4a8d",
+            "#3c262b",
+            "#949076",
+            "#000000",
+            "#241b22",
+            "#0f0909",
+            "#6b5063",
+            "#796784"
+          ]
+        },
+        "51": {
+          "ceilingOrSkyBand": "#455fb5",
+          "shadow": "#000000",
+          "highlight": "#dda5aa",
+          "dominant": [
+            "#5a6694",
+            "#000000",
+            "#312635",
+            "#8d83ad",
+            "#111119",
+            "#040506",
+            "#5c526b",
+            "#34465e"
+          ]
+        },
+        "51a": {
+          "ceilingOrSkyBand": "#5370c4",
+          "shadow": "#000000",
+          "highlight": "#f0ebbd",
+          "dominant": [
+            "#6b76af",
+            "#000000",
+            "#271e1a",
+            "#0b100d",
+            "#020505",
+            "#6d5357",
+            "#323e58",
+            "#9ca0a5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "villa",
+      "title": "Moonrise Villa",
+      "group": "exterior",
+      "frames": [
+        "46",
+        "53"
+      ],
+      "prev": "canal",
+      "next": "cloud",
+      "links": [
+        "lobby"
+      ],
+      "architecture": "Cantilevered warm villa, chimneys and towers",
+      "lighting": "Moonlit overhead and window light, crisp silhouettes with diffuse distance",
+      "motion": "Slow advance through trees",
+      "palette": {
+        "skyCeiling": "#1c227e",
+        "shadow": "#000000",
+        "primary": "#181628",
+        "accent": "#e49a39",
+        "emissive": "#bc9fb2",
+        "waterOrCoolFill": "#36408d",
+        "fog": "#333479"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "46": {
+          "ceilingOrSkyBand": "#1c227e",
+          "shadow": "#000000",
+          "highlight": "#bc9fb2",
+          "dominant": [
+            "#000000",
+            "#181628",
+            "#424e59",
+            "#1e295e",
+            "#060708",
+            "#676c72",
+            "#010201",
+            "#303355"
+          ]
+        },
+        "53": {
+          "ceilingOrSkyBand": "#475bd9",
+          "shadow": "#000000",
+          "highlight": "#b47fec",
+          "dominant": [
+            "#000000",
+            "#26382f",
+            "#7775bb",
+            "#08090e",
+            "#20161f",
+            "#565fa5",
+            "#424362",
+            "#010203"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cloud",
+      "title": "City Above Clouds",
+      "group": "exterior",
+      "frames": [
+        "63",
+        "68"
+      ],
+      "prev": "villa",
+      "next": "spires",
+      "links": [
+        "mall",
+        "terrace"
+      ],
+      "architecture": "Cloud-top mesa castle and dome district",
+      "lighting": "Orange disk against twilight, crisp silhouettes with diffuse distance",
+      "motion": "Clouds roll between towers",
+      "palette": {
+        "skyCeiling": "#312e63",
+        "shadow": "#100602",
+        "primary": "#4e475c",
+        "accent": "#df6731",
+        "emissive": "#a488b7",
+        "waterOrCoolFill": "#767abf",
+        "fog": "#b294b8"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 56,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "63": {
+          "ceilingOrSkyBand": "#312e63",
+          "shadow": "#100602",
+          "highlight": "#a488b7",
+          "dominant": [
+            "#140808",
+            "#4e475c",
+            "#947eaa",
+            "#422b40",
+            "#6f535c",
+            "#876a7b",
+            "#1d1230",
+            "#2a1c3f"
+          ]
+        },
+        "68": {
+          "ceilingOrSkyBand": "#483d77",
+          "shadow": "#110905",
+          "highlight": "#85986f",
+          "dominant": [
+            "#2a2222",
+            "#716ab2",
+            "#5b3f5b",
+            "#3c2b3b",
+            "#130b08",
+            "#1d1715",
+            "#685498",
+            "#3f384b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spires",
+      "title": "Neon Waterfall Spires & Vertigo Sky-Chute",
+      "group": "exterior",
+      "frames": [
+        "spires/005",
+        "spires/001",
+        "spires/003",
+        "spires/007",
+        "spires/008",
+        "spires/016",
+        "spires/018",
+        "spires/024",
+        "spires/026",
+        "spires/037",
+        "spires/038"
+      ],
+      "prev": "cloud",
+      "next": "masks",
+      "links": [
+        "mall"
+      ],
+      "architecture": "Stepped obsidian towers with parallel light flutes, lavender falls and a tangerine spiral",
+      "lighting": "Saturated rib light under cobalt sky with backlit pink and lilac banks, crisp silhouettes with diffuse distance",
+      "motion": "Diving spiral, cloud walkers and a slow disc rider",
+      "palette": {
+        "skyCeiling": "#4f3d4a",
+        "shadow": "#1d1113",
+        "primary": "#60201d",
+        "accent": "#fc6526",
+        "emissive": "#e57f66",
+        "waterOrCoolFill": "#92bdfd",
+        "fog": "#716499"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 61,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "spires/005": {
+          "ceilingOrSkyBand": "#4f3d4a",
+          "shadow": "#1d1113",
+          "highlight": "#e57f66",
+          "dominant": [
+            "#947b9f",
+            "#60201d",
+            "#654f61",
+            "#8c311d",
+            "#462934",
+            "#8e6b7b",
+            "#3c1414",
+            "#8c5759"
+          ]
+        },
+        "spires/001": {
+          "ceilingOrSkyBand": "#492c4b",
+          "shadow": "#0c080e",
+          "highlight": "#a4ae97",
+          "dominant": [
+            "#817ca6",
+            "#706e9f",
+            "#823325",
+            "#493d66",
+            "#221018",
+            "#7d526e",
+            "#906c88",
+            "#9b8e8a"
+          ]
+        },
+        "spires/003": {
+          "ceilingOrSkyBand": "#4e3865",
+          "shadow": "#291522",
+          "highlight": "#a97f85",
+          "dominant": [
+            "#533966",
+            "#4c2d52",
+            "#aa6153",
+            "#2f192f",
+            "#924843",
+            "#3e284e",
+            "#6b282d",
+            "#76394a"
+          ]
+        },
+        "spires/007": {
+          "ceilingOrSkyBand": "#140e0f",
+          "shadow": "#0e0709",
+          "highlight": "#e7c28e",
+          "dominant": [
+            "#817089",
+            "#71627a",
+            "#d05d2c",
+            "#190d0f",
+            "#66424c",
+            "#a64128",
+            "#443244",
+            "#aa8f76"
+          ]
+        },
+        "spires/008": {
+          "ceilingOrSkyBand": "#635c7e",
+          "shadow": "#0c0500",
+          "highlight": "#e7ca79",
+          "dominant": [
+            "#725968",
+            "#682f26",
+            "#5a404e",
+            "#27110a",
+            "#170702",
+            "#7a433f",
+            "#927778",
+            "#571d0f"
+          ]
+        },
+        "spires/016": {
+          "ceilingOrSkyBand": "#141e48",
+          "shadow": "#0d0812",
+          "highlight": "#9b85e0",
+          "dominant": [
+            "#0f0a15",
+            "#905e84",
+            "#474368",
+            "#1d1931",
+            "#966fa6",
+            "#874d6c",
+            "#4e2830",
+            "#0c1532"
+          ]
+        },
+        "spires/018": {
+          "ceilingOrSkyBand": "#161d44",
+          "shadow": "#0d0a14",
+          "highlight": "#a488ae",
+          "dominant": [
+            "#100b17",
+            "#976387",
+            "#9e729f",
+            "#3e2b41",
+            "#92567a",
+            "#5a4c74",
+            "#201c35",
+            "#0e152f"
+          ]
+        },
+        "spires/024": {
+          "ceilingOrSkyBand": "#000103",
+          "shadow": "#000000",
+          "highlight": "#b4a1c8",
+          "dominant": [
+            "#1a1213",
+            "#010102",
+            "#2b1a14",
+            "#aa8ca0",
+            "#9d717c",
+            "#3c3138",
+            "#865659",
+            "#090a0d"
+          ]
+        },
+        "spires/026": {
+          "ceilingOrSkyBand": "#462e12",
+          "shadow": "#000000",
+          "highlight": "#b7b0d3",
+          "dominant": [
+            "#1b100c",
+            "#9d7e94",
+            "#ae9cbe",
+            "#0c0b0d",
+            "#292027",
+            "#020203",
+            "#97646a",
+            "#4d4559"
+          ]
+        },
+        "spires/037": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#cd8691",
+          "dominant": [
+            "#010000",
+            "#ad7f9a",
+            "#d27c88",
+            "#4b1e21",
+            "#c46b76",
+            "#18070b",
+            "#87597a",
+            "#060102"
+          ]
+        },
+        "spires/038": {
+          "ceilingOrSkyBand": "#513b1c",
+          "shadow": "#000000",
+          "highlight": "#bb88ac",
+          "dominant": [
+            "#825f7c",
+            "#030000",
+            "#b7838f",
+            "#875166",
+            "#140505",
+            "#da6e76",
+            "#4d2b34",
+            "#907785"
+          ]
+        }
+      }
+    },
+    {
+      "id": "masks",
+      "title": "Fountain of Masks & Orange-Oculi Arcade",
+      "group": "exterior",
+      "frames": [
+        "spires/012",
+        "spires/014",
+        "spires/020",
+        "spires/022",
+        "spires/028",
+        "spires/029",
+        "spires/032",
+        "spires/034"
+      ],
+      "prev": "spires",
+      "next": "apex",
+      "links": [
+        "emerge"
+      ],
+      "architecture": "Fountain after a long axial gallery of glowing oval vaults",
+      "lighting": "Orange skylights on burnt carpet and cool highlights on porcelain, crisp silhouettes with diffuse distance",
+      "motion": "Antiphonal jet and mask choreography with a brisk procession through shallow water",
+      "palette": {
+        "skyCeiling": "#d05e2b",
+        "shadow": "#010001",
+        "primary": "#030002",
+        "accent": "#ff8034",
+        "emissive": "#f77944",
+        "waterOrCoolFill": "#9874f0",
+        "fog": "#473b66"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 64,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "spires/012": {
+          "ceilingOrSkyBand": "#d05e2b",
+          "shadow": "#010001",
+          "highlight": "#f77944",
+          "dominant": [
+            "#64546e",
+            "#030002",
+            "#4d3b4f",
+            "#281d21",
+            "#612a28",
+            "#703b42",
+            "#0e080c",
+            "#a06970"
+          ]
+        },
+        "spires/014": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#909bdb",
+          "dominant": [
+            "#344066",
+            "#000001",
+            "#823f30",
+            "#6e2312",
+            "#6f709c",
+            "#331b21",
+            "#0d111d",
+            "#675275"
+          ]
+        },
+        "spires/020": {
+          "ceilingOrSkyBand": "#695a84",
+          "shadow": "#000000",
+          "highlight": "#eeb8c1",
+          "dominant": [
+            "#010001",
+            "#bb6162",
+            "#ad7fa3",
+            "#6d5e96",
+            "#572533",
+            "#1d1220",
+            "#07040a",
+            "#c89795"
+          ]
+        },
+        "spires/022": {
+          "ceilingOrSkyBand": "#00020a",
+          "shadow": "#000000",
+          "highlight": "#cda5cf",
+          "dominant": [
+            "#8c401b",
+            "#000003",
+            "#473951",
+            "#796d94",
+            "#0e1221",
+            "#000611",
+            "#361e2a",
+            "#7e4c41"
+          ]
+        },
+        "spires/028": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#94a5df",
+          "dominant": [
+            "#000000",
+            "#1f231d",
+            "#0f0c0a",
+            "#6b5455",
+            "#857b9c",
+            "#4a3533",
+            "#000205",
+            "#000003"
+          ]
+        },
+        "spires/029": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#99a5e0",
+          "dominant": [
+            "#000000",
+            "#1e2219",
+            "#735652",
+            "#0f0b09",
+            "#887ea0",
+            "#4b3532",
+            "#000204",
+            "#000003"
+          ]
+        },
+        "spires/032": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#cfc3eb",
+          "dominant": [
+            "#000002",
+            "#523f4d",
+            "#775560",
+            "#221d2a",
+            "#9a413e",
+            "#9d8aa9",
+            "#4d2528",
+            "#0c0a15"
+          ]
+        },
+        "spires/034": {
+          "ceilingOrSkyBand": "#020c12",
+          "shadow": "#00090c",
+          "highlight": "#8da3ea",
+          "dominant": [
+            "#924222",
+            "#060a0c",
+            "#1b2031",
+            "#7d89c2",
+            "#0d141b",
+            "#521f18",
+            "#755b68",
+            "#59393c"
+          ]
+        }
+      }
+    },
+    {
+      "id": "apex",
+      "title": "A-Frame Cloud Gate & Penthouse Observatory",
+      "group": "exterior",
+      "frames": [
+        "spires/042",
+        "spires/040",
+        "spires/041",
+        "spires/044",
+        "spires/046",
+        "spires/048",
+        "spires/050"
+      ],
+      "prev": "masks",
+      "next": "terrace",
+      "links": [
+        "disc"
+      ],
+      "architecture": "Curved glass chamber, reflection plinth, coral pod and triangular cloud gate",
+      "lighting": "Magenta plasma, warm windows, pearl white vapor, crisp silhouettes with diffuse distance",
+      "motion": "Crowned sage, slowly turning prism and a procession into light",
+      "palette": {
+        "skyCeiling": "#100e0d",
+        "shadow": "#000000",
+        "primary": "#797083",
+        "accent": "#f08ab5",
+        "emissive": "#9098b6",
+        "waterOrCoolFill": "#e4cafc",
+        "fog": "#8678ae"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 49,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "spires/042": {
+          "ceilingOrSkyBand": "#100e0d",
+          "shadow": "#000000",
+          "highlight": "#9098b6",
+          "dominant": [
+            "#020002",
+            "#797083",
+            "#140e18",
+            "#2e2d42",
+            "#725763",
+            "#703b41",
+            "#2a1213",
+            "#08050e"
+          ]
+        },
+        "spires/040": {
+          "ceilingOrSkyBand": "#1d0b6c",
+          "shadow": "#000000",
+          "highlight": "#a9b3ba",
+          "dominant": [
+            "#56395a",
+            "#050010",
+            "#774c7b",
+            "#8b3a3b",
+            "#9b7aa1",
+            "#30123c",
+            "#140a38",
+            "#661e3c"
+          ]
+        },
+        "spires/041": {
+          "ceilingOrSkyBand": "#a14fcb",
+          "shadow": "#000000",
+          "highlight": "#b99eab",
+          "dominant": [
+            "#553863",
+            "#08000f",
+            "#722228",
+            "#94669f",
+            "#3b1632",
+            "#1b0d28",
+            "#883a4b",
+            "#874b93"
+          ]
+        },
+        "spires/044": {
+          "ceilingOrSkyBand": "#110807",
+          "shadow": "#000000",
+          "highlight": "#c59091",
+          "dominant": [
+            "#010002",
+            "#6e566b",
+            "#120b11",
+            "#261011",
+            "#28273c",
+            "#886f7f",
+            "#633a46",
+            "#08060e"
+          ]
+        },
+        "spires/046": {
+          "ceilingOrSkyBand": "#7e629e",
+          "shadow": "#0e0308",
+          "highlight": "#b8b6e8",
+          "dominant": [
+            "#8e6da8",
+            "#47384e",
+            "#1a0c11",
+            "#9a7eb0",
+            "#813b45",
+            "#2f2c49",
+            "#675a7d",
+            "#a35c83"
+          ]
+        },
+        "spires/048": {
+          "ceilingOrSkyBand": "#8d71c8",
+          "shadow": "#090204",
+          "highlight": "#bed2fb",
+          "dominant": [
+            "#9e75b8",
+            "#17090b",
+            "#7369a0",
+            "#a76c9a",
+            "#914241",
+            "#322c49",
+            "#513341",
+            "#b1a0d3"
+          ]
+        },
+        "spires/050": {
+          "ceilingOrSkyBand": "#886bb8",
+          "shadow": "#120709",
+          "highlight": "#b3b5fd",
+          "dominant": [
+            "#936cad",
+            "#a1a6fd",
+            "#9398f4",
+            "#30151d",
+            "#8084d0",
+            "#514a7e",
+            "#92527f",
+            "#a37abb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "terrace",
+      "title": "Ovoid Terrace & Tiled Arch Garden",
+      "group": "exterior",
+      "frames": [
+        "second/087",
+        "second/088",
+        "second/089",
+        "second/090",
+        "second/091"
+      ],
+      "prev": "apex",
+      "next": "disc",
+      "links": [
+        "mall",
+        "gallery",
+        "cloud"
+      ],
+      "architecture": "Round planter balconies and ten tiled arches above a sunken canal",
+      "lighting": "Coral strip lighting and cobalt skylights, crisp silhouettes with diffuse distance",
+      "motion": "Star-Mantle Guide crosses the terrace and canal. The sage watches and bows.",
+      "palette": {
+        "skyCeiling": "#000000",
+        "shadow": "#000000",
+        "primary": "#4e4740",
+        "accent": "#ee846e",
+        "emissive": "#b78e9f",
+        "waterOrCoolFill": "#394eb7",
+        "fog": "#090813"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 52,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "second/087": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#b78e9f",
+          "dominant": [
+            "#000000",
+            "#4e4740",
+            "#7d5b62",
+            "#1a210c",
+            "#987287",
+            "#714d48",
+            "#060c02",
+            "#3e3627"
+          ]
+        },
+        "second/088": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#ad86c7",
+          "dominant": [
+            "#000000",
+            "#4c4542",
+            "#181f0a",
+            "#715b69",
+            "#6d4b49",
+            "#9c6b80",
+            "#393323",
+            "#060d02"
+          ]
+        },
+        "second/089": {
+          "ceilingOrSkyBand": "#43291e",
+          "shadow": "#000000",
+          "highlight": "#cda2f9",
+          "dominant": [
+            "#3b2b22",
+            "#705364",
+            "#bb91e0",
+            "#a47cb0",
+            "#846584",
+            "#946d8e",
+            "#090a05",
+            "#473d3a"
+          ]
+        },
+        "second/090": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#be93c0",
+          "dominant": [
+            "#856176",
+            "#000200",
+            "#906c88",
+            "#45312c",
+            "#16180c",
+            "#a47da6",
+            "#272c29",
+            "#6a515c"
+          ]
+        },
+        "second/091": {
+          "ceilingOrSkyBand": "#181809",
+          "shadow": "#000000",
+          "highlight": "#a781a4",
+          "dominant": [
+            "#000100",
+            "#7f5f73",
+            "#2b2318",
+            "#32373d",
+            "#926f8a",
+            "#070d05",
+            "#5e4750",
+            "#111f17"
+          ]
+        }
+      }
+    },
+    {
+      "id": "disc",
+      "title": "Celestial World Disc",
+      "group": "exterior",
+      "frames": [
+        "second/117",
+        "second/118",
+        "second/119"
+      ],
+      "prev": "terrace",
+      "next": "maze",
+      "links": [
+        "curtain",
+        "ritual",
+        "apex"
+      ],
+      "architecture": "Meadow disc with miniature cities, pools and a descending bridge",
+      "lighting": "Emerald rim above sapphire bowl, crisp silhouettes with diffuse distance",
+      "motion": "Eight orbiting planets and a pearlescent guide",
+      "palette": {
+        "skyCeiling": "#000000",
+        "shadow": "#000000",
+        "primary": "#4f483b",
+        "accent": "#f988ba",
+        "emissive": "#b7a3e8",
+        "waterOrCoolFill": "#19267f",
+        "fog": "#030219"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 46,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "second/117": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#b7a3e8",
+          "dominant": [
+            "#000000",
+            "#4f483b",
+            "#2e2322",
+            "#6b606b",
+            "#040705",
+            "#9285b3",
+            "#050000",
+            "#000001"
+          ]
+        },
+        "second/118": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#a48fc3",
+          "dominant": [
+            "#000000",
+            "#463e2f",
+            "#6b6260",
+            "#331e19",
+            "#010503",
+            "#0a0d0a",
+            "#000001",
+            "#060000"
+          ]
+        },
+        "second/119": {
+          "ceilingOrSkyBand": "#000000",
+          "shadow": "#000000",
+          "highlight": "#917e85",
+          "dominant": [
+            "#000000",
+            "#453c2c",
+            "#635b4e",
+            "#341c18",
+            "#0a0d0b",
+            "#010504",
+            "#000001",
+            "#060000"
+          ]
+        }
+      }
+    },
+    {
+      "id": "maze",
+      "title": "Coffered Cypress Maze",
+      "group": "exterior",
+      "frames": [
+        "second/107",
+        "second/109",
+        "second/110"
+      ],
+      "prev": "disc",
+      "next": "mall",
+      "links": [],
+      "architecture": "Terraced coral maze between cypresses under a coffered dome",
+      "lighting": "Amber recessed galleries, crisp silhouettes with diffuse distance",
+      "motion": "Guide ascends into the dome above the sage",
+      "palette": {
+        "skyCeiling": "#131200",
+        "shadow": "#000000",
+        "primary": "#010000",
+        "accent": "#ff824b",
+        "emissive": "#d77d8d",
+        "waterOrCoolFill": "#697bcd",
+        "fog": "#1b1025"
+      },
+      "camera": {
+        "eyeMetres": 1.67,
+        "estimatedVerticalFOV": 61,
+        "move": "axial glide, gentle parallax"
+      },
+      "samples": {
+        "second/107": {
+          "ceilingOrSkyBand": "#131200",
+          "shadow": "#000000",
+          "highlight": "#d77d8d",
+          "dominant": [
+            "#1f1802",
+            "#010000",
+            "#121202",
+            "#825353",
+            "#8d6a89",
+            "#050c02",
+            "#663720",
+            "#202717"
+          ]
+        },
+        "second/109": {
+          "ceilingOrSkyBand": "#1e2006",
+          "shadow": "#000100",
+          "highlight": "#e25e42",
+          "dominant": [
+            "#202b1a",
+            "#1f250e",
+            "#1d1e06",
+            "#141903",
+            "#080901",
+            "#2d270f",
+            "#272007",
+            "#5a3c2c"
+          ]
+        },
+        "second/110": {
+          "ceilingOrSkyBand": "#1b1f06",
+          "shadow": "#000200",
+          "highlight": "#e25c3f",
+          "dominant": [
+            "#282913",
+            "#1e250d",
+            "#1a1c05",
+            "#131702",
+            "#070801",
+            "#2a250c",
+            "#251f05",
+            "#4a3625"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+import {defineConfig} from 'vite'
+
+export default defineConfig({
+  server:{watch:{ignored:['**/analysis/qa/**','**/analysis/*.json']}},
+  build:{
+    target:'es2022',
+    // Keep GPU bindings in their own cacheable vendor chunk.
+    rollupOptions:{output:{manualChunks(id){
+      if(id.includes('node_modules/three/build/three.core'))return 'three-core'
+      if(id.includes('node_modules/three/build/'))return 'three-webgl'
+    }}}
+  }
+})

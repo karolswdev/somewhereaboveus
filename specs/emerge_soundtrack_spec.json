@@ -1,0 +1,506 @@
+{
+  "name": "V · Emerge",
+  "source": {
+    "file": "inputs/EMERGE.webm",
+    "audio": "analysis/emerge/audio.wav",
+    "codec": "Opus",
+    "channel_count": 2,
+    "sample_rate_hz": 48000,
+    "decoded_seconds": 193.75891666666666,
+    "analysis_format": "24-bit stereo PCM, used only offline",
+    "container_seconds": 193.781
+  },
+  "basis": {
+    "analysis": "analysis/emerge/sound/measure.py",
+    "probes": [
+      "probe.json",
+      "measurements.json",
+      "peaks.csv",
+      "chroma.csv",
+      "dynamics.csv"
+    ],
+    "pitch": "Hann windows of 1 s, 250 ms hop. Quadratic interpolation of spectral maxima. Circular mean of the six strongest peak offsets weighted by amplitude, relative to A440.",
+    "pulse": "Autocorrelation of opening chroma contrast, low-band amplitude and positive spectral flux. No steady drum kit. Meter and tempo are interpretations of repeated phrases.",
+    "scope": "Full stereo mix. Dialogue, echoes and tape drift overlap the instruments. The chord names and choice of beat subdivision describe an audible reading of that mix."
+  },
+  "tempo": {
+    "opening": {
+      "phrase_s": 10.75,
+      "chord_s": 5.375,
+      "bpm": 89.3023,
+      "meter": "Four broad 4/4 bars per alternating pair, with audible rubato",
+      "confidence": "Moderate. Chroma autocorrelation 0.63 at 10.75 s. Longer lags drift towards 22.25 and 33.75 s."
+    },
+    "threshold": {
+      "beatless": true,
+      "low_pulse_s": 2.04,
+      "confidence": "Subtle three-part echo, with low-frequency peaks around 0.67 and 2.04 s."
+    },
+    "main": {
+      "bpm": 97.809,
+      "halftime_bpm": 48.905,
+      "meter": "4/4, two groups of four bars",
+      "eighth_s": 0.30671875,
+      "chord_s": 9.815,
+      "phrase_s": 19.63,
+      "confidence": "Strong. Bass recurs at 19.62 s (0.625). Spectral flux recurs at 4.91 s (0.573) and 19.63 s (0.515)."
+    }
+  },
+  "harmony": {
+    "home": "E major with C-sharp minor as relative center",
+    "concert_offset_cents": 11,
+    "selected_because": "The long second half settles at +10.66 cents, circular concentration 0.766. The swimming opening has much lower concentration, so its +15.76 cent average is only a guide.",
+    "pitch_regions": [
+      {
+        "start": 0,
+        "end": 53.8,
+        "cents": 15.76,
+        "concentration": 0.145,
+        "peaks_Hz": {
+          "D#4": 312.88,
+          "F#4": 373.12,
+          "A#4": 470.05,
+          "G#4": 418.25,
+          "C#4": 276.84,
+          "B4": 494.56,
+          "G4": 392.51,
+          "G#3": 208.16,
+          "D#5": 625.56,
+          "C3": 131.0
+        }
+      },
+      {
+        "start": 53.8,
+        "end": 64.5,
+        "cents": 20.92,
+        "concentration": 0.125,
+        "peaks_Hz": {
+          "A4": 441.99,
+          "D#4": 313.45,
+          "C#5": 552.94,
+          "G#4": 415.38,
+          "E4": 327.93,
+          "F#4": 371.33,
+          "C#4": 279.44,
+          "A#4": 474.5,
+          "D#5": 634.92,
+          "C5": 521.1
+        }
+      },
+      {
+        "start": 64.5,
+        "end": 82.25,
+        "cents": 10.3,
+        "concentration": 0.351,
+        "peaks_Hz": {
+          "D#5": 626.06,
+          "G#4": 418.28,
+          "D#4": 312.96,
+          "G#5": 835.95,
+          "C#4": 277.96,
+          "C5": 530.1,
+          "G#3": 208.48,
+          "E5": 643.39,
+          "C#3": 140.07,
+          "D3": 145.72
+        }
+      },
+      {
+        "start": 82.25,
+        "end": 191.75,
+        "cents": 10.66,
+        "concentration": 0.766,
+        "peaks_Hz": {
+          "D#4": 313.18,
+          "F#4": 373.16,
+          "G#3": 209.14,
+          "E4": 331.74,
+          "G#4": 418.02,
+          "D#5": 625.25,
+          "G#2": 104.54,
+          "E1": 41.35,
+          "B3": 248.34,
+          "F#5": 742.5
+        }
+      }
+    ],
+    "contour": "Over E the bell and voice circle D♯4–E4–F♯4, rising through G♯4 toward B4. The next pass carries F♯5 and G♯5 in a higher, more sustained line. D♯5 hangs above returning C♯ and G♯."
+  },
+  "arc": [
+    {
+      "s": [
+        0,
+        19.5
+      ],
+      "voices": "Very wide, staggered bowed attacks flowering into a wordless choir. No strong low pedal yet.",
+      "harmony": "Bmaj9/F♯ ↔ A♭maj9/E♭. A chromatic slide down three semitones with an upper major seventh against each root.",
+      "midi_voicings": [
+        [
+          54,
+          59,
+          61,
+          63,
+          66,
+          70,
+          71
+        ],
+        [
+          51,
+          56,
+          58,
+          60,
+          63,
+          67,
+          68
+        ]
+      ]
+    },
+    {
+      "s": [
+        19.5,
+        53.8
+      ],
+      "voices": "The rolled chords keep returning behind a low spoken voice. A softer second voice and delayed repetitions collect towards the end.",
+      "harmony": "Same major ninth pair, five cycles across the opening."
+    },
+    {
+      "s": [
+        53.8,
+        64.5
+      ],
+      "voices": "A bright lift and receding reply above the overlapping voices.",
+      "harmony": "Dmaj9/A color around A3–D4–E4–A4–C♯5, then the familiar F♯/D♯ axis."
+    },
+    {
+      "s": [
+        64.5,
+        82.25
+      ],
+      "voices": "Wordless rising upper voices, receding broken echoes and a long hush.",
+      "harmony": "G♯4 and D♯5 with a high octave, C♯ and E become audible as the sound blooms."
+    },
+    {
+      "s": [
+        82.25,
+        102.25
+      ],
+      "voices": "A much nearer, centered electric bell tone enters on the E/D♯ rub. Deep open fifths in the bass.",
+      "harmony": "Emaj9 to C♯m9. E1 at 41.35 Hz with B1 near 62.33, then C♯1 near 34.67 Hz with G♯1 near 51.95.",
+      "midi_voicings": [
+        [
+          28,
+          35,
+          52,
+          56,
+          59,
+          63,
+          66
+        ],
+        [
+          25,
+          32,
+          49,
+          56,
+          59,
+          63,
+          64
+        ]
+      ]
+    },
+    {
+      "s": [
+        102.25,
+        141.51
+      ],
+      "voices": "A higher, more sustained double enters, reaching through the upper octave over a slowly expanding choir. A brief spoken interruption comes late in the passage.",
+      "harmony": "Two more Emaj9 and C♯m9 pairs. F♯4, F♯5, G♯5 and a long D♯5 come forward."
+    },
+    {
+      "s": [
+        141.51,
+        180.77
+      ],
+      "voices": "The high line recedes and softer waves of strings remain over clear pedals.",
+      "harmony": "Two further pairs. An almost continuous D♯ crosses the change."
+    },
+    {
+      "s": [
+        180.77,
+        193.75891666666666
+      ],
+      "voices": "Speech returns over the dissolving pedal. The last two seconds fall away sharply.",
+      "harmony": "Return to E major with an exposed major seventh."
+    }
+  ],
+  "timbre": {
+    "listening": "Broad slow rolls and bent, bow-like string attacks. Long open vowel colors, softened bell transients and an almost sinusoidal sub. Voices emerge from a diffuse stereo field into a more centered, low-pass sound.",
+    "energy": "62.54% of mid-channel energy falls in 250–500 Hz during the first 19.5 s. Side is only 1.43 dB below mid. From 82.25 to 102.25 s the side falls to −11.20 dB and 42.40% of mid-channel energy is under 250 Hz.",
+    "bands_hz": [
+      0,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      24001
+    ],
+    "segments": [
+      {
+        "start": 0,
+        "end": 193.75891666666666,
+        "peak_dBFS": 0.0,
+        "rms_dBFS": -13.618,
+        "side_rel_mid_dB": -7.533,
+        "LR": 0.7004,
+        "energy_below_Hz_95pct": 996,
+        "band_energy_pct": [
+          17.1,
+          19.15,
+          36.84,
+          22.23,
+          3.9,
+          0.47,
+          0.3,
+          0.0
+        ]
+      },
+      {
+        "start": 0,
+        "end": 19.5,
+        "peak_dBFS": -4.961,
+        "rms_dBFS": -19.797,
+        "side_rel_mid_dB": -1.43,
+        "LR": 0.1632,
+        "energy_below_Hz_95pct": 931,
+        "band_energy_pct": [
+          0.16,
+          8.87,
+          62.54,
+          25.14,
+          2.67,
+          0.58,
+          0.04,
+          0.0
+        ]
+      },
+      {
+        "start": 19.5,
+        "end": 53.8,
+        "peak_dBFS": -0.191,
+        "rms_dBFS": -17.032,
+        "side_rel_mid_dB": -2.64,
+        "LR": 0.295,
+        "energy_below_Hz_95pct": 2583,
+        "band_energy_pct": [
+          4.67,
+          13.64,
+          38.16,
+          24.25,
+          13.21,
+          3.28,
+          2.78,
+          0.0
+        ]
+      },
+      {
+        "start": 53.8,
+        "end": 64.5,
+        "peak_dBFS": -0.03,
+        "rms_dBFS": -14.694,
+        "side_rel_mid_dB": -2.306,
+        "LR": 0.2594,
+        "energy_below_Hz_95pct": 1640,
+        "band_energy_pct": [
+          2.78,
+          9.74,
+          39.37,
+          31.35,
+          12.93,
+          2.74,
+          1.07,
+          0.01
+        ]
+      },
+      {
+        "start": 64.5,
+        "end": 82.25,
+        "peak_dBFS": -0.544,
+        "rms_dBFS": -20.762,
+        "side_rel_mid_dB": -3.733,
+        "LR": 0.4052,
+        "energy_below_Hz_95pct": 1582,
+        "band_energy_pct": [
+          1.82,
+          10.58,
+          35.64,
+          34.61,
+          13.89,
+          2.0,
+          1.45,
+          0.0
+        ]
+      },
+      {
+        "start": 82.25,
+        "end": 102.25,
+        "peak_dBFS": -0.0,
+        "rms_dBFS": -12.262,
+        "side_rel_mid_dB": -11.195,
+        "LR": 0.8592,
+        "energy_below_Hz_95pct": 750,
+        "band_energy_pct": [
+          21.35,
+          21.05,
+          37.68,
+          17.87,
+          2.0,
+          0.03,
+          0.02,
+          0.0
+        ]
+      },
+      {
+        "start": 102.25,
+        "end": 121.88,
+        "peak_dBFS": 0.0,
+        "rms_dBFS": -11.529,
+        "side_rel_mid_dB": -9.663,
+        "LR": 0.8066,
+        "energy_below_Hz_95pct": 843,
+        "band_energy_pct": [
+          16.97,
+          18.44,
+          35.42,
+          26.72,
+          2.36,
+          0.09,
+          0.01,
+          0.0
+        ]
+      },
+      {
+        "start": 121.88,
+        "end": 141.51,
+        "peak_dBFS": -0.0,
+        "rms_dBFS": -11.337,
+        "side_rel_mid_dB": -9.103,
+        "LR": 0.7846,
+        "energy_below_Hz_95pct": 943,
+        "band_energy_pct": [
+          16.45,
+          18.12,
+          35.1,
+          27.15,
+          2.92,
+          0.17,
+          0.09,
+          0.0
+        ]
+      },
+      {
+        "start": 141.51,
+        "end": 161.14,
+        "peak_dBFS": -0.0,
+        "rms_dBFS": -11.726,
+        "side_rel_mid_dB": -8.548,
+        "LR": 0.7549,
+        "energy_below_Hz_95pct": 949,
+        "band_energy_pct": [
+          20.66,
+          21.49,
+          36.72,
+          17.53,
+          3.42,
+          0.16,
+          0.02,
+          0.01
+        ]
+      },
+      {
+        "start": 161.14,
+        "end": 180.77,
+        "peak_dBFS": -0.0,
+        "rms_dBFS": -11.769,
+        "side_rel_mid_dB": -8.553,
+        "LR": 0.7552,
+        "energy_below_Hz_95pct": 943,
+        "band_energy_pct": [
+          20.46,
+          21.7,
+          36.58,
+          17.68,
+          3.4,
+          0.15,
+          0.02,
+          0.01
+        ]
+      },
+      {
+        "start": 180.77,
+        "end": 191.75,
+        "peak_dBFS": -0.042,
+        "rms_dBFS": -14.503,
+        "side_rel_mid_dB": -7.28,
+        "LR": 0.6849,
+        "energy_below_Hz_95pct": 966,
+        "band_energy_pct": [
+          19.33,
+          23.47,
+          35.19,
+          17.34,
+          2.58,
+          1.0,
+          1.09,
+          0.0
+        ]
+      },
+      {
+        "start": 191.75,
+        "end": 193.75891666666666,
+        "peak_dBFS": -9.154,
+        "rms_dBFS": -31.329,
+        "side_rel_mid_dB": -3.776,
+        "LR": 0.4191,
+        "energy_below_Hz_95pct": 15750,
+        "band_energy_pct": [
+          33.55,
+          7.53,
+          13.7,
+          10.36,
+          3.62,
+          6.16,
+          15.86,
+          9.22
+        ]
+      }
+    ]
+  },
+  "climax": {
+    "loudest_windows": [
+      {
+        "window_s": 1,
+        "begin_s": 112.0,
+        "rms_dBFS": -10.013
+      },
+      {
+        "window_s": 4,
+        "begin_s": 110.25,
+        "rms_dBFS": -10.529
+      },
+      {
+        "window_s": 12,
+        "begin_s": 123.25,
+        "rms_dBFS": -10.946
+      }
+    ],
+    "shape": "A 6 dB withdrawal at the threshold before an 8.5 dB rise into the bass. The first large peak is around 112 s, with a broader high plateau near 123–135 s. The last return softens before the final fade."
+  },
+  "adaptation": {
+    "score": "18 four-bar units. Five 10.75 s alternating pairs, one 10.75 s lift, one freely suspended 18.15 s bridge, then eleven 9.815 s harmonies. Maintain overlapping tails instead of the source fade.",
+    "duration_s": 190.615,
+    "instruments": "Synthesized choir and bowed partials, open fifth pedals, struck soft bell with octave reflections. Shared wow, two modulated stereo delays, a diffuse hall and a longer damped return. No audio from the film enters playback.",
+    "world": "A quiet upper choir anticipates the movement inside the Hall. Attunement gradually brings out upper harmonics and lengthens the hall tail. The ascent layers a rising, movement-tuned choral chord over the uninterrupted transport across the Disc handoff."
+  }
+}

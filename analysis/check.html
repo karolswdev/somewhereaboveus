@@ -1,0 +1,10 @@
+<link rel="icon" href="data:,">
+<style>*{margin:0}canvas{width:100%;height:100%}</style>
+<script type="module">
+import {Engine} from '/src/engine.ts'
+window.e=new Engine()
+window.shot=(id,t=1)=>{
+  e.load(id);e.draw(t,.016);e.draw(t,.016)
+  return [e.world.id,e.renderer.info.memory,e.world.gates,e.world.path.length]
+}
+</script>

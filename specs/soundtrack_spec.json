@@ -1,0 +1,54 @@
+{
+  "source": "World-Input.webm, 430.04 s Opus 48 kHz stereo decoded to analysis/audio.wav",
+  "evidence": {
+    "scripts": ["analysis/audio.py", "analysis/audio-notes.py"],
+    "files": ["analysis/audio-pitch.csv", "analysis/audio-flux.npy", "analysis/audio-summary.txt", "analysis/audio-chroma.csv", "analysis/audio-chroma.png"],
+    "method": "Flux autocorrelation at 10 ms hop. Hann-windowed FFT peak tracks from 300 ms frames at 50 ms hop. 8 kHz mono analysis signal, 8192-bin FFT, first 40 peaks amplitude-weighted on the semitone circle to estimate tuning against A4 440. Pitch CSV includes raw A440 names, nominal chroma and strongest low peak. Chroma CSV compensates for local tuning offsets. Frequency bands from Welch PSD of the full-rate mid signal. Auditioned excerpts across all sections and reprises.",
+    "loudness": "ffmpeg ebur128, -15.4 LUFS integrated, LRA 7.3 LU, +0.2 dBTP. Leave extra peak headroom in browser.",
+    "confidence": "Periods and pitches measured. Meter, harmonic spelling, voice identities and decay times are interpretive. The third section is almost exactly a quarter-tone from concert tuning. Equivalent Eb major -45 cents is equally defensible."
+  },
+  "sections": [
+    {
+      "id": "A", "seconds": [0,67.2], "meter": "4/4", "bpm": 122.32, "eighthSeconds": 0.24525, "tuningCents": 17,
+      "tonality": "D Dorian / C major pitch collection. F sharp and E flat pad colors against F natural and E in the lead.",
+      "bass": ["D1","F1","A1","C2"], "bassEntrySeconds": 15.7, "changesAtEighth": [0,6,16,22],
+      "chordInterpretation": ["D9","F9","Am7","Cmaj7"],
+      "leadEighths": "D3 A3 C4 E4 F4 G4 C5 F3 C4 E4 G4 C5 D5 E5 C5 A4 A3 E4 G4 B4 C5 F5 G5 C4 G4 B4 A5 G5 F5 E5 C5 A4",
+      "sound": "Rounded fluted electric mallets. A3 222.7 Hz with 668 Hz third partial about 15 dB down. Rapid clean attacks, sustained cloudy highs, rising choir and detuned low strings after two phrases. Undulating sub with strong second harmonic especially 88 Hz. No obvious drums. At 62.9 s the lead falls away into an unusually wide trailing chime.",
+      "stereoCorrelation": [0.805,0.736,0.295],
+      "energyPercent16to60sBelow125_125to500_500to2000_2kto8k_above8k": [23.27,39.88,36.55,0.30,0],
+      "tail": "Half-second RMS windows from 63 s measure -32.1 to -61.5 dBFS over 3.5 s, apparent RT60 about 7.1 s. Includes fade and pitched delay."
+    },
+    {
+      "id": "B", "seconds": [67.2,107.65], "meter": "4/4", "bpm": 95.05, "eighthSeconds": 0.315625, "tuningCents": -31,
+      "tonality": "F sharp minor with raised seventh over the dominant. Dmaj13 to C#7(b13) to A6 / F#m7/A held for two bars.",
+      "roots": ["D3","C#3","A2","A2"],
+      "motifEighths": ["D3 F#3 A3 B3 C#4 - - -","C#3 E#3 A3 B3 C#4 - - -","A2 C#3 E3 F#3 G#3 F#3 - -","A2 C#3 E3 F#3 G#3 F#3 - -"],
+      "sound": "Rounded, slightly pinched horn/organ. Fundamental is often weaker than the octave and fourth harmonic. Short attacks, a little scooped, then a cavernous stereo bloom. At 87.5 s add slower string choir reinforcing F#3, A3, C#3 and C#4. G#3 is a very short turn before F#3.",
+      "stereoCorrelation": [0.492,0.368],
+      "energyPercent87to107sBelow125_125to500_500to2000_2kto8k_above8k": [0.79,70.02,28.91,0.28,0]
+    },
+    {
+      "id": "C", "seconds": [107.65,257.77], "meter": "4/4", "bpm": 89.44, "quarterSeconds": 0.67084,
+      "drums": "Band-isolated onsets in analysis/audio-summary.txt. First bar about 129.32 s. Three kicks per bar on 0, 5/6 and 2.5 quarter notes, plus 3+1/3 on alternate bars. First kick drops from 71 Hz at +38 ms to 45 Hz at +88 ms. Snare about 256 Hz with a 1183 Hz ring, bright hat peaks above 6 kHz.", "tuningCents": 55,
+      "tonality": "D major with borrowed minor subdominant. Gmaj7(#11) to Gm to Dmaj7 for two bars.",
+      "voicings": [["G3","B3","D4"],["G3","Bb3","D4"],["D3","F#3","A3","C#4"]],
+      "motifQuarterNotes": "D4 F#4 C#5 A4, held minor chord, D4 F#4 C#5 A4 over Dmaj7, then ring. Occasional E4, E5 and D5 answers.",
+      "formSeconds": {"keys":107.65,"tapeDip":128.6,"beat":129.25,"break":172.15,"beatReturn":193.61,"coda":236.6},
+      "sound": "Almost mono felted keyboard in the foreground, quiet noise floor, slight wow and long tails. Lo-fi break with strong downbeat sine kick and syncopated pickups, tight gated backbeats on 2 and 4, metallic repeating two-tone hiss, faint chirps and a brief distant cry at the return. Percussion sharply ducks the chord bed. The coda removes drums.",
+      "stereoCorrelation": [0.842,0.941,0.836],
+      "energyPercent129to171sBelow125_125to500_500to2000_2kto8k_above8k": [24.4,55.97,15.09,4.33,0.21]
+    }
+  ],
+  "reprisesSeconds": [{"start":257.77,"id":"A"},{"start":324.97,"id":"B"},{"start":365.4,"id":"C","variation":"instrumental keys, no full drum break"},{"start":407,"id":"A","variation":"partial, fades out"}],
+  "expansion": {
+    "source": "inputs/second.webm",
+    "evidence": "../analysis/second/audio/measurements.json",
+    "id": "IV", "name": "Celesta", "meter": "4/4", "bpm": 84.06, "tuningCents": 31,
+    "tonality": "E Phrygian, opening Cmaj9 then Em7 and Fmaj7",
+    "form": "32 bars. Percussion enters at bar 21. Auto continues into I.",
+    "sound": "Celesta, detuned choir, rounded bass and backbeat"
+  },
+  "synthesis": "Schedule continuous procedural Web Audio phrases with these offsets, scales and form. Shift density and ornamentation on repeats. Dark low-pass around the upper partials, stereo modulated delays, long diffuse hall, wow and flutter, sub and choir under mallets, soft saturation. Keep the form independent of portals so uninterrupted music connects disparate shots.",
+  "environment": "Faint rustle and chirping texture particularly in the C break. Footsteps, waterfalls and room-specific returns cannot be isolated reliably in the mix. Reconstruct as separate low-level positional layers. Tile rooms emphasize long bright returns and droplet glissandi, halls have a narrow hum and soft stone steps. Open scenes trade reflections for subdued filtered wind, softer soil steps and localized broad water noise. Crossfade ambience, synth layers, EQ and reverb on zone changes."
+}

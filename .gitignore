@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.kube/
+*kubeconfig*
+README.local.md
+
+# Keep the raw films, briefs and local analysis results out of releases.
+/inputs/
+/analysis/**/*
+!/analysis/**/
+!/analysis/**/*.py
+!/analysis/**/*.mjs
+!/analysis/**/*.sh
+!/analysis/check.html

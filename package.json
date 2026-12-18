@@ -1,0 +1,6 @@
+{
+  "name":"skymall","version":"1.0.0","type":"module","private":true,
+  "scripts":{"dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview","audit:world":"node analysis/audit.mjs","deploy":"./deploy/deploy.sh","verify:live":"node deploy/verify.mjs"},
+  "dependencies":{"three":"0.180.0","@fontsource/italiana":"^5.2.5","@fontsource/dm-sans":"^5.2.5"},
+  "devDependencies":{"@types/three":"0.180.0","typescript":"~5.9.3","vite":"^7.2.2","playwright":"^1.55.0"}
+}

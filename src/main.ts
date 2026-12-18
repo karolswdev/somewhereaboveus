@@ -1,0 +1,520 @@
+import './style.css'
+import * as T from 'three'
+import {stocks,type Stock} from './postprocessing'
+import {Engine} from './engine'
+import {zones} from './world'
+import {Controller} from './gamepad'
+import {Soundtrack,type Movement} from './audio'
+
+const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
+const engine=new Engine()
+const {camera,renderer,arc,deck:{film}}=engine
+const canvas=renderer.domElement
+const audio=new Soundtrack()
+const buttons=new Set<string>()
+const controller=new Controller()
+const stick=new T.Vector2(),forward=new T.Vector3()
+const query=new URLSearchParams(location.search)
+let entered=false,drift=false,muted=false,drag=false
+let panel:HTMLDialogElement|undefined
+let time=0,previous=performance.now(),sinceLoad=0
+let slow=false,scale=1,lastSpace=-Infinity
+let target='',transition=0
+let idleMs=180_000,lastInput=previous,quietAt=Infinity
+function activity(){
+  lastInput=performance.now()
+  if(drift){
+    document.body.classList.remove('drift-quiet')
+    quietAt=lastInput+3500
+  }
+}
+for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
+  window.addEventListener(name,activity,{capture:true,passive:true})
+const pad=(i:number)=>String(i).padStart(2,'0')
+const zone=(id:string)=>zones.find(z=>z.id===id)!
+function load(id:string){
+  engine.load(id)
+  engine.world.timeScale=scale
+  lastSpace=-Infinity
+  sinceLoad=0
+  const w=engine.world
+  w.play=(kind,pos,value)=>audio.play(kind,pos,value)
+  audio.setZone(id,w.emitters,w.gates)
+  const url=new URL(location.href)
+  if(url.searchParams.get('scene')!==id){
+    url.searchParams.set('scene',id)
+    history.replaceState(history.state,'',url)
+  }
+  $('number').textContent=pad(1+zones.indexOf(zone(id)))
+  $('title').textContent=zone(id).title
+  for(const z of zones)$('visit-'+z.id).setAttribute('aria-current',String(id===z.id))
+}
+function travel(id:string){
+  if(target)return
+  arc.cancel(engine)
+  arc.crossed()
+  audio.resume()
+  target=id
+  transition=0
+  buttons.clear()
+  $('destination').textContent=''
+}
+function lock(){
+  if(!document.pointerLockElement && canvas.requestPointerLock)
+    try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
+}
+function dismiss(){
+  if(panel)panel.close()
+  panel=undefined
+}
+function show(id:string){
+  arc.cancel(engine)
+  if(drift)setDrift(false)
+  const next=$<HTMLDialogElement>(id)
+  const open=next.open
+  dismiss()
+  if(open)return
+  buttons.clear()
+  document.exitPointerLock?.()
+  drag=false
+  panel=next
+  next.showModal()
+  if(id==='atlas')$('visit-'+engine.world.id).scrollIntoView({block:'nearest'})
+}
+for(const modal of document.querySelectorAll('dialog')){
+  modal.querySelector('button.dismiss')!.addEventListener('click',dismiss)
+  modal.oncancel=()=>{panel=undefined}
+  modal.onclick=e=>{
+    const b=modal.getBoundingClientRect()
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()
+  }
+}
+function enter(){
+  if(entered)return
+  activity()
+  entered=true
+  void audio.start().catch(()=>{$('volume').title='Click to retry audio'})
+  document.body.classList.add('entered')
+  if(matchMedia('(pointer:fine)').matches) lock()
+}
+$('enter').onclick=enter
+function silence(){
+  muted=!muted
+  $('volume').innerHTML='<svg><use href="#'+(muted?'silent':'sound')+'"/></svg><span>Sound '+(muted?'off':'on')+'</span>'
+  $('volume').setAttribute('aria-label',muted?'Unmute':'Mute')
+
+  audio.setLevels({muted})
+  if(entered&&!muted)audio.resume(true)
+}
+$('volume').onclick=silence
+$('atlasButton').onclick=()=>show('atlas')
+$('fx').onclick=()=>show('deck')
+$('help').onclick=()=>show('controls')
+$('full').onclick=()=>document.fullscreenElement?void document.exitFullscreen():void document.documentElement.requestFullscreen?.()
+$('drift').onclick=()=>setDrift(!drift)
+if(!document.fullscreenEnabled)$('full').style.display='none'
+function setDrift(on:boolean){
+  if(on)arc.cancel(engine)
+  if(drift===on||(on&&engine.world.rides.active))return
+  lastInput=performance.now()
+  quietAt=on?lastInput+2750:Infinity
+  document.body.classList.remove('drift-quiet')
+  drift=on
+  $('destination').textContent=''
+  document.body.classList.toggle('drifting',on)
+  $('drift').setAttribute('aria-pressed',String(on))
+  engine.align()
+  if(on){
+    engine.flight.reset(engine.world)
+    buttons.clear()
+    drag=false
+    document.exitPointerLock?.()
+    if(!target&&!engine.joinDrift())travel(engine.world.id)
+  }else if(engine.world.blocked(camera.position.x,camera.position.y,camera.position.z)){
+    travel(engine.world.id)
+  }
+}
+for(const label of document.querySelectorAll('[data-count]'))label.textContent=String(zones.length)
+for(const [i,z] of zones.entries()){
+  const b=document.createElement('button')
+  b.innerHTML='<img loading="lazy" src="/atlas/'+z.id+'.webp" alt=""/><span><small>'+pad(i+1)+'</small>'+z.title+'</span>'
+  b.id='visit-'+z.id
+  b.onclick=()=>{
+    audio.resume(true)
+    dismiss()
+    if(!entered)enter()
+    if(!target)travel(z.id)
+    else if(transition<.4)target=z.id
+    else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(z.id)}
+  }
+  $('grid').appendChild(b)
+}
+const preset=$('preset')
+const settingsKey='skymall.deck.v1'
+let currentStock:Stock='Worn VHS',movement:Movement='Auto'
+const ranges=new Map<string,HTMLInputElement>()
+function save(){
+  const levels=Object.fromEntries(Array.from(ranges,([k,v])=>[k,v.valueAsNumber]))
+  try{localStorage.setItem(settingsKey,JSON.stringify({stock:currentStock,movement,levels}))}catch{}
+}
+function choose(mode:Movement){
+  movement=mode
+  for(const button of $('movement').querySelectorAll('button'))
+    button.setAttribute('aria-pressed',String(button.dataset.movement===mode))
+  audio.setMovement(mode)
+}
+const modes={Auto:'All movements',I:'Mallets',II:'Fanfare',III:'Rhodes',IV:'Celesta',V:'Emerge',VI:'Spires'}
+for(const m of Object.keys(modes) as Movement[]){
+  const button=document.createElement('button')
+  button.textContent=m
+  button.dataset.movement=m
+  button.title=modes[m]
+  button.setAttribute('aria-label',m+' · '+modes[m])
+  button.onclick=()=>{audio.resume(true);choose(m);save()}
+  $('movement').append(button)
+}
+const resetAudio:(()=>void)[]=[]
+function stock(name:Stock){
+  currentStock=name
+  film.preset(name)
+  for(const button of preset.querySelectorAll('button'))
+    button.setAttribute('aria-pressed',String(button.dataset.stock===name))
+  for(const key of ['grain','bloom','halation','chroma','lines'] as const){
+    const input=$<HTMLInputElement>(key)
+    input.disabled=name==='Clean Digital'&&key!=='bloom'
+    input.value=String(film.u[key].value)
+    input.dispatchEvent(new Event('input'))
+  }
+}
+for(const name of Object.keys(stocks) as Stock[]){
+  const button=document.createElement('button')
+  button.dataset.stock=name
+  button.textContent=name==='Clean Digital'?'Clean':name
+  button.onclick=()=>{audio.resume(true);stock(name);save()}
+  preset.append(button)
+}
+
+function knob(section:'optics'|'audio',name:string,id:string,value:number,change:(v:number)=>void,max=1){
+  const label=document.createElement('label')
+  const output=document.createElement('output'),input=document.createElement('input')
+  label.htmlFor=id
+  label.textContent=name
+  output.htmlFor.add(id)
+  output.setAttribute('aria-hidden','true')
+  input.type='range';input.id=id
+  input.min='0';input.max=String(max);input.step='.01'
+  label.append(output,input)
+  const update=()=>{
+    const v=input.valueAsNumber
+    output.textContent=Math.round(v*100)+'%'
+    input.setAttribute('aria-valuetext',output.textContent)
+    input.style.setProperty('--pct',(v/max*100)+'%')
+    change(v)
+  }
+  const init=()=>{input.value=String(value);update()}
+  ranges.set(id,input)
+  input.oninput=update
+  if(section==='audio')resetAudio.push(init)
+  init()
+  $(section).append(label)
+}
+for(const [id,name] of [['grain','Film grain'],['bloom','Bloom'],['halation','Halation'],['chroma','Chroma bleed'],['lines','Scanlines']] as const)
+  knob('optics',name,id,film.u[id].value,v=>film.u[id].value=v,id==='chroma'?2:1)
+knob('audio','Master volume','master',.75,v=>audio.setLevels({master:v}))
+knob('audio','Soundtrack','music',1,v=>audio.setLevels({music:v}))
+knob('audio','Environment','ambience',.75,v=>audio.setLevels({ambience:v}))
+function restore(){
+  stock('Worn VHS')
+  choose('Auto')
+  try{
+    const saved=JSON.parse(localStorage.getItem(settingsKey)??'null')
+    if(!saved)return
+    if(Object.hasOwn(stocks,saved.stock))stock(saved.stock)
+    if(Object.hasOwn(modes,saved.movement))choose(saved.movement)
+    for(const [id,input] of ranges){
+      const value=saved.levels?.[id]
+      if(Number.isFinite(value)&&!input.disabled){
+        input.valueAsNumber=value
+        input.dispatchEvent(new Event('input'))
+      }
+    }
+  }catch{}
+}
+restore()
+$('deck').addEventListener('input',save)
+$('reset').onclick=()=>{
+  resetAudio.forEach(fn=>fn())
+  stock('Worn VHS');choose('Auto')
+  try{localStorage.removeItem(settingsKey)}catch{}
+}
+
+function photograph(){
+  if(!entered||panel)return
+  const d=new Date()
+  const name='skymall-'+engine.world.id+'-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png'
+  // Read the finished film pass before the compositor clears the backbuffer.
+  engine.draw(time,0)
+  canvas.toBlob(blob=>{
+    if(!blob)return
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(blob);a.download=name
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  },'image/png')
+  audio.play('shutter',camera.position,1)
+  $('exposure').animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out'})
+}
+$('still').onclick=photograph
+
+const ray=new T.Raycaster(),aim=new T.Vector2()
+function interact(event?:PointerEvent){
+  const w=engine.world
+  if(!entered||panel||target||w.rides.active||drift)return false
+  if(event&&!document.pointerLockElement)aim.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2)
+  else aim.set(0,0)
+  camera.updateMatrixWorld()
+  ray.setFromCamera(aim,camera)
+  if(w.organ?.near()){
+    const key=w.organ.pick(ray)
+    if(key>=0||!event){w.organ.note(key>=0?key:0);return true}
+  }
+  return w.popBubble?.(ray)??false
+}
+
+function look(dx:number,dy:number){
+  if(arc.active)return
+  const sensitivity=.0023*Math.tan(camera.fov*Math.PI/360)/Math.tan(engine.world.fov*Math.PI/360)
+  engine.yaw-=dx*sensitivity
+  engine.pitch=T.MathUtils.clamp(engine.pitch-dy*sensitivity,-1.55,1.55)
+}
+let pressedX=0,pressedY=0,moved=0
+canvas.onpointerdown=e=>{
+  if(!entered||panel)return
+  if(drift)setDrift(false)
+  if(e.button===2)buttons.add('RightClick')
+  drag=true
+  pressedX=e.clientX;pressedY=e.clientY;moved=0
+  if(!document.pointerLockElement)canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{
+  if(!drag||document.pointerLockElement||panel)return
+  const dx=e.clientX-pressedX,dy=e.clientY-pressedY
+  look(dx*1.52,dy*1.52);moved+=Math.abs(dx)+Math.abs(dy)
+  pressedX=e.clientX;pressedY=e.clientY
+}
+document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement===canvas&&!panel&&!drift)look(e.movementX,e.movementY)
+})
+canvas.oncontextmenu=e=>e.preventDefault()
+window.addEventListener('mouseup',e=>{if(e.button===2)buttons.delete('RightClick')})
+canvas.onpointerup=e=>{
+  if(e.button===2)buttons.delete('RightClick')
+  if(drag&&moved<4&&e.button===0&&!panel){
+    const used=interact(e)
+    if(!used&&e.pointerType==='mouse')lock()
+  }
+  drag=false
+}
+canvas.onpointercancel=()=>{drag=false;buttons.delete('RightClick')}
+const thumb=$('stick')
+function joystick(e:PointerEvent){
+  const r=thumb.getBoundingClientRect()
+  stick.set((e.clientX-r.left-50)/40,(e.clientY-r.top-50)/40).clampLength(0,1)
+  thumb.firstElementChild!.setAttribute('style','transform:translate('+stick.x*32+'px,'+stick.y*32+'px)')
+}
+thumb.onpointerdown=e=>{setDrift(false);thumb.setPointerCapture(e.pointerId);joystick(e)}
+thumb.onpointermove=e=>{if(thumb.hasPointerCapture(e.pointerId))joystick(e)}
+thumb.onlostpointercapture=()=>{stick.set(0,0);thumb.firstElementChild!.removeAttribute('style')}
+const moves=['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']
+function levitate(){
+  if(!entered||target||panel||engine.world.rides.active)return
+  if(drift)setDrift(false)
+  if(arc.active){arc.cancel(engine);return}
+  if(!target){
+    engine.flight.toggle(engine.world)
+    if(engine.flight.active)arc.invite(engine,'levitate')
+    if(arc.active)buttons.clear()
+  }
+}
+function resonate(){
+  if(!entered||target||panel||drift||arc.active)return
+  const w=engine.world
+  const chute=w.rides.chute
+  if(chute&&!w.rides.active&&chute.crest){
+    engine.flight.reset(w)
+    chute.start(engine.velocity)
+    engine.align()
+  }else if(chute&&!w.rides.active&&chute.padDistance<4.8){
+    travel(w.id)
+  }else if(w.rides.onCoaster||w.rides.canBoard()){
+    engine.flight.reset(w)
+    w.rides.toggleCoaster()
+    engine.align()
+  }else if(!w.rides.active){
+    w.resonance.send()
+    arc.invite(engine,'resonate')
+    if(arc.active)buttons.clear()
+  }
+}
+document.addEventListener('pointerlockchange',()=>{
+  if(!document.pointerLockElement&&arc.active)arc.cancel(engine)
+  if(!document.pointerLockElement&&engine.world?.rides.onCoaster&&!panel&&!target)resonate()
+})
+window.onkeydown=e=>{
+  if((e.ctrlKey&&!e.code.startsWith('Control')&&!engine.flight.active)||e.metaKey||e.altKey)return
+  if(entered&&!panel&&e.code==='Space')e.preventDefault()
+  if(e.repeat)return
+  const key=e.code
+  if(arc.active&&(key==='Escape'||moves.slice(0,8).includes(key)))arc.cancel(engine)
+  if(key==='KeyM'||(key==='Tab'&&entered&&!panel)){
+    e.preventDefault();show('atlas');return
+  }
+  if(key==='KeyV'){silence();return}
+  if(!entered){
+    if(key==='KeyH'&&!panel)document.body.classList.toggle('hidden')
+    if(key==='Enter'&&!panel&&document.activeElement===document.body)enter()
+    return
+  }
+  if(key==='KeyF')show('deck')
+  else if(key==='Slash')show('controls')
+  else if(!panel){
+    if(key==='KeyP')photograph()
+    if(key==='KeyL')levitate()
+    if(key==='KeyT')slow=!slow
+    if(key==='KeyE'||(key==='Escape'&&engine.world.rides.onCoaster))resonate()
+    if(key==='BracketLeft'||key==='BracketRight'){
+      e.preventDefault()
+      travel(key==='BracketLeft'?engine.world.prev:engine.world.next)
+    }
+    if(!target&&key==='Space'){
+      const now=performance.now()
+      if(now-lastSpace<340){levitate();lastSpace=-Infinity}
+      else lastSpace=now
+    }
+    if(!target&&['Space','ControlLeft','ControlRight','KeyQ','KeyZ'].includes(key))buttons.add(key)
+    const organ=engine.world.organ
+    if(!target&&!drift&&/^Digit[1-8]$/.test(key)&&organ?.near())organ.note(Number(key.slice(-1))-1)
+    if(key==='KeyC')setDrift(!drift)
+    if(key==='KeyH')document.body.classList.toggle('hidden')
+    if(moves.includes(key)){
+      e.preventDefault()
+      if(drift)setDrift(false)
+      buttons.add(key)
+    }
+  }
+}
+window.onkeyup=e=>buttons.delete(e.code)
+window.onblur=()=>{buttons.clear();drag=false}
+const held=(a:string,b:string)=>Number(buttons.has(a)||buttons.has(b))
+function padPress(i:number){
+  if(i===9)show('atlas')
+  else if(i===1&&panel)dismiss()
+  else if(i===1&&arc.active)arc.cancel(engine)
+  else if(!panel){
+    if(i===0){
+      if(!entered)enter()
+      else interact()
+    }
+    if(i===2)resonate()
+    if(i===4||i===5)levitate()
+    if(i===3&&entered)setDrift(!drift)
+  }
+}
+let resolution=1,interval=0,count=0
+window.onresize=()=>engine.resize(resolution)
+function animate(now:number){
+  const elapsed=(now-previous)/1000,dt=T.MathUtils.clamp(elapsed,.0001,.06)
+  previous=now;sinceLoad+=dt
+  const rate=arc.active?T.MathUtils.lerp(slow?.35:1,.4,arc.weight):slow?.35:1
+  scale=T.MathUtils.damp(scale,rate,5.6,dt)
+  if(Math.abs(scale-rate)<.001)scale=rate
+  time+=dt*scale
+  let speed=0
+  const steering=stick.lengthSq()>.005||controller.move.lengthSq()>.005||moves.slice(0,8).some(k=>buttons.has(k))
+  if(steering&&arc.active)arc.cancel(engine)
+  arc.update(engine,dt,load)
+  const w=engine.world
+  if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
+  $('whisper').style.opacity=String(arc.whisper)
+  w.timeScale=scale
+  const padActive=controller.poll(padPress)
+  engine.zoom(dt,!arc.active&&!target&&!panel&&!!held('KeyZ','RightClick'))
+  const {move,look:turn}=controller
+  if(padActive){
+    activity()
+    if(entered&&!panel&&!target&&(move.lengthSq()||turn.lengthSq())){
+      if(drift)setDrift(false)
+      look(turn.x*dt*1050,turn.y*dt*815)
+    }
+  }
+  if(entered&&!panel&&!arc.active&&!w.rides.active){
+    if(drift&&now>=quietAt){
+      document.body.classList.add('drift-quiet')
+      quietAt=Infinity
+    }else if(!drift&&!target&&!drag&&!buttons.size&&!stick.lengthSq()&&now-lastInput>=idleMs){
+      setDrift(true)
+    }
+  }
+  if(!entered||drift||panel||target||arc.active||w.rides.active){
+    w.presence.active=false
+    w.presence.velocity.multiplyScalar(Math.exp(-dt*12))
+  }
+  if(!entered){
+    camera.position.set(...w.start).add(new T.Vector3(Math.sin(time*.17)*.21,Math.sin(time*.23)*.06,Math.cos(time*.12)*.6-.6))
+    camera.lookAt(...w.look)
+    engine.align()
+  }else if(!panel&&!target&&!arc.active){
+    if(drift){
+      if(engine.fly(dt))travel(w.next)
+    }else{
+      speed=engine.walk(dt,held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+stick.x+move.x,
+        held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-stick.y-move.y,controller.sprint||!!held('ShiftLeft','ShiftRight'),
+        Number(buttons.has('Space')||controller.rise)-Number(!!held('ControlLeft','ControlRight')||buttons.has('KeyQ')))
+      if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
+        arc.invite(engine,'torrent')
+      const gate=engine.nearby(3.2),chute=w.rides.chute
+      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · E':chute&&chute.padDistance<4.8?'Sky lift · E':gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · E':w.organ?.near()?'Prism Organ · 1–8':''
+      const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
+      if(threshold)travel(threshold.target)
+      else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)
+    }
+  }
+  if(target){
+    const pre=transition
+    transition+=dt/.99
+    if(transition>=.4&&pre<.4){
+      load(target)
+      film.u.dissolve.value=1
+    }
+    if(transition>=.4)film.u.dissolve.value=1-T.MathUtils.smoothstep(transition,.4,.96)
+    else film.freeze=true
+    film.u.crossing.value=Math.sin(Math.PI*Math.min(transition,1))**3
+    if(transition>=1){target='';film.u.crossing.value=0}
+  }
+  if(entered){
+    const {rides,presence}=engine.world
+    audio.update(dt,camera.position,camera.getWorldDirection(forward),speed,presence.active&&presence.wet,
+      rides.active&&!rides.onCoaster&&!panel&&!target ? .1+.9*rides.progress:0,engine.world)
+  }
+  engine.draw(time,dt*scale)
+  if(!target&&sinceLoad>1.3&&elapsed<.16){
+    interval+=elapsed;count++
+    if(interval>2){
+      const fps=count/interval
+      const next=fps<49?Math.max(.58,resolution-.1):fps>58?Math.min(1,resolution+.05):resolution
+      if(next!==resolution){resolution=next;engine.resize(resolution)}
+      interval=0;count=0
+    }
+  }
+  requestAnimationFrame(animate)
+}
+load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
+engine.draw(0,.01)
+$<HTMLButtonElement>('enter').disabled=false
+if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{
+  engine,audio,load,travel,
+  get target(){return target},get drift(){return drift},
+  get idleMs(){return idleMs},
+  set idleMs(ms:number){if(Number.isFinite(ms)&&ms>=0)idleMs=ms}
+}})
+requestAnimationFrame(animate)

@@ -1,0 +1,569 @@
+{
+  "stack": "Vite, TypeScript, Three.js, custom ShaderMaterial + EffectComposer, Web Audio API",
+  "units": "metres, Y up. See contracts.md for scene, material and controls interfaces",
+  "navigation": "Bidirectional ring with additional directed shortcuts. Physical arch triggers, tape dissolve, atlas teleport and continuous camera tour. Each threshold lands at the reference view.",
+  "zones": [
+    {
+      "id": "mall",
+      "title": "Skymall",
+      "group": "interior",
+      "frames": [
+        "54",
+        "59"
+      ],
+      "prev": "maze",
+      "next": "emerge",
+      "links": [
+        "gallery",
+        "pool",
+        "forest",
+        "cloud",
+        "terrace",
+        "arcade",
+        "spires"
+      ]
+    },
+    {
+      "id": "emerge",
+      "title": "Hall of Emergence",
+      "group": "interior",
+      "frames": [
+        "emerge/012",
+        "emerge/021",
+        "emerge/026",
+        "emerge/032",
+        "emerge/043",
+        "emerge/054",
+        "emerge/187"
+      ],
+      "prev": "mall",
+      "next": "sanctum",
+      "links": [
+        "ritual",
+        "curtain",
+        "masks"
+      ]
+    },
+    {
+      "id": "sanctum",
+      "title": "Forest Sanctum of Crimson Beams",
+      "group": "exterior",
+      "frames": [
+        "emerge/106",
+        "emerge/086",
+        "emerge/089",
+        "emerge/121",
+        "emerge/128",
+        "emerge/134"
+      ],
+      "prev": "emerge",
+      "next": "arcade",
+      "links": [
+        "pyramids",
+        "forest",
+        "ritual"
+      ]
+    },
+    {
+      "id": "arcade",
+      "title": "Spectrum Arcade",
+      "group": "interior",
+      "frames": [
+        "57",
+        "58"
+      ],
+      "prev": "sanctum",
+      "next": "lobby",
+      "links": [
+        "curtain",
+        "mall"
+      ]
+    },
+    {
+      "id": "lobby",
+      "title": "Lunar Rotunda",
+      "group": "interior",
+      "frames": [
+        "41",
+        "42",
+        "47",
+        "52",
+        "65"
+      ],
+      "prev": "arcade",
+      "next": "suite",
+      "links": [
+        "villa"
+      ]
+    },
+    {
+      "id": "suite",
+      "title": "Solarium",
+      "group": "interior",
+      "frames": [
+        "64",
+        "69"
+      ],
+      "prev": "lobby",
+      "next": "wardrobe",
+      "links": []
+    },
+    {
+      "id": "wardrobe",
+      "title": "Vestments",
+      "group": "interior",
+      "frames": [
+        "32",
+        "33",
+        "33a",
+        "33b"
+      ],
+      "prev": "suite",
+      "next": "procession",
+      "links": []
+    },
+    {
+      "id": "procession",
+      "title": "Processional Way",
+      "group": "interior",
+      "frames": [
+        "03",
+        "04",
+        "38"
+      ],
+      "prev": "wardrobe",
+      "next": "curtain",
+      "links": [
+        "gallery"
+      ]
+    },
+    {
+      "id": "curtain",
+      "title": "The Star Drapes",
+      "group": "interior",
+      "frames": [
+        "56",
+        "66"
+      ],
+      "prev": "procession",
+      "next": "organ",
+      "links": [
+        "arcade",
+        "disc",
+        "emerge"
+      ]
+    },
+    {
+      "id": "organ",
+      "title": "Prism Chapel",
+      "group": "interior",
+      "frames": [
+        "39",
+        "40"
+      ],
+      "prev": "curtain",
+      "next": "cathedral",
+      "links": []
+    },
+    {
+      "id": "cathedral",
+      "title": "Red Basilica",
+      "group": "interior",
+      "frames": [
+        "60"
+      ],
+      "prev": "organ",
+      "next": "ritual",
+      "links": [
+        "temple"
+      ]
+    },
+    {
+      "id": "ritual",
+      "title": "The Anointing",
+      "group": "pools",
+      "frames": [
+        "20",
+        "31",
+        "31a"
+      ],
+      "prev": "cathedral",
+      "next": "pool",
+      "links": [
+        "emerge",
+        "sanctum",
+        "disc"
+      ]
+    },
+    {
+      "id": "pool",
+      "title": "The Bathers",
+      "group": "pools",
+      "frames": [
+        "02",
+        "13",
+        "13a",
+        "13b"
+      ],
+      "prev": "ritual",
+      "next": "gallery",
+      "links": [
+        "mall"
+      ]
+    },
+    {
+      "id": "gallery",
+      "title": "Silver Pools",
+      "group": "pools",
+      "frames": [
+        "34",
+        "35",
+        "36",
+        "37"
+      ],
+      "prev": "pool",
+      "next": "valley",
+      "links": [
+        "mall",
+        "procession",
+        "terrace"
+      ]
+    },
+    {
+      "id": "valley",
+      "title": "Valley of Spires",
+      "group": "exterior",
+      "frames": [
+        "05",
+        "26",
+        "27",
+        "28",
+        "78",
+        "79",
+        "80",
+        "83"
+      ],
+      "prev": "gallery",
+      "next": "reservoir",
+      "links": [
+        "mall"
+      ]
+    },
+    {
+      "id": "reservoir",
+      "title": "Cascade Gardens",
+      "group": "exterior",
+      "frames": [
+        "06",
+        "07",
+        "24",
+        "25",
+        "29",
+        "30",
+        "76",
+        "77",
+        "81",
+        "82",
+        "84",
+        "85",
+        "emerge/159"
+      ],
+      "prev": "valley",
+      "next": "citadel",
+      "links": []
+    },
+    {
+      "id": "citadel",
+      "title": "Vesper Falls",
+      "group": "exterior",
+      "frames": [
+        "01"
+      ],
+      "prev": "reservoir",
+      "next": "bubbles",
+      "links": []
+    },
+    {
+      "id": "bubbles",
+      "title": "Bubble Causeway",
+      "group": "exterior",
+      "frames": [
+        "23",
+        "23a",
+        "75"
+      ],
+      "prev": "citadel",
+      "next": "spores",
+      "links": []
+    },
+    {
+      "id": "spores",
+      "title": "Spore Metropolis",
+      "group": "exterior",
+      "frames": [
+        "08",
+        "08a",
+        "08b",
+        "86",
+        "86a",
+        "87"
+      ],
+      "prev": "bubbles",
+      "next": "desert",
+      "links": []
+    },
+    {
+      "id": "desert",
+      "title": "Ochre Basin",
+      "group": "exterior",
+      "frames": [
+        "09",
+        "17",
+        "18",
+        "19"
+      ],
+      "prev": "spores",
+      "next": "park",
+      "links": []
+    },
+    {
+      "id": "park",
+      "title": "Evapopark",
+      "group": "exterior",
+      "frames": [
+        "10",
+        "10a",
+        "13c",
+        "14",
+        "14a",
+        "14b",
+        "15",
+        "16"
+      ],
+      "prev": "desert",
+      "next": "gorge",
+      "links": [
+        "pool"
+      ]
+    },
+    {
+      "id": "gorge",
+      "title": "Violet Rift",
+      "group": "exterior",
+      "frames": [
+        "11",
+        "12"
+      ],
+      "prev": "park",
+      "next": "pyramids",
+      "links": []
+    },
+    {
+      "id": "pyramids",
+      "title": "Sea of Pyramids",
+      "group": "exterior",
+      "frames": [
+        "10b",
+        "67"
+      ],
+      "prev": "gorge",
+      "next": "forest",
+      "links": [
+        "sanctum"
+      ]
+    },
+    {
+      "id": "forest",
+      "title": "Luminous Grove",
+      "group": "exterior",
+      "frames": [
+        "21",
+        "22",
+        "43",
+        "44",
+        "48",
+        "49",
+        "50",
+        "62",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74"
+      ],
+      "prev": "pyramids",
+      "next": "temple",
+      "links": [
+        "mall",
+        "sanctum"
+      ]
+    },
+    {
+      "id": "temple",
+      "title": "Chromatic Spires",
+      "group": "exterior",
+      "frames": [
+        "55",
+        "61"
+      ],
+      "prev": "forest",
+      "next": "canal",
+      "links": [
+        "cathedral"
+      ]
+    },
+    {
+      "id": "canal",
+      "title": "Canal District",
+      "group": "exterior",
+      "frames": [
+        "45",
+        "51",
+        "51a"
+      ],
+      "prev": "temple",
+      "next": "villa",
+      "links": []
+    },
+    {
+      "id": "villa",
+      "title": "Moonrise Villa",
+      "group": "exterior",
+      "frames": [
+        "46",
+        "53"
+      ],
+      "prev": "canal",
+      "next": "cloud",
+      "links": [
+        "lobby"
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "City Above Clouds",
+      "group": "exterior",
+      "frames": [
+        "63",
+        "68"
+      ],
+      "prev": "villa",
+      "next": "spires",
+      "links": [
+        "mall",
+        "terrace"
+      ]
+    },
+    {
+      "id": "spires",
+      "title": "Neon Waterfall Spires & Vertigo Sky-Chute",
+      "group": "exterior",
+      "frames": [
+        "spires/005",
+        "spires/001",
+        "spires/003",
+        "spires/007",
+        "spires/008",
+        "spires/016",
+        "spires/018",
+        "spires/024",
+        "spires/026",
+        "spires/037",
+        "spires/038"
+      ],
+      "prev": "cloud",
+      "next": "masks",
+      "links": [
+        "mall"
+      ]
+    },
+    {
+      "id": "masks",
+      "title": "Fountain of Masks & Orange-Oculi Arcade",
+      "group": "exterior",
+      "frames": [
+        "spires/012",
+        "spires/014",
+        "spires/020",
+        "spires/022",
+        "spires/028",
+        "spires/029",
+        "spires/032",
+        "spires/034"
+      ],
+      "prev": "spires",
+      "next": "apex",
+      "links": [
+        "emerge"
+      ]
+    },
+    {
+      "id": "apex",
+      "title": "A-Frame Cloud Gate & Penthouse Observatory",
+      "group": "exterior",
+      "frames": [
+        "spires/042",
+        "spires/040",
+        "spires/041",
+        "spires/044",
+        "spires/046",
+        "spires/048",
+        "spires/050"
+      ],
+      "prev": "masks",
+      "next": "terrace",
+      "links": [
+        "disc"
+      ]
+    },
+    {
+      "id": "terrace",
+      "title": "Ovoid Terrace & Tiled Arch Garden",
+      "group": "exterior",
+      "frames": [
+        "second/087",
+        "second/088",
+        "second/089",
+        "second/090",
+        "second/091"
+      ],
+      "prev": "apex",
+      "next": "disc",
+      "links": [
+        "mall",
+        "gallery",
+        "cloud"
+      ]
+    },
+    {
+      "id": "disc",
+      "title": "Celestial World Disc",
+      "group": "exterior",
+      "frames": [
+        "second/117",
+        "second/118",
+        "second/119"
+      ],
+      "prev": "terrace",
+      "next": "maze",
+      "links": [
+        "curtain",
+        "ritual",
+        "apex"
+      ]
+    },
+    {
+      "id": "maze",
+      "title": "Coffered Cypress Maze",
+      "group": "exterior",
+      "frames": [
+        "second/107",
+        "second/109",
+        "second/110"
+      ],
+      "prev": "disc",
+      "next": "mall",
+      "links": []
+    }
+  ]
+}
