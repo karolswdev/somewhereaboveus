@@ -73,7 +73,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/03-organ-porches.jpg`
 
-## 04 · Dusk windows in the Lobby's arrival wall
+## 04 · Dusk windows in the Lobby's arrival wall (`05d6deb`)
 
 - **Seen:** the Moon Lobby's flanks open on a twilight treeline through
   tall arched windows, but the wall you arrive through was a blank maroon
@@ -87,3 +87,17 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/04-lobby-dusk.jpg`
+
+## 05 · A barrow for the Sanctum, and a clean bill for Dream Drift
+
+- **Seen:** the Sanctum's arrival arch had the same fault as the five
+  fixed in 01: a door standing alone on the forest floor.
+- **Changed:** the same turfed barrow and crag jambs, in the Sanctum's
+  moss tone.
+- **Audit (no change needed):** `analysis/overnight/drift-audit.mjs` walks
+  every realm's Dream Drift (`C`) spline in 15 cm steps and tests each
+  point against the collision volumes and the floor. All 34 paths
+  (1,570 m in total) are clear, including the new porch and barrow volumes.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
+- **Shots:** `shots/05-sanctum-barrow.jpg`

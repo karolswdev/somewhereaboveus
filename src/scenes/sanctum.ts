@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Landscape,step,folds} from './exteriorKit'
 import {casting,pilgrimage,shafts} from '../materials/sanctum'
 import type {World} from '../world'
+import {barrow} from './fallsCrown'
 
 const {PI,sin,cos,hypot,abs,min,max}=Math
 const TAU=2*PI
@@ -336,6 +337,7 @@ export function sanctum(w:World){
     w.scene.fog!.color.lerpColors(before,after,nocturne)
   })
   w.gate(w.prev,1,0,39.86,'#da826b',3.18,4.85,PI)
+  barrow(w,1,39.86,w.mat('#465c40','grass'),'#8f88b4',{flare:'#b9c8ff'},6)
   w.gate(w.next,-15.72,0,-28,'#b67ad5',3.4,4.8,PI/2)
   w.gate('forest',-15.56,0,19,'#7fc5b2',3.21,4.68,PI/2)
   w.gate('pyramids',15.78,0,7,'#c38ce6',3.21,4.68,-PI/2)
