@@ -622,7 +622,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   a stone.
 - **Shots:** `shots/29-sanctum-stones.jpg` (the stones in question)
 
-## 30 · Four more checks that needed no change
+## 30 · Four more checks that needed no change (`f42cf38`)
 
 - **Lost GPU context:** `analysis/overnight/context-loss.mjs` loses and
   restores the WebGL context in the real app. The picture goes black and
