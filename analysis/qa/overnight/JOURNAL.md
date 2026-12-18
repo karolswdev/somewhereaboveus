@@ -209,7 +209,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean, `sound` chunk 39.8 kB; Crown
   check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 12 · Levitation respects the new vaults and the Solarium lamp
+## 12 · Levitation respects the new vaults and the Solarium lamp (`cf68dbf`)
 
 - **Seen (self-review of 03 and 08):** Lucid Levitation (`L`) takes its
   headroom from a per-realm ceiling table. The Chapel's table still said
