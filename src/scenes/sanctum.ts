@@ -100,7 +100,11 @@ function understory(w:World,land:Landscape){
   const rockIndex=w.scene.children.length
   for(let i=0;i<46;i++){
     const x=(w.rand()-.5)*38,z=(w.rand()-.5)*74
-    if(allowed(x,z))land.spillstone(x,w.floor(x,z)-.13,z,.44+w.rand()*1.35,.27+w.rand()*.81,.45+w.rand())
+    if(!allowed(x,z))continue
+    const a=.44+w.rand()*1.35,b=.27+w.rand()*.81,c=.45+w.rand()
+    land.spillstone(x,w.floor(x,z)-.13,z,a,b,c)
+    // Stones that stand above the knee stop a walker.
+    if(b>.6)w.round(x,z,Math.min(a,c)*.7)
   }
   // Dark rock crown over an unbroken barrel vault, and banks falling
   // towards the procession on either side of the threshold.

@@ -596,3 +596,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   mean and by peak difference.
 - **Shots:** `shots/28-drum-glaze.jpg` (before | after, 28° lens from the
   opening position)
+
+## 29 · The Sanctum's mossy stones are stones
+
+- **Seen:** the largest flags left in the Sanctum by the walk-through
+  audit were the mossy boulders scattered through the wood: up to a
+  metre high and nearly two across, and a walker passed straight
+  through all of them.
+- **Changed:** each scattered stone that stands above the knee (0.6 m)
+  now has a round volume at 70% of its smaller radius; lower ones are
+  still stepped over. Placement is untouched (same random sequence).
+  Also checked my other re-tiled surfaces (Silver Pools planter, Arcade
+  landing) for the glossy streak found in 28: none.
+- **New tool:** `analysis/overnight/atlas-drift.py` — the thumbnail check
+  as a script, reporting peak as well as mean, with `--refresh <id>`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Drift
+  path clear; every Sanctum gate can be walked to; no pilgrim stands in
+  a stone.
+- **Shots:** `shots/29-sanctum-stones.jpg` (the stones in question)
