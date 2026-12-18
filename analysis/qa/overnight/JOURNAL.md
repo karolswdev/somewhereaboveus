@@ -448,3 +448,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/22-velvet-at-gates.jpg` (Emerge gate, Curtain gate,
   and both halls from a distance: drapes otherwise unchanged)
+
+## 23 · Three checks that found nothing to fix
+
+- **Pilgrims:** `analysis/overnight/actor-audit.mjs` — all 205 pilgrims in
+  34 realms stand inside the walkable bounds, none in a doorway. (It also
+  lists those "inside a solid"; that is each pilgrim's own collision ring.)
+- **Phone portrait:** `analysis/overnight/portrait.mjs` — the landing frame
+  of every realm at 390×844. All 34 keep their subject on the axis; the
+  weakest are the Solarium (no focal point upright) and the Spires (the
+  chute fills the foreground). Left alone.
+- **Water edges:** close stills of six outdoor shores (Reservoir, Valley,
+  Citadel, Canal, Pyramids, Gorge) — nothing harsh; no change.
+- **Verified:** no source change since 22, whose gate run stands; the gate
+  was not re-run for this commit.
+- **Shots:** `shots/23-portrait-landing-frames.jpg`
