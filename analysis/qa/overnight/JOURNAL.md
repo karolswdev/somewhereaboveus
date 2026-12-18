@@ -188,7 +188,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/10-arcade-stairhead.jpg`
 
-## 11 · Parquet, carpet and sand underfoot
+## 11 · Parquet, carpet and sand underfoot (`2426cc7`)
 
 - **Heard (in the code):** footsteps knew three grounds — wet tile, stone
   and soil — so the Solarium's parquet, the Vestments' carpet, the Red
