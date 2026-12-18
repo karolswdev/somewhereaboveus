@@ -5,7 +5,7 @@ import {kit,finish,gilt,brassTone,motes,lightCurtain} from '../materials/crown'
 import {emergeGeometry} from '../materials/emergeAssets'
 import {interiors,fireflies,lampCones} from './groveCrown'
 import type {Pt} from '../world'
-import {barrow} from './fallsCrown'
+import {barrow,masonry,lamp} from './fallsCrown'
 
 function night(w:World,near=8,far=64){
   w.light('#bdd4ff','#8564a7',1.25,'#ffc6ba',2.2,[-19,14,7])
@@ -338,6 +338,11 @@ export function villa(w:World){
   const chandelier=kit(w,'Chandelier',gilt(w),2,false)
   const fanlight=kit(w,'Fanlight',bronze,2,false)
   const caps=kit(w,'ChimneyCap',stonework,2)
+  const lodgeStone=masonry(w,{rough:.7,glow:.1,rim:.3,flare:'#ffcf8a',gain:.3,speed:10})
+  const lodge=kit(w,'SluiceTower',lodgeStone,2),lodgeRoof=kit(w,'SluiceRoof',lodgeStone,2)
+  const lodgeLights=kit(w,'SluiceLights',lamp(w,'#ffb85a',1.3,2.4),2,false)
+  const gardenWall=kit(w,'TerraceWall',stonework,8)
+  const gardenHedge=kit(w,'Hedge',finish(w,'leaf',{rough:.9,glow:.1}),8)
   const drapes=new T.InstancedMesh(emergeGeometry('Velour'),new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide}),4)
   drapes.count=0;drapes.frustumCulled=false;w.scene.add(drapes)
   const drape=(x:number,y:number,z:number,width:number,h:number,color:string)=>{
@@ -454,9 +459,16 @@ export function villa(w:World){
       w.round(a,b,.8)
     }
     const a=s*6
-    w.cyl('#ec8560',a,4.1,21,1.66,1.73,8)
-    w.ball('#ec8560',a,8,21,1.66);w.round(a,21,1.74)
-    for(let i=0;i<3;i++)w.cyl('#ad5048',a,7-i*.58,21,1.75,1.75,.12)
+    // Two gate lodges keep the way back: slit windows lit like the house,
+    // tiled caps, and a garden wall running out to the pines.
+    const size:[number,number,number]=[1.2,.8,1.2]
+    lodge(a,-.2,21,'#e2b4d2',s*.6,size);lodgeRoof(a,-.2,21,'#ec8560',s*.6,size);lodgeLights(a,-.2,21,'#ffffff',s*.6,size)
+    w.round(a,21,1.74)
+    for(let i=0;i<4;i++){
+      const x=s*(2.5+1.19+i*2.38)
+      gardenWall(x,-.1,23.05,i%2?'#e9c3da':'#f0cde0',pi/2,[1.5,1.32,1.19])
+      gardenHedge(x,-.1,23.75,i%2?'#3f6a3c':'#467243',pi/2,[2.1,4.3,1.19])
+    }
   }
   l.meadow(5,10,-3,20,1110)
   w.box(pale,2,4.975,-7.925,16.8,.035,.05)

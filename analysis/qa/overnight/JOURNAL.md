@@ -17,7 +17,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 
 ---
 
-## 01 · Barrows behind the lone arches
+## 01 · Barrows behind the lone arches (`f2f44df`)
 
 - **Seen:** looking back from the landing spot in Reservoir, Lantern Forest,
   Temple, Bubbles and Spores, the arch you came through stood alone on open
@@ -35,3 +35,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms,
   worst 95th 16.8 ms.
 - **Shots:** `shots/01-barrows.jpg`
+
+## 02 · Gate lodges for the Villa
+
+- **Seen:** turning round on the Villa lawn, the way back was a small lone
+  arch between two fat terracotta bollards — a cylinder, a ball and three
+  hoops each. The crudest primitives left in the outdoor realms, and the
+  first thing you see if you look behind you.
+- **Changed:** the bollards are now two round gate lodges (`SluiceTower`,
+  `SluiceRoof`, `SluiceLights` castings in the house's rose stone, slit
+  windows lit amber like the Villa's own), with a low garden wall and a
+  clipped hedge running from the arch out to the pines. Five instanced
+  draws replace ten primitive meshes; collision is unchanged.
+- **Why it is better:** the estate now has a boundary and a gate that
+  belong to the house, and the lit slits answer its windows across the lawn.
+- **Verified:** tsc 0 errors; build clean, `realms-outdoor` 201.6 kB;
+  Crown check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms,
+  worst 95th 16.8 ms.
+- **Shots:** `shots/02-villa-lodges.jpg`
