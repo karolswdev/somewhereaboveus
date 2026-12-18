@@ -253,6 +253,26 @@ export function organ(w:World){
     for(const z of [-13.12,13.12])w.solid(2.78*s,z,.32,.54)
   }
   ring(w,'#a087a3',0,18.22,0,13,.28)
+  // Each threshold opens through a vaulted porch, a taller sibling of the
+  // star windows, where the drum used to show a bare slot and the dark
+  // behind the set. Three small stars hang under each vault.
+  const porch=w.mat('#6b5c78','plaster',.1);porch.side=T.DoubleSide
+  const vault=w.mat('#7c70a0','plaster',.17);vault.side=T.DoubleSide
+  const R=2.75,spring=4.85,top=18.28
+  const bay=new T.Shape()
+  bay.moveTo(-3.25,0);bay.lineTo(-R,0);bay.lineTo(-R,spring);bay.absarc(0,spring,R,pi,0,true)
+  bay.lineTo(R,0);bay.lineTo(3.25,0);bay.lineTo(3.25,top);bay.lineTo(-3.25,top)
+  for(const s of sides){
+    const z0=13.22*s,z1=19*s,mid=(z0+z1)/2,len=Math.abs(z1-z0)
+    w.mesh(new T.ShapeGeometry(bay,24),porch,0,0,z0).castShadow=false
+    w.arch('#78668f',0,0,13.14*s,2*R,spring+R,.37,.61,s>0?pi:0)
+    for(const x of sides)w.box(porch,x*(R+.1),spring/2,mid,.2,spring,len).castShadow=false
+    for(const x of sides)w.box(flat(w,'#cdb6d8',.5),x*(R-.03),spring,mid,.07,.09,len).castShadow=false
+    w.mesh(new T.CylinderGeometry(R,R,len,28,1,true,pi/2,pi).rotateX(pi/2),vault,0,spring,mid).castShadow=false
+    w.box(porch,0,3.9,z1-.04*s,2*R+.4,7.8,.08).castShadow=false
+    for(const f of [.26,.5,.74])w.ball(flat(w,'#ffe7ed',1.68),0,spring+R-.16,z0+(z1-z0)*f,.075)
+    for(const x of sides)w.solid(x*(R+.42),mid,.84,len)
+  }
   const urn=kit(w,'FlutedUrn',travertine(w),13)
   const tree=kit(w,'Cypress',finish(w,'cypress',{rough:.86,glow:.07}),13)
   const arches:{mesh:T.Mesh,angle:number}[]=[]

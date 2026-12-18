@@ -36,7 +36,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   worst 95th 16.8 ms.
 - **Shots:** `shots/01-barrows.jpg`
 
-## 02 · Gate lodges for the Villa
+## 02 · Gate lodges for the Villa (`574d608`)
 
 - **Seen:** turning round on the Villa lawn, the way back was a small lone
   arch between two fat terracotta bollards — a cylinder, a ball and three
@@ -53,3 +53,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms,
   worst 95th 16.8 ms.
 - **Shots:** `shots/02-villa-lodges.jpg`
+
+## 03 · Vaulted porches for the Prism Chapel
+
+- **Seen:** the organ hall is a round drum inside a square box, and both
+  thresholds were bare slots cut the full 18 m height of the drum. Looking
+  back from the hall you saw a black stripe above the arch; standing in the
+  arrival spot and turning your head you saw the dark space *between* the
+  drum and the box — and you could walk into it, behind the set.
+- **Changed:** each slot is now a portal bay shaped like the hall's star
+  windows (same moulding, wider and lower), opening into a short barrel
+  vault with side walls, a pale band at the springing, an end wall behind
+  the gate and three small stars under the crown. Collision follows the
+  porch walls, so the void behind the drum is no longer reachable.
+- **Why it is better:** the first and last thing seen in the Chapel is now
+  architecture rather than the edge of the stage; the arrival frame toward
+  the organ is unchanged.
+- **Verified:** tsc 0 errors; build clean, `realms-indoor` 157.3 kB; Crown
+  check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/03-organ-porches.jpg`
