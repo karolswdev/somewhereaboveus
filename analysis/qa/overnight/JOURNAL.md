@@ -409,7 +409,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms; Citadel gates reachable.
 - **Shots:** `shots/20-citadel-gate.jpg`
 
-## 21 · Gate passages cut through Crown scenery, as they cut through walls
+## 21 · Gate passages cut through Crown scenery, as they cut through walls (`4931bcf`)
 
 - **Seen:** the head-on photographs of all 112 gates (entry 20) showed
   six more doorways with something inside them: two planet portholes
