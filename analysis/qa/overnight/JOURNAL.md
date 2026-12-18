@@ -662,7 +662,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 ## 32 · The Skymall's coffers were open at both ends, seen when levitating (`0861951`)
 
 - **Seen:** the hole audit now also looks from levitation heights
-  (`RISE=2,4,7`, 22,000 views in all). One room leaked: floating up to
+  (`RISE=2,4,7`, 20,730 views in all). One room leaked: floating up to
   the Skymall's ceiling near either end wall, a strip of void showed
   between the top of the wall and the back of the coffers.
 - **Changed:** a dark closing panel at each end of the star ceiling.
