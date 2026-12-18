@@ -280,7 +280,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   old thumbnail above the too-dim version), `shots/15-arcade-final.jpg`
   (opening, look-back, landing at 46).
 
-## 16 · The Cypress Rotunda's trees stop wearing camouflage
+## 16 · The Cypress Rotunda's trees stop wearing camouflage (`c44f160`)
 
 - **Seen:** up close and from the side, the cypresses' foliage shader laid
   big hard yellow-green blotches over near-black (grain sampled at one
