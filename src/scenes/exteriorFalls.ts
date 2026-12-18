@@ -291,7 +291,8 @@ export function citadel(w:World){
       }else{
         const h=y+lift
         flute(x,-.3,z,hue,0,[h*.66,h,h*.66]);fluteGlass(x,-.3,z,'#ffffff',0,[h*.66,h,h*.66])
-        cluster(x-s*1.9,y*.22,z+1.7,'#ffe0ea',i,[8.5,11.5,8.5])
+        // The cluster beside the gate stands clear of its passage wall.
+        cluster(x-s*(s>0&&i===1?.1:1.9),y*.22,z+1.7,'#ffe0ea',i,[8.5,11.5,8.5])
       }
     }
     for(let i=0;i<5;i++){
@@ -339,7 +340,8 @@ export function citadel(w:World){
       w.box(stone,7.41,y*.5,z-4,2.21,y,8)
       w.box(stone,3.9,y*.5,z-5.73,5,y,4.54)
     }else w.box(stone,0,y*.5,z-4,17,y,8)
-    l.spillway(-2,y+.088,z+.22,6,i===0?waterline:y-3.45+.088,false)
+    // The lowest fall ends against the gate: keep its shoulder out of the arch.
+    l.spillway(-2,y+.088,z+.22,6,i===0?waterline:y-3.45+.088,false,i===0?1:0)
     l.headwater(-2,y+.088,z+.22,6,7.37,-2,'#5b67aa')
     for(const side of signs)for(let k=0;k<4;k++){
       l.spillstone(-2+side*(3.46+.28*sin(k)),y-.13,z-1-k*1.67,.88,.48+.17*sin(y+k),1.48,false)
@@ -348,10 +350,13 @@ export function citadel(w:World){
     veil(w,-2,i===0?waterline:y-3.45,z+1.5,7.6,3.3,'#ffd2b4',.34,1.5)
     const x=i%2?-6.5:3.1
     const h=7.6+5.1*w.rand()
-    cluster(x,y-.2,z-2,'#ffd3e2',i*1.3,[h*.85,h*1.3,h*.85])
-    w.cyl('#de4f29',x+2.67,y+1,z-1.28,.94,1.06,2)
-    dome(x+2.67,y+2,z-1.28,'#f2a69c',i,.99);domeGlass(x+2.67,y+2,z-1.28,'#ffffff',i,.99)
-    w.cyl('#dbb24b',x+2.67,y+.12,z-1.28,1.96,2.1,.4)
+    // The first terrace's spires and dome stand behind the gate's passage,
+    // which runs 2.6 m into the rock.
+    const back=i===0?z-3.2:z
+    cluster(x,y-.2,back-2,'#ffd3e2',i*1.3,[h*.85,h*1.3,h*.85])
+    w.cyl('#de4f29',x+2.67,y+1,back-1.28,.94,1.06,2)
+    dome(x+2.67,y+2,back-1.28,'#f2a69c',i,.99);domeGlass(x+2.67,y+2,back-1.28,'#ffffff',i,.99)
+    w.cyl('#dbb24b',x+2.67,y+.12,back-1.28,1.96,2.1,.4)
     // Each tier front is buttressed and carries a crenellated walk.
     for(const bx of i===0?[-7.3,-5.75,7.4]:[-7.6,-5.75,1.75,4.4,7.3])prop(bx,y-3.45,z,'#a98398',0,[1,3.45/6.3,1])
     for(const bx of i===0?[-7.2,7.4]:[-7.2,2.9,4.9,6.9])walk(bx,y-.2,z,'#dba2b6',0,1)

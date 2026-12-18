@@ -385,3 +385,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   this journal.
 - **Verified:** no source change since 18, whose gate run stands (35/35,
   0 silent / 0 non-finite quanta); the gate was not re-run for this commit.
+
+## 20 · The Citadel's gate is an open doorway again
+
+- **Seen:** a fourth sweep (`KINDS=exit`: three metres short of each
+  realm's way out) showed the Citadel's exit arch half-filled with scenery:
+  the base of a spire cluster and a dome plinth hung inside the top of the
+  passage, a spire stuck through its right wall, and a black boulder from
+  the lowest waterfall covered the left jamb and a third of the opening.
+  It showed in the opening frame too, as a ragged arch.
+- **Changed:** the first terrace's spires and dome stand 3.2 m further
+  back, behind the passage; the side cluster stands clear of its wall; and
+  `spillway()` gained an optional `tight` side so the fall that ends
+  against the gate keeps a slim shoulder stone there.
+- **Why it is better:** the way out of the Citadel reads as a clean dark
+  portal from the first frame to the threshold. Atlas thumbnail refreshed.
+- **Also:** `analysis/overnight/gate-audit.mjs` lists a head-on viewpoint
+  for every gate (its automatic "intruder" list is too noisy to trust —
+  use the viewpoints with `sweep.mjs` and look). All 112 gate photographs
+  are in `shots/20-all-gates-a.jpg` and `-b.jpg`; the ones that still need
+  work are taken up in the next entries.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms; Citadel gates reachable.
+- **Shots:** `shots/20-citadel-gate.jpg`

@@ -44,6 +44,13 @@ try{
         pos=[c.position.x,c.position.y,c.position.z];look=[pos[0]+f*d[0]*10,pos[1]-6,pos[2]+f*d[2]*10]
         e.flight.reset(w)
       }
+      if(view.kind==='exit'){
+        // Three metres short of the last gate on the path, looking into it.
+        const z=path[path.length-1]||s;let a=z
+        for(let i=path.length-1;i>=0;i--){a=path[i];if(Math.hypot(a[0]-z[0],a[2]-z[2])>3)break}
+        const n=Math.hypot(a[0]-z[0],a[2]-z[2])||1,k=3/n
+        pos=[z[0]+(a[0]-z[0])*k,w.floor(z[0],z[2])+1.67+(a[1]-z[1])*k,z[2]+(a[2]-z[2])*k];look=[z[0],z[1]+.9,z[2]]
+      }
       if(view.kind==='high'){pos=[s[0],s[1]+(view.rise||7),s[2]];look=[s[0]+d[0]*12,s[1]-1,s[2]+d[2]*12]}
       if(view.pos){pos=view.pos;look=view.look}
       c.position.set(...pos)
