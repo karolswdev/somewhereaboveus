@@ -575,7 +575,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/27-solidity-flags.jpg` (what the camera saw standing
   in the flagged spots before the change)
 
-## 28 · A hot slit on the Bathers drum (my own, from 14), and two stale thumbnails
+## 28 · A hot slit on the Bathers drum (my own, from 14), and two stale thumbnails (`d0243b1`)
 
 - **Seen:** the opening stills were compared with the Atlas thumbnails
   again. Two had drifted. *Curtain:* only the floor light from the east
