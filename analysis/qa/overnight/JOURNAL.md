@@ -432,7 +432,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/21-gate-passages.jpg` (before above, after below),
   `shots/21-all-gates-after.jpg`
 
-## 22 · Velvet stays out of the doorways too
+## 22 · Velvet stays out of the doorways too (`b70305c`)
 
 - **Seen:** after 21, the Emerge hall's gate to the Masks still showed two
   thin slivers of the neighbouring drapes inside its passage.
