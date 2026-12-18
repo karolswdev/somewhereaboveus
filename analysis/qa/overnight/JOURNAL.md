@@ -658,3 +658,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   their thumbnails (peak difference 9 of 255).
 - **Shots:** `shots/31-void-gaps-before.jpg` (void shown magenta),
   `shots/31-sealed-after.jpg`
+
+## 32 · The Skymall's coffers were open at both ends, seen when levitating
+
+- **Seen:** the hole audit now also looks from levitation heights
+  (`RISE=2,4,7`, 22,000 views in all). One room leaked: floating up to
+  the Skymall's ceiling near either end wall, a strip of void showed
+  between the top of the wall and the back of the coffers.
+- **Changed:** a dark closing panel at each end of the star ceiling.
+- **Not a hole:** one view in the Anointing hall reported nine pixels;
+  at five times the resolution there are none (the additive beam can
+  saturate to the same magenta).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Hole
+  audit sealed at walking height in all 14 indoor realms and at
+  levitation heights in 13 (the Anointing note above); the Skymall's
+  opening still is unchanged (peak 7 of 255).
+- **Shots:** `shots/32-coffer-ends-before.jpg` (void shown magenta),
+  `shots/32-coffer-ends-after.jpg`

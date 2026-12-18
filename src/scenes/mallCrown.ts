@@ -157,6 +157,8 @@ export function skyCeiling(w:World,a:Atrium){
     const b=w.box(m,x,y,z,sx,sy,sz);b.castShadow=false;return b
   }
   shell('#08070c',0,13.72,0,18.6,.2,72)
+  // Close the coffers at both ends, above the room's walls.
+  for(const s of sides)shell('#0b0910',0,13.2,s*36.1,33.4,1.5,.2)
   for(const s of sides){
     shell('#0b0910',s*12.9,soffit+.1,0,7.8,.2,72)
     shell('#15111c',s*9.12,13.05,0,.24,1.3,72)
