@@ -640,7 +640,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 29, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 31 · Two rooms leaked the void through their joins
+## 31 · Two rooms leaked the void through their joins (`4bc7347`)
 
 - **Seen:** `analysis/overnight/hole-audit.mjs` draws each indoor realm
   with a magenta void from a grid of walkable points in six directions
