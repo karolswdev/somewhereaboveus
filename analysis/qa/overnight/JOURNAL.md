@@ -32,7 +32,7 @@ crown branches are untouched. Worn VHS is still the default.
   Masks' planter beds, the Villa's garden wall and the feet of the
   Anointing fins, then banks, mounds, groves and outcrops in six more
   realms, then rock-cut gates, arch legs and drapes; all now stop you
-  (25–27). Slides, pilgrims, phone
+  (25–27), as do the Sanctum's boulders (29). Slides, pilgrims, phone
   portrait frames and GPU memory were checked and needed nothing (23, 24).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
