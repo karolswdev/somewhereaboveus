@@ -312,3 +312,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   ship; Crown check 35/35 (0 failed requests); 0 silent / 0 non-finite
   quanta; worst median 16.7 ms.
 - **Shots:** `shots/17-share-card.jpg`
+
+## 18 · Dream Drift no longer whips its head in the Apex and the Valley
+
+- **Measured:** `analysis/overnight/drift-feel.mjs` flies all 34 Dream
+  Drifts at 60 Hz and reports how fast the camera turns. 30 realms peak
+  under 50°/s. Two did not: the **Apex** snapped at **399°/s** two seconds
+  before its exit (and at 178 and 107°/s earlier), and the **Valley**
+  swung at 87°/s. Cause in every case: the gaze target travelled straight
+  through, or within a metre of, the drifting camera.
+- **Changed (gaze only, plus one waypoint):** Apex — the look past the
+  seated figure now leads ahead instead of behind, the reversal at the
+  pyramid pans wide across the skyline (one path/gaze waypoint added, and
+  the turn pulled 1.2 m back from the end wall), and the final gaze stays
+  beyond the gate. Valley — the turn-back toward the exit begins earlier
+  and sweeps across the falls instead of spinning on the spot.
+- **Result:** Apex peak 399 → 61°/s (peak acceleration 2564 → 142°/s²);
+  Valley 87 → 39°/s. Stills along both drifts show finished views the
+  whole way round. Drift collision audit still clear in all 34 realms.
+  Left alone (brief, 58–64°/s): Emerge, Sanctum.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/18-apex-drift-frames.jpg`, `shots/18-valley-drift-frames.jpg`
+  (stills along the new drifts; there is no "before" still for a whip).
