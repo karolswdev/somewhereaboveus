@@ -449,7 +449,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/22-velvet-at-gates.jpg` (Emerge gate, Curtain gate,
   and both halls from a distance: drapes otherwise unchanged)
 
-## 23 · Three checks that found nothing to fix
+## 23 · Three checks that found nothing to fix (`b5b7062`)
 
 - **Pilgrims:** `analysis/overnight/actor-audit.mjs` — all 205 pilgrims in
   34 realms stand inside the walkable bounds, none in a doorway. (It also
