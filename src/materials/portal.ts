@@ -15,6 +15,36 @@ function plate(id:string){
   return map
 }
 
+/** A sparse drift of motes that curl out of the room and into the arch. */
+function threshold(w:World,g:Gate,tone:T.Color,pull:{value:number}){
+  const count=44,seeds=new Float32Array(count*3)
+  let s=977+Math.round(g.x*31+g.z*17+g.y*7)
+  for(let i=0;i<seeds.length;i++)seeds[i]=((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.BufferAttribute(seeds,3))
+  const motes=new T.Points(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{tm:w.u.tm,pull,tone:{value:tone},size:{value:new T.Vector2(g.width,g.height)}},
+    vertexShader:`uniform float tm,pull;uniform vec2 size;varying float e;
+      void main(){
+        float life=fract(position.z+tm*(.085+.06*position.x));
+        float turn=position.x*6.2832+life*3.4+tm*.17;
+        // Wide and slow in the room, drawn to a narrow thread inside the arch.
+        float reach=(.2+.8*position.y)*size.x*mix(.78,.16,life*life);
+        vec3 p=vec3(cos(turn)*reach,max(.12,size.y*.44+sin(turn)*reach*.8),mix(2.7,-1.5,life));
+        vec4 q=modelViewMatrix*vec4(p,1.);
+        e=pull*sin(3.14159*life)*(.5+.5*sin(tm*(1.3+2.*position.y)+position.x*40.));
+        gl_PointSize=clamp(34./max(.5,-q.z),1.,4.5);
+        gl_Position=projectionMatrix*q;
+      }`,
+    fragmentShader:`uniform vec3 tone;varying float e;
+      void main(){float r=length(gl_PointCoord-.5)*2.;
+        gl_FragColor=vec4(mix(tone,vec3(1.),.35),exp(-r*r*5.)*e*.8*step(r,1.));}`}))
+  motes.position.set(g.x,g.y,g.z);motes.rotation.y=g.yaw
+  motes.frustumCulled=false;motes.visible=false;motes.name='Threshold motes'
+  w.scene.add(motes)
+  return motes
+}
+
 // The visible passage is real geometry. The rear veil extends that depth
 // optically by sampling several layers along the local camera ray.
 export function passage(w:World,g:Gate,tint:string,index:number){
@@ -30,13 +60,21 @@ export function passage(w:World,g:Gate,tint:string,index:number){
   const inlay=w.mat(tint,quiet?'metal':'flat',quiet?.18:1.55)
   w.arch(inlay,x+.08*sin,y,z+.08*cos,width+.09,height+.045,.032,.57,yaw)
   const local=(offset:number)=>[x+sin*offset,y,z+cos*offset] as const
-  const exposure={value:0},image=plate(g.target)
-  w.tick(()=>{
+  const exposure={value:0},pull={value:0},image=plate(g.target)
+  const drift=threshold(w,g,tone,pull)
+  let called=false
+  w.tick((_,dt)=>{
     const p=w.camera.position
     const d=Math.hypot(p.x-x,p.y-y-1.67,p.z-z)
     exposure.value=image.image?1-T.MathUtils.smoothstep(d,.8,4.5):0
+    // Within a few steps the doorway begins to draw the air toward it.
+    const near=1-T.MathUtils.smoothstep(d,1.1,2.8)
+    pull.value=T.MathUtils.damp(pull.value,near,near>pull.value?2.6:1.4,dt)
+    drift.visible=pull.value>.01
+    if(pull.value>.55&&!called)w.play('threshold',{x,y:y+1.6,z},(index%3)/2)
+    called=pull.value>.3
   })
-  const uniforms={exposure,plate:{value:image},tm:w.u.tm,tone:{value:tone},light:{value:quiet?.42:1},
+  const uniforms={exposure,pull,plate:{value:image},tm:w.u.tm,tone:{value:tone},light:{value:quiet?.42:1},
     origin:{value:new T.Vector3(x,y,z)},size:{value:new T.Vector2(width,height)}}
   // Project each fragment back onto the same plane, so floor, lining and
   // rear wall share one continuous moving field even at oblique angles.
@@ -49,7 +87,7 @@ export function passage(w:World,g:Gate,tint:string,index:number){
       gl_Position=projectionMatrix*viewMatrix*p;
     }`
   const field=`varying vec3 q,ray;varying vec2 v;
-    uniform sampler2D plate;uniform float exposure;
+    uniform sampler2D plate;uniform float exposure,pull;
     uniform vec3 tone;uniform float tm,light;uniform vec2 size;
     ${noise}
     vec3 mist(){
@@ -68,7 +106,9 @@ export function passage(w:World,g:Gate,tint:string,index:number){
         float e=clamp(1.-length(vec2(1.61*p.x,(p.y-.34)*1.31)),0.,1.);
         float dust=exp(-4.2*max(-.035,p.y))*(.24+a);
         vec3 col=vec3(.0018,.001,.005)+mix(tone,vec3(.55,.41,.92),.29)*light*
-          (dust+.26*a*e*e+.038*pow(a,3.));
+          (dust+.26*a*e*e+.038*pow(a,3.))*(1.+.7*pull);
+        // Close to, the mirage quickens: slow bright filaments cross the opening.
+        col+=mix(tone,vec3(1.,.94,.9),.35)*pull*(.3+.7*light)*.2*pow(a,2.)*(.55+.45*sin(tm*1.6+p.y*8.+a*5.))*e;
         if(exposure>0.){
           // A pair of slightly displaced images, seen through the same
           // eddies as the vestibule fog, at different virtual depths.
@@ -81,7 +121,7 @@ export function passage(w:World,g:Gate,tint:string,index:number){
           vec3 echo=texture2D(plate,uv*.942+.029+slope*.038+swim*.54,1.).rgb;
           vec3 tint=texture2D(plate,uv+vec2(.009,0.),2.3).rgb;
           vec3 print=memory*.74+echo*.31+vec3(.42,.12,.064)*tint;
-          col+=print*edge*exposure*(.61+.28*a);
+          col+=print*edge*exposure*(.61+.28*a)*(1.+.3*pull);
         }
         return col;
     }

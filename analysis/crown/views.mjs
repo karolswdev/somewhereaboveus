@@ -90,3 +90,11 @@ views.mall.push(
   {name:'atrium-vitrines',fresh:true,pos:[0,1.67,-3],look:[-15,1.9,-9],fov:66},
   {name:'atrium-vitrines-right',fresh:true,pos:[0,1.67,3],look:[15,1.9,9],fov:66},
 )
+views.arcade.push({name:'threshold',fresh:true,stand:[0,1.67,21.6],settle:60,pos:[2.3,1.67,19.2],look:[0,1.9,24.5],fov:62})
+views.valley.push({name:'threshold',fresh:true,stand:[4.9,1.9,4.9],settle:60,pos:[2.2,2.2,7.6],look:[5.8,2.6,3.2],fov:60})
+views.arcade.push({name:'sweep',fresh:true,act:'w.resonance.send()',settle:55,pos:[0,1.67,10.5],look:[0,5.2,-6],fov:70},
+  {name:'sweep-stair',fresh:true,act:'w.resonance.send()',settle:95,pos:[1.5,1.67,-2],look:[0,4.6,-16],fov:68})
+views.organ.push({name:'filaments',fresh:true,act:'w.organ.note(1);w.organ.note(4);w.organ.note(6)',settle:24,pos:[-2.2,1.6,10.6],look:[-6.6,6.2,6.8],fov:66},
+  {name:'filaments-chord',fresh:true,act:'w.resonance.send()',settle:46,pos:[1.5,1.6,12.5],look:[-4,7,4],fov:70})
+views.pyramids.push({name:'beams',fresh:true,act:'w.resonance.send()',settle:100},{name:'beams-wide',fresh:true,act:'w.resonance.send()',settle:100,pos:[0,1.2,18],look:[0,9,-20],fov:66})
+views.cloud.push({name:'ribbons',fresh:true,pos:[.8,1.67,15],look:[-1.2,.4,3],fov:66},{name:'ribbons-long',fresh:true,pos:[0,1.67,21],look:[0,1.4,-10],fov:62})

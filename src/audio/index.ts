@@ -348,8 +348,9 @@ class Room {
     for (const preview of this.previews) {
       const {x,y,z} = preview.gate
       const d = Math.hypot(pos.x-x, pos.y-y-1.67, pos.z-z)
-      const a = clamp((4.5 - d)/3.7)
-      const target = a*a*(3-2*a)
+      const a = clamp((4.5 - d)/3.7), close = clamp((2 - d)/1.4)
+      // Over the last two metres the far room swells around the listener.
+      const target = a*a*(3-2*a) * (1 + .6*close*close*(3-2*close))
       if (target !== preview.target) {
         preview.target = target
         preview.level.gain.setTargetAtTime(target, t, .077)

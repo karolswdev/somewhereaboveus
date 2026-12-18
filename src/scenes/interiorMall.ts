@@ -6,6 +6,7 @@ import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel} from 
 import {shaft} from '../materials/hallLight'
 import {stainedVault,alabaster,spectralCaustic,graze,grazePlane} from './privateCrown'
 import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
+import {choirSweep} from './crownMoments'
 import {constellations,convergenceFloor,balconyWitness} from './mallMemory'
 
 function escalator(w:World,s:number){
@@ -218,6 +219,7 @@ export function arcade(w:World){
   const glass=['#9070ed','#ceb3ef','#f35b71','#f79b39','#bde667','#82efb6','#76c5f6','#8c81ee']
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
   stainedVault(w,glass,xy,13,-13)
+  choirSweep(w,xy)
   const brass=gilt(w),stone=travertine(w)
   const ribs=kit(w,'VaultRib',brass,14,false)
   for(let k=0;k<14;k++)ribs(0,0,13-2*k,k%2?'#6d4c33':'#8a6038')

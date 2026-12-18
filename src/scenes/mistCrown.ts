@@ -4,6 +4,7 @@ import {kit,finish,gilt,motes,brassTone} from '../materials/crown'
 import {pigmentMap} from '../materials/pigment'
 import {projection,vert} from '../materials/surfaces'
 import {shaft} from '../materials/hallLight'
+import {apexBeams,cloudRibbons} from './crownMoments'
 
 // The Crown pass for the open-air realms. Each helper adds the sculpted
 // castings, the slow light in the air and the realm's own answer to Dream
@@ -203,17 +204,18 @@ export function crownPark(w:World){
 
 type Tower=readonly [number,number,number,number,number,string]
 export function crownPyramids(w:World,towers:readonly Tower[],ground:(x:number,z:number)=>number){
-  const base=-5.22
+  const base=-5.22,rite={value:0}
+  apexBeams(w,towers.map(([x,z,,h])=>[x,base+h+.5,z]),rite)
   // Three veils turn slowly about the heart of the group and pool in the basin.
   const mist=(lift:number,layer:number,opacity:number)=>{
     const g=new T.PlaneGeometry(70,60,70,60).rotateX(-pi/2).translate(0,0,-14)
     const p=g.attributes.position
     for(let i=0;i<p.count;i++)p.setY(i,Math.max(ground(p.getX(i),p.getZ(i)),-4.7)+lift)
     const m=new T.ShaderMaterial({transparent:true,depthWrite:false,
-      uniforms:{tm:w.u.tm,grain:{value:pigmentMap},wave:w.resonance.wave,bloom:w.resonance.bloom,layer:{value:layer},opacity:{value:opacity},lift:{value:lift}},
+      uniforms:{tm:w.u.tm,grain:{value:pigmentMap},wave:w.resonance.wave,bloom:w.resonance.bloom,layer:{value:layer},opacity:{value:opacity},lift:{value:lift},rite},
       vertexShader:vert,
       fragmentShader:/* glsl */`
-        varying vec3 wp;varying vec2 v;uniform float tm,layer,opacity,lift,bloom;uniform sampler2D grain;
+        varying vec3 wp;varying vec2 v;uniform float tm,layer,opacity,lift,bloom,rite;uniform sampler2D grain;
         ${answer}
         vec2 turn(vec2 d,float a){return mat2(cos(a),-sin(a),sin(a),cos(a))*d;}
         void main(){
@@ -229,7 +231,9 @@ export function crownPyramids(w:World,towers:readonly Tower[],ground:(x:number,z
           float flare=answer(wp,.07);
           vec3 c=mix(vec3(.2,.26,.56),vec3(.74,.84,1.18),body*(.45+.55*wisp));
           c+=mix(vec3(1.,.7,.3),vec3(.62,.36,1.),.5+.5*sin(r*.5-tm))*(flare*1.1+bloom*.1);
-          gl_FragColor=vec4(c,body*edge*low*opacity*smoothstep(1.2,6.5,dist)*(1.+1.1*flare));
+          // While the beams stand, the veils take a slow rose shimmer.
+          c=mix(c,vec3(1.,.6,.74)*(.8+.5*wisp),rite*.6*(.55+.45*sin(r*.55-tm*1.3+layer)));
+          gl_FragColor=vec4(c,body*edge*low*opacity*smoothstep(1.2,6.5,dist)*(1.+1.1*flare+.3*rite));
         }`})
     const sheet=w.mesh(g,m)
     sheet.castShadow=false;sheet.name='Ground mist';sheet.renderOrder=2
@@ -269,10 +273,10 @@ export function crownPyramids(w:World,towers:readonly Tower[],ground:(x:number,z
     const near={value:0}
     glowing.push({near,x,z})
     const m=new T.ShaderMaterial({...additive,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
-      uniforms:{tm:w.u.tm,grain:{value:pigmentMap},near,wave:w.resonance.wave,seed:{value:k*1.9}},
+      uniforms:{tm:w.u.tm,grain:{value:pigmentMap},near,rite,wave:w.resonance.wave,seed:{value:k*1.9}},
       vertexShader:vert,
       fragmentShader:/* glsl */`
-        varying vec3 wp;varying vec2 v;uniform float tm,near,seed;uniform sampler2D grain;
+        varying vec3 wp;varying vec2 v;uniform float tm,near,seed,rite;uniform sampler2D grain;
         ${answer}
         void main(){
           vec2 p=(v-.5)*2.8;
@@ -281,7 +285,7 @@ export function crownPyramids(w:World,towers:readonly Tower[],ground:(x:number,z
           float depth=smoothstep(-.34,0.,d);
           float swirl=texture2D(grain,p*.21+vec2(seed,tm*.013)).r;
           float pulse=.5+.5*sin(tm*.83+seed);
-          float level=.2+.16*pulse+1.5*near+2.6*answer(wp,.02);
+          float level=.2+.16*pulse+1.5*near+2.6*answer(wp,.02)+rite*(1.1+.8*sin(tm*1.25+seed));
           vec3 gold=vec3(1.,.7,.3),violet=vec3(.6,.34,1.);
           vec3 c=mix(gold,violet,clamp(.5+.6*sin(tm*.41+seed*2.+p.y*2.6)+.5*(swirl-.5),0.,1.));
           c=mix(c,vec3(1.,.93,.78),inside*(1.-depth)*.6);
@@ -397,6 +401,7 @@ function terraces(w:World,za:number,zb:number){
 }
 
 export function crownCloud(w:World){
+  cloudRibbons(w)
   const sun=new T.Vector3(-5,37,-88).normalize()
   const far={value:new T.Color('#8a5c8c')}
   // The sea below: an unbroken floor of cloud under two broken decks that

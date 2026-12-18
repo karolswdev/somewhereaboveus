@@ -1,3 +1,4 @@
+import {starlightFilaments} from './crownMoments'
 import * as T from 'three'
 import {aperture} from './interiorSky'
 import type {World} from '../world'
@@ -313,7 +314,12 @@ export function organ(w:World){
   // Halo rings orbit the spire. Every register of the organ sends its own
   // ring swelling outward and sets the dome arches shimmering at its pitch;
   // Dream Resonance sounds the whole chord from the bottom up.
-  const strike=prismHalo(w,ramp,arches)
+  const halo=prismHalo(w,ramp,arches)
+  // Each register also draws a filament of starlight up out of its pipes.
+  const pipes:[number,number,number][]=[]
+  for(let i=0;i<23;i++)pipes.push([-6.83+(i-11)*.171,3+Math.abs(i-11)*.37,6.84])
+  const rise=starlightFilaments(w,ramp,pipes)
+  const strike=(i:number,k?:number)=>{halo(i,k);rise(i)}
   const sound=w.organ!.note
   w.organ!.note=i=>{
     sound(i)
@@ -325,7 +331,11 @@ export function organ(w:World){
     for(const [k,note] of [0,2,4,5,7].entries())chord.push({at:now+.3+k*.34,note})
   })
   w.tick(t=>{
-    while(chord.length&&chord[0].at<=t)strike(chord.shift()!.note,.9)
+    while(chord.length&&chord[0].at<=t){
+      const note=chord.shift()!.note
+      strike(note,.9)
+      w.play('filament',{x:-5.7,y:5,z:6.8},note)
+    }
   })
   motes(w,{count:520,centre:[0,9.2,0],size:[11,17.5,11],tint:'#9ffcf0',tint2:'#ff9ad8',rise:.3,sway:.35,pixels:30,answer:1.4})
   for(const s of sides){
