@@ -408,3 +408,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms; Citadel gates reachable.
 - **Shots:** `shots/20-citadel-gate.jpg`
+
+## 21 · Gate passages cut through Crown scenery, as they cut through walls
+
+- **Seen:** the head-on photographs of all 112 gates (entry 20) showed
+  six more doorways with something inside them: two planet portholes
+  crossing the Dream Curtain's east gate; water-light "marble" filling the
+  side gates of the Bathers and the Silver Pools; spectral light in a Lobby
+  gate; fir boughs hanging inside gates in the Temple and the Villa; a
+  rotunda column and an obelisk inside two Cloud gates.
+- **Cause:** every `w.mat` surface already discards fragments inside a
+  gate's passage (`inVault`). The Crown materials added later did not.
+- **Changed:** the passage test is exported from `surfaces.ts` (`vault`,
+  `gateCut`) and applied to the Crown finishes (`finish`, `travertine`,
+  `gilt`), `masonry`, conifer and conservatory foliage, and the three
+  wall-light shaders (`caustic`, `waterLight`, `spectralCaustic`). The two
+  portholes that crossed the Curtain's east gate are removed.
+- **Why it is better:** a doorway is a clean dark threshold in every realm,
+  and future scenery placed across one will be cut automatically.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors (all shaders compile); 0 silent / 0 non-finite quanta; worst
+  median 16.7 ms; all 114 gates still reachable on foot.
+- **Shots:** `shots/21-gate-passages.jpg` (before above, after below),
+  `shots/21-all-gates-after.jpg`

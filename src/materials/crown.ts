@@ -2,6 +2,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {World,Pt} from '../world'
 import {pigmentMap} from './pigment'
+import {vault,gateCut} from './surfaces'
+export {gateCut}
 
 // The Crown kits: Blender castings shared by the original realms. Each
 // carries baked relief in its point colours and takes its hue per instance.
@@ -41,7 +43,7 @@ export function finish(w:World,name:string,{rough=.62,metal=0,glow=0,tint='#ffff
       }
       m.customProgramCacheKey=()=>'crown-glow'+glow
     }
-    cache.set(key,m)
+    cache.set(key,gateCut(w,m))
   }
   return m
 }
@@ -189,13 +191,15 @@ export function lightCone(w:World,x:number,z:number,top:number,bottom:number,rTo
  * Lay the returned material on any plane; the pattern lives in world space. */
 export function caustic(w:World,tint:string,strength=.5,scale=.34,speed=1){
   return new T.ShaderMaterial({...additive,side:T.DoubleSide,
-    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom},
+    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom,openings:w.openings,axes:w.axes},
     vertexShader:`varying vec3 wp;varying vec2 v;varying vec3 N;
       void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=abs(normalize(mat3(modelMatrix)*normal));
         gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp,N;varying vec2 v;
       uniform float tm,strength,bloom;uniform vec3 tint;uniform sampler2D pigment;
+      ${vault}
       void main(){
+        if(inVault(wp))discard;
         vec2 p=(N.y>.7?wp.xz:N.x>.7?wp.zy:wp.xy)*${scale.toFixed(3)};
         float t=tm*${(speed*.021).toFixed(4)};
         vec2 warp=texture2D(pigment,p*.6+vec2(t,-t*.7)).ra-.5;

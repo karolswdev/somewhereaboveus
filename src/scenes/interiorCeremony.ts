@@ -123,7 +123,9 @@ export function curtain(w:World){
         w.ball(w.mat('#e9c58f','metal',.12),x,7.86,z,.11)
         w.solid(x,z,.57,2.26)
       }
-      if(i<9&&i!==4&&i!==5){
+      // No niche where a gate stands: two on each side at the crossing, and
+      // the pair that would cross the east gate at z=10.
+      if(i<9&&i!==4&&i!==5&&!(s===1&&(i===1||i===2))){
         const n=(i+(s===-1?1:0))%3,[c,deep]=planets[n],pz=z-2
         // A round niche in the wall, and a glass planet turning inside it.
         frame(s*7.22,3.2,pz,'#d9cdd6',0,[1.66,.62,1.66],0,s*pi/2)

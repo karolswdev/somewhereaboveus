@@ -1,7 +1,8 @@
 import * as T from 'three'
 import type {World} from '../world'
 import {pigmentMap} from '../materials/pigment'
-import {kit} from '../materials/crown'
+import {kit,gateCut} from '../materials/crown'
+import {vault} from '../materials/surfaces'
 
 // Light, vapour and stone shared by the Crown pass over the bathhouses
 // and the three waterfall landscapes. Every piece listens for Dream
@@ -52,7 +53,7 @@ export function masonry(w:World,o:Stone={}){
       #include <opaque_fragment>`)
   }
   m.customProgramCacheKey=()=>'crown-stone'+key
-  cache.set(key,m)
+  cache.set(key,gateCut(w,m))
   return m
 }
 
@@ -142,11 +143,12 @@ export function ripples(w:World,x:number,y:number,z:number,width:number,depth:nu
  * any plane or sleeve; the net lives in world space and swells with a note. */
 export function waterLight(w:World,tint:string,strength=.4,scale=.5,speed=1){
   return new T.ShaderMaterial({...additive,side:T.DoubleSide,
-    uniforms:{tm:w.u.tm,tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom},
+    uniforms:{tm:w.u.tm,tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom,openings:w.openings,axes:w.axes},
     vertexShader:`varying vec3 wp;varying vec2 v;varying vec3 N;
       void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=abs(normalize(mat3(modelMatrix)*normal));
         gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp,N;varying vec2 v;uniform float tm,strength,bloom;uniform vec3 tint;
+      ${vault}
       float net(vec2 uv,float time){
         vec2 p=mod(uv*6.2831853,6.2831853)-250.,i=p;
         float c=1.;
@@ -159,6 +161,7 @@ export function waterLight(w:World,tint:string,strength=.4,scale=.5,speed=1){
         return pow(abs(c),8.);
       }
       void main(){
+        if(inVault(wp))discard;
         vec2 p=(N.y>.7?wp.xz:N.x>.7?wp.zy:wp.xy)*${scale.toFixed(3)};
         float t=tm*${(speed*.42).toFixed(3)};
         float a=net(p*.21,t)+.45*net(p*.37+3.1,t*1.3+2.);

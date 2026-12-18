@@ -1,4 +1,5 @@
 import {pigmentMap} from './pigment'
+import {gateCut} from './surfaces'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {World} from '../world'
@@ -68,7 +69,7 @@ function cultivated(w:World,indoor:boolean){
         `}
         #include <opaque_fragment>`)
   }
-  return m
+  return gateCut(w,m)
 }
 
 function place(w:World,name:string,x:number,y:number,z:number,r:number,h:number,yaw:number,indoor=false){
