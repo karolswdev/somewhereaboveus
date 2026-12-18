@@ -224,7 +224,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35 (including
   `L` and double-Space); 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 13 · Levitation stays inside the Arcade's glass and under the Procession's arches
+## 13 · Levitation stays inside the Arcade's glass and under the Procession's arches (`f16bcac`)
 
 - **Seen:** a third sweep (`KINDS=top,topback`) holds rise for 25 s in
   every realm and looks down both ways from wherever Lucid Levitation tops
