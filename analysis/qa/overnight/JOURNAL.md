@@ -122,7 +122,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/06-ritual-oculus.jpg`
 
-## 07 · Page audit at three viewports; the tagline no longer orphans a word
+## 07 · Page audit at three viewports; the tagline no longer orphans a word (`10e413b`)
 
 - **Audit:** `analysis/overnight/ui.mjs` opens the real page at 2560×1080,
   1366×768 and 390×844 and captures the title card, the world, the
