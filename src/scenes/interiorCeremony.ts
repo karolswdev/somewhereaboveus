@@ -273,6 +273,8 @@ export function organ(w:World){
     for(const f of [.26,.5,.74])w.ball(flat(w,'#ffe7ed',1.68),0,spring+R-.16,z0+(z1-z0)*f,.075)
     for(const x of sides)w.solid(x*(R+.42),mid,.84,len)
   }
+  // Levitation stops under the porch vaults, as it does under the dome.
+  w.ceiling=(x,z)=>Math.abs(z)>13.05?spring+Math.sqrt(Math.max(0,R*R-x*x))-.1:18.42
   const urn=kit(w,'FlutedUrn',travertine(w),13)
   const tree=kit(w,'Cypress',finish(w,'cypress',{rough:.86,glow:.07}),13)
   const arches:{mesh:T.Mesh,angle:number}[]=[]

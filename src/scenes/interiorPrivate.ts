@@ -275,6 +275,8 @@ export function suite(w:World){
   kit(w,'PendantBrass',brass,1,false)(centre[0],5.6,centre[2],'#c08a4c',0,1.35)
   w.cyl(w.mat('#6d4c33','metal',.1),centre[0],5.93,centre[2],.035,.035,.66,8).castShadow=false
   w.glow('#ffb070',centre[0],4.6,centre[2],4.4,.3)
+  // Levitation passes under the lamp rather than through it.
+  w.ceiling=(x,z)=>Math.hypot(x-centre[0],z-centre[2])<1.05?3.55:6.3
   // A recessed cove behind the moulding washes the top of each wall.
   const cove=graze(w,'#ffb070',.3,1.5)
   for(const s of sides){

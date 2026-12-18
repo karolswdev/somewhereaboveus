@@ -206,5 +206,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0.18–0.39 for the untouched Skymall and Valley, RMS within 10 % of
   standing still. Please give the four realms a listen; each recipe is
   four lines and easy to retune or drop.
-- **Verified:** tsc 0 errors; build clean, `sound` chunk 39.9 kB; Crown
+- **Verified:** tsc 0 errors; build clean, `sound` chunk 39.8 kB; Crown
   check 35/35; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 12 · Levitation respects the new vaults and the Solarium lamp
+
+- **Seen (self-review of 03 and 08):** Lucid Levitation (`L`) takes its
+  headroom from a per-realm ceiling table. The Chapel's table still said
+  18.4 m everywhere, so a visitor rising inside one of the new porches
+  would have passed straight up through its vault; and the new Solarium
+  pendant hung in open flying space.
+- **Changed:** the Chapel now has a `w.ceiling` that follows the porch
+  vault outside the drum, and the Solarium one that dips under the lamp.
+- **Tested in the engine:** holding rise for 15 s — Chapel porch tops out
+  at 6.4 m (vault crown 7.6), under the dome 17.4 m as before; Solarium
+  5.2 m in the room, 2.5 m directly under the pendant.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35 (including
+  `L` and double-Space); 0 silent / 0 non-finite quanta; worst median 16.7 ms.
