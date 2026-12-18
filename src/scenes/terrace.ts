@@ -247,7 +247,8 @@ function arcade(w:World,plant:Plant){
   for(const s of sides){
     w.box(rose,s*7.54,-.27,-34,13.27,.54,52)
     w.box(rose,s*.929,-.127,-32.75,.12,.33,49.5)
-    w.solid(s*2.35,-32.73,2.77,45.21,-10,2.44)
+    // The channel walls run on to z=-58.5; so does their volume.
+    w.solid(s*2.35,-34.3,2.77,48.35,-10,2.44)
     w.solid(s*9.79,-34.86,8,54,-10,4.27)
     w.solid(s*14.19,-32.71,6.1,60.89)
   }

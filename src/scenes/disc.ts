@@ -157,21 +157,23 @@ function miniatures(w:World){
       }
     }
     w.glow('#ff639f',x,y+h*.63,z,h*.97,.32)
-    w.round(x,z,s*.88,-10,y+h+.13)
+    // Collision tests the eye (1.67 m above the feet), so each volume here
+    // reaches that far above the thing it guards; a floater still clears it.
+    w.round(x,z,s*.88,-10,y+h+1.8)
   }
   for(const [x,z,r] of [[-8,-3,1.61],[4,6,1.85],[-3,12,1.1],[10,-5,1.4],[-11,5,1.11],[3,-7,1.29]]){
     const y=meadows(x,z)+.37
     w.cyl(cream,x,y-.5,z,r,r*.75,.94,48)
     ring(w,rose,x,y,z,r,.082)
     w.water(x,y,z,r*2,r*2,'#4457dc',true)
-    w.round(x,z,r,-5,y+.21)
+    w.round(x,z,r,-5,y+1.9)
   }
   for(let i=0;i<36;i++){
     const a=2.4*i,r=5+10*w.rand(),x=sin(a)*r,z=cos(a)*r,y=meadows(x,z)
     if(abs(x)<2||abs(z)<1.86||w.walls.some(([u,v,d])=>hypot(u-x,v-z)<d+1.11))continue
     const h=1.27+w.rand()*1.65
     l.pine(x,y-.16,z,h,.92)
-    w.round(x,z,.15,-4,y+h)
+    w.round(x,z,.15,-4,y+h+1.7)
   }
   // Low groves shelter the spires. Break up the scale with crowns, tiny
   // colonnaded villages and deep shadow under the canopy.
@@ -183,7 +185,8 @@ function miniatures(w:World){
       const g=new T.IcosahedronGeometry(r*(.28+.28*w.rand()),1)
       w.mesh(g,['#305331','#54863b','#355936','#43602d'][i%4],x+cos(a)*r*u,base+r*(2.61-v*1.14+w.rand()*.49),z+sin(a)*r*u)
     }
-    w.round(x,z,.22,-4,base+3.1)
+    // The crown hangs from knee to well overhead: the whole grove is solid.
+    w.round(x,z,r*1.05,-4,base+3.6*r+1.7)
   }
   for(const [x,z] of [[-8.3,4.6],[6.4,-5.7],[9.1,7.3],[-4.5,-6.1],[-5,12]]){
     const y=meadows(x,z)
@@ -193,7 +196,7 @@ function miniatures(w:World){
       w.ball(i%2?gold:rose,dx,y+.64,dz,.38,.22,.38)
       for(let j=0;j<6;j++)w.cyl(gold,dx+.37*cos(j*1.047),y+.38,dz+.37*sin(j*1.047),.048,.053,.5,6)
     }
-    w.round(x,z,1.04,-4,y+1.02)
+    w.round(x,z,1.04,-4,y+2.7)
   }
 }
 function crossing(w:World){

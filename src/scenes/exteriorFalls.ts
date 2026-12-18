@@ -75,6 +75,7 @@ export function valley(w:World){
   outcrop(9.25,height(9.25,4.6)-.1,4.6,'#fff2e2',3.3,[1.7,1.5,1.5])
   outcrop(8.2,height(8.2,-2.6)-.2,-2.6,'#f2e8e2',.7,[2.6,2.2,2.2])
   outcrop(1.2,height(1.2,-3.4)-.3,-3.4,'#efe8e6',5.1,[1.9,1.2,1.6])
+  w.round(7.8,-2.5,1.25);w.round(1.2,-3.4,.7)
   // Warm motes drift out of the mirage held in the arch.
   veil(w,5.75,sill+.15,3.25,2.7,4.5,'#ffcf9a',.3,.8,2)
   motes(w,{count:80,centre:[5.6,sill+2.3,3.5],size:[2.8,4.3,3.2],tint:'#ffd9a0',tint2:'#ffb6de',rise:.1,sway:.3,pixels:24,energy:.9,answer:2.6})

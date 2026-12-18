@@ -110,7 +110,10 @@ function understory(w:World,land:Landscape){
     const talus=w.mat('#536d3c','rock');talus.side=T.DoubleSide
     land.escarpment(0,-.28,-2.14+s*5.87,5.51,4.632,s===1?0:PI,talus,3.8)
     w.arch(w.mat('#a6979c','plaster'),0,-.28,-2.14+s*5.417,5.398,4.58,.541,.426)
-    w.solid(5.366*s,-2,5.31,11.8)
+    // The volume covers the banks as far as they stand above the knee,
+    // including the talus that runs on behind the vault.
+    w.solid(5.9*s,-1.55,6.38,13.1)
+    w.solid(4.1*s,-10.5,2.78,4.6)
     for(let i=0;i<12;i++){
       const z=2.58-i*.888,x=s*(4.86+w.rand()*.47)
       land.spillstone(x,1.19,z,1.594,2.88+w.rand()*.9,2.13)

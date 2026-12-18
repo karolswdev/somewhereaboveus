@@ -135,7 +135,9 @@ export function temple(w:World){
   for(const s of signs){
     for(let i=0;i<20;i++){
       const x=s*(5+w.rand()*4.7),z=w.rand()*20-3
-      shrub(w,x,0,z,.68+w.rand()*1.38);w.round(x,z,.92)
+      // Each mound stops a walker at its own girth, not a fixed one.
+      const r=.68+w.rand()*1.38
+      shrub(w,x,0,z,r);w.round(x,z,max(.5,r-.35))
     }
     // Two pairs of orange lamps frame the approach. Leave clear sky
     // between them and the mint lights running up the flight (frame 55).
@@ -455,8 +457,9 @@ export function villa(w:World){
     for(let i=0;i<16;i++){
       const a=s*(6+w.rand()*4),b=-2.2+15*w.rand()
       if(s===-1&&abs(b-5)<2)continue
-      shrub(w,a,0,b,.37+w.rand(),.65+w.rand()*1.22)
-      w.round(a,b,.8)
+      const r=.37+w.rand()
+      shrub(w,a,0,b,r,.65+w.rand()*1.22)
+      w.round(a,b,max(.5,r-.2))
     }
     const a=s*6
     // Two gate lodges keep the way back: slit windows lit like the house,

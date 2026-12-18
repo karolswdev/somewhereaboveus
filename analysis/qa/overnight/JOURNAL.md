@@ -29,7 +29,8 @@ crown branches are untouched. Worn VHS is still the default.
   showing inside them. Gate passages now cut all Crown scenery (21, 22).
 - *Solidity:* a walker could pass through the Solarium banquette, the
   Masks' planter beds, the Villa's garden wall and the feet of the
-  Anointing fins; all four now stop you (25). Slides, pilgrims, phone
+  Anointing fins, then banks, mounds, groves and outcrops in six more
+  realms; all now stop you (25, 26). Slides, pilgrims, phone
   portrait frames and GPU memory were checked and needed nothing (23, 24).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
@@ -511,3 +512,30 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/25-walk-through-before.jpg` (camera standing inside
   each object), `shots/25-walk-through-after.jpg` (the closest a walker
   now gets to the fins, banquette, beds and garden wall)
+
+## 26 · The same audit on slopes: six more realms stop a walker properly
+
+- **Seen:** the walk-through audit now takes one slice per 0.2 m of floor
+  height, so sloping and multi-level realms are covered, and
+  `analysis/overnight/slice.mjs` prints an ASCII plan of any patch
+  (`#` blocked, `X` walkable with geometry between knee and eye). Found:
+  - *Sanctum:* the mossy banks either side of the vault stood about 1 m
+    proud of their volume, and the talus behind the vault had none.
+  - *Temple, Villa:* every shrub mound had one fixed radius whatever its
+    size; the big ones (up to 2 m) could be walked into.
+  - *Disc:* basins, drum villages, small spires and short pines had
+    volumes measured from the ground up, all ending below the 1.67 m eye
+    that collision tests, so none of them stopped anyone; the eight
+    groves blocked only a 0.2 m trunk under a crown hanging at eye level.
+  - *Terrace:* the channel walls' volume ended 3 m short of the walls.
+  - *Valley:* two Crown outcrops near the Pink Arch had no volume.
+- **Changed:** collision only — nothing looks different. Each volume now
+  matches what it guards; a levitating visitor still clears the low ones.
+- **Left alone:** boughs, ferns and stones under ~2 m²; the Bubble and
+  Spore mounds, which are ground the slice cannot tell from an obstacle.
+  Largest remaining flag per realm is listed by re-running the audit.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Drift
+  audit: all 34 paths clear. Reach audit: every gate can be walked to.
+- **Shots:** `shots/26-walk-through-before.jpg` (the camera standing
+  inside Temple mounds, a Terrace wall, Disc groves and a Sanctum bank)
