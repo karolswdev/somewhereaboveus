@@ -1,25 +1,41 @@
 import * as T from 'three'
 import {aperture} from './interiorSky'
 import type {World} from '../world'
-import {pi, sides, robes, room, aisle, pool, pane, ring, pot, flat, stars, drape, shade} from './interiorForms'
+import type {Pt} from '../world'
+import {pi, sides, robes, room, aisle, pool, pane, ring, flat, stars, drape, shade} from './interiorForms'
+import {kit, travertine, gilt, brassTone, finish, motes, lightCurtain} from '../materials/crown'
+import {shaft} from '../materials/hallLight'
+import {velvet, marble, planetGlass, nebula, fourPointStars, censers, processional, discRunway, prismHalo} from './ceremonyCrown'
 
 export function procession(w:World){
   room(w,7,30,9,'#17101c',w.mat('#ccc0c8','check'))
-  w.light('#c1d0ff','#af8e91',.57,'#fffae5',2.92,[29,9,7])
+  // A high, soft key: the old raking lamp burnt out the right-hand piers.
+  w.light('#c1d0ff','#af8e91',.66,'#ffeed6',1.55,[13,24,12])
   w.fog('#0e0914',17,55)
   aisle(w,28.5,16.3,1.93,57)
   w.gate(w.links[0],5.78,0,-10.51,'#93b7ff',3.13,4.52,-pi/2)
   w.box(w.mat('#20152c','mirror'),0,.012,0,1.97,.024,52)
+  const stone=travertine(w)
+  const arch=kit(w,'CofferedArch',stone,17)
+  const key=kit(w,'ArchKeystone',gilt(w),17)
+  const hooks:Pt[]=[]
   for(let i=0;i<17;i++){
     const z=24-3*i
     w.cyl(w.mat('#efd765','ceramic',.09),0,.033,z,.899,.899,.019,44)
-    const color=i<3?['#a6352c','#477b36','#5c6eb6'][i]:i>11?'#3f243a':'#d6c6b8'
-    w.arch(color,0,0,z,6.41,6.54,i<3?1.69:.56,i<3?1.94:.8)
+    const grand=i<3
+    const color=grand?['#b9483c','#56883f','#6577bd'][i]:i>11?'#5b3a54':i%2?'#e6d9cb':'#dccfc4'
+    if(grand){
+      // The three heraldic arches keep their mass: a coffered lining inside a plain outer order.
+      w.arch(w.mat(['#a6352c','#477b36','#5c6eb6'][i],'plaster',.05),0,0,z,7.41,7.04,1.19,1.8)
+      arch(0,0,z,color,0,[1,1,2.45])
+      key(0,6.54,z,brassTone,0,[1.35,1.3,2.25])
+    }else{
+      arch(0,0,z,color)
+      key(0,6.54,z,i>11?'#b08a6a':brassTone)
+    }
     for(const s of sides){
-      w.solid(s*(i<3?4.06:3.49),z,i<3?1.7:.6,i<3?1.94:.8)
-      if(i>2&&i<=11){
-        for(let j=1;j<=9;j++) w.box('#69454c',s*3.48,j*.35,z,.593,.018,.893)
-      }
+      w.solid(s*(grand?4.06:3.49),z,grand?1.7:.6,grand?1.94:.8)
+      if(!grand&&i<=11)for(let j=3;j<=8;j++) w.box('#8a6a52',s*3.485,.4+j*.33,z,.585,.016,.83)
     }
     if(i>11) {
       for(const s of sides){
@@ -28,16 +44,56 @@ export function procession(w:World){
         w.round(s*2.83,z,.66)
         if(s<0||i!==12)drape(w,robes[(i+s+2)%6],s*4.86,0,z+1.5,2.61,8,pi/2,.27)
       }
-    }
-    w.ball(i>11?w.mat(robes[i%6],'ceramic',.25):flat(w,'#ffe5bf',1.17),0,i>11?4.81:5.86,z,i>11?.58:.19)
+      w.ball(w.mat(robes[i%6],'ceramic',.25),0,4.81,z,.58)
+    }else if(grand)w.ball(flat(w,'#ffe5bf',1.17),0,5.86,z,.19)
+    else hooks.push([0,6.3,z])
     if(i>=2&&i<=11){
       w.figure(-1.94,0,z+.31,robes[(i-1)%6],pi)
       if(i%3===0)w.figure(2.07,0,z+.64,robes[(i+2)%6],pi)
-      shade(w,-.52,.052,z+.74,2.08,.32,-.31)
     }
     if(i%3===1)pool(w,'#ffedcd',1.82,.062,z-1,4,2,.19,-.3)
+    // Veils of light hang in every other bay of the nave.
+    if(i>2&&i<12&&i%2)lightCurtain(w,[-3.1,.05,z+1.5],[3.1,.05,z+1.5],6.3,'#ffe6bd','#bfb0ff',.2,.8+.05*i)
   }
-  for(const z of [-17,-4,7,18]) w.point(z<0?'#9897ff':'#fff4c9',2.57,3.8,z,25,11)
+  censers(w,hooks)
+  discRunway(w,0,24,-24,3,.899,'#ffe9a0')
+  processional(w,['#7d5590','#9c6753','#586c9c','#8d795c','#6a5078','#a67f66'],10,27.4,-27.9,.8)
+
+  // Side colonnades where the flanks used to fall away into black: slender
+  // columns under a plain entablature, lamps in blind niches, low mist.
+  const slim=kit(w,'SlimColumn',stone,36)
+  for(const s of sides){
+    w.box('#b9aaa6',s*5.25,7.2,0,.74,.4,59.6).castShadow=false
+    w.box('#8d7f84',s*5.25,7.46,0,.86,.12,59.6).castShadow=false
+    w.box('#221828',s*6.2,8.2,0,1.9,1.6,59.6).castShadow=false
+    w.box('#3a2a40',s*6.96,3.6,0,.06,7.2,59.6).castShadow=false
+    for(let k=0;k<18;k++){
+      const z=25.5-3*k
+      if(s>0&&Math.abs(z+10.5)<1)continue   // leave the side portal clear
+      slim(s*5.25,0,z,k%2?'#d8cbc4':'#cdbfbd')
+      w.round(s*5.25,z,.36)
+    }
+    for(let k=0;k<10;k++){
+      const z=27-6*k
+      if(s>0&&Math.abs(z+10.5)<3.2)continue
+      w.arch('#34263a',s*6.93,0,z,2.3,4.5,.24,.3,pi/2).castShadow=false
+      pane(w,'#120c18',s*6.96,0,z,2.3,4.5,-s*pi/2)
+      w.cyl(w.mat('#7d5a3c','metal',.1),s*6.72,1.98,z,.13,.05,.5,10)
+      w.ball(flat(w,'#ffb866',1.55),s*6.72,2.36,z,.12,.17,.12)
+      w.glow('#ff9440',s*6.7,2.4,z,3.6,.6)
+      pool(w,'#ff9a4c',s*5.9,.03,z,1.9,2.6,.5)
+      pool(w,'#ff9a4c',s*6.9,2.9,z,2.6,3.4,.42).rotation.set(0,-s*pi/2,0)
+      w.mist(k%2?'#4a3764':'#6a4658',s*5.9,.8,z-3,3.4,2.1,.55)
+    }
+  }
+  // The apse breathes mist; the file of figures dissolves into it.
+  w.mist('#b7a2dc',0,1.5,-27.2,7.4,3.6,.62)
+  w.mist('#8f7cc0',0,3.6,-25.4,6.5,3,.3)
+  w.mist('#6c5a86',0,1.2,27.6,7,3,.45)
+  w.glow('#c9b0ff',0,3.2,-27.6,7.5,.3)
+  motes(w,{count:260,centre:[0,3.6,-2],size:[6.4,6.6,54],tint:'#ffe4b8',tint2:'#cfc2ff',rise:.045,sway:.22,pixels:24})
+  // The four lamps hang on the axis now, clear of the piers they used to scorch.
+  for(const z of [-17,-4,7,18]) w.point(z<0?'#9897ff':'#fff4c9',0,5.3,z,15,12)
 }
 
 export function curtain(w:World){
@@ -50,24 +106,34 @@ export function curtain(w:World){
   w.gate(w.links[0],-6.49,0,-2,'#edae76',3.1,4.9,pi/2)
   pane(w,aperture(w,'lunar',[-.27,4.08,11.67],.075,'#192a6d'),0,.04,22.94,5.52,8.27)
   stars(w,8.45,7.4,22,1430)
+  const hang=velvet(w,26,.075)
+  const frame=kit(w,'OculusFrame',travertine(w),14)
+  const planets=[['#c3adff','#5a3fa8'],['#ffd18a','#b0622c'],['#8be6d4','#1f6f7c']]
   for(const s of sides){
     const x=3.57*s
-    w.box('#f5dabc',x,7.74,.22,.07,.07,36)
+    w.box(w.mat('#e9c58f','metal',.12),x,7.74,.22,.07,.07,36)
     for(let i=0;i<=9;i++){
       const z=18-4*i
       if(z!==-2&&!(s===1&&z===10)){
-        drape(w,s===1?'#eca361':'#ec8158',x,.04,z,2.22,7.66,pi/2+.24*s,.56)
+        const warm=s===1?['#e9a05c','#dd9150','#f0ac6a']:['#e97d54','#dc6f4c','#f08a62']
+        hang(x+.2*s,.02,z,2.45,7.76,warm[i%3],(.24-pi/2)*s,.8)
+        w.ball(w.mat('#e9c58f','metal',.12),x,7.86,z,.11)
         w.solid(x,z,.57,2.26)
       }
       if(i<9&&i!==4&&i!==5){
-        const c=['#9499ff','#b999ff','#bfea77','#fac684'][(i+(s===-1?2:0))%4]
-        w.cyl(flat(w,c,.82),7.42*s,3.2,z-2,1.66,1.66,.08,48).rotation.z=pi/2
-        w.glow(c,7.21*s,3.22,z-2,6,.47)
-        pool(w,c,4.38*s,.032,z-2.27,5.9,2.14,.91,.08*s)
+        const n=(i+(s===-1?1:0))%3,[c,deep]=planets[n],pz=z-2
+        // A round niche in the wall, and a glass planet turning inside it.
+        frame(s*7.22,3.2,pz,'#d9cdd6',0,[1.66,.62,1.66],0,s*pi/2)
+        const disc=w.mesh(new T.CircleGeometry(1.7,64),planetGlass(w,c,deep,i*1.7+s),s*7.46,3.2,pz)
+        disc.rotation.y=-s*pi/2;disc.castShadow=false
+        w.glow(c,7.1*s,3.2,pz,5.4,.3)
+        pool(w,c,4.5*s,.032,pz,3.6,2.3,.62,.08*s)
+        pool(w,c,1.6*s,.03,pz,3.2,1.5,.2,.08*s)
         shade(w,s*3.57,.026,z,.57,1.63)
       }
     }
-    drape(w,'#a04947',s*4.41,0,19.5,5.66,8.35,0,.03)
+    hang(s*2.95,0,19.6,2.9,8.4,'#a04947',0,1.2)
+    hang(s*5.75,0,19.9,3.1,8.4,'#93403f',0,1.2)
     for(let i=0;i<4;i++){
       const px=s*(1.73+i*1.04),pz=17.1-i*.52
       w.figure(px,0,pz,robes[(i+s+2)%6],0)
@@ -80,6 +146,16 @@ export function curtain(w:World){
     w.arch(w.mat(['#f4756d','#a598ff','#e9d8ff'][j],'plaster',.42),0,0,d,7.41-1.66*j,7.08-j*.77,.82,1.6)
     for(const s of sides)w.solid(s*(4.1-.83*j),d,.8,1.6)
   }
+  // The night above: nebula veils across the ceiling and down the upper
+  // walls, four-pointed stars among them, and starlight sifting to the floor.
+  const sky=w.mesh(new T.PlaneGeometry(15,46),nebula(w,'#6a4fd0','#d06aa8','#3fb5c4',.42,.028),0,8.36,0)
+  sky.rotation.x=pi/2;sky.castShadow=false
+  for(const s of sides){
+    const veil=w.mesh(new T.PlaneGeometry(46,4.6),nebula(w,'#5b48c8','#c7609c','#49b8c0',.3,.04),s*6.3,6.6,0)
+    veil.rotation.order='YXZ';veil.rotation.set(-.7,-s*pi/2,0);veil.castShadow=false
+  }
+  fourPointStars(w,190,[0,7.2,0],[14,2,44])
+  motes(w,{count:460,centre:[0,4.2,0],size:[13.5,8.2,44],tint:'#dfe4ff',tint2:'#ffe3ae',rise:-.13,sway:.2,pixels:25})
   w.point('#b9fe72',5.94,4,7,51,13)
   w.point('#fbb493',-5.8,4,4,48,12)
   w.point('#9b9eff',.74,4,-14,55,10)
@@ -176,24 +252,21 @@ export function organ(w:World){
     for(const z of [-13.12,13.12])w.solid(2.78*s,z,.32,.54)
   }
   ring(w,'#a087a3',0,18.22,0,13,.28)
+  const urn=kit(w,'FlutedUrn',travertine(w),13)
+  const tree=kit(w,'Cypress',finish(w,'cypress',{rough:.86,glow:.07}),13)
+  const arches:{mesh:T.Mesh,angle:number}[]=[]
   for(let i=0;i<16;i++){
     if(i%8===0||i===1||i===15)continue
     const a=pi*i/8,x=Math.sin(a)*13,z=Math.cos(a)*13
     const c=['#475d95','#a794be','#595288'][i%3]
-    pane(w,aperture(w,'galaxy',[0,1,0],.1,c),x,0,z,2.52,14,a+pi)
+    arches.push({mesh:pane(w,aperture(w,'galaxy',[0,1,0],.1,c),x,0,z,2.52,14,a+pi),angle:a})
     w.arch('#78668f',x,0,z,2.52,14,.37,.61,a+pi)
     w.ball(flat(w,'#ffe7ed',1.68),x*.96,10,z*.96,.17)
     w.round(x,z,1.77)
-    const dx=x*.835,dz=z*.835
-    w.cyl('#ad7461',dx,.48,dz,.85,.66,.96)
-    const hedge=new T.LatheGeometry(
-      [[.62,.92],[.83,1.1],[.89,1.78],[.82,2.61],[.64,3.47],[.34,4.19],[.04,4.73]].map(([r,y])=>new T.Vector2(r,y)),36)
-    w.mesh(hedge,w.mat('#28342b','grass'),dx,0,dz)
-    for(let k=0;k<250;k++){
-      const angle=k*2.39998, y=w.rand(), r=.86*Math.pow(1-y*y,.64)
-      const g=new T.IcosahedronGeometry(.044+.097*w.rand(),0)
-      w.mesh(g,k%3?'#376148':'#82a38b',dx+r*Math.cos(angle),1+3.68*y,dz+r*Math.sin(angle))
-    }
+    // A slender cypress in a fluted travertine urn before each window.
+    const dx=x*.835,dz=z*.835,tall=1.18+.14*Math.sin(i*2.4)
+    urn(dx,0,dz,i%2?'#e3d6cc':'#d6cad0',a,1.28)
+    tree(dx,1.2,dz,['#2f6048','#356a4c','#2a5744'][i%3],a*3.1,[1.3,tall,1.3])
     shade(w,dx,.022,dz,1.53,1.44)
     w.round(dx,dz,.92)
   }
@@ -237,6 +310,24 @@ export function organ(w:World){
   w.resonance.sacred(0,5,0,[tower])
   w.ball(flat(w,'#ff56cd',1.42),0,16.24,0,.616,.633,.616)
   w.glow('#e654fd',0,16,0,5.8,.56)
+  // Halo rings orbit the spire. Every register of the organ sends its own
+  // ring swelling outward and sets the dome arches shimmering at its pitch;
+  // Dream Resonance sounds the whole chord from the bottom up.
+  const strike=prismHalo(w,ramp,arches)
+  const sound=w.organ!.note
+  w.organ!.note=i=>{
+    sound(i)
+    if(Number.isInteger(i)&&i>=0&&i<=7)strike(i)
+  }
+  const chord:{at:number,note:number}[]=[]
+  w.resonance.heard(()=>{
+    const now=w.u.tm.value
+    for(const [k,note] of [0,2,4,5,7].entries())chord.push({at:now+.3+k*.34,note})
+  })
+  w.tick(t=>{
+    while(chord.length&&chord[0].at<=t)strike(chord.shift()!.note,.9)
+  })
+  motes(w,{count:520,centre:[0,9.2,0],size:[11,17.5,11],tint:'#9ffcf0',tint2:'#ff9ad8',rise:.3,sway:.35,pixels:30,answer:1.4})
   for(const s of sides){
     w.point(s===1?'#a56aff':'#f282da',s*4,3.8,1,51,13)
     w.point('#76fffc',s*3,11,-.5,114,19)
@@ -250,38 +341,55 @@ export function cathedral(w:World){
   aisle(w,24.7,13,4.51,63)
   w.gate(w.links[0],8.83,0,0,'#e8a174',3,5.01,-pi/2)
   w.box(w.mat('#851b2d','carpet',.1),0,.02,0,6,.04,51)
+  const stone=marble(w)
+  const column=kit(w,'FlutedColumn',stone,16)
+  const slender=kit(w,'SlimColumn',stone,2)
+  const hang=velvet(w,22,.05)
+  const swag=kit(w,'Swag',finish(w,'burgundy',{rough:.82,glow:.16}),18)
+  const web=kit(w,'VaultWeb',finish(w,'vault',{rough:.84,glow:.1}),9,false)
+  const ribs=kit(w,'VaultRibs',finish(w,'rib',{rough:.5,glow:.16}),9,false)
+  // Ribbed vaults carry the nave from the capitals to the ridge.
+  for(let i=0;i<9;i++){
+    web(0,13.92,24-6*i,i%2?'#9a2238':'#a3263c')
+    ribs(0,13.92,24-6*i,'#d0585c')
+  }
   for(const s of sides){
     for(let i=0;i<8;i++){
       const z=21-6*i
       const x=5.35*s
-      w.cyl('#a41e36',x,6.7,z,.68,.85,13.4)
-      w.cyl('#bd2e36',x,13.33,z,.91,.73,.85)
-      w.cyl('#a42438',x,.52,z,.69,.76,1.04)
+      column(x,0,z,i%2?'#b52640':'#a81f3a',i*.7,[1.2,13.86/14,1.2])
       w.round(x,z,1)
-      shade(w,x,.065,z,2.92,1.71,.17*s)
-      drape(w,'#dc2838',x-s*.74,0,z,2.78,13.47,pi/2,.27)
-      w.solid(x-s*.74,z,.41,2.85)
+      shade(w,x,.065,z,2.2,1.9,.17*s)
+      // Burgundy velvet falls between the aisle windows.
+      hang(s*9.5,0,z,2.3,13.1,i%2?'#8a1634':'#7b1230',-s*pi/2,1.15)
       if(i>=7)continue
       w.arch('#b6373d',x,0,z-3,4.84,10.45,.59,1.21,pi/2)
       w.box('#a92a32',x,12.34,z-3,1.17,3.04,6.1)
+      swag(s*4.74,12.86,z-3,i%2?'#8f1733':'#a01c38',-s*pi/2,[.93,1.15,1.2])
       if(z!==3||s===-1){
         pane(w,flat(w,'#fa6b58'),s*9.91,2.18,z-3,3.8,10.72,-s*pi/2)
-        pool(w,'#ff916a',s*4.5,.059,z-3,7.65,2.38,.67,.22*s)
+        pool(w,'#ff916a',s*6.4,.059,z-3,3.4,2.5,.36,.22*s)
       }
     }
-    if(s===1)for(const z of [21,9,-3,-15])w.arch('#7d1e2c',0,0,z,10.1,17.76,.56,.58)
     pane(w,flat(w,'#44337c'),s*3.68,0,-25.83,3.49,13.2)
-    w.cyl('#dc8665',s*2.84,4.08,-21,.53,.74,8.16)
+    slender(s*2.84,0,-21,'#e79a78',0,[1.9,8.16/7,1.9])
     for(let i=0;i<5;i++){
+      // Feathered pools where the old hard bars of light lay.
       const z=13-i*6
-      pool(w,'#ffbe99',s*3.28,.069,z,6.33,.79,.81,.29*s)
+      pool(w,'#ffb48c',s*2.7,.069,z+.4*s,3.3,1.9,.3,.29*s)
+      pool(w,'#ffd9b0',s*2.2,.071,z+.4*s,1.5,.9,.22,.29*s)
     }
     w.cyl('#7f2849',s*2.84,10.08,-21,0,.71,4)
     w.round(s*2.84,-21,.76)
     w.figure(s*2.25,0,-16,robes[s+1],pi)
+    // The baldachin: tall hangings either side of the apse.
+    hang(s*4.25,0,-21.3,2.1,13.7,'#7a1230',0,1.25)
     w.point('#fc4857',s*4,4,7,81,14)
     w.point('#ff6348',s*4,3,-9,64,14)
   }
+  swag(0,13.75,-20.75,'#8c1632',0,[1.42,1.05,1.6])
+  swag(0,13.75,-21.6,'#6d0f2a',pi,[1.42,1.05,1.2])
+  w.box(w.mat('#e2ad66','metal',.14),0,13.86,-21.15,8.9,.14,1.3).castShadow=false
   const sunset=aperture(w,'solar',[0,9.15,-38.7],.061,'#342576')
   pane(w,sunset,0,0,-25.7,7,15.77)
   for(const s of sides){
@@ -292,5 +400,12 @@ export function cathedral(w:World){
       w.round(x,-20.4,.195)
     }
   }
-  
+  // Sunbeams from the apse sun fan down the nave through drifting embers.
+  // Dream Resonance swells them, and the gust runs through every hanging.
+  const sun={value:1}
+  const beams:[number,number,string,number][]=[[0,-8,'#ffc47a',.62],[-2.5,-1,'#ff8a56',.5],[2.5,-1,'#ff8a56',.5],[-1.2,6,'#ffd08a',.42],[1.3,7,'#ffa466',.42]]
+  for(const [x,z,tint,power] of beams)shaft(w,[x*.25,11.2,-25.6],[x,.1,z],2.1,tint,power,sun).castShadow=false
+  w.glow('#ff9a52',0,10.4,-25,12,.3)
+  w.tick(()=>{sun.value=1+1.5*w.resonance.bloom.value})
+  motes(w,{count:560,centre:[0,7.2,-3],size:[9.6,13.5,44],tint:'#ffb85a',tint2:'#ff5d3c',rise:.17,sway:.32,pixels:30,answer:1.5})
 }
