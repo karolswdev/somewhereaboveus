@@ -261,7 +261,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/14-pools-dark-masses.jpg`
 
-## 15 · Arcade beacon restored; Atlas drift check
+## 15 · Arcade beacon restored; Atlas drift check (`2c0c04c`)
 
 - **Seen (self-review of 10):** I rendered every realm's opening still and
   measured it against its Atlas thumbnail. 28 of 29 are within film-grain
