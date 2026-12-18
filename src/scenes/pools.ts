@@ -277,7 +277,9 @@ function bathers(w:World){
     const profile=new T.Shape()
     profile.moveTo(-4.18,s<0?.36:-2);profile.bezierCurveTo(-4.3,1.6,-2.8,4.3,1.3,4)
     profile.bezierCurveTo(3.75,3.7,4.56,2,4.36,s<0?.36:-2);profile.closePath()
-    cut(w,profile,'#29132a',4.95,x,4.95,-14.21,.14).rotation.x=pi/2
+    // The balcony drums are tiled like the hall, with a pale course under the parapet.
+    cut(w,profile,w.mat('#4a2c50','tile'),4.95,x,4.95,-14.21,.14).rotation.x=pi/2
+    cut(w,profile,w.mat('#e9c9a8','ceramic',.1),.09,x,4.7,-14.21,.02).rotation.x=pi/2
     cut(w,profile,melon,.68,x,5.63,-14.21,.18).rotation.x=pi/2
     if(s<0)w.solid(x,-11.99,8.97,3.71,-100,4.91)
     else w.solid(x,-13.1,8.97,5.92)
@@ -494,8 +496,10 @@ function gallery(w:World){
   lintel.moveTo(3.26,5.63);lintel.lineTo(3.26,5.95);lintel.lineTo(10.75,5.95);lintel.lineTo(10.75,5.63)
   lintel.bezierCurveTo(8.37,5.63,7.45,5.84,6.86,5.93);lintel.bezierCurveTo(6.23,5.8,5.84,5.64,3.26,5.63)
   cut(w,lintel,'#271a29',1,0,0,-8.89,.008)
-  w.box('#777555',-9.64,1.04,-7.86,4.72,2.08,.63)
-  w.box('#251927',-9.64,2.53,-9.16,4.72,5.06,.65)
+  // The planter is glazed like the niche wall and capped with a pale coping.
+  w.box(w.mat('#5c8f7d','tile',.04),-9.64,1.0,-7.86,4.72,2.0,.63)
+  w.box(w.mat('#efe3c8','ceramic',.06),-9.64,2.04,-7.86,4.86,.09,.77)
+  w.box(w.mat('#3c2342','tile'),-9.64,2.53,-9.16,4.72,5.06,.65)
   const relief=new T.Shape()
   relief.moveTo(-2.61,0);relief.lineTo(-2.61,.62)
   relief.bezierCurveTo(-.85,3.13,.42,1.56,2.58,.81)
@@ -504,7 +508,7 @@ function gallery(w:World){
   for(let i=0;i<11;i++){
     const heights=[.41,.84,.52,.76,.44,.49,.21,.38,.31,.28,.18]
     const x=-11.76+i*.41,h=heights[i]
-    w.ball('#243221',x,2.04,-8.25,.25,h,.25)
+    w.ball(w.mat(i%3?'#2f5a34':'#3f6c3a','grass'),x,2.08,-8.05,.27,h,.27)
   }
   w.arch('#61453b',-5.21,0,-10.59,3.74,4.27,.41,.81)
   for(const s of sides)w.solid(-5.21+2.08*s,-10.59,.43,.83)

@@ -243,3 +243,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/13-levitation-ceilings.jpg` (top: before, bottom: after)
+
+## 14 · The pools' dark masses become glazed things
+
+- **Seen:** at walking range two bath realms had large flat-dark volumes
+  that read as holes: the olive box and black slab beside the Silver
+  Pools' cascade (a planter and its mural wall), and the near-black balcony
+  drums under the Bathers' slide parapets.
+- **Changed:** the planter is glazed sea-green tile with a pale coping and
+  greener planting, its wall is aubergine tile; the Bathers' drums are
+  aubergine tile with a pale course under the melon parapet, so they catch
+  the pink pool light instead of swallowing it.
+- **Judgement:** a small gain, kept because nothing got busier — first try
+  at the planter (bright mint) was too loud and was deepened before commit.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/14-pools-dark-masses.jpg`
