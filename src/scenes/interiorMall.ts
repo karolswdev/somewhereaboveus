@@ -2,6 +2,9 @@ import * as T from 'three'
 import {beltSpeed} from '../rides'
 import type {World} from '../world'
 import {pi, sides, robes, room, pool, pane, ring, pot, rail, flat, shade} from './interiorForms'
+import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel} from '../materials/crown'
+import {shaft} from '../materials/hallLight'
+import {stainedVault,alabaster,spectralCaustic,graze,grazePlane} from './privateCrown'
 import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
 
 function escalator(w:World,s:number){
@@ -205,19 +208,21 @@ export function arcade(w:World){
   w.gate(w.links[0],9.5,0,-1,'#e1bcfe',3,4,-pi/2)
   w.sound('hum',0,8,2,.56)
   w.floor=(_,z)=>Math.min(3,Math.max(0,(-z-11)*.4))
-  // Barrel-vaulted dichroic glass. A change of column shifts the band by one panel.
+  // Barrel-vaulted dichroic glass, leaded, lit from behind and framed by
+  // cast brass ribs. A change of column shifts the band by one pane.
   const glass=['#9070ed','#ceb3ef','#f35b71','#f79b39','#bde667','#82efb6','#76c5f6','#8c81ee']
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
-  for(let i=0;i<18;i++){
-    const a=pi*(i/18-.5), b=pi*((i+1)/18-.5)
-    const [xa,ya]=xy(a), [xb,yb]=xy(b)
-    w.box('#241a30',xa,ya,0,.085,.097,26).castShadow=false
-    for(let j=0;j<26;j++){
-      const c=glass[Math.floor((i*.33+j*.144+.64*Math.cos(j*.39)+8))%8]
-      const lamp=w.box(flat(w,c,1.15),(xa+xb)/2,(ya+yb)/2,12.5-j,Math.hypot(xa-xb,ya-yb)-.057,.04,.901)
-      lamp.rotation.z=Math.atan2(yb-ya,xb-xa);lamp.castShadow=false
-    }
+  stainedVault(w,glass,xy,13,-13)
+  const brass=gilt(w),stone=travertine(w)
+  const ribs=kit(w,'VaultRib',brass,14,false)
+  for(let k=0;k<14;k++)ribs(0,0,13-2*k,k%2?'#6d4c33':'#8a6038')
+  for(let i=0;i<=18;i+=3){
+    const [x,y]=xy(pi*(i/18-.5))
+    w.box(w.mat('#4a3428','metal',.12),x*.985,y-.03,0,.07,.07,26).castShadow=false
   }
+  const columns=kit(w,'ArcadeColumn',stone,12),collars=kit(w,'ArcadeColumnBrass',brass,12)
+  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),12,false)
+  const ember=graze(w,'#ff9c58',.36),light=spectralCaustic(w,.5,.045,false)
   for(const s of sides){
     const x=s*6
     w.box('#b35c28',x,4.97,1,.29,1.02,26)
@@ -225,27 +230,35 @@ export function arcade(w:World){
     w.box('#bb7e6a',s*8.5,4.79,1,5,.43,26)
     w.box('#8a3820',6.9*s,.006,7.5,8.15,.011,37)
     w.box('#f3b594',2.92*s,.015,7.5,.04,.021,37)
+    // The dark side walls step back into blind arches; a concealed strip
+    // washes their feet in ember light.
+    w.box('#3a2437',s*10.78,2.3,-18.4,.44,4.6,15.8).castShadow=false
+    grazePlane(w,ember,s*10.53,.22,1.5,24,1.15,-s*pi/2)
+    pool(w,'#ff9858',s*9.9,.034,1.5,.95,12.5,.3)
     for(let j=0;j<6;j++){
       const z=11.5-4*j
-      w.cyl('#e3d6c6',x,2.27,z,.27,.325,4.54)
+      columns(x,0,z,'#efe2d2');collars(x,0,z,brassTone)
       shade(w,x,.033,z,1.79,.67,.26*s)
-      w.cyl('#e3d3cc',x,4.15,z,.55,.29,.5)
-      w.cyl('#dbc6b8',x,.175,z,.39,.45,.35)
       w.round(x,z,.45)
+      const wrap=w.mesh(new T.CylinderGeometry(.325,.335,4.4,24,1,true),light,x,2.3,z)
+      wrap.castShadow=false
       const c=glass[(j+(s===1?2:4))%8]
-      if(!(s===1 && j===3)){
-        for(const a of sides) pane(w,flat(w,c,.95),s*10.86,.74,z+a*.9,1.09,2.71,-s*pi/2)
-        pool(w,c,8*s,.036,z,6,3,.54)
+      if(j===3){
+        w.box('#3a2437',s*10.78,2.3,z,.44,4.6,4).castShadow=false
+        continue
       }
+      bays(s*10.56,0,z,'#96627c',-s*pi/2)
+      // A jewel light keeps each bay's colour at the heart of its niche.
+      pane(w,flat(w,c,1.05),s*10.965,.62,z,.62,3.1,-s*pi/2)
+      w.arch(w.mat('#5a4030','metal',.1),s*10.95,.62,z,.62,3.1,.05,.05,-s*pi/2).castShadow=false
+      w.glow(c,s*10.8,2.3,z,3.4,.2)
+      pool(w,c,8*s,.036,z,6,3,.54)
     }
     pot(w,4.77*s,0,2.6,.93)
     w.figure(4*s,0,-8,robes[s+2],s*pi/2)
     for(const z of [16,21]){
       w.cyl('#b3969d',s*5,2.61,z+2.5,.35,.37,5.22)
       w.round(s*5,z+2.5,.36)
-      w.ball(flat(w,'#afccc2'),s*3.8,8,z,.61,.29,.61)
-      w.cyl('#963d2a',s*3.8,10.15,z,.024,.024,4)
-      w.cyl('#cc4129',s*3.8,8.16,z,.5,.7,.33)
       w.box('#c2a3ae',s*8,5.34,z,6,.45,5)
       w.arch('#a88685',s*5,0,z,4.35,5.18,.32,.6,pi/2)
       for(const t of sides) w.solid(s*5,z+t*2.32,.7,.42)
@@ -260,19 +273,24 @@ export function arcade(w:World){
       w.solid(x,z,.7,3.7)
     }
   }
-  for(const z of [16,21]){
-    w.ball(flat(w,'#ff7239',.78),0,10.08,z,2.6,.76,2.6)
-    ring(w,'#7a3428',0,10.07,z,2.62,.11)
-    for(let i=0;i<10;i++){
-      const rib=w.mesh(new T.TorusGeometry(2.62,.033,6,40),'#793025',0,10.08,z)
-      rib.scale.y=.29
-      rib.rotation.y=i*pi/10
-    }
-    w.cyl('#793025',0,11.24,z,.11,.11,2.34)
-    w.beam('#cefcc6',0,4.67,z,.05,.79,9.34,.28)
-    w.cyl('#231b32',0,.018,z,1.25,1.25,.036,48)
-    pool(w,'#a5e5e9',0,.04,z,2.7,2.7,.58)
+  // Alabaster-and-brass pendants in the rear bays: two great globes on the
+  // axis, four lesser ones over the side galleries.
+  const lamp={value:.8}
+  const globes=kit(w,'PendantGlobe',alabaster(w,'#ffb877',lamp),6,false),cages=kit(w,'PendantBrass',brass,6,false)
+  const hang=(x:number,y:number,z:number,scale:number)=>{
+    globes(x,y,z,'#ffffff',0,scale);cages(x,y,z,'#c08a4c',0,scale)
+    w.cyl(w.mat('#6d4c33','metal',.1),x,(y+12.4)/2,z,.03*scale,.03*scale,12.4-y,8).castShadow=false
+    w.glow('#ff9d55',x,y-.75*scale,z,scale*3.6,.34)
   }
+  for(const z of [16,21]){
+    hang(0,12.4,z,3.1)
+    for(const s of sides)hang(s*3.8,10.1,z,1.25)
+    lightCone(w,0,z,8.2,0,1.1,2.5,'#ffb877','#ffd9b0',.2)
+    w.cyl('#231b32',0,.018,z,1.25,1.25,.036,48)
+    ring(w,w.mat('#c08a4c','metal',.2),0,.03,z,1.25,.022)
+    pool(w,'#ffc38a',0,.04,z,2.9,2.9,.6)
+  }
+  w.point('#ffb070',0,7,18.5,46,13)
   for(let i=0;i<15;i++){
     const z=-11.25-i*.5
     w.box('#67465f',0,i*.1+.1,z,22,.2*(i+1),.501)
@@ -284,5 +302,26 @@ export function arcade(w:World){
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
     w.point(c,x,6.2,z,78,13);pool(w,c,x,.04,z,7,9,.33)
   }
-  w.beam('#bcf7a3',.25,5.2,-6,1.35,3.2,10,.27)
+  // Spectral shafts fall from the vault and wander; their colours pool as
+  // moving caustics on the mirrored marble and climb the fluted piers.
+  causticPanel(w,spectralCaustic(w,.6,.03),0,.045,1,11.6,26,0,-pi/2)
+  const motion={value:1}
+  const shafts=[[-2.6,9,'#ff8f9a',-1],[2.9,5,'#ffc27a',1],[-3.1,1,'#c8f08a',-1],[2.4,-3,'#8fe6d2',1],[-2.2,-7,'#9ec4ff',-1],[1.6,11.5,'#c3a4ff',1]] as const
+  const rays=shafts.map(([x,z,c,s],i)=>{
+    const [vx,vy]=xy(x/6*.9)
+    const m=shaft(w,[vx,vy-.2,z],[vx-s*2.6,0,z+1.4],1.25,c,.62,motion)
+    m.castShadow=false
+    return {m,phase:i*1.7,home:m.position.clone()}
+  })
+  w.tick(t=>{
+    motion.value=1+1.5*w.resonance.bloom.value
+    lamp.value=.8+.06*Math.sin(t*.7)
+    for(const {m,phase,home} of rays){
+      m.position.x=home.x+.5*Math.sin(t*.09+phase)
+      m.position.z=home.z+.7*Math.sin(t*.07+phase*1.3)
+      ;(m.material as T.ShaderMaterial).uniforms.power.value=.62*(.72+.28*Math.sin(t*.13+phase*2.1))
+    }
+  })
+  motes(w,{count:260,centre:[0,5.2,0],size:[10.5,9.5,25],tint:'#ffd9b0',tint2:'#b7c6ff',rise:-.018,sway:.3,pixels:22,energy:.62,answer:1.3})
+  w.resonance.heard(o=>w.play('shimmer',new T.Vector3(o.x,6,o.z-4),.5))
 }
