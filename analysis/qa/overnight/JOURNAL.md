@@ -574,3 +574,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   audit: all 34 paths clear. Reach audit: every gate can be walked to.
 - **Shots:** `shots/27-solidity-flags.jpg` (what the camera saw standing
   in the flagged spots before the change)
+
+## 28 · A hot slit on the Bathers drum (my own, from 14), and two stale thumbnails
+
+- **Seen:** the opening stills were compared with the Atlas thumbnails
+  again. Two had drifted. *Curtain:* only the floor light from the east
+  gate cleared in 21 — intended. *Bathers:* a bright pink vertical slit
+  on the balcony drum. Rendering main's source at the same view showed
+  it was not there before tonight: the mirror glaze I gave the drums in
+  14 drew a lamp as a hard streak. The earlier drift check missed it
+  because it only looked at the mean.
+- **Changed:** the drum glaze is satin (roughness .66): the tile joints
+  stay, the streak goes. Four thumbnails refreshed from the current
+  stills: `pool.webp`, `curtain.webp`, and two smaller drifts the same
+  check had let through, `gallery.webp` (the planter of 14) and
+  `suite.webp` (the pendant of 08).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. All 29
+  opening stills now match their thumbnails to within film grain, by
+  mean and by peak difference.
+- **Shots:** `shots/28-drum-glaze.jpg` (before | after, 28° lens from the
+  opening position)

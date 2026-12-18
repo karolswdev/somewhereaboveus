@@ -277,8 +277,10 @@ function bathers(w:World){
     const profile=new T.Shape()
     profile.moveTo(-4.18,s<0?.36:-2);profile.bezierCurveTo(-4.3,1.6,-2.8,4.3,1.3,4)
     profile.bezierCurveTo(3.75,3.7,4.56,2,4.36,s<0?.36:-2);profile.closePath()
-    // The balcony drums are tiled like the hall, with a pale course under the parapet.
-    cut(w,profile,w.mat('#4a2c50','tile'),4.95,x,4.95,-14.21,.14).rotation.x=pi/2
+    // The balcony drums are tiled like the hall, with a pale course under the
+    // parapet. A satin glaze: a mirror one drew the lamps as bright slits.
+    const glaze=w.mat('#4a2c50','tile');glaze.roughness=.66
+    cut(w,profile,glaze,4.95,x,4.95,-14.21,.14).rotation.x=pi/2
     cut(w,profile,w.mat('#e9c9a8','ceramic',.1),.09,x,4.7,-14.21,.02).rotation.x=pi/2
     cut(w,profile,melon,.68,x,5.63,-14.21,.18).rotation.x=pi/2
     if(s<0)w.solid(x,-11.99,8.97,3.71,-100,4.91)
