@@ -1,11 +1,11 @@
-// Holes in the indoor sets: from walkable positions, can the camera see
+// Holes in the sets: from places a walker can reach, can the camera see
 // straight out of the world?   node analysis/overnight/hole-audit.mjs [id ...]
 // The scene is drawn with a pure magenta background from a grid of walkable
 // points in six directions; any magenta pixel is a gap in walls, floor or
 // ceiling. Reports the worst views per realm (share of the frame).
 import {chromium} from 'playwright'
-const indoor=['mall','emerge','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','ritual','pool','gallery','masks']
-const ids=process.argv.length>2?process.argv.slice(2):indoor
+import fs from 'node:fs'
+const ids=process.argv.length>2?process.argv.slice(2):JSON.parse(fs.readFileSync('specs/world_architecture.json','utf8')).zones.map(z=>z.id)
 const rises=[0,...(process.env.RISE||'').split(',').filter(Boolean).map(Number)]
 const roofs={mall:12.4,ritual:11.4,organ:18.42,cathedral:18,pool:11.93,gallery:5.96,arcade:12.5,lobby:9.5,suite:6.3,wardrobe:4.65,procession:9,curtain:8.5}
 const browser=await chromium.launch({channel:'chrome'})
@@ -23,10 +23,26 @@ try{
       const dirs=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,.01],[0,-1,.01]],out=[]
       const step=Math.max(1.5,Math.sqrt((r-l)*(f-b)/90))
       let views=0
-      for(let x=l+.6;x<r;x+=step)for(let z=b+.6;z<f;z+=step){
-        e.camera.position.set(x,1.67,z)
-        const ground=w.floor(x,z)+1.67
-        if(w.blocked(x,ground,z))continue
+      // Only points a walker can actually reach from the arrival point.
+      const g=.4,key=(i,j,y)=>i+','+j+','+Math.round(y/2)
+      e.camera.position.set(...w.start)
+      const first=[Math.round(w.start[0]/g),Math.round(w.start[2]/g),w.floor(w.start[0],w.start[2])+1.67]
+      const seen=new Map([[key(...first),first]]),queue=[first]
+      while(queue.length){
+        const [i,j,y]=queue.pop()
+        for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          e.camera.position.set(i*g,y,j*g)
+          const nx=(i+di)*g,nz=(j+dj)*g,ny=w.floor(nx,nz)+1.67
+          if(Math.abs(ny-y)>.9||w.blocked(nx,ny,nz))continue
+          const k=key(i+di,j+dj,ny);if(seen.has(k))continue
+          const cell=[i+di,j+dj,ny];seen.set(k,cell);queue.push(cell)
+        }
+      }
+      const every=Math.max(1,Math.round(step/g))
+      for(const [i,j,ground] of seen.values()){
+        if(i%every||j%every)continue
+        const x=i*g,z=j*g
+        e.camera.position.set(x,ground,z)
         // RISE=2,4,7 also looks from those heights above the walker's eye,
         // as a levitating visitor would, up to 0.6 m under the roof.
         for(const rise of rises){

@@ -676,3 +676,13 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   opening still is unchanged (peak 7 of 255).
 - **Shots:** `shots/32-coffer-ends-before.jpg` (void shown magenta),
   `shots/32-coffer-ends-after.jpg`
+
+## 33 · The hole audit on all 34 realms
+
+- **Checked:** `hole-audit.mjs` now samples only points a walker can
+  reach (it first reported the Rotunda's corners, which lie outside its
+  drum and cannot be reached) and runs on every realm. From walking
+  height, all 34 are sealed: no view shows the void through terrain,
+  walls, floors or sky. No change needed.
+- **Verified:** no source change since 32, whose gate run stands; the gate
+  was not re-run for this commit.
