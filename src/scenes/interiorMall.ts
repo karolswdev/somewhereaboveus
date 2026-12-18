@@ -2,75 +2,7 @@ import * as T from 'three'
 import {beltSpeed} from '../rides'
 import type {World} from '../world'
 import {pi, sides, robes, room, pool, pane, ring, pot, rail, flat, shade} from './interiorForms'
-
-function iris(w:World,z:number,middle:boolean){
-  // Continuous pressed glass with a pearl diffuser, concentric opaline belts
-  // and a band of flutes tucked inside the lip. The vault above is dark.
-  const profile=[[.001,-.39],[.76,-.38],[1.18,-.34],[1.43,-.29],[2.16,-.16],[2.67,-.08],[3.14,-.12],[3.42,-.22],[3.59,-.34],[3.69,-.55],[3.72,-.74],[3.79,-.79]]
-  const bowl=new T.LatheGeometry(new T.SplineCurve(profile.map(([r,y])=>new T.Vector2(r,y))).getPoints(48),128)
-  const glass=new T.ShaderMaterial({
-    side:T.DoubleSide,
-    vertexShader:`varying vec3 localPos;
-      void main(){localPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 localPos;
-      void main(){
-        float r=length(localPos.xz),a=atan(localPos.x,localPos.z);
-        float fringe=smoothstep(2.94,3.8,r);
-        float flute=.5+.5*cos(a*86.+sin(13.*a)*3.2);
-        float veining=.5+.5*sin(r*4.+cos(a*13.)*.36);
-        vec3 c=mix(vec3(.35,.38,1.18),vec3(.46,.22,.71),veining*.62);
-        c=mix(c,vec3(.93,.22,.125),smoothstep(2.15,2.4,r)*(1.-smoothstep(2.48,2.74,r)));
-        c*=mix(1.,.51+flute*flute*.79,fringe);
-        c+=vec3(.38,.47,.59)*smoothstep(3.54,3.83,r);
-        vec3 core=vec3(1.63,2.41,3.17)*(1.12-.46*smoothstep(.12,1.46,r));
-        c=mix(core,c,smoothstep(1.24,1.31,r));
-        gl_FragColor=vec4(c,1.);
-      }`
-  })
-  const y=12.35
-  w.mesh(bowl,glass,0,y,z).castShadow=false
-  const brass=w.mat('#936655','metal',.12)
-  ring(w,brass,0,y-.82,z,3.8,.081)
-  ring(w,flat(w,'#bdb7fc',1.31),0,y-.862,z,3.74,.026)
-  ring(w,brass,0,y-.36,z,1.27,.049)
-  ring(w,brass,0,y-.2,z,2.1,.035)
-  ring(w,brass,0,y-.14,z,2.69,.035)
-  w.glow('#95a8ff',0,y-.58,z,8,.35)
-  if(middle){
-    w.beam('#6485ff',0,5.87,z,.18,8.2,11.8,1.26)
-    w.beam('#7cb0ff',0,5.86,z,.18,6.6,11.72,.58)
-    pool(w,'#798bff',0,.055,z,10,10,.91)
-    pool(w,'#99cbff',0,.031,z,5,5,.3)
-    w.point('#769cff',0,5,z,167,17)
-  } else {
-    w.beam('#8996ff',0,5.87,z,1.35,1.58,11.77,.12)
-    pool(w,'#accaff',0,.055,z,6,6,.45)
-  }
-}
-
-function coffer(w:World){
-  const lining=w.mat('#262337','metal',.093)
-  const edge=w.mat('#513435','metal',.1)
-  for(const s of sides){
-    for(const x of [4.23,7.36,9.21]){
-      w.box(lining,x*s,12.24,0,.187,.42,72).castShadow=false
-      w.box(edge,x*s,12.04,0,.05,.023,72).castShadow=false
-    }
-    for(let i=-1;i<10;i++){
-      const z=29-i*7
-      w.box(lining,s*10.36,12.27,z,12.35,.27,.15).castShadow=false
-      for(const t of sides){
-        w.box('#221d2a',s*10.36,12.35,z+t*3.48,12.35,.15,.077).castShadow=false
-      }
-    }
-  }
-  for(const z of [-27,-13,1,15,29]){
-    const crown=w.arch(lining,0,10.72,z,17.63,9.01,.22,.31)
-    // Fit only the arc, with its spring terminating atop the upper balcony.
-    crown.scale.y=.15
-    crown.castShadow=false
-  }
-}
+import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
 
 function escalator(w:World,s:number){
   const x=s*6.37, base=-14, rise=5.2, run=13
@@ -133,27 +65,13 @@ function escalator(w:World,s:number){
   w.mesh(new T.ExtrudeGeometry(triangle,{depth:3,bevelEnabled:false}),side,x-1.5,0,base).rotation.y=pi/2
 }
 
-function windowDisplay(w:World,s:number,z:number,i:number){
-  const hue=['#ffc57d','#95adb8','#e88374','#b195c1'][i%4]
-  const x=s*16
-  w.box('#2c1e30',s*16.36,2.1,z,.1,4.2,5.6)
-  w.box(w.mat(hue,'plaster',.3),s*16.25,1.96,z,.15,3.8,4.3)
-  w.box('#231727',x,2.06,z,.53,4,3.89)
-  w.box('#ae8173',x-s*.35,.27,z,1.45,.52,4.3)
-  w.box(flat(w,hue,.9),x-s*.85,3.81,z,.19,.09,3.6)
-  for(let j=0;j<3;j++){
-    const y=.53+.39*j, dz=z+.94*(j-1)
-    w.cyl('#94746d',x-s*.68,y/2,dz,.37,.38,y,16)
-    if(i%2===0) w.ball(w.mat(hue,'ceramic',.27),x-s*.68,y+.36,dz,.32)
-    else w.cyl(w.mat(hue,'ceramic',.13),x-s*.68,y+.5,dz,.12,.39,1)
-  }
-  pool(w,hue,x-s*1.2,.02,z,3,4,.34)
-  w.solid(s*15.8,z,2.2,5.5,-1,4.85)
-}
-
 export function mall(w:World){
-  room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'#08070c')
-  coffer(w)
+  // The Grand Nexus. The film's two-storey atrium, its orange mezzanine,
+  // twin floor discs and stacked oculi, rebuilt around the Crown castings.
+  room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'')
+  const feel=atrium()
+  skyCeiling(w,feel)
+  architecture(w)
   w.light('#cce5ff','#b98b80',.89,'#ffecb6',1.86,[-12,14,9])
   w.fog('#1b1024',26,99)
   w.start=[0,1.67,18.96];w.look=[0,3.79,-2];w.fov=58
@@ -194,46 +112,25 @@ export function mall(w:World){
   for(const s of sides){
     const x=s*9
     escalator(w,s)
-    w.box(w.mat('#d77534','plaster',.42),x,4.64,0,.54,1.13,54)
     w.box('#b58d83',s*12.75,4.94,0,7.5,.52,54)
     w.box(w.mat('#c86a35','plaster',.33),0,4.75,s*31.5,33,.9,9)
     w.box('#39223c',x,5.2,0,.44,.07,54)
-    w.box('#564153',s*13,5.215,0,2.21,.026,54)
-    rail(w,[x,5.2,-27],[x,5.2,27],.93)
+    // A wine runner with brass edging along each upper gallery.
+    w.box(w.mat('#7b2f45','cloth'),s*12.2,5.215,0,2.5,.026,54)
+    for(const t of sides)w.box(w.mat('#c49a5c','metal',.3),s*12.2+t*1.29,5.222,0,.05,.02,54).castShadow=false
     w.solid(x,0,.25,54,4.98)
-    rail(w,[0,5.2,-27],[s*4.85,5.2,-27]); w.solid(s*2.425,-27,4.85,.16,4.95)
-    rail(w,[s*7.89,5.2,-27],[x,5.2,-27]);w.solid(s*8.46,-27,1.14,.16,4.95)
-    rail(w,[0,5.2,27],[x,5.2,27]);w.solid(s*4.5,27,9,.16,4.95)
+    w.solid(s*2.425,-27,4.85,.16,4.95)
+    w.solid(s*8.46,-27,1.14,.16,4.95)
+    w.solid(s*4.5,27,9,.16,4.95)
     w.gate(w.links[s===1?1:0],s*15.25,0,0,s===1?'#87c6ff':'#e59798',3.3,4,-s*pi/2)
     for(let i=0;i<9;i++){
       const z=6*(i-4)
       w.arch('#e2d2c2',x,5.2,z,5.37,6.74,.34,.65,pi/2)
       w.arch('#8b5855',x+s*.21,5.2,z,5.07,6.55,.17,.4,pi/2)
-      for(const t of sides){
-        w.box('#b6a78f',x,2.025,z+t*2.821,.68,4.05,.36)
-        const corbel=new T.Shape()
-        corbel.moveTo(-.03*t,0)
-        corbel.lineTo(-.03*t,-.98)
-        corbel.quadraticCurveTo(.04*t,-.028,.93*t,0)
-        corbel.closePath()
-        w.mesh(new T.ExtrudeGeometry(corbel,{depth:.65,bevelEnabled:false}),'#b6a78f',x-.325,3.92,z+t*2.65).rotation.y=pi/2
-      }
       w.box('#d4b8aa',x,4,z,.66,.27,6)
       w.box('#e2d2c2',x,11.98,z,.65,.84,6)
-      const upper=flat(w,i%2===0?'#40263a':'#362a3b',.48)
       w.arch('#a17870',s*16.27,5.2,z,3.8,5.85,.21,.23,pi/2)
-      if(i%2===1){
-        // Lit window of a closed shop above the atrium.
-        w.box(w.mat('#e4b7a4','ceramic',.05),s*15.97,5.57,z,.58,.74,3.82)
-        w.box(flat(w,'#ffa585',.62),s*15.99,9.34,z,.15,.08,3.5)
-        for(const t of sides){
-          w.cyl('#805f67',s*15.93,6.45,z+.74*t,.38,.38,1.17,20)
-          w.ball(w.mat(robes[i%6],'ceramic',.23),s*15.93,7.44,z+.74*t,.43)
-        }
-        w.solid(s*16,z,1.15,3.89,5)
-      }
-      pane(w,upper,16.3*s,5.2,z,3.8,5.85,-s*pi/2)
-      if(i!==4)windowDisplay(w,s,z,i)
+      pane(w,flat(w,i%2===0?'#40263a':'#362a3b',.48),16.3*s,5.2,z,3.8,5.85,-s*pi/2)
       for(const j of sides) w.cyl(flat(w,'#fff4cb',1.7),s*11.4,4.64,z+j*1.25,.148,.148,.06,16)
       if(i%3===0)pot(w,x-s*1.22,0,z,1.1)
     }
@@ -246,9 +143,6 @@ export function mall(w:World){
       w.round(s*(4.5+7*i),31,.59,0,4.3)
       pot(w,s*(4.5+6*i),0,-31,1.25)
     }
-    w.figure(s*10.4,5.2,8*s,robes[s+2],s*pi/2,[s*10.4,5.2,-12*s])
-    w.figure(s*5,0,10*s,robes[s+1],pi,[s*5,0,2*s])
-    w.figure(s*3,0,-26,robes[3+s],s*.8)
     for(const z of [8,20]){
       w.cyl('#372736',s*3.1,-.002,z,2.66,2.66,.008,96)
       ring(w,w.mat('#d99e58','metal',.24),s*3.1,.001,z,2.55,.026)
@@ -278,10 +172,21 @@ export function mall(w:World){
     }
     w.sound('hum',s*6,2.6,-20,.67)
   }
-  for(const z of [-20,-6,8,22])iris(w,z,z===-6)
-  for(let z=-30;z<=30;z+=3)for(const x of [-7,-5,5,7]){
-    w.cyl(flat(w,'#ffefe9',1.3),x,12.32,z,.049,.062,.07,8)
+  for(const z of [-20,8,22]){
+    w.beam('#8996ff',0,5.87,z,1.35,1.58,11.77,.12)
+    pool(w,'#accaff',0,.055,z,6,6,.45)
   }
+  for(const z of [-27,-13,1,15,29]){
+    // Shallow ribs spring from the upper arcade across the nave.
+    const rib=w.arch(w.mat('#262337','metal',.093),0,10.72,z,17.63,9.01,.22,.31)
+    rib.scale.y=.15;rib.castShadow=false
+  }
+  shaftOfLight(w,feel)
+  vitrines(w)
+  const witness={amount:0,x:0,z:8}
+  pilgrims(w,witness)
+  harmonicDiscs(w,feel,discs,witness)
+  arrivalBreath(w,feel)
   w.point('#ffd579',-5,3.2,12,35,12)
   w.point('#93c7ff',5,4.2,12,49,12)
   w.point('#a6aeff',0,5.3,-24,79,19)

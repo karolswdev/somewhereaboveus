@@ -158,7 +158,7 @@ export class Engine {
     const c=this.camera
     const r=this.world.rides
     const boost=r.chute&&r.active?T.MathUtils.smoothstep(r.progress,0,.153)*(1-T.MathUtils.smoothstep(r.progress,.815,.987)):0
-    const goal=held&&!r.active?24:this.wideLens(this.world)+boost*22
+    const goal=held&&!r.active?24:this.wideLens(this.world)+boost*22+this.world.lens
     if(c.fov===goal)return
     c.fov=T.MathUtils.damp(c.fov,goal,6.7,dt)
     if(Math.abs(c.fov-goal)<.015)c.fov=goal

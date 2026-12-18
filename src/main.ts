@@ -5,6 +5,7 @@ import {Engine} from './engine'
 import {zones} from './world'
 import {Controller} from './gamepad'
 import {Soundtrack,type Movement} from './audio'
+import {journey} from './journey'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 const engine=new Engine()
@@ -39,6 +40,8 @@ function load(id:string){
   sinceLoad=0
   const w=engine.world
   w.play=(kind,pos,value)=>audio.play(kind,pos,value)
+  // Only a visitor who has stepped inside leaves a trace of the journey.
+  if(entered)journey.visit(id)
   audio.setZone(id,w.emitters,w.gates)
   const url=new URL(location.href)
   if(url.searchParams.get('scene')!==id){
@@ -93,7 +96,12 @@ function enter(){
   if(entered)return
   activity()
   entered=true
-  void audio.start().catch(()=>{$('volume').title='Click to retry audio'})
+  journey.visit(engine.world.id)
+  const w=engine.world
+  void audio.start().then(()=>{
+    if(w===engine.world&&w.arrival)audio.play('arrival',{x:0,y:6,z:-6},1)
+  }).catch(()=>{$('volume').title='Click to retry audio'})
+  w.arrival?.begin()
   document.body.classList.add('entered')
   if(matchMedia('(pointer:fine)').matches) lock()
 }
@@ -509,6 +517,8 @@ function animate(now:number){
   requestAnimationFrame(animate)
 }
 load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
+// The first room waits, dim, until the visitor chooses to enter.
+engine.world.arrival?.hold()
 engine.draw(0,.01)
 $<HTMLButtonElement>('enter').disabled=false
 if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{

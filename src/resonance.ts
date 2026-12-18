@@ -6,7 +6,18 @@ import type {World} from './world'
 export class Resonance {
   origin=new T.Vector3()
   start=-100
+  /** Swell of the last note, 0..1: a soft attack, then a long release. */
+  readonly bloom={value:0}
+  /** Origin and start time of the last note, for fields that answer it. */
+  readonly wave={value:new T.Vector4(0,0,0,-100)}
   private ready=0
+  private listeners:((origin:T.Vector3)=>void)[]=[]
+  /** Let a room answer Dream Resonance in its own way. */
+  heard(fn:(origin:T.Vector3)=>void){this.listeners.push(fn)}
+  update(t:number){
+    const age=t-this.start
+    this.bloom.value=age<0||age>6.4?0:T.MathUtils.smoothstep(age,0,.7)*(1-T.MathUtils.smoothstep(age,1.5,6.4))
+  }
   private voices:{position:T.Vector3,light:{value:number}}[]=[]
   constructor(private w:World){}
   sacred(x:number,y:number,z:number,faces:T.Mesh[]){
@@ -44,6 +55,8 @@ export class Resonance {
     this.ready=now+1600
     this.start=w.u.tm.value
     this.origin.copy(w.camera.position)
+    this.wave.value.set(this.origin.x,this.origin.y,this.origin.z,this.start)
+    for(const fn of this.listeners)fn(this.origin)
     w.play('resonance',this.origin,1)
     w.wakes.uniforms.song.value.set(this.origin.x,this.origin.z,this.start,w.altitude<2?1:0)
     const voices=this.voices.map(v=>({...v,d:v.position.distanceTo(this.origin)}))

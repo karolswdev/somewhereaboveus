@@ -38,6 +38,9 @@ export class World extends Surfaces {
   orbits:T.Mesh[]=[]
   timeScale=1
   bud?:(x:number,z:number,strength:number)=>void
+  /** Extra degrees of lens while a room draws its first breath. */
+  lens=0
+  arrival?:{hold:()=>void,begin:()=>void}
   bounds=[-20,20,-20,20]
   floor: (x:number,z:number)=>number=()=>0
   gates:Gate[]=[]
@@ -63,6 +66,7 @@ export class World extends Surfaces {
   tick(fn:Tick){this.ticks.push(fn)}
   update(t:number,dt:number){
     this.u.tm.value=t
+    this.resonance.update(t)
     for(const fn of this.ticks)fn(t,dt)
     for(const gait of this.gaits)gait(t)
   }

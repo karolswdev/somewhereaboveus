@@ -13,12 +13,30 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter'
+export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival'
 type Levels = { music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
 const night = ['pyramids','forest','temple','citadel','gorge']
 const paved = ['canal','villa','cloud','bubbles','spores','park','spires']
+// Each original room answers Dream Resonance with its own overtone, voiced
+// on the current chord: [timbre, scale degrees, octave multiple, level, release].
+type Timbre = 'glass' | 'choir' | 'celesta' | 'vowel' | 'bowed' | 'tine' | 'keys' | 'sine'
+const overtones: Record<string, [Timbre, number[], number, number, number]> = {
+  mall: ['glass', [4, 7], 4, .03, 5.4], arcade: ['celesta', [2, 4, 7], 8, .022, 3.6],
+  lobby: ['glass', [0, 4], 8, .024, 4.6], suite: ['vowel', [2, 4], 2, .034, 4.8],
+  wardrobe: ['choir', [4], 4, .02, 4.2], procession: ['bowed', [0, 4], 1, .03, 6.2],
+  curtain: ['celesta', [4, 7, 9], 8, .018, 4.4], organ: ['keys', [0, 4, 7], 2, .034, 5.6],
+  cathedral: ['bowed', [0, 2], .5, .042, 7], ritual: ['choir', [0, 4], 2, .03, 6],
+  pool: ['tine', [2, 7], 4, .03, 3.8], gallery: ['glass', [2, 4], 8, .02, 4.2],
+  valley: ['vowel', [4, 7], 2, .03, 5.2], reservoir: ['tine', [0, 4], 2, .034, 4.4],
+  citadel: ['bowed', [2, 4], 1, .03, 6], bubbles: ['celesta', [0, 2, 4, 7], 8, .016, 2.8],
+  spores: ['vowel', [0, 2], 4, .022, 4.6], desert: ['sine', [4, 7], 2, .04, 6.4],
+  park: ['tine', [0, 4, 7], 4, .026, 3.4], gorge: ['glass', [4, 9], 4, .026, 6.2],
+  pyramids: ['sine', [0, 4], 1, .05, 7.2], forest: ['celesta', [2, 7], 4, .022, 4.8],
+  temple: ['choir', [0, 4, 7], 4, .018, 5.6], canal: ['tine', [2, 4], 4, .026, 4.2],
+  villa: ['keys', [0, 4], 2, .03, 4.6], cloud: ['vowel', [0, 4, 7], 2, .028, 6.6]
+}
 const clamp = (x: number) => Number.isFinite(x) ? Math.min(1, Math.max(x, 0)) : 0
 // Avoid sending endless sub-audible automation changes as damped values settle.
 const control = (x: number) => Math.round(clamp(x) * 512) / 512
@@ -41,9 +59,11 @@ class Room {
   private windSpeed = 0
   private previews: {gate: Gate, level: GainNode, target: number}[] = []
   private last = new Map<SoundKind, number>()
+  private id: string
 
   constructor(synth: Synth, score: Score, dry: GainNode, reverb: ConvolverNode, id: string, emitters: Emitter[], gates: Gate[]) {
     this.score = score
+    this.id = id
     this.reverb = reverb
     this.synth = synth
     const c = synth.c
@@ -190,10 +210,10 @@ class Room {
 
   play(kind: Exclude<SoundKind, 'shutter'>, pos: Point, value: number) {
     const s = this.synth, t = s.c.currentTime
-    const cooldown = kind === 'rustle' ? .85 : kind === 'brush' ? .36 : kind === 'wade' ? .12 : kind === 'lap' ? .085 : 0
+    const cooldown = kind === 'shimmer' ? .5 : kind === 'swell' ? 3 : kind === 'rustle' ? .85 : kind === 'brush' ? .36 : kind === 'wade' ? .12 : kind === 'lap' ? .085 : 0
     if (t - (this.last.get(kind) ?? -1) < cooldown) return
     this.last.set(kind, t)
-    const p = this.pan(pos, kind === 'monolith' ? 8 : kind === 'organ' ? 3.2 : 1.95)
+    const p = this.pan(pos, kind === 'monolith' || kind === 'swell' || kind === 'arrival' ? 8 : kind === 'organ' ? 3.2 : 1.95)
     const v = clamp(value)
     const sources: AudioScheduledSourceNode[] = []
     if (kind === 'resonance' || kind === 'monolith') {
@@ -203,6 +223,34 @@ class Room {
       // The stone reply reaches the listener primarily as room reflections.
       p.connect(gain(s.c, answer ? 1.24 : .74, this.reverb))
       sources.push(...s.resonate(p, chord, v, answer))
+      const voice = overtones[this.id]
+      if (voice && !answer) {
+        const [timbre, degrees, octave, level, release] = voice
+        degrees.forEach((key, i) => sources.push(s.tone(timbre, p, t + .34 + .13 * i,
+          this.score.pitch(key) * octave, level * v, .22 + .05 * i, .3, release)))
+      }
+    } else if (kind === 'shimmer') {
+      // Pressed glass answering a footstep: a few high partials, barely there.
+      const root = this.score.pitch([0, 2, 4, 7][Math.floor(Math.random() * 4)]) * 8
+      p.connect(gain(s.c, .9, this.reverb))
+      sources.push(
+        s.tone('glass', p, t, root, .017 * v, .05, .12, 2.6),
+        s.tone('celesta', p, t + .09, root * 1.5, .009 * v, .03, .06, 2.1),
+        s.tone('sine', p, t + .17, root * 2.003, .005 * v, .08, .1, 3.1)
+      )
+    } else if (kind === 'swell' || kind === 'arrival') {
+      // A warm chord that opens slowly and leaves through the hall.
+      const arriving = kind === 'arrival'
+      const [root, third, fifth] = [0, 2, 4].map(key => this.score.pitch(key))
+      p.connect(gain(s.c, arriving ? 1.5 : 1.1, this.reverb))
+      const attack = arriving ? 1.7 : 1.25, level = (arriving ? .034 : .046) * v
+      sources.push(
+        s.tone('vowel', p, t, root, level, attack, 1.4, 5.2),
+        s.tone('choir', p, t + .12, fifth, level * .7, attack * 1.1, 1.2, 5.6),
+        s.tone('vowel', p, t + .2, third * 2, level * .46, attack * 1.2, 1., 5.),
+        s.tone('glass', p, t + attack * .8, root * 4, level * .34, .5, .4, 6.2),
+        s.tone('sine', p, t, root * .5, level * .9, attack, 1.6, 4.4)
+      )
     } else if (kind === 'organ') {
       const root = this.score.pitch(Math.round(clamp(value/7)*7))
       sources.push(

@@ -137,7 +137,8 @@ export function pilgrim(w:World,tint:string,phase:number,walking:boolean){
     if(prev===t)return
     const dt=t-prev
     if(walking&&prev>=0&&dt>0&&dt<.25){
-      const metres=Math.hypot(group.position.x-x,group.position.z-z)/group.scale.x
+      // A figure carried by an escalator stands still on its step.
+      const metres=group.userData.glide?0:Math.hypot(group.position.x-x,group.position.z-z)/group.scale.x
       cycle+=metres*(2*PI/1.12)
       strength=T.MathUtils.damp(strength,T.MathUtils.smoothstep(metres/dt,.025,.43),12,dt)
       const weights=robe.morphTargetInfluences!
@@ -157,7 +158,10 @@ export function pilgrim(w:World,tint:string,phase:number,walking:boolean){
       // A glance over the shoulder fades out in the blind spot directly behind.
       const attention=visitor.active?(1-T.MathUtils.smoothstep(distance,.9,3.8))*(1-T.MathUtils.smoothstep(visitor.speed,3.6,5.8)):0
       const limit=w.id==='ritual'?.15:.345
-      const turn=attention*limit*Math.tanh(2.6*sin(direction))
+      // A witness also turns toward whatever the room has just revealed.
+      const called=group.userData.witness as {x:number,z:number,amount:number}|undefined
+      const summons=called?called.amount*.5*Math.tanh(2.2*sin(Math.atan2(called.x-p.x,called.z-p.z)-group.rotation.y)):0
+      const turn=attention*limit*Math.tanh(2.6*sin(direction))*(1-(called?.amount??0))+summons
       const motion=robe.userData.motion as T.Vector3
       const source=w.resonance.origin
       const r=Math.hypot(source.x-p.x,source.z-p.z,source.y-p.y-1.6)
