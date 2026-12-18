@@ -158,9 +158,11 @@ function cypresses(w:World){
       s.uniforms.grain={value:pigmentMap}
       s.vertexShader='varying vec3 p;\n'+s.vertexShader.replace('#include <project_vertex>','p=position;\n#include <project_vertex>')
       s.fragmentShader='varying vec3 p; uniform sampler2D grain;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-        vec4 leaf=texture2D(grain,vec2(p.x+.7*p.z,p.y)*.93);
-        float tip=smoothstep(.57,.76,leaf.r+.19*(leaf.g-.5));
-        outgoingLight=outgoingLight*(.27+.89*leaf.a)+tip*vec3(.072,.093,.011);
+        // Fine sprays over a soft clump tone: foliage, not camouflage.
+        vec4 leaf=texture2D(grain,vec2(p.x+.7*p.z,p.y)*2.7);
+        float clump=texture2D(grain,vec2(p.x-.6*p.z,p.y*.6)*.37).a;
+        float tip=smoothstep(.6,.86,leaf.r+.19*(leaf.g-.5));
+        outgoingLight=outgoingLight*(.62+.42*leaf.a+.32*clump)+tip*vec3(.04,.056,.01);
         #include <opaque_fragment>`)
     }
     const sites=positions.filter((_,i)=>i%2===variant)

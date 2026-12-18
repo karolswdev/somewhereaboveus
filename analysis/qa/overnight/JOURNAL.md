@@ -279,3 +279,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/15-arcade-opening-before-after30.jpg` (left column:
   old thumbnail above the too-dim version), `shots/15-arcade-final.jpg`
   (opening, look-back, landing at 46).
+
+## 16 · The Cypress Rotunda's trees stop wearing camouflage
+
+- **Seen:** up close and from the side, the cypresses' foliage shader laid
+  big hard yellow-green blotches over near-black (grain sampled at one
+  coarse scale, contrast 0.27–1.16) — the harshest surface left in the
+  last realm, right beside the path.
+- **Changed:** the same shader now reads fine sprays (grain at 2.7×) over a
+  soft clump tone (0.37×), with contrast roughly halved and the yellow tips
+  smaller and quieter. No geometry, texture or draw-call change.
+- **Why it is better:** the trees read as dense dark cypress with depth, so
+  the lit niches and the white figure carry the frame again.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/16-maze-cypress.jpg`
