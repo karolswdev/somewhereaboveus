@@ -208,7 +208,7 @@ body:has(#deck[open]) :is(#stick,#reticle,#destination){visibility:hidden}
 /* The first title occupies the existing subtitle line and fades once. */
 .eyebrow{position:relative}
 .eyebrow em,#whisper{font:400 clamp(18px,2.1vw,30px) Italiana,serif;text-transform:none;letter-spacing:.025em;pointer-events:none;color:#fff4db;text-shadow:0 0 16px #f7bcac,0 1px 5px #1a0b2f}
-.eyebrow em{position:absolute;width:92vw;top:50%;left:50%;translate:-50% -50%;opacity:0;animation:breath 8.6s ease both}
+.eyebrow em{position:absolute;width:92vw;text-wrap:balance;top:50%;left:50%;translate:-50% -50%;opacity:0;animation:breath 8.6s ease both}
 .eyebrow span{animation:subline 9.5s ease both}
 #whisper{position:absolute;left:50%;top:68%;translate:-50% -50%;font-size:clamp(34px,5vw,64px);letter-spacing:.105em;opacity:0}
 header,footer,#reticle,#destination{transition:opacity .55s}

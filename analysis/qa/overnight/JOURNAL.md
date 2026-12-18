@@ -121,3 +121,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/06-ritual-oculus.jpg`
+
+## 07 · Page audit at three viewports; the tagline no longer orphans a word
+
+- **Audit:** `analysis/overnight/ui.mjs` opens the real page at 2560×1080,
+  1366×768 and 390×844 and captures the title card, the world, the
+  Dimension Atlas (`M`) and the Analog Deck (`F`). Nothing overflows the
+  viewport at any size, 0 console or page errors, Worn VHS is selected in
+  the Deck on all three.
+- **Seen:** on a phone-width screen the breathing tagline wrapped as
+  "Release the weight of the waking / world", one orphaned word.
+- **Changed:** `text-wrap:balance` on the tagline (one CSS declaration).
+  It now breaks "Release the weight / of the waking world".
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/07-narrow-tagline.jpg` (left before, right after),
+  `shots/07-ui-laptop.jpg`, `shots/07-ui-narrow.jpg`, `shots/07-ui-ultrawide.jpg`
