@@ -227,8 +227,8 @@ export function arcade(w:World){
     const [x,y]=xy(pi*(i/18-.5))
     w.box(w.mat('#4a3428','metal',.12),x*.985,y-.03,0,.07,.07,26).castShadow=false
   }
-  const columns=kit(w,'ArcadeColumn',stone,12),collars=kit(w,'ArcadeColumnBrass',brass,12)
-  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),12,false)
+  const columns=kit(w,'ArcadeColumn',stone,16),collars=kit(w,'ArcadeColumnBrass',brass,16)
+  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),16,false)
   const ember=graze(w,'#ff9c58',.36),light=spectralCaustic(w,.5,.045,false)
   for(const s of sides){
     const x=s*6
@@ -264,12 +264,18 @@ export function arcade(w:World){
     pot(w,4.77*s,0,2.6,.93)
     w.figure(4*s,0,-8,robes[s+2],s*pi/2)
     for(const z of [16,21]){
-      w.cyl('#b3969d',s*5,2.61,z+2.5,.35,.37,5.22)
-      w.round(s*5,z+2.5,.36)
+      // The rear bays under the galleries carry the same order as the
+      // nave: fluted columns with brass collars, blind arches, a jewel light.
+      columns(s*5,0,z+2.5,'#e6d6cb',0,[.84,1.15,.84]);collars(s*5,0,z+2.5,brassTone,0,[.84,1.15,.84])
+      w.round(s*5,z+2.5,.42)
       w.box('#c2a3ae',s*8,5.34,z,6,.45,5)
       w.arch('#a88685',s*5,0,z,4.35,5.18,.32,.6,pi/2)
       for(const t of sides) w.solid(s*5,z+t*2.32,.7,.42)
-      pane(w,flat(w,'#624866',.33),s*10.91,0,z,3.6,4.35,-s*pi/2)
+      const c=glass[z===16?(s===1?0:7):(s===1?1:6)]
+      bays(s*10.56,0,z,'#8a5c78',-s*pi/2)
+      pane(w,flat(w,c,.95),s*10.965,.62,z,.62,3.1,-s*pi/2)
+      w.arch(w.mat('#5a4030','metal',.1),s*10.95,.62,z,.62,3.1,.05,.05,-s*pi/2).castShadow=false
+      w.glow(c,s*10.8,2.3,z,3.2,.16)
       pool(w,'#e0ab7c',s*6,.024,z,3.24,2.5,.25)
       rail(w,[s*5,5.57,z-2.5],[s*5,5.57,z+2.5])
     }

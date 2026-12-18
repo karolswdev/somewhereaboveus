@@ -152,3 +152,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/08-suite-pendant.jpg`
+
+## 09 · The Spectrum Arcade's rear bays join the nave
+
+- **Seen:** the Arcade's nave ahead of the landing spot is all fluted
+  columns, blind arches and jewel lancets — but turn round and the bays
+  under the rear galleries were four bare cylinders and four flat,
+  dark-mauve arch shapes painted on the wall.
+- **Changed:** the rear bays now carry the nave's order: the same
+  `ArcadeColumn` castings with brass collars in place of the cylinders,
+  `BlindArch` niches, and a slim jewel light in each (violet and blue, the
+  cool end of the vault's spectrum) with a faint halo. Kit capacities
+  12 → 16; four primitive meshes and four flat panes removed.
+- **Why it is better:** the room is now finished in the round; the opening
+  frame toward the stair is unchanged.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/09-arcade-rear-bays.jpg`
