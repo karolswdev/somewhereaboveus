@@ -543,7 +543,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/26-walk-through-before.jpg` (the camera standing
   inside Temple mounds, a Terrace wall, Disc groves and a Sanctum bank)
 
-## 27 · The audit learns to see columns; arch legs, drapes and gate rock made solid
+## 27 · The audit learns to see columns; arch legs, drapes and gate rock made solid (`ec3b7bf`)
 
 - **Seen:** the walk-through audit of 25–26 looked straight down, so it
   could not see anything with vertical sides — a column is edge-on from
