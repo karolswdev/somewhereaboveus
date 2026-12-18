@@ -1,5 +1,6 @@
 #!/bin/sh
-# Commit one verified cycle and stamp its hash into the journal heading.
+# Commit one verified cycle, then stamp its hash into the journal heading
+# in a second small commit so the tree is always clean.
 #   analysis/overnight/commit.sh "<journal heading text after '## '>" "<commit title>"
 set -e
 cd "$(dirname "$0")/../.."
@@ -14,4 +15,6 @@ p='analysis/qa/overnight/JOURNAL.md';s=open(p).read();t='## '+sys.argv[1]+'\n'
 assert t in s, 'heading not found'
 open(p,'w').write(s.replace(t,'## '+sys.argv[1]+' (`'+sys.argv[2]+'`)\n'))
 PY
-git log --oneline -1
+git commit -qam "Journal: stamp $h"
+git log --oneline -2
+git status --short

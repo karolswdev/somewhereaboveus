@@ -88,7 +88,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/04-lobby-dusk.jpg`
 
-## 05 · A barrow for the Sanctum, and a clean bill for Dream Drift
+## 05 · A barrow for the Sanctum, and a clean bill for Dream Drift (`2c5b301`)
 
 - **Seen:** the Sanctum's arrival arch had the same fault as the five
   fixed in 01: a door standing alone on the forest floor.
