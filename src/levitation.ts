@@ -144,7 +144,8 @@ export class Levitation {
     this.phase+=dt*1.24
     // The circle is open overhead. When coming down over its centre,
     // drift back out to the clear aisle before lowering through the robes.
-    if(w.id==='ritual'){
+    const aboveCircle=w.id==='ritual'&&p.y>=3.45
+    if(aboveCircle){
       const r=Math.hypot(p.x,p.z)
       if(r>=3.55)this.returnAngle=Math.atan2(p.x,p.z)
       else if(this.vertical<0&&p.y<5.4){
@@ -156,7 +157,7 @@ export class Levitation {
     const floor=w.floor(p.x,p.z)+1.67
     const below=p.y<=w.underpass&&!w.voidAt?.(p.x,p.z)
     const space=below||w.voidAt?.(p.x,p.z)
-    let minY=space?-23:w.id==='ritual'&&Math.hypot(p.x,p.z)<3.55?3.53:floor
+    let minY=space?-23:aboveCircle&&Math.hypot(p.x,p.z)<3.55?3.53:floor
     if(w.voidAt&&!space){
       for(const [x,z,r,,lo,hi,round] of w.walls){
         if(round&&p.y>lo&&p.y>hi&&Math.hypot(p.x-x,p.z-z)<r+.25)minY=Math.max(minY,hi+.09)

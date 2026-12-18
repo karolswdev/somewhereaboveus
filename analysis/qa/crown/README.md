@@ -31,21 +31,37 @@ The [visitor guide](../../../docs/guide.md#places-to-try) says how to find each 
 
 ## The check
 
-`node analysis/crown-check.mjs` starts its own Vite server on port 5678 and drives the real app in Chrome with a fresh profile. Run `npm run build` first so it can also load the production bundle. The last run passed all 30 assertions:
+`node analysis/crown-check.mjs` starts its own Vite server on port 5678 and drives the real app in Chrome with a fresh profile. Run `npm run build` first so it can also load the production bundle. It takes about three minutes because every ride is ridden at its true length. The last run passed all 35 assertions:
 
 - Worn VHS is the preset on a fresh load, and the page holds no counters, checklists, quest text, badges or popups.
 - The Arrival Breath gives the lens back at once to WASD (6.3° to 0.15° in a quarter of a second) and to a look.
 - Three pilgrims ride the escalators; a vitrine brightens at arm's length; a disc wakes under a lingering visitor.
 - **E** between two discs starts the convergence: every oculus and all eight vitrines join, pilgrims on the level stop, and it releases.
 - All 34 realms load with their previous and next portals. Each of the 114 portals has its threshold, and **E** swells every room.
-- The four water slides, the Evapopark coaster and the Vertigo Sky-Chute run to their ends. The organ raises its filaments.
+- The organ raises its filaments, the Arcade sweeps, the Pyramid beams stand and the Cloud ribbons are present.
 - The journey is remembered, Skymall gives no second breath on return, and a witness appears for a returning traveller.
 - Drift (**C**) and Zoom (**Z**) respond; **L**, double **Space**, **T** and **P** leave the visitor in the world.
-- Frames in Skymall: median 16.7 ms, 95th percentile 16.7 ms.
-- An `AudioWorkletProcessor` on the master bus heard 6,916 render quanta across the whole run: 0 silent, 0 non-finite, peak 0.370.
 - 0 console errors, page errors, failed requests or HTTP responses of 400 and above, in the dev app and the built one.
 
-The meter listens to the mix inside the browser. It cannot hear a fault in the sound hardware. Frame pacing was measured in Skymall only, in headless Chrome on the development machine.
+Frame pacing, from a second and a half of real frames in each place:
+
+| Where | Median | 95th percentile |
+| --- | --- | --- |
+| Slowest of all 34 realms | 16.7 ms | 16.8 ms |
+| During the Twin-Disc Convergence | 16.7 ms | 16.7 ms |
+| During every ride | 16.7 ms | 16.8 ms |
+
+Sound, heard by an `AudioWorkletProcessor` on the master bus:
+
+| Stretch | Length | Render quanta | Silent | Non-finite |
+| --- | --- | --- | --- | --- |
+| Water slides in The Bathers | 3.9 s | 1,908 | 0 | 0 |
+| Water slides in Silver Pools | 9.8 s | 4,253 | 0 | 0 |
+| Evapopark coaster | 31.1 s | 11,858 | 0 | 0 |
+| Vertigo Sky-Chute | 18.0 s | 6,938 | 0 | 0 |
+| The whole run, all realms and interactions | about 2.5 min | 50,961 | 0 | 0 |
+
+The peak of the whole run was 0.606 of full scale. The meter listens to the mix inside the browser; it cannot hear a fault in the sound hardware. The numbers are from headless Chrome on the development machine.
 
 The check also found a fault that both source branches carried: **E** in The Star Drapes or Violet Rift could throw while a movement with a short scale was playing. Scale degrees now carry on into the next octave.
 

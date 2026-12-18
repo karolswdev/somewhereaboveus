@@ -152,9 +152,10 @@ export function balconyWitness(w:World){
   const walked=journey.count-(journey.has('mall')?1:0)
   const here=walked>=3&&(arrivals+++walked)%3!==1
   if(!here)return
-  const figure=w.figure(0,5.2,-27.75,'#2f2c7c',0,undefined,1.07,false,true)
+  // Beside the arch, not in it: the way through stays clear.
+  const figure=w.figure(2.7,5.2,-27.75,'#2f2c7c',-.1,undefined,1.07,false,true)
   figure.name='Balcony witness'
-  w.round(0,-27.75,.36,5.2,7.4)
-  w.glow('#93a6ff',0,6.75,-27.6,1.5,.16)
+  w.round(2.7,-27.75,.36,5.2,7.4)
+  w.glow('#93a6ff',2.7,6.75,-27.6,1.5,.16)
   return figure
 }

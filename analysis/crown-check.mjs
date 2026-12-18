@@ -136,6 +136,15 @@ try{
 
   console.log('Every realm')
   let flumes=0,gates=0
+  const pacing=[]
+  const pace=frames=>new Promise(done=>{
+    const times=[];let last=performance.now()
+    const tick=now=>{times.push(now-last);last=now
+      if(times.length<frames)return requestAnimationFrame(tick)
+      const s=times.slice(12).sort((a,b)=>a-b)
+      done({median:s[s.length>>1],p95:s[Math.floor(s.length*.95)],max:s[s.length-1]})}
+    requestAnimationFrame(tick)
+  })
   const order=zones.slice(1).concat(zones[0])
   for(const {id,prev,next} of order){
     const result=await p.evaluate(({id,prev,next})=>{
@@ -182,10 +191,12 @@ try{
       return {flumes:r.flumes.length,gates:w.gates.length}
     },{id,prev,next})
     flumes+=result.flumes;gates+=result.gates
-    // Two real frames per realm, so the renderer and the mix both run it.
-    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
-    await p.waitForTimeout(140)
+    // A second and a half of real frames in every realm: the renderer and
+    // the mix both run it, and its frame pacing is measured.
+    pacing.push({id,...await p.evaluate(pace,90)})
   }
+  const worst=pacing.reduce((a,b)=>b.median>a.median?b:a),late=pacing.reduce((a,b)=>b.p95>a.p95?b:a)
+  ok(pacing.every(r=>r.median<20),'steady frames in all '+pacing.length+' realms: worst median '+worst.median.toFixed(1)+' ms ('+worst.id+'), worst 95th '+late.p95.toFixed(1)+' ms ('+late.id+')')
   ok(order.length>=34,order.length+' realms load with their prev and next portals ('+gates+' thresholds)')
   ok(flumes===4,'four water slides ride to their landings; the coaster and the Sky-Chute finish')
   ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('skymall.journey.v1')).length>=34),'the journey remembers every realm')
@@ -193,6 +204,43 @@ try{
     for(let i=0;i<3;i++){audit.load('mall');if(audit.engine.world.scene.getObjectByName('Balcony witness'))return true}
     return false
   }),'a witness keeps the far balcony for a returning traveller')
+
+  console.log('Rides in real time')
+  // Every ride once more at its true length, with the app's own loop driving
+  // it, the meter listening throughout and each frame timed.
+  const riding=async(id,label,board)=>{
+    await p.evaluate(id=>audit.load(id),id)
+    await p.waitForTimeout(300)
+    const before=await p.evaluate(()=>({...window.blocks}))
+    const n=await p.evaluate(()=>audit.engine.world.rides.flumes.length)
+    const runs=board==='flume'?n:1
+    const all=[]
+    for(let k=0;k<runs;k++){
+      await p.evaluate(({board,k})=>{
+        const e=audit.engine,r=e.world.rides,c=e.camera
+        window.rideFrames=[];let last=performance.now()
+        const tick=now=>{if(!window.rideFrames)return;rideFrames.push(now-last);last=now;requestAnimationFrame(tick)}
+        requestAnimationFrame(tick)
+        if(board==='flume'){const f=r.flumes[k];c.position.copy(f.mouth);c.position.y+=1.67}
+        if(board==='coaster'){c.position.set(-11,3,3);r.toggleCoaster()}
+        if(board==='chute')r.chute.start(e.velocity)
+      },{board,k})
+      await p.waitForFunction(()=>audit.engine.world.rides.active,null,{timeout:5000})
+      const t0=Date.now()
+      await p.waitForFunction(()=>!audit.engine.world.rides.active,null,{timeout:90000})
+      const frames=await p.evaluate(()=>{const f=rideFrames.slice(5).sort((a,b)=>a-b);window.rideFrames=null;return {median:f[f.length>>1],p95:f[Math.floor(f.length*.95)]}})
+      all.push({seconds:(Date.now()-t0)/1000,...frames})
+      await p.waitForTimeout(500)
+    }
+    const after=await p.evaluate(()=>({...window.blocks}))
+    const seconds=all.reduce((a,r)=>a+r.seconds,0),median=Math.max(...all.map(r=>r.median)),p95=Math.max(...all.map(r=>r.p95))
+    ok(after.silent===before.silent&&after.invalid===before.invalid&&after.count-before.count>seconds*300&&median<20,
+      label+': '+seconds.toFixed(1)+' s ridden, '+(after.count-before.count)+' quanta, 0 silent, 0 non-finite, median frame '+median.toFixed(1)+' ms, 95th '+p95.toFixed(1)+' ms')
+  }
+  const flumed=await p.evaluate(ids=>ids.filter(id=>{audit.load(id);return audit.engine.world.rides.flumes.length}),zones.map(z=>z.id))
+  for(const id of flumed)await riding(id,'water slides in '+id,'flume')
+  await riding('park','Evapopark coaster','coaster')
+  await riding('spires','Vertigo Sky-Chute','chute')
 
   console.log('Controls')
   await p.evaluate(()=>audit.load('mall'))
@@ -208,17 +256,15 @@ try{
   for(const key of ['l','t','t','p','Space','Space','l'])await p.keyboard.press(key).then(()=>p.waitForTimeout(120))
   ok(await p.evaluate(()=>audit.engine.camera.position.toArray().every(Number.isFinite)),'L, double Space, T and P leave the visitor in the world')
 
-  console.log('Frame pacing and sound')
-  await p.evaluate(()=>audit.load('mall'))
-  const pace=await p.evaluate(()=>new Promise(done=>{
-    const times=[];let last=performance.now()
-    const tick=now=>{times.push(now-last);last=now;times.length<150?requestAnimationFrame(tick):done(times.slice(20).sort((a,b)=>a-b))}
-    requestAnimationFrame(tick)
-  }))
-  const median=pace[pace.length>>1],slow=pace[Math.floor(pace.length*.95)]
-  ok(median<20,'steady frames in Skymall: median '+median.toFixed(1)+' ms, 95th '+slow.toFixed(1)+' ms')
+  console.log('Convergence in real time, and the sound of the whole run')
+  await p.evaluate(()=>{audit.load('mall');audit.engine.camera.position.set(0,1.67,8)})
+  await p.waitForTimeout(400)
+  await p.keyboard.press('e')
+  await p.waitForFunction(()=>audit.engine.world.scene.userData.atrium.converge.value>.8,null,{timeout:6000})
+  const during=await p.evaluate(pace,240)
+  ok(during.median<20,'frames hold through the Twin-Disc Convergence: median '+during.median.toFixed(1)+' ms, 95th '+during.p95.toFixed(1)+' ms')
   const blocks=await p.evaluate(()=>window.blocks)
-  ok(blocks.count>1500,'the AudioWorklet meter heard '+blocks.count+' render quanta (peak '+blocks.peak.toFixed(3)+')')
+  ok(blocks.count>30000,'the AudioWorklet meter heard '+blocks.count+' render quanta (peak '+blocks.peak.toFixed(3)+')')
   ok(blocks.silent===0,'0 silent quanta')
   ok(blocks.invalid===0,'0 non-finite samples')
   ok(blocks.peak<1,'the mix never reaches full scale')

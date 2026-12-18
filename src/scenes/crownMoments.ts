@@ -198,28 +198,47 @@ export function apexBeams(w:World,apexes:[number,number,number][],rite:{value:nu
   })
 }
 
-/** Low ribbons of rose-gold cloud that run beside the causeway at the ankle. */
+/** Low rolls of rose-gold cloud that run beside the causeway at the ankle. */
 export function cloudRibbons(w:World){
-  const m=(layer:number,pace:number)=>new T.ShaderMaterial({transparent:true,depthWrite:false,
-    uniforms:{tm:w.u.tm,grain:{value:pigmentMap},bloom:w.resonance.bloom,layer:{value:layer},pace:{value:pace}},
-    vertexShader:world,
-    fragmentShader:/* glsl */`
-      varying vec3 wp;varying vec2 v;uniform float tm,bloom,layer,pace;uniform sampler2D grain;
+  const m=(layer:number,pace:number,strength:number)=>new T.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{tm:w.u.tm,grain:{value:pigmentMap},bloom:w.resonance.bloom,layer:{value:layer},pace:{value:pace},strength:{value:strength}},
+    vertexShader:/* glsl */`
+      varying vec3 wp,n;uniform float tm,layer,pace;uniform sampler2D grain;
       void main(){
-        float along=wp.z*.13+tm*pace+layer;
-        float a=texture2D(grain,vec2(wp.x*.21+layer,along)).r;
-        float b=texture2D(grain,vec2(wp.x*.47-layer,along*2.1-tm*.004)).g;
-        float body=smoothstep(.27,.66,a*.62+b*.38);
-        // Thickest on the kerb, feathering to nothing on either side.
-        float across=exp(-pow((v.x-.5)*3.1,2.));
-        float ends=smoothstep(0.,.06,v.y)*smoothstep(1.,.94,v.y);
-        float crossing=smoothstep(2.6,4.6,abs(wp.z-3.));
-        float close=smoothstep(.7,2.6,distance(wp,cameraPosition));
-        vec3 c=mix(vec3(1.,.66,.62),vec3(1.,.8,.52),b)*(.92+.3*bloom);
-        gl_FragColor=vec4(c,body*across*ends*crossing*close*(.36+.2*bloom));
+        vec4 p=modelMatrix*vec4(position,1.);
+        n=normalize(mat3(modelMatrix)*normal);
+        // The roll swells and thins along its length as it drifts.
+        float puff=texture2D(grain,vec2(layer,p.z*.035+tm*pace)).r;
+        p.xyz+=n*(puff-.45)*.2;
+        p.y=max(p.y,.02);
+        wp=p.xyz;
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,
+    fragmentShader:/* glsl */`
+      varying vec3 wp,n;uniform float tm,bloom,layer,pace,strength;uniform sampler2D grain;
+      void main(){
+        vec3 view=normalize(cameraPosition-wp);
+        // Soft at the silhouette, so each roll has body and no edge.
+        float body=pow(clamp(abs(dot(normalize(n),view)),0.,1.),1.7);
+        float a=texture2D(grain,vec2(wp.x*.3+layer,wp.z*.11+tm*pace)).r;
+        float b=texture2D(grain,vec2(wp.y*.9-layer,wp.z*.27-tm*pace*.6)).g;
+        float wisp=smoothstep(.08,.6,a*.6+b*.4);
+        float ends=smoothstep(-20.,-17.,wp.z)*smoothstep(28.,25.,wp.z);
+        float crossing=smoothstep(2.7,4.8,abs(wp.z-3.));
+        float close=smoothstep(.6,2.4,distance(wp,cameraPosition));
+        float lift=smoothstep(0.,.5,wp.y);
+        // Rose in the shadowed foot, gold where the low sun catches the crest.
+        vec3 c=mix(vec3(.95,.5,.6),vec3(1.,.8,.55),lift*(.55+.45*b))*(1.08+.3*bloom);
+        gl_FragColor=vec4(c,body*wisp*ends*crossing*close*strength*(1.+.4*bloom));
       }`})
-  for(const side of [-1,1])for(const [y,width,layer,pace] of [[.1,1.45,0,.011],[.26,1.1,.4,-.007],[.42,.75,.77,.016]]){
-    const ribbon=w.mesh(new T.PlaneGeometry(width,48).rotateX(-pi/2),m(layer+side*.21,pace*side),side*2.62,y,4)
+  const roll=(x:number,y:number,radius:number,layer:number,pace:number,strength:number)=>{
+    const g=new T.CylinderGeometry(radius,radius,48,14,96,true).rotateX(pi/2).scale(1.5,.8,1)
+    const ribbon=w.mesh(g,m(layer,pace,strength),x,y,4)
     ribbon.castShadow=false;ribbon.name='Cloud ribbon';ribbon.renderOrder=2
+  }
+  for(const side of [-1,1]){
+    roll(side*2.72,.2,.36,.13+side*.2,.009*side,1.)
+    roll(side*3.25,.15,.27,.61+side*.2,-.006*side,.85)
+    roll(side*2.25,.11,.18,.87+side*.2,.013*side,.7)
   }
 }
