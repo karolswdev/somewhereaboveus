@@ -486,7 +486,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   was not re-run for this commit.
 - **Shots:** `shots/24-bathers-slide.jpg`, `shots/24-silver-pools-slides.jpg`
 
-## 25 · Four things a walker could pass straight through
+## 25 · Four things a walker could pass straight through (`cdb9bf4`)
 
 - **Seen:** a new audit, `analysis/overnight/walkthrough-audit.mjs`,
   flood-fills the walkable floor and compares it with a top-down slice of
