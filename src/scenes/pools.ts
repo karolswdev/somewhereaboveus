@@ -4,6 +4,8 @@ import {anoint} from '../materials/ritualFx'
 import {type World,type Pt} from '../world'
 import {vert,noise} from '../materials/surfaces'
 import {pool as lightPool, shade} from './interiorForms'
+import {finish,kit,cast,motes,causticPanel,lightCurtain} from '../materials/crown'
+import {masonry,veil,ripples,skyWell,floorPulse,waterLight} from './fallsCrown'
 const pi=Math.PI, sides=[-1,1]
 const robes=['#f47339','#f2c334','#ca4268','#e6acfa','#ef5634','#f8ced0','#7341ad']
 const midnight='#090613'
@@ -132,21 +134,82 @@ function chuteSteps(w:World,from:Pt,to:Pt,across=false){
   }
 }
 
-function skylight(w:World,x:number,y:number,z:number,r:number,stretch=1){
-  const shape=new T.Shape()
-  for(let i=0;i<=128;i++){
-    const a=pi*i/64,rad=r*(1+Math.sin(3*a)*.12+Math.sin(5*a+.42)*.045)
-    const xx=Math.sin(a)*rad*stretch,zz=Math.cos(a)*rad
-    if(i===0)shape.moveTo(xx,zz)
-    else shape.lineTo(xx,zz)
+// The 1970s dream-spa kit shared by both bathhouses: travertine pilasters,
+// shell niches, glazed mosaic and the stepped wells of the cloud skylights.
+type Spa={collar:ReturnType<typeof kit>,pilaster:ReturnType<typeof kit>,niche:ReturnType<typeof kit>,
+  band:ReturnType<typeof kit>,reveal:ReturnType<typeof kit>,sky:T.Material,wells:[number,number,number,number,number][]}
+const spas=new WeakMap<World,Spa>()
+function spa(w:World){
+  let s=spas.get(w)
+  if(!s){
+    const stone=masonry(w,{rough:.66,glow:.2,rim:.22,flare:'#ffd7a6',gain:.45})
+    s={collar:kit(w,'OculusCollar',finish(w,'well',{rough:.6,glow:.34}),24,false),
+      pilaster:kit(w,'SpaPilaster',stone,40),
+      niche:kit(w,'SpaNiche',masonry(w,{rough:.42,glow:.55,rim:.2,flare:'#ffe2a8',gain:.9}),14,false),
+      band:kit(w,'MosaicBand',masonry(w,{rough:.22,glow:.34,rim:.3,flare:'#c9f8ff',gain:1.5,speed:7}),96,false),
+      reveal:kit(w,'ArchReveal',stone,12,false),sky:skyWell(w),wells:[]}
+    spas.set(w,s)
   }
-  const rim=cut(w,shape,'#927b80',.076,x,y+.09,z,.089)
-  rim.rotation.x=pi/2;rim.castShadow=false
-  const m=w.mesh(new T.ShapeGeometry(shape),w.mat('#77d9ff','flat',1.15),x,y-.087,z)
-  m.rotation.x=pi/2;m.castShadow=false
-  w.glow('#89a8fd',x,y-.22,z,5*r,.16)
-  w.beam('#94baff',x,y*.5,z,r,r*2.35,y-.1,.059)
-  lightPool(w,'#79bbff',x,.031,z,r*2.4,r*2.4,.15)
+  return s
+}
+
+// A recessed oculus: the sky sits at the head of a stepped well, so it
+// slides against the rim as the visitor passes below.
+function skylight(w:World,x:number,y:number,z:number,r:number,stretch=1){
+  const {collar,sky,wells}=spa(w)
+  const top=y+.05,depth=r*.42
+  wells.push([x,top,z,r*stretch,r])
+  collar(x,top,z,'#fff1e4',0,[r*stretch,depth,r])
+  const pane=w.mesh(new T.CircleGeometry(.865,48),sky,x,top+.83*depth,z)
+  pane.rotation.x=pi/2;pane.scale.set(r*stretch,r,1);pane.castShadow=false;pane.userData.live=true
+  w.glow('#9fd4ff',x,y-.22,z,4.2*r,.09)
+  w.beam('#a6d2ff',x,y*.5,z,r*.9,r*2.2,y-.1,.05)
+  lightPool(w,'#8fc4ff',x,.031,z,r*2.4,r*2.4,.15)
+}
+
+/** A ceiling slab whose underside is at `y`, pierced by every skylight
+ * well already set into that height. */
+function roof(w:World,c:T.Material|string,x:number,y:number,z:number,width:number,depth:number,thick:number){
+  const shape=new T.Shape()
+  shape.moveTo(-width/2,-depth/2);shape.lineTo(width/2,-depth/2);shape.lineTo(width/2,depth/2);shape.lineTo(-width/2,depth/2);shape.closePath()
+  for(const [a,top,b,rx,rz] of spa(w).wells){
+    if(Math.abs(top-y)>.12||Math.abs(a-x)>width/2-rx||Math.abs(b-z)>depth/2-rz)continue
+    const hole=new T.Path()
+    hole.absellipse(a-x,z-b,rx*1.03,rz*1.03,0,pi*2,true)
+    shape.holes.push(hole)
+  }
+  const slab=w.mesh(new T.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:false,curveSegments:28}),c,x,y,z)
+  slab.rotation.x=-pi/2;slab.castShadow=false
+  return slab
+}
+/** A wall with real arched recesses; each receives a shell niche. `s` is
+ * the side of the room the wall stands on, its face turned inward. */
+function nicheWall(w:World,x:number,s:number,z0:number,z1:number,height:number,niches:number[],c:T.Material|string,scale=1.5){
+  const shape=new T.Shape()
+  shape.moveTo(z0,0);shape.lineTo(z1,0);shape.lineTo(z1,height);shape.lineTo(z0,height);shape.closePath()
+  for(const z of niches){
+    const u=-s*z,r=.6*scale,sill=.92*scale,spring=2.5*scale
+    const hole=new T.Path()
+    hole.moveTo(u-r,sill);hole.lineTo(u-r,spring);hole.absarc(u,spring,r,pi,0,true);hole.lineTo(u+r,sill);hole.closePath()
+    shape.holes.push(hole)
+    spa(w).niche(x,0,z,'#ffffff',-s*pi/2,scale)
+  }
+  const wall=w.mesh(new T.ExtrudeGeometry(shape,{depth:.4,bevelEnabled:false,curveSegments:20}),c,x,0,0)
+  wall.rotation.y=s*pi/2
+  return wall
+}
+/** Mosaic frieze from a to b along a wall whose face looks along `yaw`. */
+function frieze(w:World,a:[number,number],b:[number,number],y:number,yaw:number,tint='#ffffff',height=.8){
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(len/(height*4)))
+  for(let i=0;i<n;i++){
+    const u=(i+.5)/n
+    spa(w).band(a[0]+(b[0]-a[0])*u,y,a[1]+(b[1]-a[1])*u,tint,yaw,[len/n/2,height/.5,1])
+  }
+}
+/** Caustic light wrapped round a column. */
+function sleeve(w:World,m:T.Material,x:number,y:number,z:number,r:number,h:number){
+  const mesh=w.mesh(new T.CylinderGeometry(r,r,h,28,1,true),m,x,y,z)
+  mesh.castShadow=false;mesh.userData.live=true
 }
 
 function column(w:World,x:number,z:number,h:number,c:string){
@@ -166,25 +229,41 @@ function bathers(w:World){
   w.bounds=[-13.6,13.6,-16.6,17]
   w.wakes.immerse()
   w.floor=basin(w,0,1.61,4.4,9.37,2.47,'#d7b597','#81445c','#5469ed')
+  const kits=spa(w),ripple=waterLight(w,'#9fc8ff',.8,2.4),soffit=waterLight(w,'#8fd8ff',.36,1.7,.8)
   for(const s of sides){
-    w.box('#301e39',15*s,2.6,0,.4,5.2,36)
+    // Plum plaster walls to the full height of the hall, cut with shell
+    // niches between travertine pilasters under a turquoise-and-gold frieze.
+    nicheWall(w,14.8*s,s,-18,18,8.6,s>0?[-12,-6,9.6]:[-12,-6,0,6,12],w.mat('#70465a','plaster',.07))
+    for(const z of s>0?[-15,-9,-3,1.2,6.8,12.4]:[-15,-9,-3,3,9,15])kits.pilaster(14.8*s,0,z,'#f6e2c8',-s*pi/2,[1.3,8.6/6,1.3])
+    frieze(w,[14.77*s,-18],[14.77*s,18],5.55,-s*pi/2)
+    const upper=w.box(w.mat('#3a2440','plaster',.05),4.76*s,10.3,0,.32,3.4,36)
+    upper.castShadow=false
+    frieze(w,[4.59*s,-18],[4.59*s,18],9.1,-s*pi/2,'#fff0dc',.7)
+    causticPanel(w,ripple,14.76*s,3,1.6,32,5.8,-s*pi/2)
+    causticPanel(w,ripple,4.58*s,10.5,1.6,30,2.6,-s*pi/2)
+    causticPanel(w,soffit,10*s,8.585,1.6,10.4,32,0,pi/2)
     const x=6.9*s
     for(const z of [-3,6,14]){
       if(z===-3&&s===-1)continue
-      if(s===-1&&z===6){column(w,-6.29,2.91,8.65,'#d67aa2');continue}
-      column(w,x,z,8.65,'#d67aa2')
+      if(s===-1&&z===6){column(w,-6.29,2.91,8.65,'#d67aa2');sleeve(w,ripple,-6.29,3.4,2.91,.54,5.4);continue}
+      column(w,x,z,8.65,'#d67aa2');sleeve(w,ripple,x,3.4,z,.54,5.4)
     }
-    w.box('#100d16',10*s,8.8,0,10.8,.4,36).castShadow=false
     for(const z of [-9,1,10])skylight(w,10*s,8.55,z,1.43)
+    roof(w,'#100d16',10*s,8.6,0,10.8,36,.4)
   }
-  w.box('#201927',0,2.2,-18,31,4.45,1)
-  w.box('#231626',0,3.6,18,31,7.2,1)
+  w.box(w.mat('#4d3048','plaster',.06),0,2.2,-18,31,4.45,1)
+  w.box(w.mat('#4d3048','plaster',.06),0,3.6,18,31,7.2,1)
+  for(const x of [-13.2,-9.4,1.4,9.4,13.2])kits.pilaster(x,0,-17.5,'#f6e2c8',0,[1.1,4.46/6,1.1])
+  frieze(w,[-14.6,-17.47],[14.6,-17.47],3.72,0)
+  // The raised nave closes over the pool; its far end stays open to the night.
+  causticPanel(w,soffit,0,11.965,1.6,9,30,0,pi/2)
   // A distant star wall and the small crowns beyond the curving parapet.
   for(let i=0;i<32;i++){
     const x=(w.rand()-.5)*86
     w.cyl(w.mat(i%2?'#7369a8':'#995595','plaster',.28),x,1,-25-w.rand()*15,.05,4+w.rand()*6,9+w.rand()*15,7)
   }
   skylight(w,0,11.93,-11,3.56,1.18)
+  roof(w,'#100d16',0,11.98,0,9.84,36,.4)
   w.glow('#788aea',0,10.68,-11,15,.31)
   w.point('#b0c1ff',0,5,0,62,15)
   lightPool(w,'#5168ee',-.42,-.141,1.42,7,13,.37)
@@ -266,10 +345,21 @@ function bathers(w:World){
       w.round(a-Math.sin(yaw)*1.99,b-Math.cos(yaw)*1.99,.91)
     }
   }
-  w.ball(w.mat('#a3e97d','ceramic',.24),3.72,.47,-4.86,.63)
-  w.ball(w.mat('#a3e97d','ceramic',.18),3.72,-.06,-4.86,.97,.45,.97)
+  // A glazed lotus rides the water where the plain float sat.
+  const glaze=masonry(w,{rough:.2,glow:.22,rim:.55,flare:'#d9ffe9',gain:1.3,mode:'rise'})
+  glaze.color.set('#8fe0b6')
+  const lotus=cast(w,'SpaLotus',glaze,3.72,-.11,-4.86,.9)
+  lotus.castShadow=lotus.receiveShadow=true
+  w.tick(t=>{lotus.position.y=-.11+.028*Math.sin(t*.9);lotus.rotation.y=t*.06})
   w.round(3.72,-4.86,.84)
   immersion(w)
+  // Steam lies over the water and stands at each plunge. A sung note
+  // sends one bright ring the length of the pool.
+  for(const [x,z] of [[-2.6,6.2],[2.4,2.2],[-1.5,-1.4],[2.8,8.6],[0,11.2]])veil(w,x,-.14,z,5.6,3.5,'#ffd9c6',.13,.7,1)
+  veil(w,-.19,-.14,-4.1,4.2,4.4,'#ffe3d2',.3,1.2)
+  veil(w,-7.38+Math.sin(yaw)*2.3,.07,-4.47+Math.cos(yaw)*2.3,9.5,3.2,'#dfe6ff',.2,1.1)
+  veil(w,-8.78+Math.sin(yaw)*1.5,3.1,-6.17+Math.cos(yaw)*1.5,8.5,2.7,'#dfe6ff',.16,1.1)
+  ripples(w,0,-.134,1.61,8.6,18.5,'#7fe9ff',.5,[[-.19,-4.36,1]],.7)
   for(let i=0;i<3;i++){
     const z=8-i*8
     w.cyl('#db6350',12,3.7,z,.48,.48,7.4)
@@ -292,10 +382,9 @@ function gallery(w:World){
   w.gaze=[w.look,[-.5,2,-6.5],[1.84,2.2,-6.5],[1.8,1.66,-6.5],[0,2.9,-8],[0,2.5,-12],[4.8,2.8,-16],[0,3,-21],[0,3,-24]]
   const wade=basin(w,-1.26,2.68,3.61,6.53,1.61,'#b3b6a6','#362737','#5742d1')
   w.floor=(x,z)=>wade(x,z)+T.MathUtils.clamp((-z-17)*.28,0,1.4)
-  const terra=w.mat('#ef8348','plaster',.18),mint=w.mat('#c5e589','plaster',.083)
+  const terra=w.mat('#e27a46','plaster',.16),mint=w.mat('#86c2a4','tile',.07)
+  const kits=spa(w),ripple=waterLight(w,'#a9baff',.8,2.4),soffit=waterLight(w,'#9fd0ff',.3,1.7,.8)
   w.box('#a67078',0,3,16,30,6,1)
-  w.box('#0d0911',0,6.12,1,30,.32,30).castShadow=false
-  w.box('#0d0911',0,6.44,-18,30,.28,10).castShadow=false
   // The cut-out runs through the whole wall. Notice the slipping asymmetry
   // of the lip against the glassy blue runnel and its recessed dark cove.
   const gate=new T.Shape()
@@ -306,6 +395,9 @@ function gallery(w:World){
   gate.lineTo(-1.94,2.24);gate.bezierCurveTo(-1.36,2.24,-1.13,1.92,-1.17,1.72)
   gate.bezierCurveTo(-1.22,1.3,-1.28,1.37,-1.5,.87);gate.lineTo(-1.5,0);gate.closePath()
   cut(w,gate,terra,1.7,0,0,-9.41,.096)
+  frieze(w,[-2.6,-7.6],[2.92,-7.6],5.515,0,'#ffffff',.5)
+  for(const x of [-2.92,3.26])kits.pilaster(x,0,-7.62,'#f6e2c8',0,[.7,5.8/6,.7])
+  causticPanel(w,ripple,.2,2.7,-7.59,6.2,5,0)
   // The door in the grotto is a real arch. Its far side is reached from
   // the second pool hall, below the soft light from the last skylight.
   const back=new T.Shape()
@@ -339,7 +431,14 @@ function gallery(w:World){
   flank.moveTo(5.81,.06)
   flank.bezierCurveTo(6.88,.75,7.43,3.29,7.48,5.64)
   flank.lineTo(11.45,5.64);flank.lineTo(11.45,0);flank.closePath()
+  // A shell niche is let into the jade tile above the planter.
+  const recess=new T.Path()
+  recess.moveTo(9.6-.87,1.334);recess.lineTo(9.6-.87,3.625);recess.absarc(9.6,3.625,.87,pi,0,true);recess.lineTo(9.6+.87,1.334);recess.closePath()
+  flank.holes.push(recess)
   cut(w,flank,mint,1.82,0,0,-9.62,.12)
+  kits.niche(9.6,0,-7.69,'#ffffff',0,1.45)
+  frieze(w,[7.78,-7.67],[11.42,-7.67],5.2,0,'#ffffff',.56)
+  causticPanel(w,ripple,8.7,2.9,-7.66,5.4,5.2,0)
   w.box(w.mat('#302a48','tile'),5.6,2.79,-10.62,5.33,5.58,.58)
   w.box('#34233b',5.42,5.58,-8.11,4.24,.39,1.13)
   w.cyl(w.mat('#9b9ba8','metal'),5.45,5.32,-7.86,.058,.058,4.53).rotation.z=pi/2
@@ -413,10 +512,20 @@ function gallery(w:World){
     for (const x of [-9,-3,3.5,9])skylight(w,x,5.93,z,.86+w.rand()*.31,1.45)
   }
   for(const z of [-12,-17,-21])for(const x of [-8,0,8])skylight(w,x,6.23,z,.67,1.19)
+  roof(w,'#0d0911',0,5.98,1,30,30,.32)
+  roof(w,'#0d0911',0,6.28,-18,30,10,.3)
   for(const s of sides){
     w.box('#684854',14*s,3,-3,1,6,40)
+    causticPanel(w,ripple,13.48*s,2.9,-2,30,5.4,-s*pi/2)
+    for(const z of [-12.5,-6,0,6,12.4])kits.pilaster(12.4*s,0,z,'#f6e2c8',-s*pi/2,[.62,5.96/6,.62])
+    for(const z of [-3,9]){
+      veil(w,10.69*s,.1,z,3.2,2.9,'#e4e9ff',.2,1.1)
+    }
+    veil(w,5.36*s,.08,-15.3,3,2.4,'#e4e9ff',.18,1.1)
+    for(const z of [-19,-13])sleeve(w,ripple,4*s,3.1,z,.53,4.4)
     for(const z of [-16,-9,-3,3,9]){
       w.arch('#b88a77',12.89*s,0,z,4.5,5,.64,1,pi/2)
+      kits.reveal(12.385*s,0,z,'#f3d8bc',-s*pi/2,2.25)
       if(z!==3&&z!==-16&&z!==-9){
         w.box('#4c3441',12.76*s,4.74,z,1.39,.24,3.8)
         w.cyl(w.mat('#a18194','metal'),12.1*s,4.79,z,.077,.077,3.66).rotation.x=pi*.5
@@ -448,6 +557,17 @@ function gallery(w:World){
   w.box(terra,0,1.31,-22.4,27,.16,1.1)
   w.point('#8384ee',-3,3,1,21,10)
   w.point('#ffbd87',-5.2,4.26,-4.62,18,8)
+  frieze(w,[-14,15.47],[14,15.47],5.1,pi)
+  causticPanel(w,soffit,0,5.945,1,27,29,0,pi/2)
+  for(const [x,z] of [[-2.6,6.2],[-.2,2.2],[-2.2,-.6],[.4,7.6]])veil(w,x,-.14,z,4.6,3.1,'#ffe0cc',.12,.7,1)
+  veil(w,-1.1,-.14,-3.1,3.1,3.5,'#e9ecff',.28,1.2)
+  veil(w,5.3,.09,-7.2,4.7,3.5,'#e4e9ff',.2,1.1)
+  ripples(w,-1.26,-.134,2.68,7,12.8,'#8fd6ff',.45,[[-1.11,-3.4,1]],.7)
+  // Silver Pools answers a sung note with curtains of pale light that
+  // rise from both long edges of the basin and fall away again.
+  const silver={value:.02}
+  for(const x of [-5.02,2.5])lightCurtain(w,[x,-.05,-3.6],[x,-.05,9.1],4.6,'#cfd9ff','#ffe6f4',silver,x<0?1:-1.3)
+  w.tick(()=>{silver.value=.02+.34*w.resonance.bloom.value})
   for(const [x,z,c,yaw] of [
     [.36,3.22,midnight,pi],[1.83,1.27,midnight,pi+.38],
     [-7.64,-3.42,'#e176ac',1.43],[-4.82,-5.52,'#faca36',1.38],
@@ -515,6 +635,25 @@ function ritual(w:World){
   }
   w.round(0,0,3.3,-100,3.45)
   anoint(w)
+  // Embers climb the four amber pillars. A note sung at the robed circle
+  // sends a slow radiance out across the floor and wakes the embers.
+  const fervour={value:1}
+  for(const s of sides)for(const d of sides){
+    motes(w,{count:90,centre:[8*s,5.7,7*d],size:[2.7,10.6,2.7],tint:'#ff9a2a',tint2:'#fff1b4',rise:.62,sway:.3,pixels:34,energy:fervour,answer:1.5})
+  }
+  motes(w,{count:120,centre:[0,4,0],size:[21,7,24],tint:'#ffb650',tint2:'#f3c8ff',rise:.11,sway:.5,pixels:22,energy:.5,answer:2.2})
+  const pulse=floorPulse(w,.016,34,18)
+  let sung=-100
+  w.resonance.heard(origin=>{
+    const within=Math.hypot(origin.x,origin.z)<5.2
+    pulse.born.value=sung=w.u.tm.value
+    pulse.power.value=within?.7:.22
+    if(within)pulse.centre.value.set(0,0);else pulse.centre.value.set(origin.x,origin.z)
+  })
+  w.tick(t=>{
+    const age=t-sung
+    fervour.value=1+(age>0&&age<8?2.4*pulse.power.value*T.MathUtils.smoothstep(age,0,.8)*(1-T.MathUtils.smoothstep(age,2.5,8)):0)
+  })
   w.sound('hum',8,4,7);w.sound('falls',0,2,0,.47)
   w.gate('emerge',-5.67,0,13.21,'#fd7978',3.14,4.95,pi)
   w.gate('sanctum',5.67,0,13.21,'#ce6387',3.14,4.95,pi)

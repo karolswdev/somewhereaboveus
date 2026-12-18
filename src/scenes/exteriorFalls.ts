@@ -2,6 +2,9 @@ import {Geology} from '../materials/geology'
 import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry} from 'three'
 import type {World} from '../world'
 import {Landscape,step,bell,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {kit,motes} from '../materials/crown'
+import {shaft} from '../materials/hallLight'
+import {masonry,lamp,veil,ripples} from './fallsCrown'
 
 function noon(w:World){
   w.light('#e4e6ff','#9583a5',1.45,'#fff2e9',3.3,[20,15,-9])
@@ -59,44 +62,71 @@ export function valley(w:World){
   const sill=height(5.8,3.15)
   w.gate(w.links[0],5.8,sill,3.15,'#fc99ba',3.14,5.25,-.46)
   w.arch(w.mat('#f699bc','plaster',.3),5.8,sill,3.15,3.88,5.62,.76,1.36,-.46)
-  l.escarpment(5.8,sill,3.15,3.14,5.25,-.46,rock,4)
+  // Splintered, sun-warmed crags close round the Pink Arch: strata catch
+  // the afternoon on their edges and moss lies in every ledge.
+  const cliff=masonry(w,{rough:.92,glow:.07,rim:.34,flare:'#ffc890',gain:.16})
+  const face=kit(w,'ArchCrag',cliff,1),shard=kit(w,'CragTall',cliff,12),outcrop=kit(w,'CragBroad',cliff,12)
+  face(5.8,sill,3.15,'#ffffff',-.46,1)
   w.solid(6,1,6,3.4);w.round(4.05,2.35,.67);w.round(7.7,3.95,.65)
-  l.rock(rock,10,1,-7.7,7,12,5.2,.23)
-  l.rock(rock,11.8,0,4,3.76,8.6,4,.2)
+  shard(10,-1,-7.7,'#f4ece6',.4,[6.4,3.3,5.6])
+  shard(11.8,-1,4,'#fff4ea',2.1,[3.9,2.5,4.3])
+  shard(14.6,-1,-1.5,'#efe6e2',4.4,[4.6,3.8,4.4])
+  outcrop(3.05,height(3.05,1.5)-.1,1.5,'#fff2e2',1.2,[1.25,1.1,1.25])
+  outcrop(9.25,height(9.25,4.6)-.1,4.6,'#fff2e2',3.3,[1.7,1.5,1.5])
+  outcrop(8.2,height(8.2,-2.6)-.2,-2.6,'#f2e8e2',.7,[2.6,2.2,2.2])
+  outcrop(1.2,height(1.2,-3.4)-.3,-3.4,'#efe8e6',5.1,[1.9,1.2,1.6])
+  // Warm motes drift out of the mirage held in the arch.
+  veil(w,5.75,sill+.15,3.25,2.7,4.5,'#ffcf9a',.3,.8,2)
+  motes(w,{count:80,centre:[5.6,sill+2.3,3.5],size:[2.8,4.3,3.2],tint:'#ffd9a0',tint2:'#ffb6de',rise:.1,sway:.3,pixels:24,energy:.9,answer:2.6})
   l.escarpment(-5.9,height(-5.9,17.4),17.4,2.92,3.8,pi,rock,1.6)
   l.escarpment(0,height(0,20.8),20.8,3.8,4.8,pi,rock,2.8)
   for(const [z,offset,c] of [[10.5,-.35,'#f1954e'],[9.35,.08,'#fe6b45'],[8.51,.45,'#fe855b'],[6.28,-.38,'#ec6739']] as const){
     const x=track(z)+offset
     const garment=w.figure(x,height(x,z),z,c,2.48,undefined,1,true)
     w.tick(t=>{
-      const beat=.32*t+.08
+      // An unhurried pace toward the arch, with the sway and breath of a
+      // body under the cloth.
+      const beat=.25*t+.08
       const a=z+.34-1.68*sin(beat)
       const b=track(a)+offset
-      garment.position.set(b,height(b,a)+.02,a)
+      const stride=t*1.45+z*1.9
+      garment.position.set(b,height(b,a)+.02+.017*abs(sin(stride)),a)
       garment.rotation.y=pi*(.5+.5*Math.tanh(10*cos(beat)))-Math.atan2(track(a-.05)-track(a),.05)
+      garment.rotation.z=.026*sin(stride)
+      garment.rotation.x=.014*sin(stride*.5+1.1)
+      garment.scale.y=1+.014*sin(t*1.2+z)
     })
   }
-  for(const [x,z,r,h] of [[-13,-47,1.76,14],[-9,-43,1.92,17],[-6,-49,1.48,15],[-1,-46,2.03,20],[3,-42,2.11,14],[8,-45,1.57,17],[12,-42,1.51,13]]){
-    const pearl=w.mat('#ffc7da','metal',.07)
-    l.needle(pearl,x,6.1,z,r,h)
-    // Narrow meridians pick up the low light along one flank of each finial.
-    for (const [a,tint,glow] of [[-.85,'#ffe9d7',1.72],[-.52,'#f993bf',.4],[.31,'#461d53',.02]] as const){
-      const stripe=w.cyl(w.mat(tint,'flat',glow),x,0,z,.025,r*.098,1,6)
-      const dx=r*.66*sin(a),dz=r*.66*cos(a)
-      const axis=stripe.position.clone().set(-dx,h*.34,-dz)
-      stripe.position.set(x+dx*.5,6.1+.815*h,z+dz*.5)
-      stripe.scale.y=axis.length()
-      stripe.quaternion.setFromUnitVectors(axis.clone().set(0,1,0),axis.normalize())
-    }
-    l.needle(w.mat('#dac6db','metal',.22),x+1.9,5.9,z+2.6,r*.59,h*.57)
-    for(const s of signs)w.cyl(w.mat(s<0?'#ffe9dd':'#945674','ceramic',s<0?.74:.09),x+s*.62*r,6.3+h*.28,z+r*.75,.11,.34,h*.55,8)
+  // The city of needles: ivory and rose, slender as reeds, crowded rank
+  // behind rank into the haze. A sung note climbs every spire at once.
+  const ivory=masonry(w,{rough:.5,glow:.2,rim:.4,flare:'#fff2d2',gain:1.5,mode:'rise'})
+  const cluster=kit(w,'SpireCluster',ivory,18,false),needle=kit(w,'NeedleSpire',ivory,84,false)
+  const seat=(x:number,z:number)=>height(x,z)-1.4
+  const tints=['#ffeadc','#ffc6da','#f6b1cf','#e2c4ff','#ffe1c2']
+  for(const [i,[x,z,h]] of [[-1,-48,29],[-9,-45,22],[7,-46,24],[-15,-50,27],[13,-50,21],[-5,-55,35],[4,-56,30],[-20,-46,17],
+    [18,-45,15],[-11,-58,31],[11,-59,28],[-3.5,-42,15],[3.5,-41.5,13],[-25,-52,22],[22,-54,20],[-30,-47,14],[27,-48,13]].entries()){
+    cluster(x,seat(x,z),z,tints[i%5],i*2.4,[h*.98,h,h*.98])
   }
+  for(let i=0;i<64;i++){
+    const x=-31+60*w.rand(),z=-40-21*w.rand()
+    const h=(5+12*w.rand())*(1+.55*bell((x+1)/13))
+    needle(x,seat(x,z),z,tints[i%5],w.rand()*6.28,[h*1.15,h,h*1.15])
+  }
+  w.mist('#f8e8ee',-2,9.6,-39,62,5,.4)
+  w.mist('#f4e2f0',1,10.5,-45,72,6,.3)
+  w.mist('#efe0f4',-4,11,-53,84,8,.3)
+  veil(w,-2,6.5,-38.5,74,9,'#ffe8d4',.3,.35)
+  veil(w,2,7,-50,86,15,'#ffdce6',.2,.3)
   for(const [x,top,z,width,plunge] of [[-8.72,2.35,-10.97,8.04,-1.34],[-12.6,6.21,-19.13,8.64,2.35]]){
     l.headwater(x,top,z,width,8.85,-12.6,'#456984')
     l.spillway(x,top,z,width,plunge)
     l.haze(x,plunge+.3,z+1)
+    // Sunlit spray stands up off each plunge.
+    veil(w,x,plunge-.2,z+1.5,width*1.25,5.4,'#fff4e2',.5,1.5)
+    veil(w,x+1.2,plunge,z+2.8,width*.9,3.3,'#e6fbff',.34,2)
   }
   w.water(-8.3,-1.34,-5.04,20,15,'#395374',true)
+  ripples(w,-8.3,-1.325,-5.04,20,15,'#5ff2e2',.62,[[-8.72,-9.5,1],[-5.4,-9.9,.6],[-11.6,-9.9,.6]])
   w.mist('#cfefff',-10,.6,-8,14,2,.36)
   for(let i=0;i<80;i++){
     const x=(i%2?1:-1)*(3.1+w.rand()*3.8),z=w.rand()*15-4
@@ -131,6 +161,13 @@ export function reservoir(w:World){
   l.route([0,1.67,16],[0,3.8,-7],48,[[.1,1.6,11],[3.6,1.19,7],[7.8,1.69,3],[8.95,1.69,-5],[9,1.67,-13]],[-10,11,-14,24],'#db775a','#e48664')
   w.gaze=[w.look,[0,3,-8],[0,2,-9],[3,3,-7],[9,2,-13],[9,2,-18]]
   const clay=w.mat('#f88968','ceramic'),stone=w.mat('#a68291','tile')
+  // The dam is dressed as a monument: battered ashlar buttresses, corbelled
+  // battlements over each sluice, and two lit towers with slit windows.
+  const ashlar=masonry(w,{rough:.8,glow:.08,rim:.2,flare:'#ffe0b0',gain:.45,speed:9})
+  const tower=kit(w,'SluiceTower',ashlar,4),roof=kit(w,'SluiceRoof',ashlar,4)
+  const panes=kit(w,'SluiceLights',lamp(w,'#ffc66e',1.35,2.6),4,false)
+  const prop=kit(w,'Buttress',ashlar,8),walk=kit(w,'Battlement',ashlar,8)
+  const portal=kit(w,'CulvertPortal',ashlar,1),hoop=kit(w,'Hoop',ashlar,4)
   w.water(0,-.08,-1.5,18,27,'#47708b')
   w.floorReflection(-.08)
   l.escarpment(9,w.floor(9,-13),-13,3.6,5,0,w.mat('#745654','rock'),3.15)
@@ -153,15 +190,19 @@ export function reservoir(w:World){
       l.spillstone(x+s*1.5,-.043,-5.7,.51,.38,.59)
     }
     w.solid(x,-9,5,6)
-    for(let j=-3;j<=3;j++)w.box(clay,x+.55*j,h+.9,-7,.45,1.4,1.3)
+    for(const s of signs)walk(x+s*1.0625,h+.2,-6.52,'#f0a58c',0,[1.0625,1,1])
     w.box(stone,x,h-.1,-8.5,4.25,.78,4)
+    veil(w,x,-.1,-5.45,3.7,3.5,'#f4fbff',.42,1.6)
   }
   for(const s of signs){
     const x=s*2.1
-    w.cyl(stone,x,5,-6.5,.75,.93,10)
-    w.ball(clay,x,10,-6.5,.75,1.53,.75)
-    w.cyl(clay,x,12.9,-6.5,.045,.66,2.5)
+    for(const cast of [tower,roof,panes])cast(x,-.5,-6.5,cast===roof?'#f08460':cast===tower?'#d8bcc4':'#ffffff',s*.4,[.8,1.4,.8])
+    for(const cast of [tower,roof,panes])cast(s*7.35,-.4,-9.3,cast===roof?'#f08460':cast===tower?'#cfb2bc':'#ffffff',s*1.1,[.98,.94,.98])
+    prop(s*6.5,-.3,-6.5,'#c9a9b4',0,[1.15,1.02,1.2])
+    prop(s*6.75,-.3,-9.6,'#c9a9b4',s*pi/2,[1.15,.96,1.1])
   }
+  w.mist('#eaf5ff',0,.55,-5.1,13.5,2.3,.4)
+  ripples(w,0,-.066,-1.5,17,26,'#6ff0e6',.5,[[-4.25,-5.5,.8],[0,-5.5,1],[4.25,-5.5,.8]])
   // The ribbed rose silo above the outlet at 02:39, with two recessed
   // expansion joints cut below the hemispherical crown.
   const profile=[[1.84,-1],[1.84,5.51],[1.82,5.54],[1.73,5.55],[1.73,5.6],
@@ -179,13 +220,16 @@ export function reservoir(w:World){
   w.mesh(silo,w.mat('#ed927f','ceramic'),-11,0,3)
   for(const y of [5.57,5.81])w.cyl('#653245',-11,y,3,1.79,1.79,.058)
   w.round(-11,3,1.84,-1,7.85)
-  w.mesh(new CylinderGeometry(1.42,1.42,5.14,64,1,true),clay,-8.4,1.1,2).rotation.z=pi/2
+  w.mesh(new CylinderGeometry(1.42,1.42,5.14,64,1,true),w.mat('#cf9484','ceramic'),-8.4,1.1,2).rotation.z=pi/2
+  // The outfall leaves through a rusticated voussoir portal; bronze hoops bind the main.
+  portal(-5.8,1.1,2,'#b99aa6',pi/2,1.2)
+  for(const x of [-7.1,-8.5,-9.9])hoop(x,1.1,2,'#b87d62',pi/2,1.45)
+  w.solid(-5.9,2,.7,4.9)
+  veil(w,-4.8,-.1,2,3.5,2.7,'#f4fbff',.36,1.6)
   const bore=new CylinderGeometry(1.16,1.23,1.53,64,1,true).scale(1,1,-1)
   bore.computeVertexNormals()
   w.mesh(bore,w.mat('#673433','ceramic'),-6.57,1.1,2).rotation.z=pi/2
   w.cyl('#312238',-7.31,1.1,2,1.22,1.22,.1).rotation.z=pi/2
-  const trim=new TorusGeometry(1.287,.127,14,64)
-  w.mesh(trim,clay,-5.83,1.1,2).rotation.y=pi/2
   w.fall(-5.84,.828,2,1.98,.908,pi/2,'#b7d2ef',false,'pipe')
   w.solid(-8,2,5,3)
   for(const [x,z] of [[2,6],[-1,-1],[-3,4]]){
@@ -205,6 +249,15 @@ export function citadel(w:World){
   w.fog('#763f50',19,102); w.celestial('sun',[-1.95,41,-85],.109,'#ff6327')
   l.route([0,1.67,17],[0,5.1,0],52,[[1,1.8,12],[2.3,1.67,7],[2.43,1.67,1],[3.86,1.67,-5]],[-6,7,-6,25],'#d994aa','#a96b99')
   const stone=w.mat('#443440','rock'),crags=new Geology(w)
+  // The citadel in its last light: lit towers, ribbed domes, fluted deco
+  // shafts and needle clusters, each in its own dusk colour.
+  const dusk=masonry(w,{rough:.6,glow:.15,rim:.34,flare:'#ffcf8a',gain:.36,speed:10})
+  const glass=lamp(w,'#ffb85a',1.45,2.8)
+  const tower=kit(w,'SluiceTower',dusk,6),roof=kit(w,'SluiceRoof',dusk,6),panes=kit(w,'SluiceLights',glass,6,false)
+  const dome=kit(w,'Dome',dusk,12),domeGlass=kit(w,'DomeLights',glass,12,false)
+  const flute=kit(w,'FlutedTower',dusk,12),fluteGlass=kit(w,'FlutedLights',glass,12,false)
+  const cluster=kit(w,'SpireCluster',dusk,12),prop=kit(w,'Buttress',dusk,24),walk=kit(w,'Battlement',dusk,20),cup=kit(w,'Chalice',dusk,6)
+  const hues=['#eaa9cc','#c7a3ee','#f6c6b2','#f39a68','#9d9cf2']
   // Two receding cliff courses leave the pale spires silhouetted against
   // open sky, with low columnar basalt catching light at the river's foot.
   for(const s of signs){
@@ -217,10 +270,21 @@ export function citadel(w:World){
     for(const [i,z] of [-1,-8.61,-16.29,-23.9,-31.7].entries()){
       const x=s*(i===0?9.44:8.47+1.11*sin(i+s)),y=5.28+i*1.52+.71*sin(i*2.7+s)
       const r=1.62+.26*cos(i*2.23+s)
-      w.cyl('#bc7da7',x,y*.5,z,r,r*1.13,y)
-      w.ball('#d19cbc',x,y,z,r,.84*r,r)
-      w.cyl('#efc7b1',x,y-.08,z,r*1.026,r*1.036,.14)
-      l.needle(i%2?'#e4a4b9':'#f8c5cb',x,y,z,r*.684,(i===0?7.47:9.33)+1.88*sin(s*.93+i*2.4))
+      const kind=(i+(s>0?1:0))%3,hue=hues[(i*2+(s>0?1:3))%5],lift=(i===0?7.47:9.33)+1.88*sin(s*.93+i*2.4)
+      if(kind===0){
+        const size:[number,number,number]=[r*.96,(y+lift*.62)/10,r*.96]
+        tower(x,-.3,z,hue,i,size);roof(x,-.3,z,'#f28c54',i,size);panes(x,-.3,z,'#ffffff',i,size)
+      }else if(kind===1){
+        w.cyl(hue,x,y*.5,z,r,r*1.13,y)
+        w.cyl('#efc7b1',x,y-.08,z,r*1.026,r*1.036,.14)
+        dome(x,y,z,'#dcb6f4',i,r*1.03);domeGlass(x,y,z,'#ffffff',i,r*1.03)
+        const h=y+lift*.5
+        flute(x-s*1.7,-.3,z+1.9,'#f8ccb8',0,[h*.6,h,h*.6]);fluteGlass(x-s*1.7,-.3,z+1.9,'#ffffff',0,[h*.6,h,h*.6])
+      }else{
+        const h=y+lift
+        flute(x,-.3,z,hue,0,[h*.66,h,h*.66]);fluteGlass(x,-.3,z,'#ffffff',0,[h*.66,h,h*.66])
+        cluster(x-s*1.9,y*.22,z+1.7,'#ffe0ea',i,[8.5,11.5,8.5])
+      }
     }
     for(let i=0;i<5;i++){
       const z=5.8-i*5.58,x=s*(8.71+.28*sin(i+s))
@@ -273,18 +337,21 @@ export function citadel(w:World){
       l.spillstone(-2+side*(3.46+.28*sin(k)),y-.13,z-1-k*1.67,.88,.48+.17*sin(y+k),1.48,false)
     }
     l.haze(-2,y-3,z+1)
+    veil(w,-2,i===0?waterline:y-3.45,z+1.5,7.6,3.3,'#ffd2b4',.34,1.5)
     const x=i%2?-6.5:3.1
     const h=7.6+5.1*w.rand()
-    l.needle('#fdb5cf',x,y,z-2,1.8,h)
-    w.ball('#f5b949',x,y+h,z-2,.31)
+    cluster(x,y-.2,z-2,'#ffd3e2',i*1.3,[h*.85,h*1.3,h*.85])
     w.cyl('#de4f29',x+2.67,y+1,z-1.28,.94,1.06,2)
-    w.ball('#ee9d95',x+2.67,y+1.97,z-1.28,.94)
+    dome(x+2.67,y+2,z-1.28,'#f2a69c',i,.99);domeGlass(x+2.67,y+2,z-1.28,'#ffffff',i,.99)
     w.cyl('#dbb24b',x+2.67,y+.12,z-1.28,1.96,2.1,.4)
+    // Each tier front is buttressed and carries a crenellated walk.
+    for(const bx of i===0?[-7.3,-5.75,7.4]:[-7.6,-5.75,1.75,4.4,7.3])prop(bx,y-3.45,z,'#a98398',0,[1,3.45/6.3,1])
+    for(const bx of i===0?[-7.2,7.4]:[-7.2,2.9,4.9,6.9])walk(bx,y-.2,z,'#dba2b6',0,1)
   }
   for(const s of signs)for(let i=0;i<3;i++){
     const x=s*5.2,z=i*4+3
-    l.lathe(i%2?'#f46540':'#f1bc53',x,0,z,1.65,1.7,[[.52,0],[.26,.22],[.26,.42],[.4,.56],[1,.85],[1,1],[0,1]])
-    w.cyl('#8078c0',x,1.715,z,1.61,1.61,.02)
+    cup(x,0,z,i%2?'#f46540':'#f1bc53',i,[1.65,1.7,1.65])
+    w.cyl('#8078c0',x,1.628,z,1.5,1.5,.02)
     w.cyl(stone,x,-.16,z,.98,1.12,.34,12)
     w.round(x,z,1.6)
   }
@@ -294,5 +361,13 @@ export function citadel(w:World){
     crags.add('Shingle',x,-.241,z,.922+w.rand()*.324,.691+w.rand()*1.42,1.24+w.rand()*.58,w.rand()*pi,'#644355')
   }
   w.point('#efbca9',-.54,2.38,11.86,7.5,8.5)
+  // Golden-amber god-rays from the low sun cut diagonally across the
+  // cascading tiers; a sung note opens them wide.
+  const rays={value:.8}
+  for(let k=0;k<6;k++){
+    const sx=-21+k*4.3+2*sin(k*2.1),sy=23+3*cos(k*1.7),sz=-33+k*2.6
+    shaft(w,[sx-9.3,sy+13.8,sz-18],[sx+15.5,sy-23,sz+30],1.6+1.7*sin(k*1.3)**2,'#ffad52',.46,rays)
+  }
+  w.tick(t=>{rays.value=.74+.14*sin(t*.21)+1.1*w.resonance.bloom.value})
   w.sound('falls',-2,2,-4);w.sound('wind',0,6,10,.4)
 }
