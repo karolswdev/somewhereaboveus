@@ -564,7 +564,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   own volume either side of the opening, so every rock-cut gate is
   covered at once; the rest are single volumes beside what they guard.
 - **Also new:** `analysis/overnight/phantom-audit.mjs`, the reverse
-  check — volumes with nothing visible inside them. 20 of ~2,500 remain,
+  check — volumes with nothing visible inside them. 20 of 1,948 remain,
   all thin things seen edge-on (rails, panes, jambs) or deliberate (the
   ring that keeps you out of the Anointing circle).
 - **Left alone:** the Gorge's irregular rock walls (strips under 1 m),
