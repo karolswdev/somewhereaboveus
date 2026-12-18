@@ -659,7 +659,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/31-void-gaps-before.jpg` (void shown magenta),
   `shots/31-sealed-after.jpg`
 
-## 32 · The Skymall's coffers were open at both ends, seen when levitating
+## 32 · The Skymall's coffers were open at both ends, seen when levitating (`0861951`)
 
 - **Seen:** the hole audit now also looks from levitation heights
   (`RISE=2,4,7`, 22,000 views in all). One room leaked: floating up to
