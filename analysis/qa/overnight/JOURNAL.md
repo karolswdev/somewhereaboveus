@@ -294,3 +294,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/16-maze-cypress.jpg`
+
+## 17 · A link preview for the dream
+
+- **Seen:** `index.html` had a title and theme colour only — no description
+  and no share card, so a pasted link to the site shows as a bare URL.
+- **Changed:** added a meta description, canonical URL, Open Graph and
+  Twitter large-card tags, and `public/share.jpg` (1200×630, 147 kB): the
+  Skymall's opening frame under Worn VHS, no text on it. Nothing in the
+  running page changes; the image is only fetched by link unfurlers.
+- **Please check:** the absolute URLs use `https://somewhereabove.us`,
+  the host named in `deploy/gateway.py`. If the site is served elsewhere,
+  change the three URLs in the head. The description line ("An interactive
+  dream. Thirty-four rooms of a place somewhere above us, to walk through
+  with headphones on.") is mine — edit freely.
+- **Verified:** tsc 0 errors; build clean; `dist/share.jpg` and the tags
+  ship; Crown check 35/35 (0 failed requests); 0 silent / 0 non-finite
+  quanta; worst median 16.7 ms.
+- **Shots:** `shots/17-share-card.jpg`
