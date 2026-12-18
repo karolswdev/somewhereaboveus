@@ -216,9 +216,9 @@ export function cloudRibbons(w:World){
         float crossing=smoothstep(2.6,4.6,abs(wp.z-3.));
         float close=smoothstep(.7,2.6,distance(wp,cameraPosition));
         vec3 c=mix(vec3(1.,.66,.62),vec3(1.,.8,.52),b)*(.92+.3*bloom);
-        gl_FragColor=vec4(c,body*across*ends*crossing*close*(.52+.2*bloom));
+        gl_FragColor=vec4(c,body*across*ends*crossing*close*(.36+.2*bloom));
       }`})
-  for(const side of [-1,1])for(const [y,width,layer,pace] of [[.1,1.9,0,.011],[.26,1.4,.4,-.007],[.42,.95,.77,.016]]){
+  for(const side of [-1,1])for(const [y,width,layer,pace] of [[.1,1.45,0,.011],[.26,1.1,.4,-.007],[.42,.75,.77,.016]]){
     const ribbon=w.mesh(new T.PlaneGeometry(width,48).rotateX(-pi/2),m(layer+side*.21,pace*side),side*2.62,y,4)
     ribbon.castShadow=false;ribbon.name='Cloud ribbon';ribbon.renderOrder=2
   }

@@ -85,7 +85,7 @@ const converge="for(const l of [0,1]){};w.camera.position.set(0,1.67,8);w.resona
 views.mall.push(
   {name:'convergence',fresh:true,before:walked,stand:[0,1.67,8],act:converge,settle:110,pos:[0,1.67,19.5],look:[0,4.6,2],fov:64},
   {name:'convergence-floor',fresh:true,stand:[0,1.67,8],act:converge,settle:120,pos:[-7.5,7,17],look:[1,0,4],fov:66},
-  {name:'constellation',fresh:true,before:walked,settle:260,pos:[0,1.67,1.5],look:[0,13,-.5],fov:78},
+  {name:'constellation',fresh:true,before:walked,act:"w.scene.getObjectByName('Constellation threads').material.uniforms.born.value=.01",t:40,settle:20,pos:[0,1.67,-9],look:[-2,13.5,-12.5],fov:66},
   {name:'witness',fresh:true,before:walked,pos:[0,1.67,-12],look:[0,6.4,-27.7],fov:42},
   {name:'atrium-vitrines',fresh:true,pos:[0,1.67,-3],look:[-15,1.9,-9],fov:66},
   {name:'atrium-vitrines-right',fresh:true,pos:[0,1.67,3],look:[15,1.9,9],fov:66},

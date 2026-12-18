@@ -51,6 +51,12 @@ For the longer pilgrimage, take the lower central threshold from Skymall to the 
 
 - In Skymall, walk up to any shop window and stop. Each of the eight displays is a small model of somewhere you can go. Come back after visiting that place and look at the same window again.
 - Stand still on one of the orange floor discs for a moment, or press **E** there, and look up at the glass above you. Notice who else has stopped to watch.
+- Wake one floor disc, then step onto its neighbour before the first fades. Or stand midway between the pair and press **E**. For about ten seconds the oculi wheel against each other, gold and rose cross the terrazzo, every shop window swells and the pilgrims stop to look.
+- Look up into the dark coffers of the Skymall ceiling after you have been somewhere else. Each place you have walked through leaves a thin gold constellation there. Once you have seen three or more, glance at the far balcony above the escalators when you return. Sometimes someone is watching.
+- Stop two or three steps short of any arch. Motes in the colour of the next room curl into it and its sound deepens.
+- In Spectrum Arcade, wait for the light to cross the vault one bay at a time. Press **E** or start up the rear stairs to send it ahead of you.
+- In Sea of Pyramids, stand still for eight seconds or press **E**. Four beams leave the apexes and meet above the basin.
+- In City Above Clouds, look down at the kerbs of the causeway for the low rose-gold cloud.
 - Ride the right escalator behind one of the pilgrims. They get off at the top, cross the rear gallery and ride the other one down.
 - In Ovoid Terrace, press **E** near the sage to see him bow. Follow the star mantle down the ramp and through ten pink arches. Walk in the blue canal to disturb the reflections.
 - At the Celestial World Disc, walk down the bridge onto the grass or press **L** and steer sideways. Hold **Q** to sink beneath the island and **Space** to rise. Press **L** again to land. Over empty space the camera finds safe ground, using the lookout if the approach is obstructed.
@@ -61,7 +67,7 @@ For the longer pilgrimage, take the lower central threshold from Skymall to the 
 - In Silver Pools, pass through the water curtain on the right. Listen to the score behind the cascade. In Skymall, linger on an orange disc.
 - In Valley of Spires, pause a step short of the pink arch. The image of Skymall comes into focus as the room becomes audible.
 - In The Bathers, find the lit stairs behind the orange slide near the far exit. Climb, turn toward the pool and step through the opening. In Silver Pools, approach the stairs behind the grotto or take either flight at the back corners.
-- In Prism Chapel, turn left from the starting view to find the organ. Face it from within three metres, then play the keys or tap the console. Look up to see the light climb.
+- In Prism Chapel, turn left from the starting view to find the organ. Face it from within three metres, then play the keys or tap the console. Look up to see the light climb. Each register also draws a thread of starlight out of its pipes. **E** plays the whole chord.
 - In Bubble Causeway, walk gently into a low bubble. Sprint or tap it to break the film. On the way back, look down at your wake.
 - In Vestments, walk close to the hanging sleeves. Stand beside a hooded figure and wait. Near a portal, listen for the next room.
 

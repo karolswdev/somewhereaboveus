@@ -39,7 +39,7 @@ export function constellations(w:World,a:Atrium,lids:Lid[],y:number){
     for(let i=0;i<count;i++){
       points.push([px,pz])
       angle+=(rand()-.5)*2.1
-      const reach=.5+rand()*.75
+      const reach=.75+rand()*.9
       px=T.MathUtils.clamp(px+cos(angle)*reach,cx+width*(half-.24),cx+width*(half+.24))
       pz=T.MathUtils.clamp(pz+sin(angle)*reach,cz-depth*.44,cz+depth*.44)
     }
@@ -50,7 +50,7 @@ export function constellations(w:World,a:Atrium,lids:Lid[],y:number){
     const rank=on?known:0
     for(const [i,j] of edges){
       const [x0,z0]=points[i],[x1,z1]=points[j]
-      const length=hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/length*.024,nz=(x1-x0)/length*.024
+      const length=hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/length*.05,nz=(x1-x0)/length*.05
       quads.push(x0-nx,y,z0-nz,x0+nx,y,z0+nz,x1+nx,y,z1+nz,x0-nx,y,z0-nz,x1+nx,y,z1+nz,x1-nx,y,z1-nz)
       along.push(0,-1,0,1,1,1,0,-1,1,1,1,-1)
       for(let v=0;v<6;v++){lit.push(on);order.push(rank)}
@@ -81,7 +81,8 @@ export function constellations(w:World,a:Atrium,lids:Lid[],y:number){
     fragmentShader:/* glsl */`
       varying vec2 v;varying float glow;uniform float tm,converge;
       void main(){
-        float core=1.-abs(v.y);
+        // A hair of gold inside a faint breath of glow, so it survives distance.
+        float core=exp(-v.y*v.y*22.)+.22*(1.-abs(v.y));
         float pulse=.72+.28*sin(v.x*9.-tm*.9);
         gl_FragColor=vec4(mix(vec3(1.,.6,.16),vec3(1.,.84,.5),core*core),core*pulse*glow*(.85+.8*converge));
       }`}))
@@ -101,7 +102,7 @@ export function constellations(w:World,a:Atrium,lids:Lid[],y:number){
         // Unvisited stars stay faint and cool; remembered ones turn to gold.
         e=(.16+.2*breath+1.05*woke+.5*converge*lit)*twinkle;
         hue=mix(vec3(.62,.72,1.2),vec3(1.,.72,.3),woke);
-        gl_PointSize=clamp((46.+60.*woke)/max(1.,-q.z),1.5,7.);
+        gl_PointSize=clamp((46.+90.*woke)/max(1.,-q.z),1.5,9.);
         gl_Position=projectionMatrix*q;
       }`,
     fragmentShader:/* glsl */`

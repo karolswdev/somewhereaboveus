@@ -254,7 +254,9 @@ export class Score {
 
   pitch(key: number) {
     const index = this.sync()
-    return hz((index===4 ? this.harmony : scales[index])[key], tuning[index])
+    // Degrees past the top of a shorter scale carry on into the next octave.
+    const scale=index===4 ? this.harmony : scales[index], n=scale.length
+    return hz(scale[((key%n)+n)%n], tuning[index]) * 2**Math.floor(key/n)
   }
 
   select(mode: Movement) {

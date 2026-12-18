@@ -521,6 +521,7 @@ export function vitrines(w:World,a:Atrium){
     glass.setMatrixAt(glass.count++,m)
     const group=new T.Group()
     group.position.set(x,y,z);group.rotation.y=turn
+    group.name='Vitrine '+kind;group.userData.tale=tale
     w.scene.add(group)
     const update=build({group,tale,x,y,z,turn},w)??undefined
     group.traverse(o=>{o.castShadow=o.receiveShadow=false})
