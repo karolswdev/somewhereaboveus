@@ -6,6 +6,7 @@ import {pigmentMap} from '../materials/pigment'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {type World,type Pt} from '../world'
 import {Landscape,step,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {crownBubbles,crownSpores,crownPyramids,crownCloud} from './mistCrown'
 
 export function bubbles(w:World){
   const l=new Landscape(w)
@@ -75,7 +76,7 @@ export function bubbles(w:World){
   const causeway=w.mesh(path,river)
   causeway.castShadow=false;w.pools.push(causeway)
 
-  const soap=new T.ShaderMaterial({uniforms:{tm:w.u.tm,grain:{value:pigmentMap}},
+  const soap=new T.ShaderMaterial({uniforms:{tm:w.u.tm,grain:{value:pigmentMap},wave:w.resonance.wave,bloom:w.resonance.bloom},
     transparent:true,depthWrite:false,vertexShader:/* glsl */`
     varying vec3 n,p;varying float phase;
     void main(){
@@ -85,14 +86,20 @@ export function bubbles(w:World){
     }`,fragmentShader:/* glsl */`
     varying vec3 n,p;varying float phase;
     uniform sampler2D grain;
-    uniform float tm;
+    uniform float tm,bloom;
+    uniform vec4 wave;
     void main(){
       vec3 N=normalize(n),V=normalize(cameraPosition-p),R=reflect(-V,N);
+      // Dream Resonance passes through each film as a travelling change of
+      // thickness, so its colours race round the sphere as the front crosses.
+      float age=tm-wave.w,front=length(p-wave.xyz)-age*6.5;
+      float shimmer=age>0.&&age<8.?exp(-front*front*.16)*(1.-smoothstep(3.5,8.,age)):0.;
+      float trail=age>0.&&age<8.?smoothstep(2.6,0.,abs(front+1.6))*(1.-smoothstep(3.5,8.,age)):0.;
       float incidence=clamp(dot(N,V),0.,1.);
       float rim=pow(1.-incidence,2.);
       float swirl=texture2D(grain,vec2(N.x+.42*N.z,N.y)*.19+vec2(phase,.024*tm)).r;
       // Round-trip phase through a draining soap film at three wavelengths.
-      float thickness=407.-91.*N.y+41.*sin(phase)+82.*(swirl-.5);
+      float thickness=407.-91.*N.y+41.*sin(phase)+82.*(swirl-.5)+330.*shimmer+90.*trail*sin(front*2.4+N.y*5.)+60.*bloom*sin(tm*1.3+phase);
       float path=2.*thickness*sqrt(1.33*1.33-1.+incidence*incidence);
       vec3 film=.5-.5*cos(6.283185*path/vec3(645.,527.,451.));
       vec3 dome=mix(vec3(.62,.19,.28),vec3(.29,.26,.74),smoothstep(-.76,.86,R.y));
@@ -105,7 +112,8 @@ export function bubbles(w:World){
       color+=vec3(.58,.68,1.)*(softbox*.55+arch*.21+rim*.59);
       color+=vec3(2.4,2.22,2.89)*gleam;
       color+=vec3(.9,.38,.21)*rim*max(-N.y,0.);
-      gl_FragColor=vec4(color,min(1.,.22+rim*.68+gleam+.22*softbox+.13*arch));
+      color+=film*(.62*shimmer+.3*trail+.16*bloom)+vec3(.7,.82,1.2)*rim*shimmer*.7;
+      gl_FragColor=vec4(color,min(1.,.22+rim*.68+gleam+.22*softbox+.13*arch+.2*shimmer+.1*trail));
     }`})
   const skin=new T.SphereGeometry(1,48,32),bead=new T.SphereGeometry(1,18,12)
   const orbs:T.Mesh[]=[]
@@ -147,6 +155,7 @@ export function bubbles(w:World){
       orb.position.set(x+lift*.28*sin(a*1.46+phase),w.floor(x,z)+a*(.38+1.35*r)+r*lift,z+.14*a+.13*lift*cos(phase+a))
     }
   })
+  crownBubbles(w)
   w.sound('pool',1,0,5,.65);w.sound('hum',0,4,-18,.47)
 }
 
@@ -199,7 +208,7 @@ export function spores(w:World){
   // cover the spines so each grain has a continuous, pore-covered membrane.
   function pollen(purple:boolean){
     return new T.ShaderMaterial({
-      uniforms:{grain:{value:pigmentMap},purple:{value:Number(purple)}},
+      uniforms:{grain:{value:pigmentMap},purple:{value:Number(purple)},tm:w.u.tm,bloom:w.resonance.bloom,wave:w.resonance.wave},
       vertexShader:/* glsl */`
       varying vec3 wp,N,local;
       void main(){
@@ -213,7 +222,8 @@ export function spores(w:World){
       fragmentShader:/* glsl */`
       varying vec3 wp,N,local;
       uniform sampler2D grain;
-      uniform float purple;
+      uniform float purple,tm,bloom;
+      uniform vec4 wave;
       void main(){
         vec3 n=normalize(N),V=normalize(cameraPosition-wp);
         vec3 p=local*.155;
@@ -238,8 +248,16 @@ export function spores(w:World){
         color*=mix(.18,1.06,wrap*wrap)*(.64+.62*cell.r+.19*cell.g);
         color+=edge*(fringe*(.29+.79*wrap)+wax*.34+.12*vein);
         color+=vec3(.12,.049,.18)*max(0.,dot(bump,vec3(-.85,.49,.19)));
+        // Every grain keeps a faint ember. A note makes the whole drift
+        // beat together: three slowing pulses of light from within.
+        float beat=tm-wave.w;
+        float pulse=bloom*pow(.5+.5*cos(beat*3.9-.4),2.);
+        float core=pow(clamp(dot(n,V),0.,1.),1.6);
+        vec3 ember=mix(vec3(1.,.42,.12),vec3(.74,.4,1.2),purple);
+        color+=ember*(.05+.04*sin(tm*.6+wp.x))*(.4+.6*vein);
+        color+=ember*pulse*(.3+.66*core+.6*vein)+edge*pulse*fringe*.8;
         float haze=smoothstep(20.,97.,length(cameraPosition-wp));
-        gl_FragColor=vec4(mix(color,vec3(.5,.267,.446),haze),1.);
+        gl_FragColor=vec4(mix(color,vec3(.5,.267,.446),haze*(1.-.5*pulse)),1.);
       }`
     })
   }
@@ -284,6 +302,7 @@ export function spores(w:World){
     }
     for(let i=0;i<6;i++) w.mist('#f4b8ff',s*(4+i*2),1,-16+i*4,11,4,.27)
   }
+  crownSpores(w)
   w.sound('wind',0,3,2);w.sound('hum',4,4,-14,.6)
 }
 
@@ -317,10 +336,6 @@ function monument(w:World,x:number,y:number,z:number,r:number,h:number,yaw:numbe
   }
   w.resonance.sacred(x,y+h*.54,z,faces)
   skin.dispose()
-  const metal=w.mat('#f4d791','metal',.12)
-  w.cyl(metal,x,y+h,z,.105,.148,.23)
-  w.ball(metal,x,y+h+.32,z,.29)
-  w.ball(w.mat('#fffaaa','flat',2.24),x-.163,y+h+.49,z+.167,.039)
 }
 
 export function pyramids(w:World){
@@ -390,6 +405,7 @@ export function pyramids(w:World){
     const x=w.rand()*15-7,z=8+w.rand()*12
     w.mesh(new T.IcosahedronGeometry(.043+w.rand()*.23,1),slate,x,ground(x,z)-.03,z).scale.y=.48
   }
+  crownPyramids(w,towers,ground)
   w.point('#b0c1ff',1,5,10,37,19)
   w.mist('#869acd',3,-1.23,-11,11,3.46,.44)
   w.mist('#bccdff',2,-3.85,-13,28,2.1,.48)
@@ -397,7 +413,6 @@ export function pyramids(w:World){
   w.sound('wind',3,2,7);w.sound('hum',-6,1,-7,.6)
 }
 
-import {Geology} from '../materials/geology'
 
 export function cloud(w:World){
   const l=new Landscape(w)
@@ -405,13 +420,13 @@ export function cloud(w:World){
   w.sky('#160f35','#423672',null,true)
   w.fog('#9980a5',28,122)
   l.route([0,1.67,22],[0,4.87,-6],48,[[.4,1.55,17],[.15,1.6,9],[-1.3,1.45,2],[-1,1.64,-6],[0,1.67,-13],[0,1.67,-21]],[-11,11,-22,30],'#ff9b70','#c29ec5')
-  w.box(w.mat('#586633','grass'),0,-.55,0,35,1,69)
+  w.box(w.mat('#586633','grass'),0,-.55,0,26.4,1,69)
+  w.box(w.mat('#4a2f4c','rock'),0,-3.05,0,25.6,4,68.2)
   w.gate('terrace',-8.42,0,4.14,'#ecbac0',3.6,4.81,pi/2)
   w.gate('mall',9.4,0,3,'#ecbac0',3.6,4.81,-pi/2)
   const road=w.mat('#99709d','plaster')
   w.box(road,0,-.05,0,5,.11,65)
-  w.box(road,0,-.04,3,33,.11,5)
-  l.skyline(w.mat('#4e3448','rock'),-4,17,68)
+  w.box(road,0,-.04,3,26.4,.11,5)
   w.celestial('sun',[-5,37,-88],.073,'#ff4616',1.65)
   town(w,l,true)
   // A pair of colonnaded observatories terminate the avenue. The glazed
@@ -463,44 +478,14 @@ export function cloud(w:World){
     w.glow('#ff9457',0,9.141,z-side*.889,3.8,.29)
     for(const s of signs)w.solid(3.42*s,sill+side*2.3,2.12,4.6)
   }
-  const porcelain=w.mat('#e9abaa','ceramic'),glass=w.mat('#442a40','ceramic')
-  for(const s of signs){
-    for(let j=0;j<3;j++){
-      const x=s*(10+j),z=12-j*13,h=5.8+j*1.7
-      w.cyl(glass,x,h/2,z,3.52,3.52,h)
-      w.round(x,z,3.92)
-      for(let i=0;i<19;i++){
-        const a=i/19*pi*2
-        w.box(porcelain,x+sin(a)*3.58,h/2,z+cos(a)*3.58,.29,h,.27).rotation.y=a
-      }
-      for(let i=0;i<3;i++)w.cyl(porcelain,x,i*h/2,z,3.75,3.75,.39)
-      w.ball(glass,x,h,z,3.52,2.33,3.52)
-      w.ball(w.mat('#ff8937','ceramic',.55),x,h+2.44,z,.61)
-    }
-    for(let i=0;i<8;i++){
-      const z=24-i*6
-      if(abs(z-3)<3)continue
-      l.pine(s*4,-.17,z,2.67+w.rand()*2.9,.6)
-      w.round(s*4,z,.55)
-    }
-    for(let i=0;i<16;i++){
-      l.rock('#563846',s*(21+w.rand()*13),-2,w.rand()*63-30,4,5+w.rand()*11,6)
-    }
-  }
-  l.clouds('#c4b5de',-1.29,-23,18)
-  for(const s of signs)for(let i=0;i<28;i++)l.pine(s*(14+w.rand()*4),0,-18+w.rand()*40,4+w.rand()*13)
-  const gardens=new Geology(w)
+  for(const s of signs)for(let j=0;j<3;j++)w.round(s*(10+j),12-j*13,3.92)
+  crownCloud(w)
+  l.clouds('#c4b5de',-3.1,-25,12)
   for(const s of signs){
     w.box('#b3d979',s*2.59,0,9,.21,.08,39)
     for(const [z,d] of [[16.79,21.13],[-5.02,10.64]]){
       w.box(marble,s*3.114,-.013,z,.103,.162,d)
       w.box(plum,s*3.2,-.019,z,.086,.129,d)
-    }
-    for(const [i,z] of [25.72,22.17,18.62,15.07,11.52,7.97,-1.47,-5.02,-8.57].entries()){
-      // Low front terraces step up towards the flanks, leaving the
-      // transverse walk and the portal approach open.
-      gardens.add('Parterre',s*4.82,-.034,z,1.631,1.016+.182*cos(i*1.14),1.676,
-        s<0?pi:0,i%3===0?'#eadbab':'#d7e3cb')
     }
   }
   w.sound('wind',-9,3,5);w.sound('hum',0,2,-18,.46)

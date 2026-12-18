@@ -4,6 +4,7 @@ import {miniatureRailway,boardingPlatform} from './parkRail'
 import * as T from 'three'
 import {type World,type Pt} from '../world'
 import {Landscape,step,bell,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {crownPark,crownDesert,crownGorge} from './mistCrown'
 
 function sign(w:World,x:number,y:number,z:number,r:number){
   const enamel=w.mat('#a23f22','rock')
@@ -84,6 +85,7 @@ export function desert(w:World){
       outcrop.add('Shingle',a,dunes(a,z)-.027,z,h*1.22,h*.78,h,w.rand()*pi,'#9d5736')
     }
   }
+  crownDesert(w,dunes)
   w.sound('wind',-8,3,7)
 }
 
@@ -104,7 +106,7 @@ export function park(w:World){
   w.fog('#545078',24,115); l.ridge('#683a35',19,50)
   l.route([0,1.67,28],[0,3,-8],52,[[0,1.65,19],[0,1.68,13],[0,1.69,6],[-.76,1.65,-2],[-.64,1.65,-9],[0,1.67,-19]],[-6,6,-20,32],'#efa13f','#f3a043')
   w.gate(w.links[0],5.63,0,-.8,'#da7251',3.6,4.2,-pi/2)
-  w.box(w.mat('#716567','plaster'),0,-.4,0,80,.8,80)
+  w.box(w.mat('#3a3448','plaster'),0,-.45,0,80,.8,80)
   for(const s of signs){
     const x=s*5
     w.box('#ffb454',s*.34,.01,21,.049,.03,22)
@@ -117,21 +119,10 @@ export function park(w:World){
     }
     w.ball('#fb7b3d',x,5.83,10,.61)
     w.round(x,10,1.58)
-    w.box('#dc7b35',s*11,2.33,13,6.1,4.66,6.23)
-    w.ball('#6650a3',s*11,4.53,13,4,1.86,4)
     // The coaster sees the opposite side of the entrance pavilions.
     // Carry their terracotta, opal and brass details around all four faces.
     const windows=w.mat('#ffb776','flat',.65)
     const belt=w.mat('#eeac63','metal',.12)
-    for(let k=0;k<4;k++){
-      const a=k*pi*.5
-      for(let j=-2;j<=2;j++){
-        const d=k%2?3.076:3.13
-        const pane=w.box(windows,s*11+sin(a)*d+cos(a)*j,2.52,13+cos(a)*d-sin(a)*j,.74,1.19,.084)
-        pane.rotation.y=a
-      }
-    }
-    for(const y of [1.71,3.37,4.12])w.box(belt,s*11,y,13,6.42,.107,6.44)
     w.box(windows,s*16,2.63,10,22,.074,.82)
     // Broad geometric planting beds trace the outer bends from above.
     for(const [x,z,r] of [[15,-7,7.1],[18,21,4.1],[11,-24,5.4]]){
@@ -143,10 +134,6 @@ export function park(w:World){
         const a=j*pi/6
         w.mesh(new T.IcosahedronGeometry(.13,1),windows,s*x+r*sin(a),.171,z+r*cos(a))
       }
-    }
-    for(let i=0;i<5;i++){
-      const r=4-i*.67
-      w.box('#d76b39',s*11,6.1+i*.57,13,r,.39,r)
     }
     l.pine(s*7,0,16,5.73,.6)
     for(let i=0;i<11;i++){const x=s*(6.4+w.rand()*2);w.ball(w.mat('#4a522b','grass'),x,.04,17+w.rand()*5,.22+w.rand()*.47,.45,.56)}
@@ -163,6 +150,7 @@ export function park(w:World){
   w.box('#ec7954',0,.02,-6,5,.04,31)
   w.box('#8b84ba',0,.046,-6,3,.04,31)
   w.figure(.58,.07,-3,'#ec8255',pi,[.58,.07,-12])
+  crownPark(w)
   coaster(w)
   boardingPlatform(w)
   // Obsidian bather spilling over a canary pedestal.
@@ -254,5 +242,6 @@ export function gorge(w:World){
   gorge.add('Escarpment',5.92,-.24,-4,2.68,4.57,2.29,-pi*.5,'#61536b')
   for(const s of signs)gorge.add('Basalt',4.49,-.41,-4+s*2.23,1.28,5.61,1.42,-pi*.5,'#564668')
   w.fall(4,4,-4,3.54,3.99,-pi/2,'#c598e0')
+  crownGorge(w)
   w.sound('falls',4,0,-4);w.sound('hum',0,2,-12)
 }
