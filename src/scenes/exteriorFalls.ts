@@ -167,8 +167,7 @@ export function reservoir(w:World){
   const tower=kit(w,'SluiceTower',ashlar,4),roof=kit(w,'SluiceRoof',ashlar,4)
   const panes=kit(w,'SluiceLights',lamp(w,'#ffc66e',1.35,2.6),4,false)
   const prop=kit(w,'Buttress',ashlar,8),walk=kit(w,'Battlement',ashlar,8)
-  const portal=kit(w,'CulvertPortal',ashlar,1),hoop=kit(w,'Hoop',ashlar,4)
-  w.water(0,-.08,-1.5,18,27,'#47708b')
+    w.water(0,-.08,-1.5,18,27,'#47708b')
   w.floorReflection(-.08)
   l.escarpment(9,w.floor(9,-13),-13,3.6,5,0,w.mat('#745654','rock'),3.15)
   for(const s of signs){
@@ -221,10 +220,18 @@ export function reservoir(w:World){
   for(const y of [5.57,5.81])w.cyl('#653245',-11,y,3,1.79,1.79,.058)
   w.round(-11,3,1.84,-1,7.85)
   w.mesh(new CylinderGeometry(1.42,1.42,5.14,64,1,true),w.mat('#cf9484','ceramic'),-8.4,1.1,2).rotation.z=pi/2
-  // The outfall leaves through a rusticated voussoir portal; bronze hoops bind the main.
-  portal(-5.8,1.1,2,'#b99aa6',pi/2,1.2)
-  for(const x of [-7.1,-8.5,-9.9])hoop(x,1.1,2,'#b87d62',pi/2,1.45)
-  w.solid(-5.9,2,.7,4.9)
+  // Riveted bronze collars bind the main where its lengths meet, and a
+  // heavier one finishes the mouth; nothing stands proud of the grass.
+  const bronze=w.mat('#c98a58','metal',.2),rivet=w.mat('#5a3a44','metal',.05)
+  for(const [x,size] of [[-9.7,1],[-8.25,1],[-6.8,1],[-5.93,1.09]]){
+    const band=[[1.43,-.2],[1.5,-.2],[1.53,-.15],[1.53,-.07],[1.63,-.05],[1.66,0],[1.63,.05],[1.53,.07],[1.53,.15],[1.5,.2],[1.43,.2]]
+    const collar=w.mesh(new LatheGeometry(band.map(([r,y])=>new Vector2(r*(size>1?1.02:1),y*size)),64),bronze,x,1.1,2)
+    collar.rotation.z=pi/2
+    for(const side of signs)for(let k=0;k<16;k++){
+      const a=(k+.5)*pi/8
+      w.cyl(rivet,x+side*.115*size,1.1+1.555*sin(a),2+1.555*cos(a),.05,.062,.05,8).rotation.set(a,0,0)
+    }
+  }
   veil(w,-4.8,-.1,2,3.5,2.7,'#f4fbff',.36,1.6)
   const bore=new CylinderGeometry(1.16,1.23,1.53,64,1,true).scale(1,1,-1)
   bore.computeVertexNormals()
@@ -256,7 +263,7 @@ export function citadel(w:World){
   const tower=kit(w,'SluiceTower',dusk,6),roof=kit(w,'SluiceRoof',dusk,6),panes=kit(w,'SluiceLights',glass,6,false)
   const dome=kit(w,'Dome',dusk,12),domeGlass=kit(w,'DomeLights',glass,12,false)
   const flute=kit(w,'FlutedTower',dusk,12),fluteGlass=kit(w,'FlutedLights',glass,12,false)
-  const cluster=kit(w,'SpireCluster',dusk,12),prop=kit(w,'Buttress',dusk,24),walk=kit(w,'Battlement',dusk,20),cup=kit(w,'Chalice',dusk,6)
+  const cluster=kit(w,'SpireCluster',dusk,12),prop=kit(w,'Buttress',dusk,24),walk=kit(w,'Battlement',dusk,20)
   const hues=['#eaa9cc','#c7a3ee','#f6c6b2','#f39a68','#9d9cf2']
   // Two receding cliff courses leave the pale spires silhouetted against
   // open sky, with low columnar basalt catching light at the river's foot.
@@ -348,12 +355,26 @@ export function citadel(w:World){
     for(const bx of i===0?[-7.3,-5.75,7.4]:[-7.6,-5.75,1.75,4.4,7.3])prop(bx,y-3.45,z,'#a98398',0,[1,3.45/6.3,1])
     for(const bx of i===0?[-7.2,7.4]:[-7.2,2.9,4.9,6.9])walk(bx,y-.2,z,'#dba2b6',0,1)
   }
+  const urnProfile=[[.6,0],[.64,.07],[.5,.15],[.3,.25],[.23,.4],[.29,.52],[.56,.66],[.9,.9],[1.03,1.16],[1,1.36],[.9,1.46],[.96,1.5],[.9,1.54],[.78,1.5],[0,1.46]]
+  const alabaster=lamp(w,'#ffd9a4',1.2,1.7)
   for(const s of signs)for(let i=0;i<3;i++){
     const x=s*5.2,z=i*4+3
-    cup(x,0,z,i%2?'#f46540':'#f1bc53',i,[1.65,1.7,1.65])
-    w.cyl('#8078c0',x,1.628,z,1.5,1.5,.02)
+    // Fluted urn braziers carry a globe of lit alabaster down both banks.
+    const urn=new LatheGeometry(urnProfile.map(([r,y])=>new Vector2(r,y)),40)
+    const side=urn.attributes.position
+    for(let k=0;k<side.count;k++){
+      const y=side.getY(k)
+      if(y<.56||y>1.36)continue
+      const flute=1-.1*(.5+.5*cos(14*Math.atan2(side.getX(k),side.getZ(k))))**2
+      side.setXYZ(k,side.getX(k)*flute,y,side.getZ(k)*flute)
+    }
+    urn.computeVertexNormals()
+    w.mesh(urn,w.mat(i%2?'#ce6552':'#cd9456','ceramic',.22),x,0,z)
+    const lip=w.mesh(new TorusGeometry(.9,.04,8,48),w.mat('#ffbf76','flat',.5),x,1.53,z);lip.rotation.x=pi/2
+    w.ball(alabaster,x,1.98,z,.62).castShadow=false
+    w.glow('#ff9c43',x,2,z,4.1,.38)
     w.cyl(stone,x,-.16,z,.98,1.12,.34,12)
-    w.round(x,z,1.6)
+    w.round(x,z,1.15)
   }
   w.box(w.mat('#8c6576','plaster'),2.68,-.08,8,2.62,.26,25)
   for(const s of signs)for(let i=0;i<19;i++){

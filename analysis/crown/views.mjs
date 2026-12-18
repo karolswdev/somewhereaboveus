@@ -76,3 +76,4 @@ export const views={
   spires:[main],
   apex:[main],
 }
+views.canal.push({name:'mid',pos:[0,1.6,12],look:[-6,3.9,3],fov:40},{name:'midr',pos:[0,1.6,12],look:[6,3.9,2],fov:40})

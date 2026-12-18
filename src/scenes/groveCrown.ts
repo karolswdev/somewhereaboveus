@@ -54,7 +54,7 @@ export function interiors(w:World){
         float plaster=texture2D(pigment,back*.21+seed).r;
         vec3 c=tone*(.36+.42*exp(-dot(b*vec2(.7,1.),b*vec2(.7,1.)))+.1*plaster);
         c*=1.-.22*smoothstep(-.42,-.5,b.y);
-        c=mix(c,tone*vec3(.82,.56,.44)*(.5+.12*plaster),smoothstep(.98,1.3,beyond));
+        c=mix(c,tone*vec3(.96,.7,.5)*(.7+.12*plaster),smoothstep(.98,1.3,beyond));
         // The lamp is a point in the room: its halo is the ray's closest approach.
         vec3 o=vec3(p,0.),lamp=vec3(trim.xy,-depth*.52);
         vec3 near=o+d*dot(lamp-o,d)-lamp;
@@ -66,7 +66,7 @@ export function interiors(w:World){
         if(trim.z>0.){
           vec2 q=p+d.xy*(depth*.62/-d.z);
           float shaft=abs(fract(q.x/trim.z+.5+seed)-.5)*trim.z;
-          float body=(1.-smoothstep(.085,.105,shaft))*step(abs(q.y),half_.y*1.5);
+          float body=(1.-smoothstep(.085,.105,shaft))*step(abs(q.y),half_.y*1.5)*(1.-smoothstep(1.,1.5,abs(q.x)/half_.x));
           float round_=.55+.45*smoothstep(.0,.1,shaft);
           c=mix(c,tone*vec3(.46,.3,.3)*.5*round_,body*.94);
         }
@@ -80,6 +80,8 @@ export function interiors(w:World){
           vec3 cloth=mix(tone*vec3(.74,.36,.3),tone*vec3(1.,.62,.42),pleat*pleat)*(.34+.3*glow*pleat);
           c=mix(c,cloth,hang*.93);
         }
+        // Seen along the wall, the glass itself holds the room's light.
+        c+=tone*vec3(1.,.8,.56)*.42*pow(1.-abs(normalize(ray).z),2.5)*glow;
         c*=.92+.08*texture2D(pigment,p*.6+seed).g;
         gl_FragColor=vec4(mix(c,haze,smoothstep(extent.x,extent.y,range)*.9),1.);
       }`})

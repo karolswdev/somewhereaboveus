@@ -203,14 +203,15 @@ function litWindows(w:World,rooms:Rooms,x:number,y:number,z:number,length:number
     const k=abs(Math.round(i*7+length+x*3+z*5))%3
     rooms.pane(px,y,pz,span,1.72,angle,{depth:1.9+.45*k,hue:['#f69538','#ffb745','#ffa748'][k],
       lamp:[span*(.2-.2*k),.36],curtains:k===2?.5:.32,columns:k===1?1.15:0})
-    if(i)panel(-length/2+i*span,.17,.13,1.74,.34)
+    if(i)panel(-length/2+i*span,.075,.11,1.74,.11)
   }
+  // A shallow frame: seen along the canal, a deep one would close over the glass.
   for(const s of signs){
-    panel(0,.17,length+.2,.09,.4,s*.9)
-    panel(s*(length/2+.05),.17,.1,1.86,.4)
+    panel(0,.08,length+.2,.09,.14,s*.9)
+    panel(s*(length/2+.05),.08,.1,1.86,.14)
   }
-  panel(0,.3,length,.045,.05,.4)
-  for(let i=1;i<length;i++)panel(-length/2+i,.3,.05,1.74,.06)
+  panel(0,.1,length,.04,.04,.4)
+  for(let i=1;i<length;i++)panel(-length/2+i,.1,.045,1.74,.045)
 }
 
 export function canal(w:World){

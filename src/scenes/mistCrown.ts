@@ -376,7 +376,7 @@ function terraces(w:World,za:number,zb:number){
     // Middle tier: tiered and spiralled topiary in alternation.
     const forms=Math.max(2,Math.round(len/2.7))
     for(let i=0;i<forms;i++){
-      const z=za+(i+.5)*len/forms,h=.86+.2*w.rand()
+      const z=za+(i+.5)*len/forms,h=.71+.16*w.rand()
       ;(i%2?k.spiral:k.tiers)(s*4.93,rise*2,z,i%2?'#4f8242':'#5b8a3d',w.rand()*6,h)
       k.ball(s*4.93,rise*2-.08,z+len/forms/2,'#7aa350',w.rand()*6,[.44,.36,.44])
     }
@@ -384,7 +384,7 @@ function terraces(w:World,za:number,zb:number){
     const trees=Math.max(2,Math.round(len/2.5))
     for(let i=0;i<trees;i++){
       const z=za+(i+.5)*len/trees,h=.84+.34*w.rand()
-      k.cypress(s*6.02,rise*3-.05,z,i%2?'#3d6a3f':'#356238',w.rand()*6,[h*.95,h,h*.95])
+      k.cypress(s*6.02,rise*3-.05,z,i%2?'#3d6a3f':'#356238',w.rand()*6,[h*.9,h*.81,h*.9])
     }
     const rails=Math.round(len/2)
     for(let i=0;i<rails;i++)k.rail(s*(back-.12),rise*3,za+(i+.5)*len/rails,'#efb9b0',0,[1,1,len/rails/2])
@@ -459,23 +459,54 @@ export function crownCloud(w:World){
         vec3 c=mix(vec3(.1,.07,.27),vec3(.5,.29,.56),up)*(.62+.5*fluff+.34*(puff-.5))*tone;
         c+=vec3(1.,.48,.42)*lit*up*.3+vec3(1.,.34,.12)*rim*(.12+1.7*toward)+vec3(.95,.3,.16)*toward*shade*.42;
         c*=1.+.5*bloom;
-        gl_FragColor=vec4(mix(c,far,.72*smoothstep(80.,520.,distance(wp,cameraPosition))),1.);
+        // Each head frays into the air at its silhouette instead of ending in a line.
+        float edge=smoothstep(.03,.5,abs(dot(n,V))+(fluff-.5)*.34+(puff-.5)*.2);
+        gl_FragColor=vec4(mix(c,far,.72*smoothstep(80.,520.,distance(wp,cameraPosition))),edge);
       }`})
-  billow.side=T.DoubleSide
+  billow.side=T.DoubleSide;billow.transparent=true
   const heads=[kit(w,'CumulusA',billow,60,false),kit(w,'CumulusB',billow,60,false)]
+  for(const head of heads)head.mesh.renderOrder=-3
   for(let i=0;i<104;i++){
     const ring=i<26?0:i<62?1:2
     const a=w.rand()*pi*2,r=[26,60,140][ring]+w.rand()*[22,60,190][ring]
     const x=sin(a)*r*(ring?1:.86),z=cos(a)*r*1.25-(ring?10:0)
     if(Math.abs(x)<21&&Math.abs(z)<42)continue
     const size=[5,11,26][ring]*(.7+w.rand()*.9)
-    heads[i%2](x,[-4.2,-7,-11][ring]+w.rand()*2,z,['#ffffff','#f2d8f0','#e4c0e2'][i%3],w.rand()*6,[size*(1+.6*w.rand()),size*(.62+.5*w.rand()),size])
+    heads[i%2](x,[-4.2,-7,-17][ring]+w.rand()*2,z,ring>1?['#b494c8','#a482bd','#c09ac4'][i%3]:['#ffffff','#f2d8f0','#e4c0e2'][i%3],w.rand()*6,[size*(1+.6*w.rand()),size*(.62+.5*w.rand()),size])
   }
-  // A bank of towering heads closes the far horizon where mountains stood.
-  for(let i=0;i<14;i++){
-    const x=-150+i*23+w.rand()*9,size=30+w.rand()*24
-    heads[i%2](x,-14,-176-w.rand()*60-Math.abs(x)*.2,['#e6b3d2','#d9a0cc','#f0c2c8'][i%3],w.rand()*6,[size*1.4,size*(.5+.45*w.rand()),size])
+  // A few low heads stand far out, and behind them the horizon closes in
+  // three soft banks of cloud ocean, each billowing at its own pace.
+  for(let i=0;i<9;i++){
+    const x=-150+i*37+w.rand()*14,size=22+w.rand()*26
+    heads[i%2](x,-17-w.rand()*5,-170-w.rand()*70-Math.abs(x)*.2,['#b98cc4','#a67bbd','#c79ac0'][i%3],w.rand()*6,[size*1.5,size*(.34+.6*w.rand()),size])
   }
+  const bank=(radius:number,top:number,tone:string,crest:string,scale:number,pace:number,strength:number)=>{
+    const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,
+      uniforms:{tm:w.u.tm,grain:{value:pigmentMap},bloom:w.resonance.bloom,tone:col(tone),crest:col(crest)},
+      vertexShader:/* glsl */`varying vec2 v;varying vec3 wp;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+      fragmentShader:/* glsl */`
+        varying vec2 v;varying vec3 wp;uniform float tm,bloom;uniform sampler2D grain;uniform vec3 tone,crest;
+        void main(){
+          float u=v.x*${scale.toFixed(2)}+tm*${pace.toFixed(4)};
+          float big=texture2D(grain,vec2(u,.31)).r,mid=texture2D(grain,vec2(u*2.+.4,v.y*.3+.11)).g,fine=texture2D(grain,vec2(u*5.,v.y*.8+tm*.002)).b;
+          // The crest rolls: broad swells carry smaller heads and a frayed edge.
+          float top=.56+.3*big+.13*mid+.05*fine;
+          float body=1.-smoothstep(top-.24,top+.05,v.y);
+          float lip=exp(-pow((v.y-top+.1)*9.,2.));
+          vec3 c=mix(tone,crest,lip*(.45+.5*mid))*(.82+.3*fine);
+          // Toward the low sun the banks take its ember.
+          float sunward=pow(clamp(dot(normalize(wp.xz),normalize(vec2(-5.,-88.))),0.,1.),10.);
+          c+=vec3(1.,.36,.16)*sunward*(.2+.5*lip);
+          c*=1.+.4*bloom;
+          gl_FragColor=vec4(c,body*${strength.toFixed(2)}*smoothstep(0.,.1,v.y));
+        }`})
+    const wall=new T.Mesh(new T.CylinderGeometry(radius,radius,top+30,96,1,true),m)
+    wall.position.set(0,(top-30)/2,0);wall.name='Cloud bank';wall.renderOrder=-4;wall.frustumCulled=false
+    w.scene.add(wall)
+  }
+  bank(470,74,'#5b3f8f','#d99ab8',2,.0007,.7)
+  bank(330,54,'#74559f','#efb0bf',3,-.0012,.78)
+  bank(215,36,'#8c68ac','#ffc6c4',4,.0019,.85)
 
   // Rays wheel slowly out of the sun and long shafts cross the avenue.
   const power={value:.5}
