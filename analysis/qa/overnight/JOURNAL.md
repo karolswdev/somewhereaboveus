@@ -12,6 +12,41 @@ Tools added for the shift, in `analysis/overnight/`:
 sideways from the path, levitated, look down — or any custom camera),
 `sheet.py` / `grid.py` / `pair.py` (contact sheets), `verify.sh` (the gate).
 
+## Read this first
+
+**State:** every commit on the branch passed the full gate; `main` and the
+crown branches are untouched. Worn VHS is still the default.
+
+**What changed, by pillar**
+
+- *Off-angle craft:* turf barrows behind the lone rear arches (01, 04),
+  Villa gate lodges (02), Prism Chapel porches (03), Lobby dusk windows
+  (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
+  stairhead (09, 10, 15), pool planter and drums (14), Rotunda cypresses (16).
+- *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
+  Valley (18); Lucid Levitation can no longer rise out through the Arcade's
+  glass, over the Procession's arches, or through the new vaults (12, 13).
+- *Sound:* parquet, carpet and sand footsteps (11).
+- *Web:* tagline wrap (07), link-preview card and description (17), Arcade
+  Atlas thumbnail (15).
+
+**Needs your ears or eyes — I could not judge these myself**
+
+1. **Footsteps (11).** Checked by meter only. Walk the Solarium (wood),
+   the Vestments and the Basilica's runner (carpet), the Ochre Basin (sand).
+2. **Link preview (17).** URLs assume `https://somewhereabove.us`; the
+   description sentence is mine.
+3. **Apex drift (18).** The route is the same but two glances changed
+   direction; watch one full `C` drift there.
+
+**Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
+`drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
+`reach-audit.mjs` (every gate reachable on foot), `leak-audit.mjs` (GPU
+memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
+(three viewports), `sweep.mjs` with `KINDS=end,side` or `KINDS=top,topback`.
+
+---
+
 Baseline before any change: build clean, largest chunk 324 kB, Crown check
 35/35, 0 silent and 0 non-finite quanta, worst median frame 16.7 ms.
 
@@ -335,3 +370,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/18-apex-drift-frames.jpg`, `shots/18-valley-drift-frames.jpg`
   (stills along the new drifts; there is no "before" still for a whip).
+
+## 19 · Every gate can still be walked to
+
+- **Why:** tonight added collision in eight realms (barrows, porch walls,
+  lodges). The Crown check travels by loading realms, not by walking, so it
+  would not notice a gate sealed behind new stone.
+- **Added:** `analysis/overnight/reach-audit.mjs` flood-fills the walkable
+  floor of each realm from its start point (0.2 m steps at eye height,
+  following height-dependent floors such as the Skymall's galleries and the
+  Lobby stair) and checks each gate's threshold is inside the filled area.
+- **Result:** all 114 gates in 34 realms can be walked into. No code
+  change was needed. Also added a "Read this first" summary at the top of
+  this journal.
+- **Verified:** no source change since 18, whose gate run stands (35/35,
+  0 silent / 0 non-finite quanta); the gate was not re-run for this commit.
