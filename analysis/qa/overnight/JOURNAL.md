@@ -23,6 +23,10 @@ crown branches are untouched. Worn VHS is still the default.
   Villa gate lodges (02), Prism Chapel porches (03), Lobby dusk windows
   (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
   stairhead (09, 10, 15), pool planter and drums (14), Rotunda cypresses (16).
+- *Thresholds:* every one of the 114 gates was photographed head-on.
+  The Citadel's exit was half-buried in spires and a boulder (20); six
+  more doorways had portholes, wall light, boughs, columns or velvet
+  showing inside them. Gate passages now cut all Crown scenery (21, 22).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
@@ -43,7 +47,8 @@ crown branches are untouched. Worn VHS is still the default.
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
 `reach-audit.mjs` (every gate reachable on foot), `leak-audit.mjs` (GPU
 memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
-(three viewports), `sweep.mjs` with `KINDS=end,side` or `KINDS=top,topback`.
+(three viewports), `gate-audit.mjs` (head-on viewpoints for every gate),
+`sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
 
