@@ -170,7 +170,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/09-arcade-rear-bays.jpg`
 
-## 10 · The Arcade's stairhead stops bleaching
+## 10 · The Arcade's stairhead stops bleaching (`7e332da`)
 
 - **Seen:** a second sweep (`KINDS=end,side`: look back from each exit,
   look sideways late on the path) showed the top of the Arcade's grand
