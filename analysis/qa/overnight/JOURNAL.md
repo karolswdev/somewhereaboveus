@@ -22,7 +22,8 @@ crown branches are untouched. Worn VHS is still the default.
 - *Off-angle craft:* turf barrows behind the lone rear arches (01, 04),
   Villa gate lodges (02), Prism Chapel porches (03), Lobby dusk windows
   (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
-  stairhead (09, 10, 15), pool planter and drums (14), Rotunda cypresses (16).
+  stairhead (09, 10, 15), pool planter and drums (14, glaze corrected in
+  28), Rotunda cypresses (16).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -575,7 +576,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/27-solidity-flags.jpg` (what the camera saw standing
   in the flagged spots before the change)
 
-## 28 · A hot slit on the Bathers drum (my own, from 14), and two stale thumbnails (`d0243b1`)
+## 28 · A hot slit on the Bathers drum (my own, from 14), and four stale thumbnails (`d0243b1`)
 
 - **Seen:** the opening stills were compared with the Atlas thumbnails
   again. Two had drifted. *Curtain:* only the floor light from the east
