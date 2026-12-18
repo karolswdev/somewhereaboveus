@@ -101,3 +101,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/05-sanctum-barrow.jpg`
+
+## 06 · An oculus for the Anointing, and a clean bill for GPU memory
+
+- **Seen:** look up in the Ritual chamber and the great column of light
+  simply ended against a flat black ceiling box 11 m up.
+- **Changed:** the beam now leaves through a round oculus open on the
+  night — the Chapel's own `galaxy` aperture shader, a dark stepped collar
+  and one thin amber line. One disc and three tori; no lights added.
+- **Why it is better:** the rite now points somewhere. The landing frame is
+  unchanged (the ceiling is out of shot); the reward is for looking up, and
+  for the Drift camera as it climbs past the pillars.
+- **Audit (no change needed):** `analysis/overnight/leak-audit.mjs` tours
+  all 34 realms five times. Geometries, textures and shader programs are
+  identical on the last two laps for every realm (textures settle at 52
+  once all 34 Atlas plates are cached; programs at 99 in Skymall), and the
+  JS heap after a forced GC is 72 → 73 → 73 → 73 → 73 MB. No WebGL or heap
+  leak across 170 realm loads.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
+- **Shots:** `shots/06-ritual-oculus.jpg`

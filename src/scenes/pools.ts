@@ -3,7 +3,8 @@ import {immersion} from './immersion'
 import {anoint} from '../materials/ritualFx'
 import {type World,type Pt} from '../world'
 import {vert,noise} from '../materials/surfaces'
-import {pool as lightPool, shade} from './interiorForms'
+import {pool as lightPool, shade, ring} from './interiorForms'
+import {aperture} from './interiorSky'
 import {finish,kit,cast,motes,causticPanel,lightCurtain} from '../materials/crown'
 import {masonry,veil,ripples,skyWell,floorPulse,waterLight} from './fallsCrown'
 const pi=Math.PI, sides=[-1,1]
@@ -593,6 +594,13 @@ function ritual(w:World){
   w.bounds=[-10.65,10.65,-13,14]
   w.box(w.mat('#ab96ba','tile'),0,-.11,0,38,.22,36)
   w.box('#10091c',0,11.75,0,38,.7,36).castShadow=false
+  // The column of light leaves through an oculus open on the night: a
+  // dark stepped collar, one amber line, and the stars beyond.
+  const night=w.mesh(new T.CircleGeometry(3.6,96),aperture(w,'galaxy',[0,1,0],.1,'#070418'),0,11.385,0)
+  night.rotation.x=-pi/2;night.castShadow=false
+  ring(w,'#2c1730',0,11.36,0,3.72,.2).castShadow=false
+  ring(w,'#3d2141',0,11.3,0,4.05,.13).castShadow=false
+  ring(w,w.mat('#ff982d','flat',1.4),0,11.31,0,3.5,.03).castShadow=false
   for(const s of sides){
     w.box(w.mat('#64465f','tile'),s*13,5,0,.8,12,32)
     w.box('#391829',0,5,s*15,27,12,1)
