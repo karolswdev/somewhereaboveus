@@ -464,7 +464,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   was not re-run for this commit.
 - **Shots:** `shots/23-portrait-landing-frames.jpg`
 
-## 24 · Slides ridden, memory re-checked
+## 24 · Slides ridden, memory re-checked (`f6cd883`)
 
 - **Slides:** `analysis/overnight/ride-frames.mjs` walks onto each of the
   four water slides (one in the Bathers, three in the Silver Pools) and
