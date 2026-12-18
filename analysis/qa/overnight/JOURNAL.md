@@ -38,8 +38,9 @@ crown branches are untouched. Worn VHS is still the default.
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Sound:* parquet, carpet and sand footsteps (11).
-- *Web:* tagline wrap (07), link-preview card and description (17), Arcade
-  Atlas thumbnail (15).
+- *Web:* tagline wrap (07), link-preview card and description (17), Atlas
+  thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
+  Silver Pools and Solarium (28).
 
 **Needs your ears or eyes — I could not judge these myself**
 
@@ -49,12 +50,11 @@ crown branches are untouched. Worn VHS is still the default.
    description sentence is mine.
 3. **Apex drift (18).** The route is the same but two glances changed
    direction; watch one full `C` drift there.
-4. **Solidity (25–27, 29).** About sixty things that looked solid and
+4. **Solidity (25–27, 29).** Dozens of things that looked solid and
    were not now stop a walker. Most are plainly right (walls, rock,
    columns). Two are taste: the Disc's eight toy groves and six basins
    are now obstacles on a small meadow, and the Curtain's velvet beside
    the way back is a wall. Each is one `w.round`/`w.solid` line to undo.
-- *Web (later):* four more Atlas thumbnails refreshed (28).
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
