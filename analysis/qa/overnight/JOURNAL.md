@@ -621,3 +621,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   path clear; every Sanctum gate can be walked to; no pilgrim stands in
   a stone.
 - **Shots:** `shots/29-sanctum-stones.jpg` (the stones in question)
+
+## 30 · Four more checks that needed no change
+
+- **Lost GPU context:** `analysis/overnight/context-loss.mjs` loses and
+  restores the WebGL context in the real app. The picture goes black and
+  comes back identical (mean brightness 85 → 0 → 85), no errors.
+- **`P` still:** pressed in the real app; a 1280×720 PNG of the finished
+  film pass downloads (`skymall-<realm>-<date>-<time>.png`).
+- **Arrival points:** after the collision work of 25–29, every realm's
+  arrival point and its neighbours 0.4 m either side are free.
+- **Dream Drift against pilgrims:** closest pass measured in 3D for all
+  34 routes. Only the Procession comes inside half a metre, where the
+  drift walks in step with the column; ten frames show no clipping.
+- **Invisible walls:** the 20 volumes `phantom-audit.mjs` still reports
+  were each looked at: pilgrim rings, the Anointing circle, the Park
+  lagoon's shore, two thin Masks rails and two Disc basins (low, visible).
+- **Verified:** no source change since 29, whose gate run stands; the gate
+  was not re-run for this commit.
