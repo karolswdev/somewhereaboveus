@@ -513,7 +513,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   each object), `shots/25-walk-through-after.jpg` (the closest a walker
   now gets to the fins, banquette, beds and garden wall)
 
-## 26 · The same audit on slopes: six more realms stop a walker properly
+## 26 · The same audit on slopes: six more realms stop a walker properly (`deec4ac`)
 
 - **Seen:** the walk-through audit now takes one slice per 0.2 m of floor
   height, so sloping and multi-level realms are covered, and
