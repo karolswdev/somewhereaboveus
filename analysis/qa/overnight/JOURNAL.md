@@ -244,7 +244,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/13-levitation-ceilings.jpg` (top: before, bottom: after)
 
-## 14 · The pools' dark masses become glazed things
+## 14 · The pools' dark masses become glazed things (`114fbe9`)
 
 - **Seen:** at walking range two bath realms had large flat-dark volumes
   that read as holes: the olive box and black slab beside the Silver
