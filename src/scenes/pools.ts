@@ -642,12 +642,12 @@ function ritual(w:World){
     motes(w,{count:90,centre:[8*s,5.7,7*d],size:[2.7,10.6,2.7],tint:'#ff9a2a',tint2:'#fff1b4',rise:.62,sway:.3,pixels:34,energy:fervour,answer:1.5})
   }
   motes(w,{count:120,centre:[0,4,0],size:[21,7,24],tint:'#ffb650',tint2:'#f3c8ff',rise:.11,sway:.5,pixels:22,energy:.5,answer:2.2})
-  const pulse=floorPulse(w,.016,34,18)
+  const pulse=floorPulse(w,.016,34,18,3.95)
   let sung=-100
   w.resonance.heard(origin=>{
     const within=Math.hypot(origin.x,origin.z)<5.2
     pulse.born.value=sung=w.u.tm.value
-    pulse.power.value=within?.7:.22
+    pulse.power.value=within?.62:.4
     if(within)pulse.centre.value.set(0,0);else pulse.centre.value.set(origin.x,origin.z)
   })
   w.tick(t=>{

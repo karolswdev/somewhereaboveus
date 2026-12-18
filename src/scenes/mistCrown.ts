@@ -600,12 +600,38 @@ export function crownDesert(w:World,dunes:(x:number,z:number)=>number){
           float shimmer=pow(clamp(heat*.7+fine*.5,0.,1.),2.2);
           float ring=answer(wp,.035),crest=answer(wp,.5);
           float edge=smoothstep(0.,.12,v.x)*smoothstep(1.,.88,v.x)*smoothstep(0.,.12,v.y)*smoothstep(1.,.88,v.y);
-          float a=(ring*(.16+.62*shimmer)+crest*.34+bloom*.13*shimmer)*edge*smoothstep(.8,4.,distance(wp,cameraPosition));
+          float a=(ring*(.16+.62*shimmer)+crest*.34+bloom*.3*shimmer)*edge*smoothstep(.8,4.,distance(wp,cameraPosition));
           gl_FragColor=vec4(mix(vec3(1.,.56,.16),vec3(1.,.86,.46),shimmer+crest),a*${gain.toFixed(2)});
         }`})
     const sheet=w.mesh(g,m)
     sheet.castShadow=false;sheet.name='Mirage'
   }
+  // Behind the crest a mirage sun breaks: a gold star whose rays wheel
+  // once across the dunes before it sinks back into the haze.
+  const power={value:0}
+  const burst=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({...additive,
+    uniforms:{tm:w.u.tm,power},vertexShader:vert,
+    fragmentShader:/* glsl */`
+      varying vec2 v;uniform float tm,power;
+      void main(){
+        vec2 q=v*2.-1.;
+        float r=length(q),a=atan(q.y,q.x),t=tm*.16;
+        float fan=.4*sin(a*6.+t)+.3*sin(a*11.-t*1.7+1.3)+.2*sin(a*17.+t*2.1+4.)+.1*sin(a*29.-t+2.);
+        fan=pow(clamp(.5+.6*fan,0.,1.),2.6);
+        float reach=exp(-r*(5.2-2.6*power))*(1.-smoothstep(.75,1.,r));
+        float core=exp(-r*r*150.)*2.4+exp(-r*r*18.)*.8;
+        float lens=exp(-pow((r-.34)*14.,2.))*.12;
+        vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.5,.14),smoothstep(0.,.5,r));
+        gl_FragColor=vec4(c,(core+fan*reach*1.7+lens)*power);
+      }`}))
+  burst.position.set(1.5,9.3,-27);burst.scale.setScalar(36);burst.frustumCulled=false;burst.name='Mirage sun'
+  w.scene.add(burst)
+  w.tick((_,dt)=>{
+    const goal=w.resonance.bloom.value
+    power.value+=(goal-power.value)*Math.min(1,dt*(goal>power.value?2.6:.55))
+    burst.visible=power.value>.004
+    burst.quaternion.copy(w.camera.quaternion)
+  })
   motes(w,{count:420,centre:[0,5,-2],size:[34,9,46],tint:'#ffd29a',tint2:'#f4a9c6',rise:.022,sway:.6,pixels:25,answer:1.6})
 }
 
@@ -640,6 +666,10 @@ export function crownGorge(w:World){
     power.value+=(goal-power.value)*Math.min(1,dt*(goal>power.value?3.2:.3))
     bow.rotation.y=Math.atan2(w.camera.position.x-3.3,w.camera.position.z+4)
   })
+  // A second, wider arc spans the rift itself, from the pilgrims' bank
+  // to the falls, standing in the mist over the violet water.
+  const span=w.mesh(new T.PlaneGeometry(17,17),m,.3,.2,-8.6)
+  span.castShadow=false;span.userData.live=true;span.name='Rift bow'
   w.glow('#cdbcff',3.4,2.4,-4,6.5,.16)
   motes(w,{count:420,centre:[.6,3.4,2],size:[11,7.5,34],tint:'#cbbcff',tint2:'#f4ecff',rise:.05,sway:.24,pixels:24,answer:1.6})
   motes(w,{count:160,centre:[3.1,2.2,-4],size:[3,4.6,5],tint:'#dcd4ff',tint2:'#ffffff',rise:.16,sway:.2,pixels:20,answer:2})

@@ -190,7 +190,7 @@ export function skyWell(w:World){
 }
 
 /** Concentric radiance spreading across a polished floor from a point. */
-export function floorPulse(w:World,y:number,size:number,petals:number){
+export function floorPulse(w:World,y:number,size:number,petals:number,halo=0){
   const u={tm:w.u.tm,born:{value:-100},centre:{value:new T.Vector2()},power:{value:0},bloom:w.resonance.bloom}
   const m=new T.ShaderMaterial({...additive,uniforms:u,
     vertexShader:`varying vec3 wp;varying vec2 v;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
@@ -204,10 +204,12 @@ export function floorPulse(w:World,y:number,size:number,petals:number){
         for(int i=0;i<4;i++){float k=d-front+float(i)*1.25;ring+=exp(-k*k*(5.-float(i)))*(1.-float(i)*.22);}
         float spokes=.62+.38*cos(atan(p.x,p.y)*${petals.toFixed(1)});
         float hush=exp(-d*d*.09)*bloom;
+        // A standing ring of gold holds at the given radius while the note lasts.
+        float crown=${halo>0?`bloom*(exp(-pow(d-${halo.toFixed(2)},2.)*1.5)*1.1+exp(-pow(d-${halo.toFixed(2)},2.)*.3)*.32)*step(${(halo-.9).toFixed(2)},d)`:'0.'};
         float life=(1.-smoothstep(4.5,9.,age))*smoothstep(0.,.5,age);
         float reach=1.-smoothstep(.55,1.,length(v-.5)*2.);
         vec3 c=mix(vec3(1.,.74,.3),vec3(.82,.56,1.),smoothstep(2.,10.,d));
-        gl_FragColor=vec4(c,(ring*spokes*life+.42*hush*spokes)*power*reach);
+        gl_FragColor=vec4(mix(c,vec3(1.,.8,.42),min(1.,crown)),(ring*spokes*life+.42*hush*spokes+crown*(.8+.2*spokes))*power*reach);
       }`})
   const mesh=w.mesh(new T.PlaneGeometry(size,size).rotateX(-Math.PI/2),m,0,y,0)
   mesh.userData.live=true;mesh.castShadow=false

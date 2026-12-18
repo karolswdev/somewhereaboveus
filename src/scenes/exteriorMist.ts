@@ -112,7 +112,7 @@ export function bubbles(w:World){
       color+=vec3(.58,.68,1.)*(softbox*.55+arch*.21+rim*.59);
       color+=vec3(2.4,2.22,2.89)*gleam;
       color+=vec3(.9,.38,.21)*rim*max(-N.y,0.);
-      color+=film*(.62*shimmer+.3*trail+.16*bloom)+vec3(.7,.82,1.2)*rim*shimmer*.7;
+      color+=film*(.8*shimmer+.42*trail+.2*bloom)+vec3(.7,.82,1.2)*rim*shimmer*.7;
       gl_FragColor=vec4(color,min(1.,.22+rim*.68+gleam+.22*softbox+.13*arch+.2*shimmer+.1*trail));
     }`})
   const skin=new T.SphereGeometry(1,48,32),bead=new T.SphereGeometry(1,18,12)

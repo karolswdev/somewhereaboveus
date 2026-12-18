@@ -77,3 +77,6 @@ export const views={
   apex:[main],
 }
 views.canal.push({name:'mid',pos:[0,1.6,12],look:[-6,3.9,3],fov:40},{name:'midr',pos:[0,1.6,12],look:[6,3.9,2],fov:40})
+views.gorge.push({name:'bow',fresh:true,act:'w.u.tm.value=5.1;w.resonance.send()'})
+views.gorge[2].settle=views.gorge[3].settle=30
+for(const id of ['bubbles','spores','desert'])views[id][1].settle=30
