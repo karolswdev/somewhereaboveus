@@ -431,3 +431,15 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   median 16.7 ms; all 114 gates still reachable on foot.
 - **Shots:** `shots/21-gate-passages.jpg` (before above, after below),
   `shots/21-all-gates-after.jpg`
+
+## 22 · Velvet stays out of the doorways too
+
+- **Seen:** after 21, the Emerge hall's gate to the Masks still showed two
+  thin slivers of the neighbouring drapes inside its passage.
+- **Changed:** the same `gateCut` on two velvet materials (the Emerge
+  hangings and the ceremony velvet). The Solarium's velvet is left as it
+  was; no gate crosses it. Summary at the top of this journal updated.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/22-velvet-at-gates.jpg` (Emerge gate, Curtain gate,
+  and both halls from a distance: drapes otherwise unchanged)

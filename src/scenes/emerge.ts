@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {World,Pt} from '../world'
 import {emergeGeometry} from '../materials/emergeAssets'
 import {assemblyFloor,incandescent,lunette,clerestory,risingDust,shaft} from '../materials/hallLight'
+import {gateCut} from '../materials/surfaces'
 import {pane,pi,sides,ring,pool} from './interiorForms'
 
 const {sin,cos}=Math
@@ -28,6 +29,8 @@ function hangings(w:World){
       outgoingLight+=vec3(.118,.08,.157)*edge*(.51+diffuseColor.rgb);
       #include <opaque_fragment>`)
   }
+  // Velvet hung beside a gate never shows inside its passage.
+  gateCut(w,cloth)
   const bolts=new T.InstancedMesh(emergeGeometry('Velour'),cloth,96)
   bolts.count=0;bolts.name='Gathered velvet'
   w.scene.add(bolts)
