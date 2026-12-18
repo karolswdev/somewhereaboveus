@@ -312,7 +312,8 @@ export function suite(w:World){
   // plinth bearing an alabaster orb that keeps a little of the sun.
   const seat=cast(w,'Banquette',finish(w,'banquette',{rough:.82,glow:.07,tint:'#a04e55'}),-6.55,0,-2.6,1.05)
   seat.rotation.y=pi/2;seat.castShadow=seat.receiveShadow=true
-  w.solid(-5.9,-2.6,1.5,4.3,-1,1.2)
+  // Tall enough to stop a walker (eye 1.67 m); a levitating visitor clears it.
+  w.solid(-5.9,-2.6,1.5,4.3,-1,2.3)
   shade(w,-5.6,.02,-2.6,1.6,2.4)
   const ember={value:1}
   cast(w,'FlutedPlinth',stone,4.7,0,-7.5).castShadow=true

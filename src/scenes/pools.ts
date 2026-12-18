@@ -641,7 +641,10 @@ function ritual(w:World){
     if(Math.abs(x)>.31 && !(Math.abs(x)>.68 && Math.abs(x)<.87)){
       const o=w.box(['#724040','#cca080','#884c6e','#56539a','#ad7c65','#853625'][i%6],9*x,5,10*z,1.46,13,.75)
       o.rotation.order='YXZ';o.rotation.set(.22,a,0)
+      // The fins lean out as they rise, so their feet stand 0.9 m inside
+      // their centres: a second, low volume where a walker meets them.
       w.round(9*x,10*z,.9)
+      w.round(8.2*x,9.2*z,.68,-100,1.95)
     }
     if(i%2===0)w.figure(x*3,0,z*3,robes[(i/2)%7],pi+a,undefined,1.12)
   }

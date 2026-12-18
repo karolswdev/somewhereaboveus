@@ -464,6 +464,7 @@ export function villa(w:World){
     const size:[number,number,number]=[1.2,.8,1.2]
     lodge(a,-.2,21,'#e2b4d2',s*.6,size);lodgeRoof(a,-.2,21,'#ec8560',s*.6,size);lodgeLights(a,-.2,21,'#ffffff',s*.6,size)
     w.round(a,21,1.74)
+    w.solid(s*7.25,23.4,9.5,1.3)
     for(let i=0;i<4;i++){
       const x=s*(2.5+1.19+i*2.38)
       gardenWall(x,-.1,23.05,i%2?'#e9c3da':'#f0cde0',pi/2,[1.5,1.32,1.19])

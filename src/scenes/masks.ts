@@ -126,7 +126,8 @@ function plaza(w:World,plant:Bed){
     w.cyl(plum,x,h*.5,z,r,r-.133,h,44)
     ring(w,rose,x,h-.019,z,r,.067)
     w.cyl('#161222',x,h-.019,z,r-.058,r-.058,.03,32)
-    w.round(x,z,r-.06,-1,h+1.16)
+    // Reaches past eye height, so the beds stop a walker but not a floater.
+    w.round(x,z,r-.06,-1,h+1.75)
     plant(5,x,h,z,r,1.37)
     if(big)plant(3,x,h,z,4.69+w.rand(),3.83+3*w.rand())
     else urn(w,x,h-.07,z,r*.84)

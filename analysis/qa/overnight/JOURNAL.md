@@ -27,6 +27,10 @@ crown branches are untouched. Worn VHS is still the default.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
   showing inside them. Gate passages now cut all Crown scenery (21, 22).
+- *Solidity:* a walker could pass through the Solarium banquette, the
+  Masks' planter beds, the Villa's garden wall and the feet of the
+  Anointing fins; all four now stop you (25). Slides, pilgrims, phone
+  portrait frames and GPU memory were checked and needed nothing (23, 24).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
@@ -481,3 +485,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 22, whose gate run stands; the gate
   was not re-run for this commit.
 - **Shots:** `shots/24-bathers-slide.jpg`, `shots/24-silver-pools-slides.jpg`
+
+## 25 · Four things a walker could pass straight through
+
+- **Seen:** a new audit, `analysis/overnight/walkthrough-audit.mjs`,
+  flood-fills the walkable floor and compares it with a top-down slice of
+  the scene between knee and eye height. In the level-floored realms it
+  found four solid-looking things with no working collision:
+  the Solarium's velvet banquette and the Masks' eight planter beds (their
+  volumes stopped at 1.2 m and 1.63 m, just under the 1.67 m eye that
+  collision tests against, so they never blocked anyone); the Villa's
+  garden wall and hedge (no volume at all); and the feet of the Anointing
+  hall's leaning fins (the volume sat under the fin's centre, 0.9 m
+  outside where its foot meets the floor).
+- **Changed:** the banquette and beds now reach past eye height and still
+  let a levitating visitor over; the garden wall has a volume either side
+  of the gate; each fin gained a low second volume at its foot, kept
+  under the Dream Drift line.
+- **Left alone:** shrub and bough edges (Villa, Forest), the Spore and
+  Bubble mounds (ground the slice cannot follow) and a 0.8 m² corner of a
+  Reservoir boulder. Realms with sloping floors are skipped by the audit.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Drift
+  audit: all 34 paths clear. Reach audit: every gate can be walked to.
+- **Shots:** `shots/25-walk-through-before.jpg` (camera standing inside
+  each object), `shots/25-walk-through-after.jpg` (the closest a walker
+  now gets to the fins, banquette, beds and garden wall)
