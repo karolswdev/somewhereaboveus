@@ -677,7 +677,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/32-coffer-ends-before.jpg` (void shown magenta),
   `shots/32-coffer-ends-after.jpg`
 
-## 33 · The hole audit on all 34 realms
+## 33 · The hole audit on all 34 realms (`58b16cd`)
 
 - **Checked:** `hole-audit.mjs` now samples only points a walker can
   reach (it first reported the Rotunda's corners, which lie outside its
