@@ -49,6 +49,9 @@ For the longer pilgrimage, take the lower central threshold from Skymall to the 
 
 ## Places to try
 
+- In Skymall, walk up to any shop window and stop. Each of the eight displays is a small model of somewhere you can go. Come back after visiting that place and look at the same window again.
+- Stand still on one of the orange floor discs for a moment, or press **E** there, and look up at the glass above you. Notice who else has stopped to watch.
+- Ride the right escalator behind one of the pilgrims. They get off at the top, cross the rear gallery and ride the other one down.
 - In Ovoid Terrace, press **E** near the sage to see him bow. Follow the star mantle down the ramp and through ten pink arches. Walk in the blue canal to disturb the reflections.
 - At the Celestial World Disc, walk down the bridge onto the grass or press **L** and steer sideways. Hold **Q** to sink beneath the island and **Space** to rise. Press **L** again to land. Over empty space the camera finds safe ground, using the lookout if the approach is obstructed.
 - In the Coffered Cypress Maze, look up as the guide rises through the amber galleries. **C** takes you through the trees and tilts the camera toward the dome.
