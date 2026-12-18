@@ -219,6 +219,8 @@ export function arcade(w:World){
   const glass=['#9070ed','#ceb3ef','#f35b71','#f79b39','#bde667','#82efb6','#76c5f6','#8c81ee']
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
   stainedVault(w,glass,xy,13,-13)
+  // Levitation stays inside the glass: the barrel is lower than the hall's slab.
+  w.ceiling=(x,z)=>Math.abs(z)<13.6?6.55+3.83*Math.sqrt(Math.max(0,1-(x/6)**2))-.45:12.5
   choirSweep(w,xy)
   const brass=gilt(w),stone=travertine(w)
   const ribs=kit(w,'VaultRib',brass,14,false)

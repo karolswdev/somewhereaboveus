@@ -223,3 +223,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   5.2 m in the room, 2.5 m directly under the pendant.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35 (including
   `L` and double-Space); 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 13 · Levitation stays inside the Arcade's glass and under the Procession's arches
+
+- **Seen:** a third sweep (`KINDS=top,topback`) holds rise for 25 s in
+  every realm and looks down both ways from wherever Lucid Levitation tops
+  out. Two realms broke the dream: in the **Spectrum Arcade** the visitor
+  rose through the stained-glass barrel and hovered *outside* it, looking at
+  the back of the panes; in the **Procession** they rose above the coffered
+  arches and looked at their bare extrados and the pendulum brackets.
+  (Both predate tonight; the other 32 realms hold up from the top.)
+- **Changed:** each gets a `w.ceiling` that follows its real vault — the
+  Arcade's glass profile, the Procession's arch intrados (and a lower cap
+  in the aisles).
+- **Why it is better:** the highest view in the Arcade is now the best one
+  in the realm — inside the spectrum, level with the balustrades, shafts
+  falling past. The Procession's is a clean bird's-eye of the pilgrims
+  between the piers.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/13-levitation-ceilings.jpg` (top: before, bottom: after)

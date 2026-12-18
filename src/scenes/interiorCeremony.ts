@@ -19,6 +19,8 @@ export function procession(w:World){
   const stone=travertine(w)
   const arch=kit(w,'CofferedArch',stone,17)
   const key=kit(w,'ArchKeystone',gilt(w),17)
+  // Levitation glides under the arcade's crowns, not over their backs.
+  w.ceiling=x=>Math.abs(x)<3.1?3.1+Math.sqrt(3.1*3.1-x*x)-.2:5.4
   const hooks:Pt[]=[]
   for(let i=0;i<17;i++){
     const z=24-3*i

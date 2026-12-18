@@ -35,6 +35,15 @@ try{
       }
       if(view.kind==='end'){const a=path[path.length-1]||s,b=path[Math.max(0,path.length-3)]||l;pos=[a[0]*.9+b[0]*.1,a[1],a[2]*.9+b[2]*.1];look=[s[0],s[1]+1.2,s[2]]}
       if(view.kind==='side'){const a=path[Math.floor(path.length*.6)]||s;pos=[a[0],w.floor(a[0],a[2])+1.67,a[2]];look=[a[0]+d[2]*8,pos[1]+2.5,a[2]-d[0]*8]}
+      if(view.kind==='top'||view.kind==='topback'){
+        // As high as Lucid Levitation climbs from the middle of the path.
+        const a=path[Math.floor(path.length*.45)]||s
+        c.position.set(a[0],w.floor(a[0],a[2])+1.67,a[2]);e.flight.reset(w);e.flight.toggle(w)
+        for(let i=0;i<1500;i++)e.walk(1/60,0,0,false,1)
+        const f=view.kind==='top'?1:-1
+        pos=[c.position.x,c.position.y,c.position.z];look=[pos[0]+f*d[0]*10,pos[1]-6,pos[2]+f*d[2]*10]
+        e.flight.reset(w)
+      }
       if(view.kind==='high'){pos=[s[0],s[1]+(view.rise||7),s[2]];look=[s[0]+d[0]*12,s[1]-1,s[2]+d[2]*12]}
       if(view.pos){pos=view.pos;look=view.look}
       c.position.set(...pos)
