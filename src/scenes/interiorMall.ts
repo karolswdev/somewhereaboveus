@@ -327,7 +327,7 @@ export function arcade(w:World){
   for(let i=0;i<4;i++)w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
     // The last lamp hangs low over the landing: keep the stairhead from bleaching.
-    w.point(c,x,6.2,z,z===-20?30:78,13);pool(w,c,x,.04,z,7,9,.33)
+    w.point(c,x,6.2,z,z===-20?46:78,13);pool(w,c,x,.04,z,7,9,.33)
   }
   // Spectral shafts fall from the vault and wander; their colours pool as
   // moving caustics on the mirrored marble and climb the fluted piers.

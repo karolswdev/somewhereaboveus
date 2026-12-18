@@ -183,7 +183,8 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   (78 → 30) so stone keeps its tone.
 - **Why it is better:** the last view of the Arcade, looking back down the
   stair into the spectrum, is now framed by finished architecture instead
-  of an overexposed stage block. The opening frame is unchanged.
+  of an overexposed stage block. *(Corrected in 15: the opening frame did
+  change — the stairhead glow dimmed.)*
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/10-arcade-stairhead.jpg`
@@ -259,3 +260,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/14-pools-dark-masses.jpg`
+
+## 15 · Arcade beacon restored; Atlas drift check
+
+- **Seen (self-review of 10):** I rendered every realm's opening still and
+  measured it against its Atlas thumbnail. 28 of 29 are within film-grain
+  noise, so tonight's work has not disturbed the landing frames — except
+  the Arcade: turning the landing lamp down to 30 had dimmed the glowing
+  stairhead that draws the eye down the nave. Entry 10 wrongly said the
+  opening was unchanged.
+- **Changed:** landing lamp 30 → 46: the stairhead glows from the nave
+  again, and stone on the landing still keeps its tone (the original 78
+  bleached it white). `public/atlas/arcade.webp` refreshed from the new
+  opening still. (Five realms — sanctum, masks, terrace, disc, maze — have
+  no `main` view in `analysis/crown/views.mjs`, so they were not compared.)
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/15-arcade-opening-before-after30.jpg` (left column:
+  old thumbnail above the too-dim version), `shots/15-arcade-final.jpg`
+  (opening, look-back, landing at 46).
