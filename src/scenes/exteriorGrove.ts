@@ -1,6 +1,10 @@
 import * as T from 'three'
 import {type World} from '../world'
 import {Landscape,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {kit,finish,gilt,brassTone,motes,lightCurtain} from '../materials/crown'
+import {emergeGeometry} from '../materials/emergeAssets'
+import {interiors,fireflies,lampCones} from './groveCrown'
+import type {Pt} from '../world'
 
 function night(w:World,near=8,far=64){
   w.light('#bdd4ff','#8564a7',1.25,'#ffc6ba',2.2,[-19,14,7])
@@ -35,6 +39,8 @@ export function forest(w:World){
   w.box(tile,0,-.22,3,4.2,.46,34)
   w.box(w.mat('#75527b','plaster'),0,-.09,-21.5,4,.2,17)
   l.grove(10,30,-40,35,100)
+  const lamps:Pt[]=[]
+  const cage=kit(w,'LanternCage',finish(w,'grove-bronze',{rough:.42,metal:.55,glow:.2}),18,false)
   for(const s of signs){
     w.box(dark,s*2.35,-.3,3,.54,.66,32)
     w.solid(s*2.34,3,.58,31.9)
@@ -47,6 +53,8 @@ export function forest(w:World){
         w.ball(amber,s*2.27,1.64,z,.19)
         w.cyl(w.mat('#bc8949','metal'),s*2.27,1.48,z,.124,.092,.103)
         w.glow('#ff7334',s*2.27,1.65,z,1.6,.51)
+        cage(s*2.27,1.64,z,'#8a5a4c',i*.4)
+        lamps.push([s*2.27,1.47,z])
       }
     }
     for(let i=0;i<46;i++){
@@ -90,9 +98,23 @@ export function forest(w:World){
     strip.setAttribute('position',new T.Float32BufferAttribute([0,24,-33,j*4-1,0,-31,j*4+1,0,-31],3))
     w.mesh(strip,beams)
   }
-  w.glow('#ff285a',0,24,-33,6,.83)
+  const star=w.glow('#ff285a',0,24,-33,6,.83)
   l.clouds('#738deb',.3,-28,14)
   w.sound('wind',-5,3,9);w.sound('hum',0,2,-23,.63)
+  // Every bridge globe throws a cone of amber onto the tiles.
+  lampCones(w,lamps,.02,'#ff9a52',.86,.62,.62)
+  w.mist('#8f8fe0',-9,8,-9,22,7,.1);w.mist('#8f8fe0',9,9,-2,22,7,.1)
+  // Fireflies leave the bridge and climb through the crowns to the star.
+  const swarm={value:1}
+  fireflies(w,{count:440,centre:[0,6.6,-8],size:[30,13,56],tint:'#ffd36a',tint2:'#7ff0ff',drift:[0,.11,-.46],pixels:48,blink:.35,wander:.7,energy:swarm})
+  fireflies(w,{count:150,centre:[0,1.7,2],size:[13,3.2,36],tint:'#ffc75e',tint2:'#8af2ee',drift:[0,.03,-.24],pixels:36,blink:.5,wander:.4,energy:swarm})
+  // The star answers Dream Resonance: it swells and its cold fan opens.
+  w.tick(()=>{
+    const b=w.resonance.bloom.value
+    star.scale.setScalar(1+1.1*b)
+    beams.opacity=.08+.17*b
+    swarm.value=1+.8*b
+  })
 }
 
 export function temple(w:World){
@@ -144,21 +166,51 @@ export function temple(w:World){
   w.mist('#ce57da',0,5,-12,21,5,.25);w.glow('#fe44cf',0,10,-18,20,.23)
   w.point('#fa238a',0,6,-14,44,12)
   w.sound('hum',0,6,-18);w.sound('wind',6,1,7,.4)
+  // Harmonic curtains hang between the spires and wake with the climb.
+  const power={value:.16}
+  const chord=[['#53e9a1','#7a6bff'],['#ff5fb0','#63d8ff'],['#c4e763','#ff4fa8'],['#63d8ff','#b06bff']]
+  for(const s of signs)for(let k=0;k<4;k++){
+    const x=s*3.42,z=-5.2-k*3.1,[low,high]=chord[(k+(s>0?1:0))%4]
+    lightCurtain(w,[x,w.floor(x,z)+.1,z],[x,0,z-3.1],8.5+k*1.2,low,high,power,.8+.22*k)
+  }
+  for(const [k,z] of [-8.3,-14.5].entries())
+    lightCurtain(w,[-3.42,w.floor(0,z)+3.6,z],[3.42,0,z],8+k*2,chord[k+2][0],chord[k+2][1],power,.6+.3*k)
+  for(const s of signs)lightCurtain(w,[s*4.7,.2,8.4],[s*4.7,0,-.2],11,'#ff6928','#ff4fa8',power,.5)
+  lightCurtain(w,[-12,5.5,-22.6],[12,0,-22.6],17,'#63d8ff','#ff4fd0',power,.45)
+  const dust=motes(w,{count:300,centre:[0,5.4,-9],size:[8.4,9,22],tint:'#7df5c0',tint2:'#ff7ad0',rise:.13,sway:.32,pixels:22,energy:.5})
+  w.tick(t=>{
+    const c=w.camera.position
+    const climb=T.MathUtils.smoothstep(w.floor(c.x,c.z),0,4)
+    const b=w.resonance.bloom.value
+    power.value=(.38+.42*climb)*(1+.1*sin(t*1.3)+.06*sin(t*3.7))
+    dust.energy.value=.4+.6*climb+.8*b
+  })
 }
 
-function litWindows(w:World,x:number,y:number,z:number,length:number,angle=0){
-  const batten=w.mat('#573243','metal'),glow=w.mat('#ffb749','flat',1.2)
-  function panel(t:number,a:number,d:number,h:number,m:string|T.Material){
-    w.box(m,x+t*cos(angle)+a*sin(angle),y,z-t*sin(angle)+a*cos(angle),d,h,.08).rotation.y=angle
+type Rooms=ReturnType<typeof interiors>
+/** A band of lit rooms behind a projecting frame: the mullions stand a
+ * hand's breadth off the glass and the rooms recede behind it. */
+function litWindows(w:World,rooms:Rooms,x:number,y:number,z:number,length:number,angle=0){
+  const batten=w.mat('#573243','metal')
+  const at=(t:number,a:number):[number,number]=>[x+t*cos(angle)+a*sin(angle),z-t*sin(angle)+a*cos(angle)]
+  function panel(t:number,a:number,d:number,h:number,depth:number,dy=0){
+    const [px,pz]=at(t,a)
+    w.box(batten,px,y+dy,pz,d,h,depth).rotation.y=angle
   }
-  panel(0,0,length,1.72,glow)
-  panel(0,.05,length,.064,batten)
-  for(const s of signs)w.box(batten,x,y+s*.884,z,length+.12,.083,.192).rotation.y=angle
-  for(let i=0;i<length;i++){
-    const t=-length*.5+i+.5
-    panel(t,.043,.93,1.66,w.mat(['#f69538','#ffb745','#ffa748'][(i*7+length)%3],'flat',1.08+i%2*.33))
+  const n=max(1,Math.round(length/2.4)),span=length/n
+  for(let i=0;i<n;i++){
+    const [px,pz]=at(-length/2+(i+.5)*span,.03)
+    const k=abs(Math.round(i*7+length+x*3+z*5))%3
+    rooms.pane(px,y,pz,span,1.72,angle,{depth:1.9+.45*k,hue:['#f69538','#ffb745','#ffa748'][k],
+      lamp:[span*(.2-.2*k),.36],curtains:k===2?.5:.32,columns:k===1?1.15:0})
+    if(i)panel(-length/2+i*span,.17,.13,1.74,.34)
   }
-  for(let i=0;i<=length;i++)panel(-length/2+i,.07,.07,1.76,batten)
+  for(const s of signs){
+    panel(0,.17,length+.2,.09,.4,s*.9)
+    panel(s*(length/2+.05),.17,.1,1.86,.4)
+  }
+  panel(0,.3,length,.045,.05,.4)
+  for(let i=1;i<length;i++)panel(-length/2+i,.3,.05,1.74,.06)
 }
 
 export function canal(w:World){
@@ -172,28 +224,7 @@ export function canal(w:World){
   // Inside each pontoon house, a pendant hangs behind a deep lintel.
   // Corrugated curtains flank the warm pool of light on a back wall.
   const wood=w.mat('#522839','ceramic'),bronze=w.mat('#9e5451','metal',.12)
-  const linen=new T.ShaderMaterial({
-    vertexShader:`
-      varying vec2 uv0;varying float phase;
-      void main(){
-        phase=modelMatrix[3].z*.5;
-        uv0=uv;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:`
-      varying vec2 uv0;varying float phase;
-      void main(){
-        vec2 p=uv0*2.-1.;
-        float fold=cos(p.x*46.+.94*p.y+phase)+.36*cos(p.x*82.-p.y);
-        float pleat=smoothstep(.43,.58,abs(p.x+.074*sin(phase))+.055*p.y);
-        float soft=exp(-dot(p,p)*1.51);
-        vec3 hue=mix(vec3(1.,.393,.122),vec3(1.13,.255,.087),.45+.45*cos(phase));
-        vec3 color=hue*(.72+soft*1.14+.24*p.y);
-        color*=mix(vec3(1.),vec3(.69,.64,.74)*(.88+fold*.36),pleat);
-        color*=1.-.33*smoothstep(.72,1.,abs(p.y));
-        gl_FragColor=vec4(color,1.);
-      }`
-  })
+  const rooms=interiors(w)
   const surround=new T.Shape()
   surround.absellipse(0,0,1.975,.986,0,pi*2,false,0)
   const reveal=new T.Path()
@@ -213,8 +244,9 @@ export function canal(w:World){
       w.cyl(bronze,a,y+.04,b,.08,.23,.157,32)
       w.ball(lamp,a,y-.041,b,.166,.128,.166)
     }
-    const back=w.mesh(new T.PlaneGeometry(3.84,1.26),linen,x-s*2.052,1.31,z)
-    back.rotation.y=yaw;back.castShadow=false
+    const swing=.37*sin(i*4.7+s)
+    rooms.pane(x-s*2.052,1.31,z,3.84,1.26,yaw,{depth:1.7+.3*(i%3),curtains:.66,lamp:[-swing*2.2,.12],
+      hue:['#ff9a3d','#ffb04a','#ff8a4a'][i%3],columns:i%3===1?1.3:0})
     // Recess runs from the rear glazing at 2.05 m to the facade at 2.50 m.
     w.box(c,x+.23*s,1.24,z,4.54,2.76,5.58)
     bar(2.27,.268,0,5.58,.816,.46,c)
@@ -227,15 +259,14 @@ export function canal(w:World){
     }
     bar(2.351,1.72,0,3.76,.036,.062,bronze)
     bar(2.357,.621,0,4.16,.077,.69,bronze)
-    pendant(2.158,1.502,.37*sin(i*4.7+s))
+    pendant(2.158,1.502,swing)
     if(i%2){
-      litWindows(w,x-s*3.4,3.76,z,4,yaw)
+      litWindows(w,rooms,x-s*3.4,3.76,z,4,yaw)
     }else{
       w.mesh(oval,wood,x-s*3.378,3.82,z).rotation.y=yaw
       w.mesh(trim,bronze,x-s*3.625,3.82,z).rotation.y=yaw
-      const pane=w.mesh(new T.CircleGeometry(1,112),linen,x-s*3.393,3.82,z)
-      pane.scale.set(1.92,.94,1)
-      pane.rotation.y=yaw;pane.castShadow=false
+      rooms.shaped(new T.CircleGeometry(1,96).scale(1.92,.94,1),x-s*3.393,3.82,z,3.84,1.88,yaw,
+        {depth:2.2,curtains:.6,lamp:[-.62,.1],hue:i%4?'#ffa446':'#ff8f52',columns:i%4?0:1.4})
       pendant(3.44,4.101,.36)
       bar(3.521,4.426,.36,.026,.478,.071,wood)
     }
@@ -254,7 +285,7 @@ export function canal(w:World){
       w.box('#998ba9',x-.62*s,5.33,z,5.79,.08,6.18)
       w.solid(x-.25*s,z,5.49,5.98)
       w.box(c,x,3.4,z+3.06,4.9,.26,.7)
-      litWindows(w,x,4.1,z+2.99,4)
+      litWindows(w,rooms,x,4.1,z+2.99,4)
       for(let j=0;j<10;j++){
         const a=x-3.39*s+w.rand()*.82,b=z+3.36+w.rand()*.72
         w.ball(w.mat(j%2?'#df5848':'#973650','ceramic'),a,.66,b,.09)
@@ -263,6 +294,30 @@ export function canal(w:World){
     }
   }
   w.sound('pool',1,0,1);w.sound('wind',-4,2,-17,.5)
+  // Glints ride the surface, and a file of paper lanterns drifts with the current.
+  fireflies(w,{count:300,centre:[0,.02,0],size:[17,.03,50],tint:'#ffe6ad',tint2:'#a4ecff',drift:[.015,0,.05],pixels:15,blink:.92,wander:.1,energy:.85})
+  const count=12
+  const cages=kit(w,'LanternCage',finish(w,'grove-bronze',{rough:.42,metal:.55,glow:.25}),count,false)
+  const flames=new T.InstancedMesh(new T.SphereGeometry(.185,14,10),new T.MeshBasicMaterial({color:'#ffbf74'}),count)
+  flames.frustumCulled=false;w.scene.add(flames)
+  const boats=Array.from({length:count},(_,i)=>{
+    cages(0,0,0,i%3?'#8d5a4a':'#b0704e')
+    return {lane:(i%2?1:-1)*(1.7+((i*.618)%1)*3.4),phase:(i*.381)%1,halo:w.glow(i%3?'#ff9a4a':'#ffb86a',0,0,0,1.5,.34)}
+  })
+  const m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),at=new T.Vector3(),size=new T.Vector3()
+  w.tick(t=>{
+    const lift=w.resonance.bloom.value
+    boats.forEach((b,i)=>{
+      const u=(b.phase+t*.0026*(1+.4*b.phase))%1
+      const fade=T.MathUtils.smoothstep(u,0,.05)*(1-T.MathUtils.smoothstep(u,.95,1))
+      // On Dream Resonance the lanterns leave the water for a few breaths.
+      at.set(b.lane+.5*sin(t*.13+i*2.1),.13+.022*sin(t*1.1+i*1.7)+lift*(1.1+1.5*b.phase),-22+44*u)
+      m.compose(at,q.setFromAxisAngle(up,t*.07+i),size.setScalar(.8*fade+1e-4))
+      cages.mesh.setMatrixAt(i,m);flames.setMatrixAt(i,m)
+      b.halo.position.copy(at);b.halo.scale.setScalar(fade*(1+.7*lift)+1e-4)
+    })
+    cages.mesh.instanceMatrix.needsUpdate=flames.instanceMatrix.needsUpdate=true
+  })
 }
 
 export function villa(w:World){
@@ -270,6 +325,26 @@ export function villa(w:World){
   w.floor=(_,z)=>min(1.12,max(0,(-z-4)*.27))
   l.route([-4.4,1.67,15],[.36,4.15,-3],46,[[1,1.7,9],[2,1.7,4],[2,1.7,-3],[2,2.26,-6],[2,2.79,-9.6]],[-12,12,-11,24],'#ffac40','#c56a3e',4,3.31)
   const lavender='#d8aace'
+  const rooms=interiors(w)
+  const pale='#f1d9e8'
+  const stonework=finish(w,'grove-stone',{rough:.78,glow:.05})
+  const bronze=finish(w,'grove-bronze',{rough:.42,metal:.55,glow:.12})
+  const cornice=kit(w,'Cornice',stonework,60)
+  const column=kit(w,'ChamberColumn',finish(w,'grove-chamber',{rough:.7,glow:.1}),4)
+  const chandelier=kit(w,'Chandelier',gilt(w),2,false)
+  const fanlight=kit(w,'Fanlight',bronze,2,false)
+  const caps=kit(w,'ChimneyCap',stonework,2)
+  const drapes=new T.InstancedMesh(emergeGeometry('Velour'),new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide}),4)
+  drapes.count=0;drapes.frustumCulled=false;w.scene.add(drapes)
+  const drape=(x:number,y:number,z:number,width:number,h:number,color:string)=>{
+    const i=drapes.count++
+    drapes.setMatrixAt(i,new T.Matrix4().makeScale(width/3,h/10,.8).setPosition(x,y,z))
+    drapes.setColorAt(i,new T.Color(color))
+  }
+  const liner=w.mat('#c9783f','plaster',.2),parquet=w.mat('#6f3a2c','ceramic',.08)
+  const flame=w.mat('#ffd9a0','flat',2.2)
+  const glass=new T.MeshBasicMaterial({color:'#93a9ff',transparent:true,opacity:.055,depthWrite:false,blending:T.AdditiveBlending})
+  const halos:T.Object3D[]=[],hearths:T.PointLight[]=[]
   w.gate(w.links[0],-10,0,5,'#da7573',3,4.6,pi/2)
   w.celestial('moon',[.411,.454,-1],.037,'#e1ebff')
   // Preserve a gap in the crowns above the right-hand eave.
@@ -300,16 +375,70 @@ export function villa(w:World){
     w.box('#5e3445',x,4.59,-13.18,7.91,.37,9.67)
     w.box('#61374b',x,8.39,-13.18,8.61,.26,10.48)
     w.box(lavender,x,8.85,-13.18,8.66,.8,10.52)
-    litWindows(w,x,6.6,-8.5,7)
-    litWindows(w,x+s*3.88,6.6,-13,7,s*pi/2)
+    litWindows(w,rooms,x,6.6,-8.5,7)
+    litWindows(w,rooms,x+s*3.88,6.6,-13,7,s*pi/2)
     for(let j=0;j<33;j++)w.box('#af7c8e',x-4.1+j*.252,8.85,-7.907,.026,.81,.04)
-    w.box(lavender,2+s*1.32,8.8,-10,.83,8.77+s*.88,2.72)
-    w.box('#68445a',2+s*1.32,8.8,-8.62,.52,8.24+s*.88,.04)
-    w.box(lavender,x+s*.44,2.64,-11.71,5.43,5.24,2.48)
-    const amber=w.mat('#ffa03c','ceramic',.77)
-    w.arch(amber,x,1.11,-10.34,3.54,2.93,.23,.39)
-    w.box(amber,x,2.1,-10.42,3.55,2.02,.16)
-    w.cyl(amber,x,2.34,-10.4,1.77,1.77,.16,64).rotation.x=pi/2
+    // Twin stacks: a stepped cap, a necking band and fillets beside the flue slot.
+    const cx=2+s*1.32,crest=13.185+s*.44
+    w.box(lavender,cx,8.8,-10,.83,8.77+s*.88,2.72)
+    w.box('#68445a',cx,8.8,-8.62,.52,8.24+s*.88,.04)
+    caps(cx,crest,-10,pale,0,[.415,.46,1.36])
+    w.box(pale,cx,crest-.82,-10,.9,.07,2.79)
+    w.box('#b98aa8',cx,crest-.95,-10,.87,.045,2.76)
+    w.box(pale,cx,9.34,-10,1.01,.17,2.9)
+    for(const k of signs)w.box(pale,cx+k*.285,8.8,-8.615,.035,8.24+s*.88,.05)
+    w.box('#ffb45e',cx,crest-2.4,-8.61,.3,.05,.03)
+    // Mouldings: a dentil bed under each eave and beneath the cantilevered slab.
+    for(let j=0;j<8;j++){
+      const a=x-3.8+(j+.5)*.95
+      cornice(a,7.955,-8.54,pale,-pi/2,[1,1,.95])
+      cornice(a,4.44,-8.345,'#e2c1d6',-pi/2,[1,1,.95])
+    }
+    for(let j=0;j<9;j++)cornice(x+s*3.8,7.955,-9.05-j,pale,s>0?0:pi)
+    w.box(pale,x,8.535,-7.925,8.68,.035,.05)
+    w.box(pale,x,9.235,-7.905,8.7,.03,.05)
+    // The arcade is a real room now: a deep reveal, glazing bars, and a
+    // lamplit chamber with columns, drawn curtains and a chandelier.
+    const bx=x+s*.44,sill=1.11,rise=1.16,r=1.77
+    const wall=new T.Shape()
+    wall.moveTo(-2.715,.02);wall.lineTo(2.715,.02);wall.lineTo(2.715,5.26);wall.lineTo(-2.715,5.26)
+    const door=new T.Path(),ox=-s*.44
+    door.moveTo(ox-r,sill);door.lineTo(ox-r,sill+rise)
+    door.absarc(ox,sill+rise,r,pi,0,true);door.lineTo(ox+r,sill)
+    wall.holes.push(door)
+    w.mesh(new T.ExtrudeGeometry(wall,{depth:.36,bevelEnabled:false,curveSegments:40}),lavender,bx,0,-10.83)
+    for(const k of signs){
+      w.box(lavender,bx+k*2.565,2.64,-11.89,.3,5.24,2.12)
+      w.box(liner,bx+k*2.4,2.78,-11.83,.03,3.36,2)
+    }
+    w.box(lavender,bx,4.855,-11.89,5.43,.81,2.12)
+    w.box(lavender,bx,2.64,-12.89,5.43,5.24,.12)
+    w.box(liner,bx,4.44,-11.83,4.8,.03,2)
+    w.box(parquet,bx,1.115,-11.83,4.8,.03,2)
+    rooms.pane(bx,2.78,-12.82,4.8,3.34,0,{depth:2.6,hue:'#ffa850',lamp:[s*1.1,.5],columns:1.6,curtains:0,seed:.2+s*.1})
+    for(const k of signs){
+      column(x+k*1.12,sill,-12.25,'#c79a86',0,[1,1.212,1])
+      drape(x+k*1.52,sill,-11.05,1.05,3.2,k*s>0?'#8f3340':'#a8443c')
+    }
+    chandelier(x,4.44,-11.72,brassTone,s,1.22)
+    for(let j=0;j<6;j++){
+      const a=j*pi/3+s
+      w.ball(flame,x+sin(a)*.634,3.79,-11.72+cos(a)*.634,.028,.05,.028)
+    }
+    halos.push(w.glow('#ffc477',x,3.72,-11.72,2.7,.42))
+    // A standing lamp in the far corner of each room.
+    const lx=x-s*1.9
+    w.cyl('#3b2430',lx,1.86,-12.4,.016,.022,1.5,8)
+    w.cyl(w.mat('#ffcf8f','flat',1.5),lx,2.72,-12.4,.11,.2,.3,20)
+    halos.push(w.glow('#ffb765',lx,2.7,-12.4,1.5,.36))
+    hearths.push(w.point('#ffae5c',x,3.2,-11.7,9,6.5))
+    const pane=new T.Shape()
+    pane.moveTo(-r,0);pane.lineTo(-r,rise);pane.absarc(0,rise,r,pi,0,true);pane.lineTo(r,0)
+    w.mesh(new T.ShapeGeometry(pane,40),glass,x,sill,-10.62)
+    fanlight(x,sill,-10.6,'#5a3646')
+    w.arch(pale,x,sill,-10.36,3.54,2.93,.2,.3)
+    w.arch(w.mat('#ffb057','ceramic',.5),x,sill,-10.44,3.54,2.93,.05,.2)
+    w.box(pale,x,1.14,-10.3,4.3,.07,.42)
     w.box('#895366',x,5.46,-8.25,7.86,.19,.81)
     w.box('#60304b',x,7.73,-8.28,7.85,.13,.86)
     w.point('#ff9f3f',x,6.35,-7.68,13,7)
@@ -326,6 +455,18 @@ export function villa(w:World){
     for(let i=0;i<3;i++)w.cyl('#ad5048',a,7-i*.58,21,1.75,1.75,.12)
   }
   l.meadow(5,10,-3,20,1110)
+  w.box(pale,2,4.975,-7.925,16.8,.035,.05)
   w.point('#ff8440',2,2.56,-8,22,10)
   w.sound('wind',6,3,12,.58);w.sound('hum',1,4,-9,.47)
+  drapes.instanceMatrix.needsUpdate=true
+  if(drapes.instanceColor)drapes.instanceColor.needsUpdate=true
+  // Fireflies over the moonlit lawn; the whole house brightens to Dream Resonance.
+  const lawn={value:1}
+  fireflies(w,{count:230,centre:[0,1.25,7],size:[30,2.3,26],tint:'#ffe27a',tint2:'#c8ff8c',drift:[.05,0,.03],pixels:30,blink:.5,wander:.55,energy:lawn})
+  w.tick(t=>{
+    const b=w.resonance.bloom.value
+    halos.forEach((h,i)=>h.scale.setScalar(1+.05*sin(t*2.3+i*1.9)+.75*b))
+    for(const h of hearths)h.intensity=9*(1+.04*sin(t*3.1)+1.2*b)
+    lawn.value=1+b
+  })
 }
