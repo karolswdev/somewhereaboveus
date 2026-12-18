@@ -371,7 +371,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/18-apex-drift-frames.jpg`, `shots/18-valley-drift-frames.jpg`
   (stills along the new drifts; there is no "before" still for a whip).
 
-## 19 · Every gate can still be walked to
+## 19 · Every gate can still be walked to (`ba23655`)
 
 - **Why:** tonight added collision in eight realms (barrows, porch walls,
   lodges). The Crown check travels by loading realms, not by walking, so it
