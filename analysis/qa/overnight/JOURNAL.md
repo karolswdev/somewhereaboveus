@@ -597,7 +597,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/28-drum-glaze.jpg` (before | after, 28° lens from the
   opening position)
 
-## 29 · The Sanctum's mossy stones are stones
+## 29 · The Sanctum's mossy stones are stones (`8b7bff4`)
 
 - **Seen:** the largest flags left in the Sanctum by the walk-through
   audit were the mossy boulders scattered through the wood: up to a
