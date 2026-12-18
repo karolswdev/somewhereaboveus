@@ -137,3 +137,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/07-narrow-tagline.jpg` (left before, right after),
   `shots/07-ui-laptop.jpg`, `shots/07-ui-narrow.jpg`, `shots/07-ui-ultrawide.jpg`
+
+## 08 · A rose and a pendant for the Solarium ceiling
+
+- **Seen:** the Solarium has velvet, parquet, a crown moulding and a cove
+  wash — and above them a completely blank dark ceiling. Looking up, or
+  back from the far door, the top third of the frame was empty.
+- **Changed:** a plaster ceiling rose (`RoundReveal`) and one alabaster
+  pendant in a brass cage (the Arcade's castings and `alabaster` glass)
+  hang off-centre toward the door, with a soft halo. No light added.
+- **Why it is better:** the room gains a centre and a warm point that
+  answers the wall sconces; the opening frame toward the sun window is
+  pixel-for-pixel as before (the pendant sits just above it).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 silent /
+  0 non-finite quanta; worst median 16.7 ms.
+- **Shots:** `shots/08-suite-pendant.jpg`

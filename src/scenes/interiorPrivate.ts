@@ -268,6 +268,13 @@ export function suite(w:World){
   const mould=kit(w,'CrownMoulding',plaster,4,false)
   mould(-7,6.3,0,'#c99a7c',0,[1.5,1.5,18]);mould(7,6.3,0,'#c99a7c',pi,[1.5,1.5,18])
   mould(0,6.3,-9,'#c99a7c',-pi/2,[1.5,1.5,14]);mould(0,6.3,9,'#c99a7c',pi/2,[1.5,1.5,14])
+  // A plaster rose and one alabaster pendant give the ceiling a centre.
+  const lampLevel={value:.8},centre:Pt=[0,6.26,1.4]
+  kit(w,'RoundReveal',plaster,1,false)(centre[0],centre[1],centre[2],'#c99a7c',0,[1.05,.55,1.05],pi)
+  kit(w,'PendantGlobe',alabaster(w,'#ffc98a',lampLevel),1,false)(centre[0],5.6,centre[2],'#ffffff',0,1.35)
+  kit(w,'PendantBrass',brass,1,false)(centre[0],5.6,centre[2],'#c08a4c',0,1.35)
+  w.cyl(w.mat('#6d4c33','metal',.1),centre[0],5.93,centre[2],.035,.035,.66,8).castShadow=false
+  w.glow('#ffb070',centre[0],4.6,centre[2],4.4,.3)
   // A recessed cove behind the moulding washes the top of each wall.
   const cove=graze(w,'#ffb070',.3,1.5)
   for(const s of sides){
