@@ -463,3 +463,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 22, whose gate run stands; the gate
   was not re-run for this commit.
 - **Shots:** `shots/23-portrait-landing-frames.jpg`
+
+## 24 · Slides ridden, memory re-checked
+
+- **Slides:** `analysis/overnight/ride-frames.mjs` walks onto each of the
+  four water slides (one in the Bathers, three in the Silver Pools) and
+  photographs five moments of the descent. Every ride runs from mouth to
+  splash and settles in the pool facing a finished view. No change.
+- **Memory:** the gate cut in 21–22 wraps shader compilation for many
+  materials, so the leak audit was run again: five tours of all 34 realms
+  (170 loads) — geometries, textures and programs identical on the last
+  two tours, heap after forced GC 72 → 73 → 73 → 73 → 73 MB. (With only
+  three tours the texture count is still settling as gate preview plates
+  load; use `LAPS=5`.)
+- **Not changed, on purpose:** the brisk turns left in the Emerge and
+  Sanctum drifts (58–64°/s) are part of authored spirals and look-ups.
+- **Verified:** no source change since 22, whose gate run stands; the gate
+  was not re-run for this commit.
+- **Shots:** `shots/24-bathers-slide.jpg`, `shots/24-silver-pools-slides.jpg`
