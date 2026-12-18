@@ -386,7 +386,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 18, whose gate run stands (35/35,
   0 silent / 0 non-finite quanta); the gate was not re-run for this commit.
 
-## 20 · The Citadel's gate is an open doorway again
+## 20 · The Citadel's gate is an open doorway again (`34e3172`)
 
 - **Seen:** a fourth sweep (`KINDS=exit`: three metres short of each
   realm's way out) showed the Citadel's exit arch half-filled with scenery:
