@@ -295,7 +295,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/16-maze-cypress.jpg`
 
-## 17 · A link preview for the dream
+## 17 · A link preview for the dream (`6d25b95`)
 
 - **Seen:** `index.html` had a title and theme colour only — no description
   and no share card, so a pasted link to the site shows as a bare URL.
