@@ -31,6 +31,9 @@ export class World extends Surfaces {
   fov=61
   altitude=0
   attunement=0
+  arrival={value:1}
+  witness={value:0}
+  visited:ReadonlySet<string>=new Set()
   ascendancy=0
   voidAt?:(x:number,z:number)=>boolean
   underpass=-Infinity
@@ -56,6 +59,8 @@ export class World extends Surfaces {
   private seed=909
   constructor(public id:string,public camera:T.PerspectiveCamera){
     super()
+    this.u.fieldPulse=this.resonance.pulse
+    this.projectionStyle=['pool','gallery','lobby'].includes(id)?'water':id==='arcade'?'spectrum':''
     const zone=zones.find(z=>z.id===id)!
     this.next=zone.next;this.prev=zone.prev;this.links=zone.links
   }
@@ -63,6 +68,7 @@ export class World extends Surfaces {
   tick(fn:Tick){this.ticks.push(fn)}
   update(t:number,dt:number){
     this.u.tm.value=t
+    this.resonance.update(t)
     for(const fn of this.ticks)fn(t,dt)
     for(const gait of this.gaits)gait(t)
   }

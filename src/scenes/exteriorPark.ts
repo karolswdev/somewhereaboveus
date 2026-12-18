@@ -1,3 +1,4 @@
+import {activity,casting,dust,shaft} from '../materials/crown'
 import {Geology,windRipples} from '../materials/geology'
 import {obsidian} from '../materials/botanical'
 import {miniatureRailway,boardingPlatform} from './parkRail'
@@ -56,6 +57,14 @@ export function desert(w:World){
   l.escarpment(0,dunes(0,23.8),23.8,3.8,4.8,pi,cliff,5.3)
   l.skyline(cliff,-3,13,74)
   windRipples(sand)
+  dust(w,[0,3.8,0],[22,7,37],'#ffb949',2200,.15,activity(w,.81),1.2)
+  const mirage=w.point('#ffaf45',0,1.4,0,0,20)
+  w.tick(t=>{
+    const v=w.resonance.pulse.value,p=w.resonance.origin
+    mirage.position.set(p.x,2+p.y+.34*sin(t*4),p.z)
+    mirage.intensity=214*v
+  })
+  for(const s of signs)shaft(w,[s*4,17,-24],[-s*5,.1,3],.65,5.13,'#ffb343',activity(w,.06,.64))
   const outcrop=new Geology(w)
   // Separate, raked silhouettes leave sky between the distant monuments.
   for(const [shape,x,z,rx,h,rz,turn,tint] of [
@@ -104,7 +113,21 @@ export function park(w:World){
   w.fog('#545078',24,115); l.ridge('#683a35',19,50)
   l.route([0,1.67,28],[0,3,-8],52,[[0,1.65,19],[0,1.68,13],[0,1.69,6],[-.76,1.65,-2],[-.64,1.65,-9],[0,1.67,-19]],[-6,6,-20,32],'#efa13f','#f3a043')
   w.gate(w.links[0],5.63,0,-.8,'#da7251',3.6,4.2,-pi/2)
-  w.box(w.mat('#716567','plaster'),0,-.4,0,80,.8,80)
+  w.floorReflection(0)
+  w.box(w.mat('#4b475a','tile'),0,-.4,0,80,.8,80)
+  dust(w,[0,3,11],[15,6,36],'#ffad43',1630,.18,activity(w,1.17),.52,true)
+  w.mist('#c085c4',-6,4,0,21,10,.39)
+  const bulbs=w.mat('#ffb04b','flat',1.67)
+  w.tick(t=>bulbs.emissiveIntensity=2.52+.22*sin(t*1.12)+w.resonance.pulse.value*2.7)
+  for(const s of signs){
+    for(let i=-13;i<=13;i++)w.ball(bulbs,i*.205,4.71+s*.53,10.36,.055)
+    for(let i=0;i<5;i++)w.ball(bulbs,s*2.67,4.71+.19*(i-2),10.36,.046)
+    for(let j=0;j<28;j++){
+      const a=j*pi/14
+      w.ball(bulbs,s*5+2.17*cos(a),4.45,10+2.17*sin(a),.073)
+    }
+    shaft(w,[s*5,4.5,10],[s*3,-.24,14],.65,2.44,'#ffa847',activity(w,.21))
+  }
   for(const s of signs){
     const x=s*5
     w.box('#ffb454',s*.34,.01,21,.049,.03,22)
@@ -117,8 +140,8 @@ export function park(w:World){
     }
     w.ball('#fb7b3d',x,5.83,10,.61)
     w.round(x,10,1.58)
-    w.box('#dc7b35',s*11,2.33,13,6.1,4.66,6.23)
-    w.ball('#6650a3',s*11,4.53,13,4,1.86,4)
+    casting(w,'Pavilion',w.mat('#b55540','ceramic',.16),s*11,0,13,3.44,4.64,3.44)
+    casting(w,'Lantern',w.mat('#9661bf','metal',.34),s*11,4.58,13,3.56,4.62,3.56)
     // The coaster sees the opposite side of the entrance pavilions.
     // Carry their terracotta, opal and brass details around all four faces.
     const windows=w.mat('#ffb776','flat',.65)
@@ -144,9 +167,9 @@ export function park(w:World){
         w.mesh(new T.IcosahedronGeometry(.13,1),windows,s*x+r*sin(a),.171,z+r*cos(a))
       }
     }
-    for(let i=0;i<5;i++){
-      const r=4-i*.67
-      w.box('#d76b39',s*11,6.1+i*.57,13,r,.39,r)
+    for(let j=0;j<24;j++){
+      const a=j*pi/12
+      w.ball(bulbs,s*11+3.46*cos(a),4.79,13+3.46*sin(a),.088)
     }
     l.pine(s*7,0,16,5.73,.6)
     for(let i=0;i<11;i++){const x=s*(6.4+w.rand()*2);w.ball(w.mat('#4a522b','grass'),x,.04,17+w.rand()*5,.22+w.rand()*.47,.45,.56)}
@@ -179,6 +202,18 @@ export function gorge(w:World){
   w.sky('#03062b','#2638ad',null,true)
   w.celestial('moon',[.18,.44,-1],.025,'#e7d7fd')
   l.route([0,1.67,16],[0,4.1,-3],49,[[.1,1.66,10],[-.31,1.67,4],[.88,1.7,-3],[0,1.67,-9],[0,1.67,-13]],[-5.7,5.7,-14,23],'#86402f','#b37aea',7.9,9)
+  dust(w,[2,3,-4],[5,6,7],'#b4d7ff',965,.71,activity(w,1.05),.75)
+  const rainbow=new T.ShaderMaterial({
+    uniforms:{pulse:w.resonance.pulse,tm:w.u.tm},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;uniform float pulse,tm;
+      void main(){
+        float r=length(vec2(v.x*2.-1.,v.y))+.018*sin(9.*v.x+tm);
+        vec3 col=.54+.43*cos(vec3(0.,2.1,4.2)+33.*(r-.76));
+        gl_FragColor=vec4(col,pulse*.57*exp(-pow(abs(r-.75)*9.,2.))*sin(v.y*3.14));
+      }`})
+  const bow=w.mesh(new T.PlaneGeometry(13,6.5),rainbow,.3,3.5,-4.1)
+  w.tick(()=>bow.visible=w.resonance.pulse.value>.001)
   const gorge=new Geology(w)
   const channel=(x:number,z:number)=>{
     const shelf=x<0?2.54+.117*sin(z*1.3):3.16+.423*cos(z*.76)+.19*sin(z*1.71)

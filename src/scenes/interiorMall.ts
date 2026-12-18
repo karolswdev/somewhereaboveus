@@ -1,18 +1,27 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {activity,casting,dust,lamp,pillar,shaft} from '../materials/crown'
+import {awakening,balcony,cabinet,witnesses} from './nexus'
 import * as T from 'three'
 import {beltSpeed} from '../rides'
 import type {World} from '../world'
 import {pi, sides, robes, room, pool, pane, ring, pot, rail, flat, shade} from './interiorForms'
 
 function iris(w:World,z:number,middle:boolean){
-  // Continuous pressed glass with a pearl diffuser, concentric opaline belts
-  // and a band of flutes tucked inside the lip. The vault above is dark.
-  const profile=[[.001,-.39],[.76,-.38],[1.18,-.34],[1.43,-.29],[2.16,-.16],[2.67,-.08],[3.14,-.12],[3.42,-.22],[3.59,-.34],[3.69,-.55],[3.72,-.74],[3.79,-.79]]
-  const bowl=new T.LatheGeometry(new T.SplineCurve(profile.map(([r,y])=>new T.Vector2(r,y))).getPoints(48),128)
+  const turn={value:0},radiance={value:0},light={value:0},sparks={value:0}
+  w.tick((t,dt)=>{
+    const memory=Math.min(1,(w.visited.size-1)/8)
+    const breath=T.MathUtils.smoothstep(w.arrival.value,.05,.92)
+    const wake=w.witness.value+.67*w.resonance.pulse.value
+    turn.value+=dt*(.18+.92*wake)
+    radiance.value=breath+.62*wake+memory*.48+.48*Math.sin(Math.PI*breath)
+    light.value=(middle?.55:.26)*(.25+.75*breath+.82*wake+.22*memory)
+    sparks.value=breath+.82*wake
+  })
   const glass=new T.ShaderMaterial({
-    side:T.DoubleSide,
+    side:T.DoubleSide,uniforms:{turn,radiance},
     vertexShader:`varying vec3 localPos;
       void main(){localPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 localPos;
+    fragmentShader:`uniform float turn,radiance;varying vec3 localPos;
       void main(){
         float r=length(localPos.xz),a=atan(localPos.x,localPos.z);
         float fringe=smoothstep(2.94,3.8,r);
@@ -24,26 +33,31 @@ function iris(w:World,z:number,middle:boolean){
         c+=vec3(.38,.47,.59)*smoothstep(3.54,3.83,r);
         vec3 core=vec3(1.63,2.41,3.17)*(1.12-.46*smoothstep(.12,1.46,r));
         c=mix(core,c,smoothstep(1.24,1.31,r));
+        vec3 prism=.5+.5*cos(vec3(.1,2.1,4.1)+r*7.+1.8*cos(9.*a+turn)+turn);
+        c=mix(c,prism*1.41,.2*radiance)*(.56+.42*radiance);
         gl_FragColor=vec4(c,1.);
       }`
   })
   const y=12.35
-  w.mesh(bowl,glass,0,y,z).castShadow=false
-  const brass=w.mat('#936655','metal',.12)
+  casting(w,'Petals',glass,0,y-.82,z).castShadow=false
+  const brass=w.mat('#bb8748','metal',.34)
+  for(let i=0;i<24;i++){
+    const a=pi*i/12
+    w.tube(brass,[[1.17,-.12],[2.1,-.217],[2.95,-.395],[3.46,-.543],[3.8,-.84]].map(([r,h])=>[Math.sin(a)*r,y+h,z+Math.cos(a)*r]),.033,9).castShadow=false
+  }
+  shaft(w,[0,12,z],[0,-.8,z],1.29,3.98,'#738eff',light,'#ffd182')
+  dust(w,[0,6,z],[12,12,13],'#ffe4a0',820,.17,sparks,.57,true)
   ring(w,brass,0,y-.82,z,3.8,.081)
   ring(w,flat(w,'#bdb7fc',1.31),0,y-.862,z,3.74,.026)
-  ring(w,brass,0,y-.36,z,1.27,.049)
-  ring(w,brass,0,y-.2,z,2.1,.035)
-  ring(w,brass,0,y-.14,z,2.69,.035)
+  ring(w,brass,0,y-.12,z,1.27,.049)
+  ring(w,brass,0,y-.22,z,2.1,.035)
+  ring(w,brass,0,y-.38,z,2.69,.035)
   w.glow('#95a8ff',0,y-.58,z,8,.35)
   if(middle){
-    w.beam('#6485ff',0,5.87,z,.18,8.2,11.8,1.26)
-    w.beam('#7cb0ff',0,5.86,z,.18,6.6,11.72,.58)
     pool(w,'#798bff',0,.055,z,10,10,.91)
     pool(w,'#99cbff',0,.031,z,5,5,.3)
     w.point('#769cff',0,5,z,167,17)
   } else {
-    w.beam('#8996ff',0,5.87,z,1.35,1.58,11.77,.12)
     pool(w,'#accaff',0,.055,z,6,6,.45)
   }
 }
@@ -64,7 +78,7 @@ function coffer(w:World){
       }
     }
   }
-  for(const z of [-27,-13,1,15,29]){
+  for(const z of [-27,-18,-7,5,15,29]){
     const crown=w.arch(lining,0,10.72,z,17.63,9.01,.22,.31)
     // Fit only the arc, with its spring terminating atop the upper balcony.
     crown.scale.y=.15
@@ -133,27 +147,23 @@ function escalator(w:World,s:number){
   w.mesh(new T.ExtrudeGeometry(triangle,{depth:3,bevelEnabled:false}),side,x-1.5,0,base).rotation.y=pi/2
 }
 
-function windowDisplay(w:World,s:number,z:number,i:number){
-  const hue=['#ffc57d','#95adb8','#e88374','#b195c1'][i%4]
-  const x=s*16
-  w.box('#2c1e30',s*16.36,2.1,z,.1,4.2,5.6)
-  w.box(w.mat(hue,'plaster',.3),s*16.25,1.96,z,.15,3.8,4.3)
-  w.box('#231727',x,2.06,z,.53,4,3.89)
-  w.box('#ae8173',x-s*.35,.27,z,1.45,.52,4.3)
-  w.box(flat(w,hue,.9),x-s*.85,3.81,z,.19,.09,3.6)
-  for(let j=0;j<3;j++){
-    const y=.53+.39*j, dz=z+.94*(j-1)
-    w.cyl('#94746d',x-s*.68,y/2,dz,.37,.38,y,16)
-    if(i%2===0) w.ball(w.mat(hue,'ceramic',.27),x-s*.68,y+.36,dz,.32)
-    else w.cyl(w.mat(hue,'ceramic',.13),x-s*.68,y+.5,dz,.12,.39,1)
-  }
-  pool(w,hue,x-s*1.2,.02,z,3,4,.34)
-  w.solid(s*15.8,z,2.2,5.5,-1,4.85)
-}
-
 export function mall(w:World){
   room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'#08070c')
   coffer(w)
+  w.tick(()=>w.witness.value=0)
+  for(const s of sides)for(const z of [8,20])awakening(w,s*3.1,z)
+  const night=flat(w,'#282854',.59)
+  for(const s of sides){
+    for(let i=-4;i<=4;i++){
+      const z=6*i
+      w.box(night,5.75*s,12.325,z,2.67,.04,5.66).castShadow=false
+      for(const d of sides){
+        w.box('#684c47',5.75*s,12.16,z+2.89*d,3.05,.41,.19).castShadow=false
+        w.box('#ad885a',(5.75+d*1.34)*s,12.23,z,.09,.19,5.72).castShadow=false
+      }
+    }
+    dust(w,[5.75*s,12.29,0],[2.52,.04,52],'#cdcaff',476,.0003,{value:1.55},0,true)
+  }
   w.light('#cce5ff','#b98b80',.89,'#ffecb6',1.86,[-12,14,9])
   w.fog('#1b1024',26,99)
   w.start=[0,1.67,18.96];w.look=[0,3.79,-2];w.fov=58
@@ -189,17 +199,17 @@ export function mall(w:World){
       }
     }
     amber.intensity=loudest*5.63
-    w.rides.choir=loudest
+    w.rides.choir=.55*loudest+.45*w.witness.value
   })
   for(const s of sides){
     const x=s*9
     escalator(w,s)
-    w.box(w.mat('#d77534','plaster',.42),x,4.64,0,.54,1.13,54)
+    balcony(w,s)
     w.box('#b58d83',s*12.75,4.94,0,7.5,.52,54)
     w.box(w.mat('#c86a35','plaster',.33),0,4.75,s*31.5,33,.9,9)
     w.box('#39223c',x,5.2,0,.44,.07,54)
     w.box('#564153',s*13,5.215,0,2.21,.026,54)
-    rail(w,[x,5.2,-27],[x,5.2,27],.93)
+
     w.solid(x,0,.25,54,4.98)
     rail(w,[0,5.2,-27],[s*4.85,5.2,-27]); w.solid(s*2.425,-27,4.85,.16,4.95)
     rail(w,[s*7.89,5.2,-27],[x,5.2,-27]);w.solid(s*8.46,-27,1.14,.16,4.95)
@@ -209,31 +219,12 @@ export function mall(w:World){
       const z=6*(i-4)
       w.arch('#e2d2c2',x,5.2,z,5.37,6.74,.34,.65,pi/2)
       w.arch('#8b5855',x+s*.21,5.2,z,5.07,6.55,.17,.4,pi/2)
-      for(const t of sides){
-        w.box('#b6a78f',x,2.025,z+t*2.821,.68,4.05,.36)
-        const corbel=new T.Shape()
-        corbel.moveTo(-.03*t,0)
-        corbel.lineTo(-.03*t,-.98)
-        corbel.quadraticCurveTo(.04*t,-.028,.93*t,0)
-        corbel.closePath()
-        w.mesh(new T.ExtrudeGeometry(corbel,{depth:.65,bevelEnabled:false}),'#b6a78f',x-.325,3.92,z+t*2.65).rotation.y=pi/2
-      }
-      w.box('#d4b8aa',x,4,z,.66,.27,6)
       w.box('#e2d2c2',x,11.98,z,.65,.84,6)
       const upper=flat(w,i%2===0?'#40263a':'#362a3b',.48)
       w.arch('#a17870',s*16.27,5.2,z,3.8,5.85,.21,.23,pi/2)
-      if(i%2===1){
-        // Lit window of a closed shop above the atrium.
-        w.box(w.mat('#e4b7a4','ceramic',.05),s*15.97,5.57,z,.58,.74,3.82)
-        w.box(flat(w,'#ffa585',.62),s*15.99,9.34,z,.15,.08,3.5)
-        for(const t of sides){
-          w.cyl('#805f67',s*15.93,6.45,z+.74*t,.38,.38,1.17,20)
-          w.ball(w.mat(robes[i%6],'ceramic',.23),s*15.93,7.44,z+.74*t,.43)
-        }
-        w.solid(s*16,z,1.15,3.89,5)
-      }
+      if(i%2===1)cabinet(w,s,z,(i-1)/2+(s===1?4:0),true)
       pane(w,upper,16.3*s,5.2,z,3.8,5.85,-s*pi/2)
-      if(i!==4)windowDisplay(w,s,z,i)
+      if(i!==4)cabinet(w,s,z,(i<4?i:i-1)+(s===1?0:4),false)
       for(const j of sides) w.cyl(flat(w,'#fff4cb',1.7),s*11.4,4.64,z+j*1.25,.148,.148,.06,16)
       if(i%3===0)pot(w,x-s*1.22,0,z,1.1)
     }
@@ -246,9 +237,9 @@ export function mall(w:World){
       w.round(s*(4.5+7*i),31,.59,0,4.3)
       pot(w,s*(4.5+6*i),0,-31,1.25)
     }
-    w.figure(s*10.4,5.2,8*s,robes[s+2],s*pi/2,[s*10.4,5.2,-12*s])
-    w.figure(s*5,0,10*s,robes[s+1],pi,[s*5,0,2*s])
-    w.figure(s*3,0,-26,robes[3+s],s*.8)
+    witnesses(w,s)
+    const pilgrim=w.figure(s*3,0,-26,robes[3+s],s*.8)
+    w.tick(()=>pilgrim.rotation.y=s*(.8-.96*w.witness.value))
     for(const z of [8,20]){
       w.cyl('#372736',s*3.1,-.002,z,2.66,2.66,.008,96)
       ring(w,w.mat('#d99e58','metal',.24),s*3.1,.001,z,2.55,.026)
@@ -278,7 +269,7 @@ export function mall(w:World){
     }
     w.sound('hum',s*6,2.6,-20,.67)
   }
-  for(const z of [-20,-6,8,22])iris(w,z,z===-6)
+  for(const z of [-12.6,-1.6])iris(w,z,z===-1.6)
   for(let z=-30;z<=30;z+=3)for(const x of [-7,-5,5,7]){
     w.cyl(flat(w,'#ffefe9',1.3),x,12.32,z,.049,.062,.07,8)
   }
@@ -303,16 +294,39 @@ export function arcade(w:World){
   // Barrel-vaulted dichroic glass. A change of column shifts the band by one panel.
   const glass=['#9070ed','#ceb3ef','#f35b71','#f79b39','#bde667','#82efb6','#76c5f6','#8c81ee']
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
+  const glassMaterial=glass.map(c=>new T.ShaderMaterial({
+    uniforms:{tint:{value:new T.Color(c)},pulse:w.resonance.pulse,tm:w.u.tm},
+    vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 q;uniform vec3 tint;uniform float pulse,tm;
+      void main(){
+        vec2 st=q*2.-1.;float r=length(st);
+        float lead=1.-smoothstep(.018,.049,abs(abs(st.x)+abs(st.y)-.91));
+        float marble=.11*sin(23.*st.y+sin(st.x*14.+tm*.16)*2.+sin(st.y*13.));
+        vec3 col=tint*(1.32-.28*r+marble+.41*pulse)+vec3(.17,.13,.09)*exp(-r*4.);
+        gl_FragColor=vec4(mix(col,vec3(.09,.044,.025),lead*.69),1.);
+      }`
+  }))
+  const panes=glass.map(()=>[] as T.BufferGeometry[])
+  const brass=w.mat('#8d5739','metal',.26)
+  for(let j=0;j<=6;j++){
+    const z=12-j*4
+    w.tube(brass,Array.from({length:25},(_,k)=>[...xy(pi*(k/24-.5)),z] as [number,number,number]),.104,36)
+    const s=j%2?1:-1
+    shaft(w,[s*3.1,9.73,z],[-s*2,-.45,z-1],.57,2.4,glass[j],activity(w,.25))
+    pool(w,glass[j],-s*2,.036,z-1,4,2.7,.45)
+  }
+  dust(w,[0,4,0],[12,8,24],'#ffb895',960)
   for(let i=0;i<18;i++){
     const a=pi*(i/18-.5), b=pi*((i+1)/18-.5)
     const [xa,ya]=xy(a), [xb,yb]=xy(b)
     w.box('#241a30',xa,ya,0,.085,.097,26).castShadow=false
     for(let j=0;j<26;j++){
       const c=glass[Math.floor((i*.33+j*.144+.64*Math.cos(j*.39)+8))%8]
-      const lamp=w.box(flat(w,c,1.15),(xa+xb)/2,(ya+yb)/2,12.5-j,Math.hypot(xa-xb,ya-yb)-.057,.04,.901)
-      lamp.rotation.z=Math.atan2(yb-ya,xb-xa);lamp.castShadow=false
+      const pane=new T.PlaneGeometry(Math.hypot(xa-xb,ya-yb)-.035,.952).rotateX(pi/2)
+      panes[glass.indexOf(c)].push(pane.rotateZ(Math.atan2(yb-ya,xb-xa)).translate((xa+xb)/2,(ya+yb)/2,12.5-j))
     }
   }
+  panes.forEach((g,i)=>{w.mesh(mergeGeometries(g),glassMaterial[i]).castShadow=false})
   for(const s of sides){
     const x=s*6
     w.box('#b35c28',x,4.97,1,.29,1.02,26)
@@ -322,10 +336,10 @@ export function arcade(w:World){
     w.box('#f3b594',2.92*s,.015,7.5,.04,.021,37)
     for(let j=0;j<6;j++){
       const z=11.5-4*j
-      w.cyl('#e3d6c6',x,2.27,z,.27,.325,4.54)
+      pillar(w,x,0,z,.47,4.59)
       shade(w,x,.033,z,1.79,.67,.26*s)
-      w.cyl('#e3d3cc',x,4.15,z,.55,.29,.5)
-      w.cyl('#dbc6b8',x,.175,z,.39,.45,.35)
+      if(j!==3)w.arch(brass,s*10.54,0,z,3.35,4.34,.16,.51,pi/2)
+      w.box(flat(w,'#ffa856',1.22),s*10.63,.19,z,.17,.061,3.92)
       w.round(x,z,.45)
       const c=glass[(j+(s===1?2:4))%8]
       if(!(s===1 && j===3)){
@@ -338,9 +352,8 @@ export function arcade(w:World){
     for(const z of [16,21]){
       w.cyl('#b3969d',s*5,2.61,z+2.5,.35,.37,5.22)
       w.round(s*5,z+2.5,.36)
-      w.ball(flat(w,'#afccc2'),s*3.8,8,z,.61,.29,.61)
-      w.cyl('#963d2a',s*3.8,10.15,z,.024,.024,4)
-      w.cyl('#cc4129',s*3.8,8.16,z,.5,.7,.33)
+      lamp(w,s*3.8,8,z,.85,'#ffc079')
+      w.cyl(brass,s*3.8,10.7,z,.029,.029,3.57)
       w.box('#c2a3ae',s*8,5.34,z,6,.45,5)
       w.arch('#a88685',s*5,0,z,4.35,5.18,.32,.6,pi/2)
       for(const t of sides) w.solid(s*5,z+t*2.32,.7,.42)
@@ -356,14 +369,8 @@ export function arcade(w:World){
     }
   }
   for(const z of [16,21]){
-    w.ball(flat(w,'#ff7239',.78),0,10.08,z,2.6,.76,2.6)
-    ring(w,'#7a3428',0,10.07,z,2.62,.11)
-    for(let i=0;i<10;i++){
-      const rib=w.mesh(new T.TorusGeometry(2.62,.033,6,40),'#793025',0,10.08,z)
-      rib.scale.y=.29
-      rib.rotation.y=i*pi/10
-    }
-    w.cyl('#793025',0,11.24,z,.11,.11,2.34)
+    lamp(w,0,9.6,z,2.46,'#ff9357')
+    w.cyl(brass,0,11.44,z,.084,.084,2.12)
     w.beam('#cefcc6',0,4.67,z,.05,.79,9.34,.28)
     w.cyl('#231b32',0,.018,z,1.25,1.25,.036,48)
     pool(w,'#a5e5e9',0,.04,z,2.7,2.7,.58)
@@ -379,5 +386,7 @@ export function arcade(w:World){
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
     w.point(c,x,6.2,z,78,13);pool(w,c,x,.04,z,7,9,.33)
   }
+  lamp(w,0,7.77,-9.41,1.02,'#ffbe7a')
+  w.cyl(brass,0,9.59,-9.41,.039,.039,1.63)
   w.beam('#bcf7a3',.25,5.2,-6,1.35,3.2,10,.27)
 }

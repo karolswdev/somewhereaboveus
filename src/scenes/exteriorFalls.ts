@@ -1,3 +1,5 @@
+import {activity,casting,copies,dust,shaft} from '../materials/crown'
+import {ring} from './interiorForms'
 import {Geology} from '../materials/geology'
 import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry} from 'three'
 import type {World} from '../world'
@@ -14,6 +16,22 @@ function hillside(x:number,y:number,z:number,up:number){
   const green=new Color('#346039').lerp(new Color('#9cbd51'),.18+dry*.55+.21*folds(.6*x,.8*z))
   const stone=new Color('#302a34').lerp(new Color('#66575e'),.48+.21*sin(y*5+folds(x,z)*3))
   return stone.lerp(green,step(.49,.86,up)).multiplyScalar(.89+.11*folds(x*1.7,z*1.7))
+}
+
+function bastion(w:World,x:number,y:number,z:number,r:number,h:number,tone:string){
+  const brass=w.mat('#cc8761','metal',.26)
+  casting(w,'Bastion',w.mat(tone,'tile',.14),x,y,z,r,h,r)
+  casting(w,'Lantern',brass,x,y+h,z,r*.95,r*2.7,r*.95)
+  for(const f of [.41,.82,.976])ring(w,brass,x,y+f*h,z,r*1.04,r*.043)
+  for(let j=0;j<12;j++){
+    const a=pi*j/6
+    const px=x+r*sin(a),pz=z+r*cos(a)
+    w.box(brass,px,y+.87*h,pz,r*.31,.078*h,.21*r).rotation.y=a
+    for(const f of [.61,.918]){
+      w.box(w.mat('#ffa650','flat',.32),x+.92*r*sin(a),y+f*h,z+.92*r*cos(a),.081*r,(f>.9?.057:.118)*h,.159*r).rotation.y=a
+    }
+  }
+  w.glow('#ffb771',x,y+h*1.05,z,r*3.79,.21)
 }
 
 export function valley(w:World){
@@ -59,10 +77,22 @@ export function valley(w:World){
   const sill=height(5.8,3.15)
   w.gate(w.links[0],5.8,sill,3.15,'#fc99ba',3.14,5.25,-.46)
   w.arch(w.mat('#f699bc','plaster',.3),5.8,sill,3.15,3.88,5.62,.76,1.36,-.46)
-  l.escarpment(5.8,sill,3.15,3.14,5.25,-.46,rock,4)
+  const ridge=w.mat('#a38370','rock',.21),moss=w.mat('#787f4c','rock',.18)
+  for(let j=0;j<19;j++){
+    const a=(j/18-.5)*pi
+    const x=5.8+3.46*sin(a),z=2.14+1.79*sin(a)-.45*cos(7*a)
+    const top=5.15+3.54*cos(a)+.72*sin(8*a)
+    const foot=5.34*step(3.61,2.76,abs(x-5.8))
+    casting(w,'Schist',j%4?ridge:moss,x,(top+foot)*.5,z,.88,(top-foot)*.52,1.07,j*1.69)
+  }
+  for(const s of signs)for(let k=0;k<6;k++){
+    const x=5.8+s*(2.76+.28*k),z=2.97+s*1.43+.32*sin(k*2)
+    casting(w,'Schist',k%3?ridge:moss,x,1.43,z,.57,2.13+.92*sin(k*4),.84,k)
+  }
+  w.point('#ffe3af',2,6,6,44,12)
   w.solid(6,1,6,3.4);w.round(4.05,2.35,.67);w.round(7.7,3.95,.65)
-  l.rock(rock,10,1,-7.7,7,12,5.2,.23)
-  l.rock(rock,11.8,0,4,3.76,8.6,4,.2)
+  casting(w,'Schist',ridge,10,1,-7.7,7,10,5.2,.23)
+  casting(w,'Schist',ridge,11.8,0,4,3.76,8.6,4,.2)
   l.escarpment(-5.9,height(-5.9,17.4),17.4,2.92,3.8,pi,rock,1.6)
   l.escarpment(0,height(0,20.8),20.8,3.8,4.8,pi,rock,2.8)
   for(const [z,offset,c] of [[10.5,-.35,'#f1954e'],[9.35,.08,'#fe6b45'],[8.51,.45,'#fe855b'],[6.28,-.38,'#ec6739']] as const){
@@ -76,27 +106,24 @@ export function valley(w:World){
       garment.rotation.y=pi*(.5+.5*Math.tanh(10*cos(beat)))-Math.atan2(track(a-.05)-track(a),.05)
     })
   }
-  for(const [x,z,r,h] of [[-13,-47,1.76,14],[-9,-43,1.92,17],[-6,-49,1.48,15],[-1,-46,2.03,20],[3,-42,2.11,14],[8,-45,1.57,17],[12,-42,1.51,13]]){
-    const pearl=w.mat('#ffc7da','metal',.07)
-    l.needle(pearl,x,6.1,z,r,h)
-    // Narrow meridians pick up the low light along one flank of each finial.
-    for (const [a,tint,glow] of [[-.85,'#ffe9d7',1.72],[-.52,'#f993bf',.4],[.31,'#461d53',.02]] as const){
-      const stripe=w.cyl(w.mat(tint,'flat',glow),x,0,z,.025,r*.098,1,6)
-      const dx=r*.66*sin(a),dz=r*.66*cos(a)
-      const axis=stripe.position.clone().set(-dx,h*.34,-dz)
-      stripe.position.set(x+dx*.5,6.1+.815*h,z+dz*.5)
-      stripe.scale.y=axis.length()
-      stripe.quaternion.setFromUnitVectors(axis.clone().set(0,1,0),axis.normalize())
-    }
-    l.needle(w.mat('#dac6db','metal',.22),x+1.9,5.9,z+2.6,r*.59,h*.57)
-    for(const s of signs)w.cyl(w.mat(s<0?'#ffe9dd':'#945674','ceramic',s<0?.74:.09),x+s*.62*r,6.3+h*.28,z+r*.75,.11,.34,h*.55,8)
+  for(let j=0;j<3;j++){
+    const city=Array.from({length:31},(_,i)=>{
+      const x=-17+i*.95+sin(i*4.25+j)*1.33
+      const radius=.49+.47*cos(i*4.33+j)**2
+      const h=7.65+9.34*sin(i*1.24+j*4)**8+6.6*bell((x+3)/5.7)-j*.55
+      return [x,5.31,-40-j*6.8+2.55*cos(2*i),radius,h,radius,i*.27]
+    })
+    copies(w,'Lance',w.mat(['#f8e6d5','#ffbdcb','#ecd2ff'][j],'ceramic',.46),city)
+    w.mist('#ffdbbc',-3,9+j,-35-j*7,38,9,.33)
   }
+  dust(w,[-9,2,-9],[11,7,5],'#affaff',1350,.72,activity(w,1.35),.86,true)
+  shaft(w,[-14,22,-17],[-4,-2,-4],1.6,5,'#fff5b8',activity(w,.14))
   for(const [x,top,z,width,plunge] of [[-8.72,2.35,-10.97,8.04,-1.34],[-12.6,6.21,-19.13,8.64,2.35]]){
     l.headwater(x,top,z,width,8.85,-12.6,'#456984')
     l.spillway(x,top,z,width,plunge)
     l.haze(x,plunge+.3,z+1)
   }
-  w.water(-8.3,-1.34,-5.04,20,15,'#395374',true)
+  w.water(-8.3,-1.34,-5.04,20,15,'#237282',true)
   w.mist('#cfefff',-10,.6,-8,14,2,.36)
   for(let i=0;i<80;i++){
     const x=(i%2?1:-1)*(3.1+w.rand()*3.8),z=w.rand()*15-4
@@ -158,10 +185,12 @@ export function reservoir(w:World){
   }
   for(const s of signs){
     const x=s*2.1
-    w.cyl(stone,x,5,-6.5,.75,.93,10)
-    w.ball(clay,x,10,-6.5,.75,1.53,.75)
-    w.cyl(clay,x,12.9,-6.5,.045,.66,2.5)
+    bastion(w,x,0,-6.36,.97,10.36,'#b38978')
+    bastion(w,s*6.44,0,-6.61,.71,6.79,'#a87c76')
   }
+  w.mist('#c2efff',0,.41,-5.24,16,2.9,.61)
+  dust(w,[0,.86,-4.89],[13,2.25,4],'#d2f3ff',1208,.74,activity(w,1.41))
+  shaft(w,[6,14,-7],[-2,-1,-1],1.41,3.37,'#ffe9b8',activity(w,.16))
   // The ribbed rose silo above the outlet at 02:39, with two recessed
   // expansion joints cut below the hemispherical crown.
   const profile=[[1.84,-1],[1.84,5.51],[1.82,5.54],[1.73,5.55],[1.73,5.6],
@@ -180,6 +209,14 @@ export function reservoir(w:World){
   for(const y of [5.57,5.81])w.cyl('#653245',-11,y,3,1.79,1.79,.058)
   w.round(-11,3,1.84,-1,7.85)
   w.mesh(new CylinderGeometry(1.42,1.42,5.14,64,1,true),clay,-8.4,1.1,2).rotation.z=pi/2
+  const rim=w.mat('#d38c57','metal',.21)
+  for(const x of [-9,-7.5,-6.18]){
+    casting(w,'Flange',rim,x,1.1,2,1.65,.43,1.65).rotation.z=-pi/2
+    for(let k=0;k<16;k++){
+      const a=k*pi/8
+      w.cyl('#553848',x+.433,1.1+1.37*sin(a),2+1.37*cos(a),.071,.071,.085,6).rotation.z=pi/2
+    }
+  }
   const bore=new CylinderGeometry(1.16,1.23,1.53,64,1,true).scale(1,1,-1)
   bore.computeVertexNormals()
   w.mesh(bore,w.mat('#673433','ceramic'),-6.57,1.1,2).rotation.z=pi/2
@@ -217,10 +254,8 @@ export function citadel(w:World){
     for(const [i,z] of [-1,-8.61,-16.29,-23.9,-31.7].entries()){
       const x=s*(i===0?9.44:8.47+1.11*sin(i+s)),y=5.28+i*1.52+.71*sin(i*2.7+s)
       const r=1.62+.26*cos(i*2.23+s)
-      w.cyl('#bc7da7',x,y*.5,z,r,r*1.13,y)
-      w.ball('#d19cbc',x,y,z,r,.84*r,r)
-      w.cyl('#efc7b1',x,y-.08,z,r*1.026,r*1.036,.14)
-      l.needle(i%2?'#e4a4b9':'#f8c5cb',x,y,z,r*.684,(i===0?7.47:9.33)+1.88*sin(s*.93+i*2.4))
+      bastion(w,x,0,z,r,y+2.4,i%2?'#ab6879':'#c4868f')
+      casting(w,'Lance',w.mat('#ecb3ac','metal',.22),x-s*1.58,0,z-.95,.77,y*1.68,.77)
     }
     for(let i=0;i<5;i++){
       const z=5.8-i*5.58,x=s*(8.71+.28*sin(i+s))
@@ -275,16 +310,18 @@ export function citadel(w:World){
     l.haze(-2,y-3,z+1)
     const x=i%2?-6.5:3.1
     const h=7.6+5.1*w.rand()
-    l.needle('#fdb5cf',x,y,z-2,1.8,h)
-    w.ball('#f5b949',x,y+h,z-2,.31)
-    w.cyl('#de4f29',x+2.67,y+1,z-1.28,.94,1.06,2)
-    w.ball('#ee9d95',x+2.67,y+1.97,z-1.28,.94)
+    bastion(w,x,y,z-2,1.12,h*.72,'#e1a3b4')
+    w.mist('#ffccaa',-2,y-2.67,z+1,10,3.63,.48)
+    dust(w,[-2,y-1.96,z+1],[6,3,2],'#ffe8b6',447,.73)
+    casting(w,'Lantern',w.mat('#ef9574','metal',.3),x+2.67,y,z-1.28,1.11,4.14,1.11)
     w.cyl('#dbb24b',x+2.67,y+.12,z-1.28,1.96,2.1,.4)
   }
   for(const s of signs)for(let i=0;i<3;i++){
     const x=s*5.2,z=i*4+3
-    l.lathe(i%2?'#f46540':'#f1bc53',x,0,z,1.65,1.7,[[.52,0],[.26,.22],[.26,.42],[.4,.56],[1,.85],[1,1],[0,1]])
-    w.cyl('#8078c0',x,1.715,z,1.61,1.61,.02)
+    casting(w,'Calix',w.mat(i%2?'#ce6552':'#cd9456','ceramic',.25),x,0,z,1.14,1.52,1.14)
+    ring(w,w.mat('#ffbf76','flat',.52),x,1.49,z,.87,.039)
+    casting(w,'Sconce',w.mat('#ffc17a','ceramic',.9),x,1.94,z,.77)
+    w.glow('#ff9c43',x,1.94,z,3.88,.41)
     w.cyl(stone,x,-.16,z,.98,1.12,.34,12)
     w.round(x,z,1.6)
   }
@@ -293,6 +330,7 @@ export function citadel(w:World){
     const x=s*(6.71+w.rand()*1.7),z=18-i*1.69
     crags.add('Shingle',x,-.241,z,.922+w.rand()*.324,.691+w.rand()*1.42,1.24+w.rand()*.58,w.rand()*pi,'#644355')
   }
+  for(let k=-2;k<=2;k++)shaft(w,[-1.3,25,-40],[k*6-3,-1,6],1.21,3.67,'#ffb25d',activity(w,.24),'#f84627')
   w.point('#efbca9',-.54,2.38,11.86,7.5,8.5)
   w.sound('falls',-2,2,-4);w.sound('wind',0,6,10,.4)
 }

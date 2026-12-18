@@ -55,10 +55,11 @@ vec3 reflectFloor(vec3 pos,vec2 offset){
 
 // A single reflected view feeds every glazed surface in the room.
 export class Surfaces {
+  projectionStyle=''
   mats=new Map<string,T.MeshStandardMaterial>()
   pools:T.Mesh[]=[]
   mirror?:Reflector
-  u={tm:{value:0},traces:{value:Array.from({length:10},()=>new T.Vector4(0,0,-10,0))},
+  u={fieldPulse:{value:0},tm:{value:0},traces:{value:Array.from({length:10},()=>new T.Vector4(0,0,-10,0))},
     printY:{value:new Float32Array(10)},lastPrint:{value:-10},mirrorMatrix:{value:new T.Matrix4()},reflected:{value:null as T.Texture|null},reflecting:{value:0}}
   plane(y:number){
     this.mirror?.dispose()
@@ -91,18 +92,26 @@ export class Surfaces {
     const glaze=['check','terrazzo','tile','mirror'].includes(kind)
     const rough=glaze||kind==='ceramic'?.32:kind==='metal'?.27:.88
     const flat=kind==='flat'
-    const textile=['cloth','carpet','robe','gown'].includes(kind)
+    const textile=['velvet','cloth','carpet','robe','gown'].includes(kind)
     const trace=glaze||kind==='carpet'
     const weave=textile?'varying vec3 yarn;':''
     const tile=kind==='tile'||kind==='check'
     m=new T.MeshStandardMaterial({color:flat?0:color,roughness:rough,metalness:kind==='metal'?.42:0,
       emissive:color,emissiveIntensity:flat?1+glow:glow})
-    m.customProgramCacheKey=()=>kind
+    const effect=this.projectionStyle
+    m.customProgramCacheKey=()=>kind+effect
     m.onBeforeCompile=shader=>{
+      shader.uniforms.fieldTime=this.u.tm
+      shader.uniforms.fieldPulse=this.u.fieldPulse
       Object.assign(shader.uniforms,this.u,{pigment:{value:pigmentMap},openings:this.openings,axes:this.axes})
       const response=kind==='gown'||kind==='robe'?'uniform vec3 clothMotion,playerPos,playerVel;':''
       shader.vertexShader=response+weave+'uniform float tm; varying vec3 surfaceP; varying vec3 surfaceN;\n'+shader.vertexShader.replace('#include <project_vertex>',`
         ${textile?'yarn=position;':''}
+        ${kind==='velvet'?`
+          float freeEdge=1.-position.y;
+          transformed.z+=freeEdge*(.029*sin(tm*.69+position.x*9.+modelMatrix[3].z)+.018*cos(tm*.84+position.y*6.));
+          transformed.x+=.028*freeEdge*sin(tm*.5+position.y*3.+modelMatrix[3].x);
+        `:''}
         ${kind==='gown'?`
           float drop=1.-smoothstep(.0,2.38,position.y);
           vec2 offset=modelMatrix[3].xz-playerPos.xz;
@@ -113,7 +122,7 @@ export class Surfaces {
           transformed+=local*drop*(1.+.21*sin(position.y*3.+position.x*5.+gust));
           transformed.y+=drop*dot(local,local)*.24;
           transformed.x+=drop*(.053*sin(gust)+.014*sin(gust*1.67+position.y*4.4));
-          transformed.z+=drop*(.032*cos(gust*.84)+.015*cos(gust*1.48+position.x*9.));
+          transformed.z+=drop*(.021*sin(gust-position.y*4.+position.x*4.)+.032*cos(gust*.84)+.015*cos(gust*1.48+position.x*9.));
         `:kind==='robe'?`
           transformed.yz=nod*(transformed.yz-vec2(1.33,0.))+vec2(1.33,0.);
           transformed.xz=turn*transformed.xz;
@@ -127,7 +136,11 @@ export class Surfaces {
           transformed.x+=sin(tm*1.41+position.z*7.+modelMatrix[3].x)*.021*hem;
           transformed.z+=cos(tm*1.08+position.x*5.+modelMatrix[3].z)*.017*hem;
         `:''}
+        #ifdef USE_INSTANCING
+        surfaceP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+        #else
         surfaceP=(modelMatrix*vec4(transformed,1.)).xyz;
+        #endif
         surfaceN=inverseTransformDirection(transformedNormal,viewMatrix);
         #include <project_vertex>`)
       if(kind==='robe')shader.vertexShader=shader.vertexShader.replace('#include <defaultnormal_vertex>',`
@@ -138,7 +151,7 @@ export class Surfaces {
         objectNormal.yz=nod*objectNormal.yz;
         objectNormal.xz=turn*objectNormal.xz;
         #include <defaultnormal_vertex>`)
-      shader.fragmentShader=weave+pattern+(glaze?projection:'')+(trace?'uniform vec4 traces[10];uniform float printY[10],lastPrint,tm;':'')+'\n'+
+      shader.fragmentShader='uniform float fieldTime,fieldPulse;'+weave+pattern+(glaze?projection:'')+(trace?'uniform vec4 traces[10];uniform float printY[10],lastPrint,tm;':'')+'\n'+
       shader.fragmentShader.replace('#include <color_fragment>',`
         #include <color_fragment>
         vec3 axis=abs(normalize(surfaceN));
@@ -217,6 +230,21 @@ export class Surfaces {
           float nap=pow(max(0.,1.-nv*nv),2.6);
           vec3 fibre=sqrt(max(diffuseColor.rgb,vec3(0.)))*vec3(1.,.865,.76);
           outgoingLight+=fibre*(.026+.24*nap)*(.34+min(1.,length(outgoingLight)*1.6));
+        `:''}
+        ${kind==='velvet'?`
+          outgoingLight+=vec3(.49,.21,.069)*pow(abs(surfaceN.x+surfaceN.z)*.61,5.);
+        `:''}
+        ${effect==='water'&&!flat?`
+          vec2 ripple=vec2(surfaceP.x+.69*surfaceP.y,surfaceP.z+.41*surfaceP.y)*.21;
+          vec2 swash=texture2D(pigment,ripple*.45+fieldTime*.009).rg;
+          float foam=texture2D(pigment,ripple+swash*.4-vec2(fieldTime*.016,0.)).r;
+          float caustic=exp(-abs(foam-.52)*33.);
+          outgoingLight+=vec3(.077,.19,.3)*(.16+caustic)*(.76+fieldPulse)*(.68+.32*swash.x);
+        `:effect==='spectrum'&&!flat?`
+          vec3 q=surfaceP;
+          float band=q.x*1.35+q.y*.94+1.6*sin(.68*q.z+.3*fieldTime)+sin(q.z*1.4+q.x*.6);
+          vec3 spectrum=.5+.5*cos(band+vec3(0.,2.1,4.2));
+          outgoingLight+=spectrum*(.075+.16*fieldPulse)*(.83+.56*cos(q.z*2.7+.26*fieldTime));
         `:''}
         ${glaze?`if(axis.y>.76 && reflecting>.5){
           vec3 echo=reflectFloor(surfaceP,wet*.003);

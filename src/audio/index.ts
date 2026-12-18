@@ -13,7 +13,7 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter'
+export type SoundKind = 'glass' | 'witness' | 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter'
 type Levels = { music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
@@ -51,6 +51,11 @@ class Room {
     this.surface = wet ? 'tile' : indoor || paved.includes(id) ? 'stone' : 'soil'
     this.bus = gain(c, 0, dry)
     const send = gain(c, wet ? .9 : id === 'organ' ? .92 : indoor ? .54 : .11, reverb)
+    if (id === 'mall') {
+      send.gain.setValueAtTime(.08, c.currentTime)
+      send.gain.linearRampToValueAtTime(.69, c.currentTime + 2.5)
+      send.gain.setTargetAtTime(.54, c.currentTime + 2.5, 1.4)
+    }
     this.bus.connect(send)
     this.bus.gain.setTargetAtTime(1, c.currentTime, .43)
     if (id === 'emerge') score.room(.84, 2670, 1.05, .86, .46, true)
@@ -203,6 +208,13 @@ class Room {
       // The stone reply reaches the listener primarily as room reflections.
       p.connect(gain(s.c, answer ? 1.24 : .74, this.reverb))
       sources.push(...s.resonate(p, chord, v, answer))
+    } else if (kind === 'glass' || kind === 'witness') {
+      const root = this.score.pitch(kind === 'glass' ? 4 : 0)
+      p.connect(gain(s.c, 1.23, this.reverb))
+      sources.push(
+        s.tone(kind === 'glass' ? 'glass' : 'choir', p, t, root * (kind === 'glass' ? 4 : 1), .038 * v, .29, .16, 3.8),
+        s.tone('sine', p, t + .17, this.score.pitch(2) * 2, .024 * v, .52, .23, 3.9)
+      )
     } else if (kind === 'organ') {
       const root = this.score.pitch(Math.round(clamp(value/7)*7))
       sources.push(

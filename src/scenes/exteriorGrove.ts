@@ -1,3 +1,5 @@
+import {activity,damask,dust,lamp,pillar,shaft} from '../materials/crown'
+import {pool} from './interiorForms'
 import * as T from 'three'
 import {type World} from '../world'
 import {Landscape,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
@@ -23,6 +25,8 @@ function shrub(w:World,x:number,y:number,z:number,r:number,h=r){
 
 export function forest(w:World){
   const l=night(w,4,50)
+  dust(w,[0,3,0],[11,7,42],'#ffca42',1760,.053,activity(w,1.6),.84,true)
+  dust(w,[0,4,-3],[13,9,47],'#6bffe1',879,.112,activity(w,1.2),.67)
   w.floor=(x,z)=>abs(x)<2.35||z<-13||z>19?0:-.7
   l.route([0,1.67,18],[0,1.85,-3],51,[[0,1.67,12],[0,1.6,4],[.4,1.7,-6],[0,1.7,-16],[0,1.65,-22],[0,1.67,-28]],[-10,11,-29,26],'#b08898','#85527c')
   w.gate('sanctum',-8.52,0,-18,'#c55870',3.33,4.4,pi/2)
@@ -45,6 +49,8 @@ export function forest(w:World){
       if(i%2===0){
         w.cyl(dark,s*2.27,.38,z,.046,.054,2.38,8)
         w.ball(amber,s*2.27,1.64,z,.19)
+        shaft(w,[s*2.27,1.6,z],[s*1.95,-.22,z],.17,1.23,'#ff9b37',activity(w,.38))
+        pool(w,'#ffa23d',s*1.81,.026,z,.88,1.46,.36)
         w.cyl(w.mat('#bc8949','metal'),s*2.27,1.48,z,.124,.092,.103)
         w.glow('#ff7334',s*2.27,1.65,z,1.6,.51)
       }
@@ -97,6 +103,27 @@ export function forest(w:World){
 
 export function temple(w:World){
   const l=night(w,19,80)
+  const gain={value:0}
+  w.tick(()=>gain.value=.4+.53*T.MathUtils.smoothstep(w.camera.position.y,1.66,5.7)+w.resonance.pulse.value)
+  const silk=new T.ShaderMaterial({
+    transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    uniforms:{tm:w.u.tm,gain},
+    vertexShader:`varying vec2 v;uniform float tm;
+      void main(){
+        v=uv;vec3 p=position;p.z+=.77*sin(v.x*12.+tm*.34+v.y*3.);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`varying vec2 v;uniform float gain,tm;
+      void main(){
+        float y=v.y-.19*sin(6.7*v.x+tm*.31);
+        float thread=.4+.6*pow(.5+.5*sin(v.x*148.+y*4.+tm),3.);
+        vec3 col=.52+.48*cos(vec3(1.,3.,5.)+v.x*6.+y*2.-tm*.16);
+        float a=smoothstep(.04,.31,y)*(1.-smoothstep(.24,.82,y));
+        gl_FragColor=vec4(col,thread*gain*a*sin(v.x*3.14)*sin(v.y*3.14));
+      }`})
+  for(const s of signs)w.mesh(new T.PlaneGeometry(18,15,84,6),silk,s*3.94,8,-10).rotation.y=s*pi/2
+  w.mesh(new T.PlaneGeometry(21,17,84,6),silk,0,12,-21)
+  dust(w,[0,6,-9],[8,11,21],'#65fec7',943,.31)
   const grass=w.mat('#314a2e','grass'),stone=w.mat('#796886','tile')
   w.floor=(_,z)=>max(0,min(4,(-z-3)*.365))
   l.route([0,1.67,16],[0,5.9,-5],51,[[0,1.37,10],[0,1.44,1],[0,2.44,-5],[0,4.2,-10],[0,5.68,-15],[0,5.67,-19]],[-10,10,-20,24],'#ff6892','#c94d52')
@@ -147,22 +174,25 @@ export function temple(w:World){
 }
 
 function litWindows(w:World,x:number,y:number,z:number,length:number,angle=0){
-  const batten=w.mat('#573243','metal'),glow=w.mat('#ffb749','flat',1.2)
+  const batten=w.mat('#573243','metal'),glow=w.mat('#ed7e41','flat',.01)
   function panel(t:number,a:number,d:number,h:number,m:string|T.Material){
     w.box(m,x+t*cos(angle)+a*sin(angle),y,z-t*sin(angle)+a*cos(angle),d,h,.08).rotation.y=angle
   }
   panel(0,0,length,1.72,glow)
+  const glazing=new T.MeshPhongMaterial({color:'#f9a989',transparent:true,opacity:.18,depthWrite:false})
+  panel(0,.15,length,1.69,glazing)
   panel(0,.05,length,.064,batten)
   for(const s of signs)w.box(batten,x,y+s*.884,z,length+.12,.083,.192).rotation.y=angle
   for(let i=0;i<length;i++){
     const t=-length*.5+i+.5
-    panel(t,.043,.93,1.66,w.mat(['#f69538','#ffb745','#ffa748'][(i*7+length)%3],'flat',1.08+i%2*.33))
+    panel(t,.043,.93,1.66,w.mat(['#f69538','#ffb745','#ffa748'][(i*7+length)%3],'ceramic',.52+i%2*.37))
   }
   for(let i=0;i<=length;i++)panel(-length/2+i,.07,.07,1.76,batten)
 }
 
 export function canal(w:World){
   const l=night(w,14,76)
+  dust(w,[0,.037,0],[11,.14,46],'#ffdf95',764,.016,activity(w,1.53),.08,true)
   l.route([0,1.67,18],[0,1.48,-7],51,[[.5,1.45,12],[.2,1.24,4],[-1,1.46,-6],[.6,1.46,-14],[0,1.67,-23]],[-5.7,5.7,-24,25],'#d2a89a','#d87554')
   l.grove(10,24,-33,33)
   for(let i=0;i<35;i++)l.pine(w.rand()*33-16,0,-31-w.rand()*5,w.rand()*16+8)
@@ -173,6 +203,7 @@ export function canal(w:World){
   // Corrugated curtains flank the warm pool of light on a back wall.
   const wood=w.mat('#522839','ceramic'),bronze=w.mat('#9e5451','metal',.12)
   const linen=new T.ShaderMaterial({
+    uniforms:{pulse:w.resonance.pulse},
     vertexShader:`
       varying vec2 uv0;varying float phase;
       void main(){
@@ -181,14 +212,14 @@ export function canal(w:World){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      varying vec2 uv0;varying float phase;
+      varying vec2 uv0;varying float phase;uniform float pulse;
       void main(){
         vec2 p=uv0*2.-1.;
         float fold=cos(p.x*46.+.94*p.y+phase)+.36*cos(p.x*82.-p.y);
         float pleat=smoothstep(.43,.58,abs(p.x+.074*sin(phase))+.055*p.y);
         float soft=exp(-dot(p,p)*1.51);
         vec3 hue=mix(vec3(1.,.393,.122),vec3(1.13,.255,.087),.45+.45*cos(phase));
-        vec3 color=hue*(.72+soft*1.14+.24*p.y);
+        vec3 color=hue*(.45+soft*1.04+.24*p.y+.45*pulse);
         color*=mix(vec3(1.),vec3(.69,.64,.74)*(.88+fold*.36),pleat);
         color*=1.-.33*smoothstep(.72,1.,abs(p.y));
         gl_FragColor=vec4(color,1.);
@@ -237,6 +268,8 @@ export function canal(w:World){
       pane.scale.set(1.92,.94,1)
       pane.rotation.y=yaw;pane.castShadow=false
       pendant(3.44,4.101,.36)
+      const glass=w.mesh(new T.CircleGeometry(1,56),new T.MeshPhongMaterial({color:'#ff9b6b',transparent:true,opacity:.14,depthWrite:false}),x-s*3.62,3.82,z)
+      glass.rotation.y=yaw;glass.scale.set(1.81,.82,1)
       bar(3.521,4.426,.36,.026,.478,.071,wood)
     }
   }
@@ -267,6 +300,7 @@ export function canal(w:World){
 
 export function villa(w:World){
   const l=night(w,20,82)
+  dust(w,[0,1.1,4],[22,2.6,22],'#ffdc62',1420,.093,activity(w,1.5),.67,true)
   w.floor=(_,z)=>min(1.12,max(0,(-z-4)*.27))
   l.route([-4.4,1.67,15],[.36,4.15,-3],46,[[1,1.7,9],[2,1.7,4],[2,1.7,-3],[2,2.26,-6],[2,2.79,-9.6]],[-12,12,-11,24],'#ffac40','#c56a3e',4,3.31)
   const lavender='#d8aace'
@@ -305,11 +339,28 @@ export function villa(w:World){
     for(let j=0;j<33;j++)w.box('#af7c8e',x-4.1+j*.252,8.85,-7.907,.026,.81,.04)
     w.box(lavender,2+s*1.32,8.8,-10,.83,8.77+s*.88,2.72)
     w.box('#68445a',2+s*1.32,8.8,-8.62,.52,8.24+s*.88,.04)
-    w.box(lavender,x+s*.44,2.64,-11.71,5.43,5.24,2.48)
-    const amber=w.mat('#ffa03c','ceramic',.77)
-    w.arch(amber,x,1.11,-10.34,3.54,2.93,.23,.39)
-    w.box(amber,x,2.1,-10.42,3.55,2.02,.16)
-    w.cyl(amber,x,2.34,-10.4,1.77,1.77,.16,64).rotation.x=pi/2
+    const brass=w.mat('#c58753','metal',.26)
+    const clay=w.mat('#f4bca0','plaster',.19)
+    for(const h of [4.23,4.43,8.19,9.24])w.box(brass,x,h,-13.18,8.79,.084,10.72)
+    const cap=8.8+(8.77+s*.88)/2
+    for(const h of [cap-.44,cap-.27,cap-.05])w.box(clay,2+s*1.32,h,-10,1.04,.104,2.95)
+    // A real hollow arcade. The back wall ends at -12.88, leaving a
+    // two-metre parallax gap for drapery, the pendant and inner piers.
+    w.box(lavender,x,4.35,-10.07,5.36,.41,1.64)
+    w.arch(clay,x,1.11,-9.86,3.54,2.93,.36,1.2)
+    w.arch(brass,x,1.1,-9.19,3.57,2.97,.062,.1)
+    w.box(w.mat('#e0773b','plaster',.69),x,2.82,-12.78,4.9,3.68,.14)
+    for(const d of signs){
+      w.box(lavender,x+2.41*d,2.79,-11.02,.92,3.44,3.66)
+      pillar(w,x+1.23*d,1.1,-11.52,.23,3.24)
+      damask(w,'#873746',x+d*1.58,1.12,-12.28,1.31,3.33)
+      w.cyl(brass,x+d*.78,2.49,-9.68,.031,.031,2.7,10)
+    }
+    lamp(w,x,2.84,-11.73,.65,'#ffbe63')
+    w.cyl(brass,x,4.07,-11.73,.026,.026,.55)
+    w.point('#ff953b',x,2.8,-11.61,4.7,5)
+    shaft(w,[x,3.51,-11.45],[x,.75,-8.08],.39,1.82,'#ffab56',activity(w,.23))
+    pool(w,'#ff9248',x,1.147,-9.51,2.44,2.67,.67)
     w.box('#895366',x,5.46,-8.25,7.86,.19,.81)
     w.box('#60304b',x,7.73,-8.28,7.85,.13,.86)
     w.point('#ff9f3f',x,6.35,-7.68,13,7)

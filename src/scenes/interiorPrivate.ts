@@ -1,9 +1,10 @@
+import {activity,damask,dust,lens,pillar,shaft} from '../materials/crown'
 import * as T from 'three'
 import {vestment} from '../materials/drapery'
 import {vert,noise} from '../materials/surfaces'
 import {aperture} from './interiorSky'
 import type {World,Pt} from '../world'
-import {pi, sides, robes, room, pool, pane, ring, pot, flat, drape, shade} from './interiorForms'
+import {pi, sides, robes, room, pool, pane, ring, pot, flat, shade} from './interiorForms'
 
 // Treat the arches as windows onto one horizon. Every ridge and forest layer
 // is sampled at a different distance, so closer treetops move on the stairs.
@@ -88,14 +89,15 @@ export function lobby(w:World){
     for(const z of [-8,-2,4,9]){
       const x=4.5*s
       const r=z===-8?3.7:1.75, c=z===-8?'#898cff':'#d7fdea'
-      w.cyl('#ad9baf',x,9.35,z,r*1.04,r*1.09,.22,52)
-      w.cyl(flat(w,c,1.24),x,9.2,z,r,r,.12,52).castShadow=false
-      w.glow(c,x,8.52,z,r*2,.24)
+      lens(w,x,9.43,z,r*.86,c,0,pi/2)
+      if(z===-8)shaft(w,[x,9.26,z],[x*.37,0,z+7],1.2,2.77,'#aaaaff',activity(w,.14))
     }
     for(const z of [-6.5,0,6.5]){
       if(z===0&&s===-1)continue
       const x=s*10.91
       const yaw=-pi*s/2
+      w.mist('#cfa4de',x*.965,1.96,z,3.8,1.62,.24)
+      dust(w,[x*.95,2.4,z],[.36,3.7,3.6],'#ffde82',98,.08)
       pane(w,horizon,x,0,z,4.13,6.46,yaw)
       w.arch('#b96152',x,0,z,4.13,6.46,.33,.72,yaw)
     }
@@ -115,16 +117,21 @@ export function lobby(w:World){
     const width=2.97+1.36*(1-t)**4
     w.box('#dcd0db',x,y-.122,z,width,.244,.44)
     w.box('#573c55',x,y-.08,z+.23,width,.155,.05)
-    w.box(w.mat('#e8cfb3','plaster',.42),x,y-.021,z+.26,width,.048,.054)
+    w.box(flat(w,'#ffb566',1.22),x,y-.021,z+.26,width,.048,.054)
     for(const s of sides){
       const edge=x+s*width/2
       w.solid(edge,z,.097,.36)
-      if(s===1)continue
+      const coil=w.mesh(new T.TorusGeometry(.136,.019,6,16),w.mat('#efac68','metal',.34),edge,y+.45,z)
+      coil.scale.y=2.31;coil.rotation.y=pi/2
+      if(s===1){w.cyl('#b78175',edge,y+.45,z,.022,.022,.9,8);continue}
       w.cyl('#b78175',edge,y+.45,z,.022,.022,.9,8)
       track.push([edge,y+.91,z])
     }
   }
-  w.tube('#8e636b',track,.06,57)
+  const gilt=w.mat('#f4ba79','metal',.26)
+  w.tube(gilt,track,.06,57)
+  w.tube(gilt,track.map(([x,y,z],i)=>[x+2.97+1.36*(1-(i+.5)/24)**4,y,z]),.06,57)
+  w.tube(gilt,track.map(([x,y,z])=>[x,y-.81,z]),.042,57)
   w.solid(3.7,-8,3,.12,-1,3.97)
   w.box('#b496b8',3.65,3.8,-10.5,5,.4,5)
   w.arch('#a188aa',3.65,0,-8.28,3.95,3.63,.43,.55)
@@ -133,8 +140,8 @@ export function lobby(w:World){
   shade(w,-1,.017,.5,4.75,4.51)
   for(let i=0;i<3;i++){
     const x=-9.25+3.26*i
-    w.cyl('#312446',x,4.93,-12.83,1.19,1.19,.25,40).rotation.x=pi/2
-    w.cyl(flat(w,i===1?'#e4f799':'#5562a1'),x,4.93,-12.66,1.02,1.02,.16,40).rotation.x=pi/2
+    lens(w,x,4.93,-12.86,1.29,['#8baff1','#ffbc75','#8baff1'][i])
+    shaft(w,[x,4.93,-12.46],[x*.38,.12,.34],.66,1.79,i===1?'#ffc784':'#829dff',activity(w,.21))
   }
   for(const s of sides){
     w.solid(3.65+2.41*s,-10.5,.18,5,4.6)
@@ -164,7 +171,7 @@ function lattice(w:World,x:number,y:number,z:number,r:number,h:number,c:string){
 }
 
 export function suite(w:World){
-  room(w,7,9,6.3,'#76412a',w.mat('#66413b','wood'),'#635346')
+  room(w,7,9,6.3,'#76412a',w.mat('#a06048','terrazzo'),'#635346')
   w.light('#ffbd87','#a38693',.74,'#b3b6ff',1.16,[-4,3,-7])
   w.fog('#4c3440',9,34)
   w.start=[-2.83,1.67,4.32];w.look=[.34,2.42,-8.9];w.fov=48
@@ -175,7 +182,12 @@ export function suite(w:World){
   w.sound('hum',3,3,2,.22)
   lattice(w,-2,.61,-8.96,2.02,4.98,'#a4a2ef')
   for(const s of sides){
-    drape(w,'#edae7c',-2+3.46*s,0,-8.61,3,6.3,0,.08)
+    damask(w,'#ce6944',-2+3.46*s,0,-8.37,3.11,6.27)
+    for(const h of [.22,5.91,6.12]){
+      const trim=w.mat('#df9354','metal',.26)
+      w.box(trim,0,h,s*8.81,14,.082,.23)
+      w.box(trim,s*6.86,h,0,.19,.082,17.62)
+    }
     for(const z of [-.9,5]){
       w.ball('#955546',s*6.92,3.67,z,.21,.56,.56)
       w.ball(flat(w,'#ffe7a4',1.35),s*6.75,3.67,z,.3,.49,.49)
@@ -184,17 +196,15 @@ export function suite(w:World){
   }
   for(let i=0;i<3;i++){
     const x=-2+1.33*(i-1)
-    const m=w.beam('#b9bcff',x+2.33,1.74,-4.65,.62,1.52,10.1,.21)
-    m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-4.66,4.53,-8.56).normalize())
-    m.castShadow=false
-    for(let j=0;j<4;j++){
-      const patch=w.mesh(new T.PlaneGeometry(1.23,1.29),flat(w,'#706c9e',.81),x+.42+j*.68,.016,-7.76+1.6*j)
-      patch.rotation.x=-pi/2
-      const p=patch.geometry.attributes.position
-      for(let k=0;k<p.count;k++)p.setX(k,p.getX(k)-p.getY(k)*.425)
-      patch.castShadow=false
-    }
+    shaft(w,[x,4.1,-8.81],[x+3.68,-.53,1.45],.47,1.42,'#ffbd68',activity(w,.32),'#ff7186')
+    pool(w,'#ffbd73',x+3.21,.04,-1,1.63,4.6,.59,.42)
   }
+  dust(w,[-.59,2.58,-4.58],[7,4.95,9],'#ffce87',887,.11)
+  pillar(w,3.6,0,-7.41,.63,1.37)
+  w.round(3.6,-7.41,.58)
+  w.ball(flat(w,'#ffcb8b',1.54),3.6,1.98,-7.41,.62)
+  w.glow('#ffb655',3.6,1.98,-7.41,3.5,.48)
+  w.point('#ff894b',3.63,2.22,-7.25,8,6)
   pot(w,-5.68,0,1.4,1.08);pot(w,5,0,3.35,.96)
   w.point('#b8c2ff',-2,2.66,-7.4,17,12)
   w.point('#fba657',6,3,-1,8,6)
@@ -202,7 +212,7 @@ export function suite(w:World){
   pool(w,'#9b93ff',-.43,.04,-4,4.8,8,.24,.37)
   // Second wall of the suite, beyond the sunlit floor.
   for(const s of sides){
-    drape(w,'#9c4938',3.9*s,0,8.48,4.05,6.27,0,.08)
+    damask(w,'#9c4938',3.9*s,0,8.48,4.05,6.27,pi)
     w.figure(3.7*s,0,6.37,robes[s+2],0)
     w.figure(2.4*s,0,6.96,robes[4+s],0)
   }
@@ -217,7 +227,10 @@ function dress(w:World,x:number,y:number,z:number,h:number,c:string,yaw:number,i
   robe.scale.set(1,mannequin?h/1.58:h/2.5,mannequin?1:.86)
   robe.rotation.y=yaw
   w.scene.add(robe)
-  if(mannequin)return
+  if(mannequin){
+    w.tick(()=>robe.rotation.x=.114*w.witness.value)
+    return
+  }
   const top=y+h
   const shoulder=(r:number):Pt=>[x+r*Math.cos(yaw),top-.193,z-r*Math.sin(yaw)]
   w.tube(w.mat('#995937','wood'),[shoulder(-.35),[x,top+.018,z],shoulder(.35)],.032,8)
@@ -226,6 +239,18 @@ function dress(w:World,x:number,y:number,z:number,h:number,c:string,yaw:number,i
 }
 
 export function wardrobe(w:World){
+  const spot=w.point('#ffae60',0,2.83,-15.58,2,7)
+  let singing=false
+  w.tick((t,dt)=>{
+    const p=w.camera.position
+    const focus=(1-T.MathUtils.smoothstep(p.z,-12,6))*(1-T.MathUtils.smoothstep(Math.abs(p.x),1.41,4))
+    const heat=w.witness.value=T.MathUtils.damp(w.witness.value,focus,2,dt)
+    spot.intensity=2+heat*14+w.resonance.pulse.value*12
+    if(heat>.68&&!singing){w.play('witness',{x:0,y:2,z:-9},.8);singing=true}
+    if(heat<.32)singing=false
+  })
+  for(const z of [-1,3,7])shaft(w,[-.88,4.28,z],[1.68,-.12,z+3.1],.38,1.13,'#ffcca9',activity(w,.23))
+  dust(w,[0,2,3],[4,4,19],'#ffe4b2',595,.1)
   room(w,5.25,18,4.65,'#35253c',w.mat('#605a69','cloth'),'#181120')
   w.light('#c2baf4','#dc8265',.68,'#f3d9b2',1.41,[6,9,1])
   w.fog('#20162e',16,49)
@@ -283,7 +308,12 @@ export function wardrobe(w:World){
     for(let j=0;j<p.count;j++)p.setY(j,p.getY(j)+.57*Math.cos(p.getX(j)*.41))
     w.mesh(patch,w.mat(robes[i],'cloth',.14),0,.017,-13.75+i*.62).rotation.x=-pi/2
   }
-  w.mesh(new T.PlaneGeometry(2.38,3.88),new T.MeshBasicMaterial({map:tex}),0,2.24,-17.62)
+  const portrait=new T.MeshBasicMaterial({map:tex})
+  w.mesh(new T.PlaneGeometry(2.38,3.88),portrait,0,2.24,-17.62)
+  w.tick(()=>{
+    const warmth=w.witness.value+.32*w.resonance.pulse.value
+    portrait.color.setRGB(.88+.46*warmth,.85+.21*warmth,.94-.08*warmth)
+  })
   w.point('#9eacff',-.6,3.86,9,13,9)
   w.point('#ffcaaa',1.62,3.45,0,18,8)
   w.point('#9688ff',-.85,3.7,-8,27,10)

@@ -47,6 +47,14 @@ Two other places open into that view. In The Anointing, use **L** and hold **Spa
 
 For the longer pilgrimage, take the lower central threshold from Skymall to the Hall. Continue into the Forest Sanctum, through the procession and past the midnight circle toward The Anointing. The Disc is also accessible through an arch there. Stillness, travel, flight, resonance and Drift gradually change the music, the way nearby figures turn and bow, and the light at the edge of the frame. This lasts for the current visit. **H** hides both intertitles.
 
+## What Skymall remembers
+
+Pause on an orange floor disc for a second and a half, or press **E** while standing on it. Follow the rising light to the glass ceiling. Look back at the people on the gallery.
+
+Walk close to the glass in either arcade. The miniature worlds slow down as the rim lights wake up. Find the little armillary, visit Prism Chapel, then come back to the same window. The warmer colour lasts for this visit. Reloading starts a fresh journey.
+
+In The Anointing, approach the circle from the aisle and wait for the robes to part. Walk to the basin and press **E**. To take the other route, rise above the heads of the pilgrims and glide into the column of light.
+
 ## Places to try
 
 - In Ovoid Terrace, press **E** near the sage to see him bow. Follow the star mantle down the ramp and through ten pink arches. Walk in the blue canal to disturb the reflections.

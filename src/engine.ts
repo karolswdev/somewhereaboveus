@@ -39,6 +39,23 @@ export class Engine {
   yaw=0;pitch=0
   velocity=new T.Vector3()
   arc=new Ascendancy()
+  private visited=new Set<string>()
+  private settling=false
+  private waiting=false
+  beginArrival(){
+    if(this.world.id!=='mall')return
+    this.waiting=false
+    this.world.arrival.value=0
+    this.settling=true
+  }
+  previewArrival(){
+    if(this.world.id!=='mall')return
+    this.waiting=true
+    this.world.arrival.value=0
+    this.camera.fov=this.world.fov+4.4
+    this.camera.updateProjectionMatrix()
+  }
+  releaseLens(){this.settling=false}
   flight=new Levitation()
   step=0
   distance=0
@@ -71,6 +88,9 @@ export class Engine {
     const c=this.camera
     c.position.set(0,1.67,14)
     const w=this.world=build(id,c)
+    this.settling=this.waiting=false
+    this.visited.add(id)
+    w.visited=this.visited
     this.flight.reset(w)
     w.attunement=this.arc.attunement
     c.position.set(...w.start)
@@ -158,7 +178,12 @@ export class Engine {
     const c=this.camera
     const r=this.world.rides
     const boost=r.chute&&r.active?T.MathUtils.smoothstep(r.progress,0,.153)*(1-T.MathUtils.smoothstep(r.progress,.815,.987)):0
-    const goal=held&&!r.active?24:this.wideLens(this.world)+boost*22
+    if(this.waiting)return
+    const arrival=this.world.arrival
+    arrival.value=Math.min(1,arrival.value+dt/2.5)
+    if(held||arrival.value===1)this.releaseLens()
+    const offset=this.settling?4.4*(1-T.MathUtils.smoothstep(arrival.value,0,.85)):0
+    const goal=held&&!r.active?24:this.wideLens(this.world)+boost*22+offset
     if(c.fov===goal)return
     c.fov=T.MathUtils.damp(c.fov,goal,6.7,dt)
     if(Math.abs(c.fov-goal)<.015)c.fov=goal

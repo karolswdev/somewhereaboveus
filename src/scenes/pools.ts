@@ -1,3 +1,4 @@
+import {activity,casting,dust,lens,pillar,ripple,shaft} from '../materials/crown'
 import * as T from 'three'
 import {immersion} from './immersion'
 import {anoint} from '../materials/ritualFx'
@@ -132,31 +133,38 @@ function chuteSteps(w:World,from:Pt,to:Pt,across=false){
   }
 }
 
-function skylight(w:World,x:number,y:number,z:number,r:number,stretch=1){
-  const shape=new T.Shape()
-  for(let i=0;i<=128;i++){
-    const a=pi*i/64,rad=r*(1+Math.sin(3*a)*.12+Math.sin(5*a+.42)*.045)
-    const xx=Math.sin(a)*rad*stretch,zz=Math.cos(a)*rad
-    if(i===0)shape.moveTo(xx,zz)
-    else shape.lineTo(xx,zz)
-  }
-  const rim=cut(w,shape,'#927b80',.076,x,y+.09,z,.089)
-  rim.rotation.x=pi/2;rim.castShadow=false
-  const m=w.mesh(new T.ShapeGeometry(shape),w.mat('#77d9ff','flat',1.15),x,y-.087,z)
-  m.rotation.x=pi/2;m.castShadow=false
-  w.glow('#89a8fd',x,y-.22,z,5*r,.16)
-  w.beam('#94baff',x,y*.5,z,r,r*2.35,y-.1,.059)
+function skylight(w:World,x:number,y:number,z:number,r:number){
+  const tone=x>0?'#87cbff':'#ffb9c1'
+  lens(w,x,y-.02,z,r,tone,0,pi/2)
+  if(z>-11||r>2)shaft(w,[x,y-.14,z],[x*.69,-.61,z+2],.54*r,r*1.76,tone,activity(w,.14),'#b583ed')
   lightPool(w,'#79bbff',x,.031,z,r*2.4,r*2.4,.15)
 }
 
 function column(w:World,x:number,z:number,h:number,c:string){
-  const profile=[[.64,0],[.64,.11],[.55,.14],[.52,.23],[.5,1.33],[.47,1.43],[.456,h-.96],[.47,h-.81],[.56,h-.64],[.76,h-.43],[1.17,h-.17],[1.27,h-.09],[1.27,h]]
-  w.mesh(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),56),w.mat(c,'ceramic',.073),x,0,z)
+  pillar(w,x,0,z,.72,h,c)
   w.round(x,z,.62)
   shade(w,x,.026,z,1.55,1.43)
 }
 
+function spa(w:World){
+  const pool=w.id==='pool'
+  for(const z of [-5,.3,4.7]){
+    w.mist(z>0?'#f6c6d1':'#c3d5ff',pool?0:-1,.31,z,9,1.88,.33)
+  }
+  dust(w,[-1,1.8,0],[10,3.8,19],'#bce3ff',690,.21)
+  const tile=w.mat('#bb6b53','tile',.17)
+  for(const s of sides){
+    const x=(pool?14.36:13.12)*s
+    for(const z of [-12,-6,0,6,12]){
+      w.arch(tile,x,0,z,5.1,5.23,.35,.74,pi/2)
+      pillar(w,x,0,z+2.95,.49,5.74,'#d78969')
+      lens(w,x-.04*s,3.19,z,1.19,'#ffb16b',-s*pi/2)
+    }
+  }
+}
+
 function bathers(w:World){
+  spa(w)
   w.light('#ccd1ff','#bb7d9a',.91,'#b3bffc',2.47,[-5,8,-14])
   w.sky('#020117','#141626',null,true)
   w.fog('#1b173c',13,64)
@@ -177,14 +185,18 @@ function bathers(w:World){
     w.box('#100d16',10*s,8.8,0,10.8,.4,36).castShadow=false
     for(const z of [-9,1,10])skylight(w,10*s,8.55,z,1.43)
   }
-  w.box('#201927',0,2.2,-18,31,4.45,1)
+  w.box(w.mat('#925763','tile',.19),0,2.2,-18,31,4.45,1)
+  for(const x of [-12,-8,-4,0,10,14]){
+    w.arch('#bb7c65',x,0,-17.29,3.53,5.35,.24,.4)
+    lens(w,x,3.25,-17.13,1.03,'#ff9b72')
+  }
   w.box('#231626',0,3.6,18,31,7.2,1)
   // A distant star wall and the small crowns beyond the curving parapet.
   for(let i=0;i<32;i++){
     const x=(w.rand()-.5)*86
     w.cyl(w.mat(i%2?'#7369a8':'#995595','plaster',.28),x,1,-25-w.rand()*15,.05,4+w.rand()*6,9+w.rand()*15,7)
   }
-  skylight(w,0,11.93,-11,3.56,1.18)
+  skylight(w,0,11.93,-11,3.56)
   w.glow('#788aea',0,10.68,-11,15,.31)
   w.point('#b0c1ff',0,5,0,62,15)
   lightPool(w,'#5168ee',-.42,-.141,1.42,7,13,.37)
@@ -201,11 +213,10 @@ function bathers(w:World){
     cut(w,profile,melon,.68,x,5.63,-14.21,.18).rotation.x=pi/2
     if(s<0)w.solid(x,-11.99,8.97,3.71,-100,4.91)
     else w.solid(x,-13.1,8.97,5.92)
-    for(let j=0;j<2;j++){
-      const b=x+(j-.5)*1.64
-      for(let k=0;k<3;k++){
-        w.ball(w.mat(j?'#aece80':'#be7abb','ceramic',.19),b,6.14+k*.44,-12.06,.55-k*.11,.36-k*.043,.55-k*.11)
-      }
+    for(const d of sides){
+      const b=x+d*.81
+      casting(w,'Calix',w.mat('#e9b38a','ceramic',.14),b,5.84,-12.06,.56,.63,.56)
+      casting(w,'Cypress',w.mat('#598269','grass',.22),b,6.36,-12.06,.36,1.63,.36)
     }
   }
   // A rear stair emerges on the warm parapet behind the curved chute.
@@ -266,8 +277,14 @@ function bathers(w:World){
       w.round(a-Math.sin(yaw)*1.99,b-Math.cos(yaw)*1.99,.91)
     }
   }
-  w.ball(w.mat('#a3e97d','ceramic',.24),3.72,.47,-4.86,.63)
-  w.ball(w.mat('#a3e97d','ceramic',.18),3.72,-.06,-4.86,.97,.45,.97)
+  casting(w,'Calix',w.mat('#b97e69','tile',.21),3.72,-.44,-4.86,1.09,1.31,1.09)
+  const pearl=casting(w,'Sconce',w.mat('#ffbb7b','ceramic',1),3.72,1.38,-4.86,.96)
+  w.tick(t=>pearl.position.y=1.48+.071*Math.sin(t*.56)+.61*w.resonance.pulse.value)
+  w.glow('#ffb575',3.72,1.36,-4.86,4,.45)
+  for(const x of [9.07,12.36,-5.24]){
+    pillar(w,x,0,-13.75,.65,5.34)
+    for(const h of [1.32,3.83])w.cyl('#ad635b',x,h,-13.75,.58,.58,.22)
+  }
   w.round(3.72,-4.86,.84)
   immersion(w)
   for(let i=0;i<3;i++){
@@ -283,6 +300,12 @@ function bathers(w:World){
 }
 
 function gallery(w:World){
+  spa(w)
+  for(const x of [7.71,11.31,-2.62])pillar(w,x,0,-7.53,.43,5.91)
+  w.arch(w.mat('#ebb78a','ceramic',.24),9.48,.46,-7.57,2.77,4.49,.22,.38)
+  lens(w,9.43,3.21,-7.43,.92,'#ffbd8b')
+  for(const h of [.4,.62,5.32,5.57])w.box(w.mat('#bb926e','tile',.29),9.48,h,-7.57,4.04,.17,.22)
+  shaft(w,[5,5.71,-7.12],[3,-.25,-3.6],.65,2.44,'#88bdff',activity(w,.16))
   w.light('#ccd1ff','#ad777b',1.1,'#eed0a6',1.72,[7,15,-9])
   w.sky('#1b1552','#7d749a','#ff9aa1')
   w.fog('#1b1431',17,49)
@@ -292,7 +315,7 @@ function gallery(w:World){
   w.gaze=[w.look,[-.5,2,-6.5],[1.84,2.2,-6.5],[1.8,1.66,-6.5],[0,2.9,-8],[0,2.5,-12],[4.8,2.8,-16],[0,3,-21],[0,3,-24]]
   const wade=basin(w,-1.26,2.68,3.61,6.53,1.61,'#b3b6a6','#362737','#5742d1')
   w.floor=(x,z)=>wade(x,z)+T.MathUtils.clamp((-z-17)*.28,0,1.4)
-  const terra=w.mat('#ef8348','plaster',.18),mint=w.mat('#c5e589','plaster',.083)
+  const terra=w.mat('#dd744f','tile',.17),mint=w.mat('#619d8b','tile',.18)
   w.box('#a67078',0,3,16,30,6,1)
   w.box('#0d0911',0,6.12,1,30,.32,30).castShadow=false
   w.box('#0d0911',0,6.44,-18,30,.28,10).castShadow=false
@@ -410,9 +433,9 @@ function gallery(w:World){
   for(const s of sides)w.solid(-5.21+2.08*s,-10.59,.43,.83)
   w.solid(-9.64,-8.5,4.72,2.04)
   for(const z of [-3.75,5.8,12.41]){
-    for (const x of [-9,-3,3.5,9])skylight(w,x,5.93,z,.86+w.rand()*.31,1.45)
+    for (const x of [-9,-3,3.5,9])skylight(w,x,5.93,z,.86+w.rand()*.31)
   }
-  for(const z of [-12,-17,-21])for(const x of [-8,0,8])skylight(w,x,6.23,z,.67,1.19)
+  for(const z of [-12,-17,-21])for(const x of [-8,0,8])skylight(w,x,6.23,z,.67)
   for(const s of sides){
     w.box('#684854',14*s,3,-3,1,6,40)
     for(const z of [-16,-9,-3,3,9]){
@@ -465,6 +488,10 @@ function gallery(w:World){
   w.sound('falls',5,2,-7);w.sound('pool',-1,0,-3)
 }
 function ritual(w:World){
+  ripple(w,0,.068,0,10.6,'#ffd680')
+  for(const x of [-8,8])for(const z of [-7,7]){
+    dust(w,[x,5.34,z],[3.6,8,3.6],'#ffb83b',373,.72,activity(w,1.56),.35,true)
+  }
   w.light('#ae9cd0','#d4737d',1.1,'#ff9b67',1.43,[6,13,-2])
   w.fog('#200f25',12,44);w.floorReflection(0)
   w.start=[0,1.67,10.25];w.look=[0,2.57,-4];w.fov=54
@@ -511,9 +538,27 @@ function ritual(w:World){
       o.rotation.order='YXZ';o.rotation.set(.22,a,0)
       w.round(9*x,10*z,.9)
     }
-    if(i%2===0)w.figure(x*3,0,z*3,robes[(i/2)%7],pi+a,undefined,1.12)
+    if(i%2===0){
+      // A half-spacing at each end of the aisle. As the traveller approaches,
+      // the nearest pair quietly opens a passage to the rim of the basin.
+      const angle=a+pi/18
+      const pilgrim=w.figure(Math.sin(angle)*3.32,0,Math.cos(angle)*3.32,robes[(i/2)%7],pi+angle,undefined,1.12)
+      let part=0
+      w.tick((_,dt)=>{
+        const p=w.camera.position
+        const reach=Math.hypot(p.x,p.z)
+        const delta=angle-Math.atan2(p.x,p.z)
+        const gap=Math.atan2(Math.sin(delta),Math.cos(delta))
+        const near=(1-T.MathUtils.smoothstep(reach,3.8,6.6))*(1-T.MathUtils.smoothstep(p.y,2.1,3.41))
+        const target=Math.sign(gap)*near*.218*(1-T.MathUtils.smoothstep(Math.abs(gap),.05,.95))
+        part=T.MathUtils.damp(part,target,5,dt)
+        const yaw=angle+part
+        pilgrim.position.set(Math.sin(yaw)*3.32,0,Math.cos(yaw)*3.32)
+        pilgrim.rotation.y=pi+yaw+part
+      })
+    }
   }
-  w.round(0,0,3.3,-100,3.45)
+  w.round(0,0,2.33,-100,3.45)
   anoint(w)
   w.sound('hum',8,4,7);w.sound('falls',0,2,0,.47)
   w.gate('emerge',-5.67,0,13.21,'#fd7978',3.14,4.95,pi)

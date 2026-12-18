@@ -6,6 +6,12 @@ import type {World} from './world'
 export class Resonance {
   origin=new T.Vector3()
   start=-100
+  age={value:100}
+  pulse={value:0}
+  update(t:number){
+    const age=this.age.value=t-this.start
+    this.pulse.value=T.MathUtils.smoothstep(age,0,.81)*(1-T.MathUtils.smoothstep(age,.84,3.8))
+  }
   private ready=0
   private voices:{position:T.Vector3,light:{value:number}}[]=[]
   constructor(private w:World){}

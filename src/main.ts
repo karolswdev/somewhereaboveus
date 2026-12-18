@@ -93,6 +93,7 @@ function enter(){
   if(entered)return
   activity()
   entered=true
+  engine.beginArrival()
   void audio.start().catch(()=>{$('volume').title='Click to retry audio'})
   document.body.classList.add('entered')
   if(matchMedia('(pointer:fine)').matches) lock()
@@ -282,6 +283,7 @@ function interact(event?:PointerEvent){
 }
 
 function look(dx:number,dy:number){
+  if(dx||dy)engine.releaseLens()
   if(arc.active)return
   const sensitivity=.0023*Math.tan(camera.fov*Math.PI/360)/Math.tan(engine.world.fov*Math.PI/360)
   engine.yaw-=dx*sensitivity
@@ -432,6 +434,7 @@ function animate(now:number){
   let speed=0
   const steering=stick.lengthSq()>.005||controller.move.lengthSq()>.005||moves.slice(0,8).some(k=>buttons.has(k))
   if(steering&&arc.active)arc.cancel(engine)
+  if(steering||drift)engine.releaseLens()
   arc.update(engine,dt,load)
   const w=engine.world
   if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
@@ -509,6 +512,7 @@ function animate(now:number){
   requestAnimationFrame(animate)
 }
 load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
+engine.previewArrival()
 engine.draw(0,.01)
 $<HTMLButtonElement>('enter').disabled=false
 if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{
