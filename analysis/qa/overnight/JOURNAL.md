@@ -102,7 +102,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms, worst 95th 16.8 ms.
 - **Shots:** `shots/05-sanctum-barrow.jpg`
 
-## 06 · An oculus for the Anointing, and a clean bill for GPU memory
+## 06 · An oculus for the Anointing, and a clean bill for GPU memory (`eb81be9`)
 
 - **Seen:** look up in the Ritual chamber and the great column of light
   simply ended against a flat black ceiling box 11 m up.
