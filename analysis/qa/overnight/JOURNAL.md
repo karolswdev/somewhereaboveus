@@ -138,7 +138,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/07-narrow-tagline.jpg` (left before, right after),
   `shots/07-ui-laptop.jpg`, `shots/07-ui-narrow.jpg`, `shots/07-ui-ultrawide.jpg`
 
-## 08 · A rose and a pendant for the Solarium ceiling
+## 08 · A rose and a pendant for the Solarium ceiling (`022078b`)
 
 - **Seen:** the Solarium has velvet, parquet, a crown moulding and a cove
   wash — and above them a completely blank dark ceiling. Looking up, or
