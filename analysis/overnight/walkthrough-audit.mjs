@@ -1,10 +1,10 @@
 // Can the visitor walk through something solid-looking?
 //   node analysis/overnight/walkthrough-audit.mjs [id ...]     (dev server on 5193)
-// Flood-fills the walkable floor (as reach-audit does), then renders a
-// top-down slice of the scene between knee and eye height (one slice per
-// 0.2 m of floor height) and reports walkable cells that have opaque
-// geometry in that band; positions are given at eye height. Pilgrims,
-// glass, light and mist are hidden first. Clusters under 0.3 m² are ignored.
+// Flood-fills the walkable floor (as reach-audit does), then asks
+// slice-lib.js, once per 0.2 m of floor height, where something solid
+// stands between knee and eye, and reports walkable cells that have it;
+// positions are given at eye height. Pilgrims, glass, light and mist are
+// hidden first. Clusters under 0.3 m² are ignored.
 import {chromium} from 'playwright'
 import fs from 'node:fs'
 const ids=process.argv.length>2?process.argv.slice(2):JSON.parse(fs.readFileSync('specs/world_architecture.json','utf8')).zones.map(z=>z.id)
@@ -15,7 +15,6 @@ try{
   await p.waitForFunction(()=>window.shot)
   for(const id of ids){
     const r=await p.evaluate(async id=>{
-      const T=await import('/node_modules/.vite/deps/three.js')
       shot(id);const w=e.world,c=e.camera,s=.2
       const key=(i,j,y)=>i+','+j+','+Math.round(y/2)
       c.position.set(...w.start)
@@ -36,25 +35,14 @@ try{
       // One slice per 0.2 m of floor height, so slopes and upper floors count.
       const levels=new Map()
       for(const v of seen.values()){const k=Math.round(v[2]/.2);(levels.get(k)||levels.set(k,[]).get(k)).push(v)}
-      const [l,rt,b,f]=w.bounds,W=rt-l,D=f-b,res=Math.min(2048,Math.ceil(Math.max(W,D)/.05))
-      const hidden=[]
-      const actors=new Set();for(const a of w.actors)a.traverse(o=>actors.add(o))
-      w.scene.traverse(o=>{const m=o.material
-        if(o.visible&&(actors.has(o)||o.isPoints||o.isSprite||o.isLine||(m&&(m.transparent||m.isShaderMaterial||m.opacity<1)))&&(o.isMesh||o.isPoints||o.isSprite||o.isLine)){o.visible=false;hidden.push(o)}})
-      const rt2=new T.WebGLRenderTarget(res,res),R=e.renderer
-      const white=new T.MeshBasicMaterial({color:'#fff',side:T.DoubleSide})
-      const bg=w.scene.background,fog=w.scene.fog;w.scene.background=new T.Color(0);w.scene.fog=null;w.scene.overrideMaterial=white
-      const px=new Uint8Array(res*res*4),cells=[],bad=new Map()
+      const {slicer}=await import('/analysis/overnight/slice-lib.js')
+      const slice=slicer(e),cells=[],bad=new Map()
       const inGate=(x,z)=>w.gates.some(g=>{const dx=x-g.x,dz=z-g.z,cs=Math.cos(g.yaw),sn=Math.sin(g.yaw);return Math.abs(dx*cs-dz*sn)<g.width*.75&&Math.abs(dx*sn+dz*cs)<3})
       for(const [k,list] of levels){
-        const y=k*.2+.13
-        const cam=new T.OrthographicCamera(-W/2,W/2,D/2,-D/2,0,1.2)
-        cam.position.set((l+rt)/2,y,(b+f)/2);cam.up.set(0,0,-1);cam.lookAt((l+rt)/2,-99,(b+f)/2);cam.updateMatrixWorld(true)
-        R.setRenderTarget(rt2);R.clear();R.render(w.scene,cam);R.readRenderTargetPixels(rt2,0,0,res,res,px)
-        const hit=(x,z)=>{const u=Math.floor((x-l)/W*res),v=Math.floor((f-z)/D*res);return u>=0&&v>=0&&u<res&&v<res&&px[(v*res+u)*4]>128}
+        const hit=slice.level(k*.2-1.67)
         for(const [i,j,ey] of list){const x=i*s,z=j*s;cells.push(1);if(hit(x,z)&&!inGate(x,z))bad.set(i+','+j+','+k,[i,j,ey])}
       }
-      R.setRenderTarget(null);w.scene.overrideMaterial=null;w.scene.background=bg;w.scene.fog=fog;hidden.forEach(o=>o.visible=true);rt2.dispose()
+      slice.done()
       // cluster
       const flat=new Map();for(const v of bad.values())flat.set(v[0]+','+v[1],v)
       const clusters=[]

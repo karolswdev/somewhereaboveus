@@ -324,7 +324,11 @@ export function arcade(w:World){
     w.glow(c,s*10.8,5.3,-21.6,3.4,.2)
   }
   for(const s of sides)w.cyl('#693c49',s*4.25,7.14,-14,0,1.7,2.58,8)
-  for(let i=0;i<4;i++)w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
+  for(let i=0;i<4;i++){
+    w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
+    // The legs of each great arch stand in the side aisles and are solid.
+    for(const s of sides)w.solid(s*(5.975-i*.76),-12-i*3.6,1.15,.85)
+  }
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
     // The last lamp hangs low over the landing: keep the stairhead from bleaching.
     w.point(c,x,6.2,z,z===-20?46:78,13);pool(w,c,x,.04,z,7,9,.33)

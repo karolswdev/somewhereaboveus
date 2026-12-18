@@ -201,6 +201,7 @@ export function reservoir(w:World){
     for(const cast of [tower,roof,panes])cast(s*7.35,-.4,-9.3,cast===roof?'#f08460':cast===tower?'#cfb2bc':'#ffffff',s*1.1,[.98,.94,.98])
     prop(s*6.5,-.3,-6.5,'#c9a9b4',0,[1.15,1.02,1.2])
     prop(s*6.75,-.3,-9.6,'#c9a9b4',s*pi/2,[1.15,.96,1.1])
+    w.solid(s*7.7,-9.3,1.3,2)
   }
   w.mist('#eaf5ff',0,.55,-5.1,13.5,2.3,.4)
   ripples(w,0,-.066,-1.5,17,26,'#6ff0e6',.5,[[-4.25,-5.5,.8],[0,-5.5,1],[4.25,-5.5,.8]])

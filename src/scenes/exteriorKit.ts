@@ -145,6 +145,10 @@ export class Landscape {
     // The plane's V axis becomes outward depth here.
     g.computeVertexNormals()
     this.w.mesh(g,material,x,y,z).rotation.y=yaw
+    // The rock flares sideways as it runs back from the arch: a volume
+    // each side keeps a walker out of it and leaves the opening free.
+    const back=-cos(yaw)
+    for(const side of signs)this.w.solid(x+side*(r+.3+spread*.45),z+back*1.85,spread*.9,3)
   }
   // An unbroken, ridged mountain silhouette behind the nearer landforms.
   skyline(material:M,base:number,elevation:number,radius:number,phase=0){

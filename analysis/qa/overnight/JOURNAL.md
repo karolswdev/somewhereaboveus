@@ -30,7 +30,8 @@ crown branches are untouched. Worn VHS is still the default.
 - *Solidity:* a walker could pass through the Solarium banquette, the
   Masks' planter beds, the Villa's garden wall and the feet of the
   Anointing fins, then banks, mounds, groves and outcrops in six more
-  realms; all now stop you (25, 26). Slides, pilgrims, phone
+  realms, then rock-cut gates, arch legs and drapes; all now stop you
+  (25–27). Slides, pilgrims, phone
   portrait frames and GPU memory were checked and needed nothing (23, 24).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
@@ -53,6 +54,8 @@ crown branches are untouched. Worn VHS is still the default.
 `reach-audit.mjs` (every gate reachable on foot), `leak-audit.mjs` (GPU
 memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 (three viewports), `gate-audit.mjs` (head-on viewpoints for every gate),
+`walkthrough-audit.mjs` and `phantom-audit.mjs` (collision against what is
+seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -539,3 +542,35 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   audit: all 34 paths clear. Reach audit: every gate can be walked to.
 - **Shots:** `shots/26-walk-through-before.jpg` (the camera standing
   inside Temple mounds, a Terrace wall, Disc groves and a Sanctum bank)
+
+## 27 · The audit learns to see columns; arch legs, drapes and gate rock made solid
+
+- **Seen:** the walk-through audit of 25–26 looked straight down, so it
+  could not see anything with vertical sides — a column is edge-on from
+  above. `analysis/overnight/slice-lib.js` now also cuts the scene open
+  1 m above the floor and looks in from four steep slants; a point counts
+  as solid when two slants see the inside of a mesh there. With that:
+  - *Every outdoor return gate cut in rock* (Valley, Citadel, Desert,
+    Pyramids, and the Reservoir's and Desert's side arches): the rock
+    flares out behind the arch with no volume; a walker could step up
+    to a metre into it beside the doorway.
+  - *Arcade:* the legs of the four great arches over the stair stand in
+    the side aisles and could be walked through.
+  - *Curtain:* the velvet either side of the way back was passable, into
+    a dead strip behind it.
+  - *Reservoir:* two buttresses on the dam's flanks; *Forest:* the far
+    bank begins a metre before the boundary.
+- **Changed:** collision only. `Landscape.escarpment()` now brings its
+  own volume either side of the opening, so every rock-cut gate is
+  covered at once; the rest are single volumes beside what they guard.
+- **Also new:** `analysis/overnight/phantom-audit.mjs`, the reverse
+  check — volumes with nothing visible inside them. 20 of ~2,500 remain,
+  all thin things seen edge-on (rails, panes, jambs) or deliberate (the
+  ring that keeps you out of the Anointing circle).
+- **Left alone:** the Gorge's irregular rock walls (strips under 1 m),
+  Sanctum ferns and stones, shrub and bough edges.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Drift
+  audit: all 34 paths clear. Reach audit: every gate can be walked to.
+- **Shots:** `shots/27-solidity-flags.jpg` (what the camera saw standing
+  in the flagged spots before the change)

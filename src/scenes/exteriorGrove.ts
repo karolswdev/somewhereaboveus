@@ -31,6 +31,8 @@ export function forest(w:World){
   w.floor=(x,z)=>abs(x)<2.35||z<-13||z>19?0:-.7
   l.route([0,1.67,18],[0,1.85,-3],51,[[0,1.67,12],[0,1.6,4],[.4,1.7,-6],[0,1.7,-16],[0,1.65,-22],[0,1.67,-28]],[-10,11,-29,26],'#b08898','#85527c')
   barrow(w,0,24.8,w.mat('#36482d','grass'),'#8f88b4',{flare:'#b9c8ff'})
+  // The far bank rises a metre short of the boundary either side of the gate.
+  w.solid(-6.5,-28.8,6.6,.9);w.solid(7.3,-28.8,7.2,.9)
   w.gate('sanctum',-8.52,0,-18,'#c55870',3.33,4.4,pi/2)
   w.gate(w.links[0],9,0,-18,'#c4674c',3,4,-pi/2)
   const tile=w.mat('#e49072','tile'),dark=w.mat('#42394c','metal'),amber=w.mat('#ff8039','flat',1.72)

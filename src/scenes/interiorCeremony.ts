@@ -139,6 +139,8 @@ export function curtain(w:World){
     }
     hang(s*2.95,0,19.6,2.9,8.4,'#a04947',0,1.2)
     hang(s*5.75,0,19.9,3.1,8.4,'#93403f',0,1.2)
+    // The velvet beside the way back is a wall, not a veil.
+    w.solid(s*4.6,19.75,5.4,.5)
     for(let i=0;i<4;i++){
       const px=s*(1.73+i*1.04),pz=17.1-i*.52
       w.figure(px,0,pz,robes[(i+s+2)%6],0)
