@@ -313,7 +313,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   quanta; worst median 16.7 ms.
 - **Shots:** `shots/17-share-card.jpg`
 
-## 18 · Dream Drift no longer whips its head in the Apex and the Valley
+## 18 · Dream Drift no longer whips its head in the Apex and the Valley (`30e6e6d`)
 
 - **Measured:** `analysis/overnight/drift-feel.mjs` flies all 34 Dream
   Drifts at 60 Hz and reports how fast the camera turns. 30 realms peak
