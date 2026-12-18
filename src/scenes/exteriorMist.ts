@@ -6,6 +6,7 @@ import {pigmentMap} from '../materials/pigment'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {type World,type Pt} from '../world'
 import {Landscape,step,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {barrow} from './fallsCrown'
 import {crownBubbles,crownSpores,crownPyramids,crownCloud} from './mistCrown'
 
 export function bubbles(w:World){
@@ -22,6 +23,7 @@ export function bubbles(w:World){
   }
   const eye=(z:number)=>w.floor(0,z)+1.67
   l.route([0,1.67,16],[0,2.1,-3],51,[[0,1.4,11],[.35,1.56,5],[0,1.67,-3],[0,eye(-9),-9],[0,eye(-14),-14],[0,eye(-19),-19]],[-10,10,-20,23],'#ee9dce','#df7199')
+  barrow(w,0,21.8,w.mat('#4a885c','grass'),'',null,6.8)
   l.land(w.mat('#4a885c','grass'),(x,z)=>min(16,w.floor(x,z)*Math.exp(-abs(x)*.04))+max(0,abs(x)-5)**1.39*(.27+.11*sin(z*.24))-.1,70,80)
   for(const s of signs){
     const rock=w.mat('#192439','rock')
@@ -188,6 +190,7 @@ export function spores(w:World){
   w.sky('#100731','#635aa6','#915780')
   w.fog('#bc8fb2',20,97);l.ridge('#502d40',20,55)
   l.route([0,1.67,17],[0,3.8,-3],53,[[0,1.6,12],[0,1.59,6],[-.5,1.73,1],[.3,1.68,-7],[0,1.67,-15],[0,1.67,-21]],[-6,6,-22,27],'#df7273','#bd8093')
+  barrow(w,0,25.8,w.mat('#416044','grass'),'#a58aa6',{flare:'#ffb0c8'},5.9)
   const moss=w.mat('#416044','grass')
   const ebony=w.mat('#312335','rock')
   w.box(ebony,0,-1.67,1,16,3.2,54)

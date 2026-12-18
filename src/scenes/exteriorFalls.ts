@@ -4,7 +4,7 @@ import type {World} from '../world'
 import {Landscape,step,bell,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
 import {kit,motes} from '../materials/crown'
 import {shaft} from '../materials/hallLight'
-import {masonry,lamp,veil,ripples} from './fallsCrown'
+import {masonry,lamp,veil,ripples,barrow} from './fallsCrown'
 
 function noon(w:World){
   w.light('#e4e6ff','#9583a5',1.45,'#fff2e9',3.3,[20,15,-9])
@@ -159,6 +159,7 @@ export function reservoir(w:World){
   l.terrain(w.floor,102,108,-20,hillside,'grass',252,252)
   l.meadow(7.5,11,-11,19,800)
   l.route([0,1.67,16],[0,3.8,-7],48,[[.1,1.6,11],[3.6,1.19,7],[7.8,1.69,3],[8.95,1.69,-5],[9,1.67,-13]],[-10,11,-14,24],'#db775a','#e48664')
+  barrow(w,0,22.8,w.mat('#557a3e','grass'),'#e9dfe6',{flare:'#ffc890'})
   w.gaze=[w.look,[0,3,-8],[0,2,-9],[3,3,-7],[9,2,-13],[9,2,-18]]
   const clay=w.mat('#f88968','ceramic'),stone=w.mat('#a68291','tile')
   // The dam is dressed as a monument: battered ashlar buttresses, corbelled

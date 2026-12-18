@@ -5,6 +5,7 @@ import {kit,finish,gilt,brassTone,motes,lightCurtain} from '../materials/crown'
 import {emergeGeometry} from '../materials/emergeAssets'
 import {interiors,fireflies,lampCones} from './groveCrown'
 import type {Pt} from '../world'
+import {barrow} from './fallsCrown'
 
 function night(w:World,near=8,far=64){
   w.light('#bdd4ff','#8564a7',1.25,'#ffc6ba',2.2,[-19,14,7])
@@ -29,6 +30,7 @@ export function forest(w:World){
   const l=night(w,4,50)
   w.floor=(x,z)=>abs(x)<2.35||z<-13||z>19?0:-.7
   l.route([0,1.67,18],[0,1.85,-3],51,[[0,1.67,12],[0,1.6,4],[.4,1.7,-6],[0,1.7,-16],[0,1.65,-22],[0,1.67,-28]],[-10,11,-29,26],'#b08898','#85527c')
+  barrow(w,0,24.8,w.mat('#36482d','grass'),'#8f88b4',{flare:'#b9c8ff'})
   w.gate('sanctum',-8.52,0,-18,'#c55870',3.33,4.4,pi/2)
   w.gate(w.links[0],9,0,-18,'#c4674c',3,4,-pi/2)
   const tile=w.mat('#e49072','tile'),dark=w.mat('#42394c','metal'),amber=w.mat('#ff8039','flat',1.72)
@@ -122,6 +124,7 @@ export function temple(w:World){
   const grass=w.mat('#314a2e','grass'),stone=w.mat('#796886','tile')
   w.floor=(_,z)=>max(0,min(4,(-z-3)*.365))
   l.route([0,1.67,16],[0,5.9,-5],51,[[0,1.37,10],[0,1.44,1],[0,2.44,-5],[0,4.2,-10],[0,5.68,-15],[0,5.67,-19]],[-10,10,-20,24],'#ff6892','#c94d52')
+  barrow(w,0,22.8,w.mat('#314a2e','grass'),'#8f88b4',{flare:'#b9c8ff'})
   w.gate(w.links[0],8.4,4,-16,'#eb5658',3,4.8,-pi/2)
   l.grove(11,28,-34,29,100)
   l.meadow(2.4,9,-3,19,810)

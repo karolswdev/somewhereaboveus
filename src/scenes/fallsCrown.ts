@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {World} from '../world'
 import {pigmentMap} from '../materials/pigment'
+import {kit} from '../materials/crown'
 
 // Light, vapour and stone shared by the Crown pass over the bathhouses
 // and the three waterfall landscapes. Every piece listens for Dream
@@ -214,4 +215,34 @@ export function floorPulse(w:World,y:number,size:number,petals:number,halo=0){
   const mesh=w.mesh(new T.PlaneGeometry(size,size).rotateX(-Math.PI/2),m,0,y,0)
   mesh.userData.live=true;mesh.castShadow=false
   return u
+}
+
+/** A turfed barrow rises behind a rear arch that would otherwise stand
+ *  alone on open ground, with splintered crags for its jambs, so the way
+ *  back reads as a door cut into the land. The arch faces -z. */
+export function barrow(w:World,x:number,z:number,turf:T.Material,tone:string,o:Stone|null={},height=6.3){
+  const g=new T.SphereGeometry(1,48,18,0,Math.PI*2,0,Math.PI/2),p=g.attributes.position
+  const base=w.floor(x,Math.min(z,w.bounds[3]))-.4
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i),l=p.getZ(i)
+    // Steep where the door is cut, long and low where it runs back into the hill.
+    const swell=1+.07*Math.sin(5.3*u+2.1*l)+.05*Math.sin(9.1*l-3.3*u)
+    p.setXYZ(i,9.2*u*swell,height*Math.pow(v,.82)*(1+.06*Math.sin(4.2*u+1.3)),(l<0?2.3:7.5)*l*swell)
+  }
+  g.computeVertexNormals()
+  const mound=w.mesh(g,turf,x,base,z+2.72)
+  mound.castShadow=false
+  if(o){
+    const m=masonry(w,{rough:.92,glow:.07,rim:.3,gain:.12,...o})
+    const tall=kit(w,'CragTall',m,2),broad=kit(w,'CragBroad',m,3)
+    const y=(dx:number,dz:number)=>w.floor(x+dx,Math.min(z+dz,w.bounds[3]))-.35
+    tall(x-3.5,y(-3.5,.75),z+.75,tone,.5,[1.05,1.08,1.5])
+    tall(x+3.6,y(3.6,.8),z+.8,tone,3.4,[1.15,.94,1.6])
+    broad(x-5.6,y(-5.6,.5),z+.5,tone,2.2,[1.7,.9,1.5])
+    broad(x+6.1,y(6.1,.7),z+.7,tone,4.6,[1.9,.75,1.6])
+    broad(x+.6,base+height*.93,z+3.2,tone,1.1,[1.5,.6,1.3])
+  }
+  // Nobody walks into the hill: the turf begins just behind the frame.
+  w.solid(x,z+1.25,19,1.1)
+  w.round(x-3.5,z+.6,1.2);w.round(x+3.6,z+.6,1.25)
 }
