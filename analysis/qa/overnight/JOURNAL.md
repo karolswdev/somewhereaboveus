@@ -153,7 +153,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   0 non-finite quanta; worst median 16.7 ms.
 - **Shots:** `shots/08-suite-pendant.jpg`
 
-## 09 · The Spectrum Arcade's rear bays join the nave
+## 09 · The Spectrum Arcade's rear bays join the nave (`4741d73`)
 
 - **Seen:** the Arcade's nave ahead of the landing spot is all fluted
   columns, blind arches and jewel lancets — but turn round and the bays
