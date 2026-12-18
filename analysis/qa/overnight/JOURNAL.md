@@ -639,3 +639,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   lagoon's shore, two thin Masks rails and two Disc basins (low, visible).
 - **Verified:** no source change since 29, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 31 · Two rooms leaked the void through their joins
+
+- **Seen:** `analysis/overnight/hole-audit.mjs` draws each indoor realm
+  with a magenta void from a grid of walkable points in six directions
+  (about 450 views a room) and counts magenta pixels. Twelve rooms were
+  sealed. The Skymall showed a hairline the full width of both end walls
+  where they meet the star ceiling; the Vestments showed one along the
+  skirting. In play the void is near-black, so these read as a faint
+  dark seam rather than a hole — but the Skymall is the first room.
+- **Changed:** the shared room shell (`room()` in `interiorForms.ts`)
+  met floor, roof and corners edge to edge. Its walls now overrun each
+  by 0.3 m. Nothing else moves.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Hole
+  audit: all 14 indoor realms sealed. All 29 opening stills still match
+  their thumbnails (peak difference 9 of 255).
+- **Shots:** `shots/31-void-gaps-before.jpg` (void shown magenta),
+  `shots/31-sealed-after.jpg`

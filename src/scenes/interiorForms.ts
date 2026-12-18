@@ -12,8 +12,10 @@ export function room(w:World, x:number, z:number, h:number, wall:string, floor:T
   w.box(floor,0,-.12,0,x*2,.24,z*2)
   if(roof) w.box(roof,0,h+.1,0,x*2,.2,z*2).castShadow=false
   for(const s of sides){
-    w.box(wall,s*(x+.1),h/2,0,.2,h,2*z).castShadow=false
-    w.box(wall,0,h/2,s*(z+.1),2*x,h,.2).castShadow=false
+    // Walls overrun the floor and the roof by 0.3 m and each other at the
+    // corners, so no join shows the void behind it.
+    w.box(wall,s*(x+.1),h/2,0,.2,h+.6,2*z+.4).castShadow=false
+    w.box(wall,0,h/2,s*(z+.1),2*x+.4,h+.6,.2).castShadow=false
   }
   w.floorReflection(0)
 }
