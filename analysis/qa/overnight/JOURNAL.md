@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 125 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 125; commits that only
+**State:** 126 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 126; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2717,3 +2717,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/125-cascade-gardens-ring.jpg` (left before, right
   after: from 20 m up, and from the ground at the east edge).
+
+## 126 · The Canal District glows from above
+
+- **Defect:** rise over the Canal District and its fourteen houses,
+  all lamplight from the water, turned into fourteen blank lilac
+  slabs: the same bare-roof look the Villa had before cycle 115.
+- **Change:** `src/scenes/exteriorGrove.ts`: nine or ten of the
+  fourteen roofs carry a lit roof light, oval over the houses with
+  an oval front window and a four-pane square over those with
+  casements; every third house stays dark so the row is not a
+  pattern. Same warm glazing as the Villa's. No random numbers
+  drawn, so the planting below is where it was.
+- **Judged:** from the air the village now reads as lived in, two
+  rows of warm lights along the dark water. Nothing shows from the
+  water (arrival frame unchanged, thumbnail peak 6). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/126-canal-roof-lights.jpg` (left before, right
+  after: from 22 m and from 14 m).

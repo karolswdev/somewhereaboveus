@@ -301,6 +301,22 @@ export function canal(w:World){
       w.box(c,x-.62*s,3.83,z,5.5,2.75,5.95)
       w.box('#382837',x-.62*s,5.25,z,5.72,.14,6.12)
       w.box('#998ba9',x-.62*s,5.33,z,5.79,.08,6.18)
+      // Seen only from above: most houses have a roof light, round where the
+      // front has its oval window and square where it has casements.
+      if(i%3!==2){
+        const roofX=x-.62*s-.5*s,glazing=w.mat('#ffc98a','flat',.78)
+        if(i%2){
+          w.box('#382837',roofX,5.42,z,2.3,.14,3)
+          w.box(glazing,roofX,5.5,z,2.02,.03,2.72).castShadow=false
+          w.box('#382837',roofX,5.52,z,.06,.03,2.72).castShadow=false
+          for(const k of signs)w.box('#382837',roofX,5.52,z+k*.68,2.02,.03,.06).castShadow=false
+        }else{
+          w.cyl('#382837',roofX,5.42,z,1.5,1.5,.14,48).scale.x=.72
+          const eye=w.cyl(glazing,roofX,5.5,z,1.34,1.34,.03,48)
+          eye.scale.x=.7;eye.castShadow=false
+          w.box('#382837',roofX,5.52,z,.06,.03,2.66).castShadow=false
+        }
+      }
       w.solid(x-.25*s,z,5.49,5.98)
       w.box(c,x,3.4,z+3.06,4.9,.26,.7)
       litWindows(w,rooms,x,4.1,z+2.99,4)
