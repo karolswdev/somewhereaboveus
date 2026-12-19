@@ -1872,7 +1872,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 90 · A second round at arm's length, from off the path: nothing to fix
+## 90 · A second round at arm's length, from off the path: nothing to fix (`857cd8b`)
 
 - **Checked:** `closeup.mjs` now takes `WANDER=seed`: instead of the
   drift path it starts from sixty reachable spots chosen at random and
