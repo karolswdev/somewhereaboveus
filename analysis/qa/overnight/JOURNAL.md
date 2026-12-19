@@ -1094,7 +1094,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 54, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 56 · Still capture in the real app
+## 56 · Still capture in the real app (`d2376ee`)
 
 - **Checked:** entered the app and pressed `P` at 1366 × 768,
   2560 × 1080 and 390 × 844. Each saved a PNG named
