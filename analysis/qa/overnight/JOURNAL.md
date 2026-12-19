@@ -2307,7 +2307,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/109-wakes-rift-and-vesper-falls.jpg` (looking back
   at the walker's rings; before, the same water was unmarked).
 
-## 110 · Rock sounds like rock in Vesper Falls and the Violet Rift
+## 110 · Rock sounds like rock in Vesper Falls and the Violet Rift (`9373450`)
 
 - **Defect:** the same question as 109, asked of the footstep lists.
   Open-air realms step on soft earth unless they are on a short
