@@ -2830,7 +2830,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/129-terrace-apron-inlay.jpg` (left before, right
   after: looking east along the apron, and from its east end).
 
-## 130 · Someone at the heart of the spiral
+## 130 · Someone at the heart of the spiral (`a987a74`)
 
 - **Opportunity:** the spiral of 122 was a drawing with no one in
   it, and nothing by which to tell its size.
