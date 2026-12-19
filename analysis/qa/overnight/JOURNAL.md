@@ -1376,7 +1376,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Reach
   audit and drift audit clean for the Terrace.
 
-## 70 · A session left open for a day
+## 70 · A session left open for a day (`e5d552a`)
 
 - **Checked:** `long-clock.mjs` (new) renders each realm's arrival view
   with the clock at 6 s and again hours later. All 34 realms at 2 hours,
