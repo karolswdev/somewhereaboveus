@@ -737,7 +737,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Arcade, Lobby and Valley stops 0.56 m from its centre.
 - **Shots:** `shots/35-closest-to-a-pilgrim.jpg`
 
-## 36 · The Organ hall had a way backstage
+## 36 · The Organ hall had a way backstage (`c88ac13`)
 
 - **Seen:** a new tool, `wander.mjs`, photographs four reachable spots
   per realm far from the drift path, looking back across the room. In
