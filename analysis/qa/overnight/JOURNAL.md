@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 138 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 138; commits that only
+**State:** 139 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 139; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -241,6 +241,8 @@ check asserts it on a fresh load).
     small fixed stars; its Atlas thumbnail was refreshed.
 28. **Moonflowers (138).** A crescent of pale flowers on the Moonrise
     Villa's east lawn; levitate (`L`) to see what shape it is.
+29. **The Rotunda's landing (139).** Climb the grand stair in the
+    Lunar Rotunda: the landing has a moon-phase medallion.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3053,3 +3055,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/138-villa-moonflower-crescent.jpg` (left before,
   right after: from the gate end of the path, and from 14 m up),
   `shots/138-villa-moonflowers-close.jpg`.
+
+## 139 · The moon's phases at the head of the Rotunda's stair
+
+- **Defect:** looking back from the top of the Lunar Rotunda's grand
+  stair, half the frame was the landing itself: a bare lilac slab
+  five metres square, the plainest floor in the room at the one
+  place the stair exists to take you.
+- **Change:** `src/scenes/interiorPrivate.ts`: a dark terrazzo disc
+  ringed in brass is inlaid in the landing, and round it the eight
+  phases of the moon in pale stone, each in a fine brass ring: new at
+  the stairhead, full before the gate. A faint moonlit pool sits at
+  the centre. (One import added: `mergeGeometries`.)
+- **Judged:** the first pass glowed hard enough to bloom; toned to
+  pale stone the phases read as inlay. The dark disc also mirrors
+  the gate's picture, which the lilac plaster never did. The landing
+  is a place now, and it says whose room this is. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 6).
+- **Shots:** `shots/139-rotunda-landing-moon-phases.jpg` (left
+  before, right after: arriving at the stairhead, and looking back
+  from the gate).

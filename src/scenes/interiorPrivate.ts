@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {vestment} from '../materials/drapery'
 import {vert,noise} from '../materials/surfaces'
 import {aperture} from './interiorSky'
@@ -182,6 +183,24 @@ export function lobby(w:World){
   w.solid(3.7,-8,3,.12,-1,3.97)
   w.box('#b496b8',3.65,3.8,-10.5,5,.4,5)
   w.arch('#a188aa',3.65,0,-8.28,3.95,3.63,.43,.55)
+  // The landing at the head of the stair was a bare slab. Inlaid in it now:
+  // a dark stone disc ringed in brass, and round it the eight phases of the
+  // moon, new at the stair and full before the gate.
+  const medal=w.cyl(w.mat('#3d2a4e','terrazzo'),3.65,4.004,-10.35,1.9,1.9,.012,72)
+  medal.castShadow=false
+  for(const [r,t] of [[1.9,.022],[1.78,.01],[.62,.01]])ring(w,w.mat('#c99657','metal',.24),3.65,4.012,-10.35,r,t).castShadow=false
+  const lit=flat(w,'#cfc8ee',.92),phases:T.BufferGeometry[]=[]
+  for(let i=0;i<8;i++){
+    const a=i*pi/4,x=3.65+1.2*Math.sin(a),z=-10.35+1.2*Math.cos(a)
+    ring(w,w.mat('#c99657','metal',.24),x,4.012,z,.27,.008).castShadow=false
+    if(!i)continue
+    const full=1-Math.abs(i-4)/4,k=1-2*full,side=i<4?1:-1,moon=new T.Shape()
+    for(let j=0;j<=24;j++){const b=-pi/2+j*pi/24;moon[j?'lineTo':'moveTo'](side*.25*Math.cos(b),.25*Math.sin(b))}
+    for(let j=1;j<24;j++){const b=pi/2-j*pi/24;moon.lineTo(side*.25*k*Math.cos(b),.25*Math.sin(b))}
+    phases.push(new T.ShapeGeometry(moon,1).rotateX(-pi/2).translate(x,4.013,z))
+  }
+  w.mesh(mergeGeometries(phases),lit).castShadow=false
+  pool(w,'#aab4ff',3.65,4.016,-10.35,1.1,1.1,.3)
   for(const s of sides) w.solid(3.65+s*2.19,-8.28,.45,.57,-1,3.99)
   shade(w,3.65,.024,-8.63,4.35,5.25)
   shade(w,-1,.017,.5,4.75,4.51)
