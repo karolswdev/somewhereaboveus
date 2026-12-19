@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 64 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 64; commits that only
+**State:** 65 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 65; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+422 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -96,6 +96,10 @@ check asserts it on a fresh load).
    now takes up to 4.5 s to reach the path instead of always 1.2 s.
 10. **Controls panel on a phone (55).** It lists keyboard keys only; a
     touch version needs your wording.
+11. **Levitation caps (57–59, 62, 64, 65).** Eight realms now stop a
+    levitating visitor under a roof they used to pass through. The one
+    that is taste rather than repair is the Hall of Emergence (65),
+    capped under its globes.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1274,5 +1278,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/c64/rift-before-after.jpg` (first
   frame before, at 9.2 m; then after: the highest view back down the
   Rift, into the gate, and the portal from 12 m in the open).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 65 · Hall of Emergence: levitation stops under the pendant globes
+
+- **Seen:** the item I left open in 63, compared side by side. The dome
+  let the eye rise to 21.5 m at the centre, 3 m above the ring of
+  globes. From there, looking down, two blown-out globes sit in the
+  frame and, looking across, a globe covers the witnesses and the bare
+  dome fills the top half. From 16.4 m, just under the globes, the floor
+  is a clean wheel of pilgrims round the sun and the witnesses' gallery
+  stands under the moon in its shaft of light.
+- **Changed:** the levitation roof is the underside of the globes
+  (`w.ceiling` in `src/scenes/emerge.ts`): eye height tops out at
+  16.4 m, 15.4 m at the wall. The gallery behind the witnesses is still
+  reached as before. This is a taste call made in your absence: it is
+  one line to undo.
+- **Shots:** `analysis/qa/overnight/c65/emergence-above-below-globes.jpg`
+  (looking down and across from 21.5 m, then the same two from 16.4 m).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
