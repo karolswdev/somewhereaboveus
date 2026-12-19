@@ -3257,7 +3257,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   right after: under a window in the south aisle, and down the nave
   from beside a column).
 
-## 147 · A moon window in the Rotunda's undercroft
+## 147 · A moon window in the Rotunda's undercroft (`a01cad1`)
 
 - **Defect:** under the landing of the Lunar Rotunda's stair an arch
   invites you in, and inside was a bare violet wall five metres wide
