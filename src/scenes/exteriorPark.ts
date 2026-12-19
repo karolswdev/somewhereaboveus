@@ -85,6 +85,33 @@ export function desert(w:World){
       outcrop.add('Shingle',a,dunes(a,z)-.027,z,h*1.22,h*.78,h,w.rand()*pi,'#9d5736')
     }
   }
+  // Seen whole only from the air: one unbroken line drawn in the east plain,
+  // a spiral whose tail runs out over the ridge toward the sun.
+  const course:[number,number][]=[]
+  for(let i=0;i<=260;i++){
+    const t=i/260,a=t*8*pi,r=.9+6.3*t
+    course.push([24+r*cos(a),13.5-r*sin(a)])
+  }
+  for(let i=1;i<=60;i++)course.push([31.2+.09*i*.42,13.5-i*.42])
+  const furrow:number[]=[],lip:number[]=[]
+  course.forEach(([x,z],i)=>{
+    const [ax,az]=course[max(0,i-1)],[bx,bz]=course[min(course.length-1,i+1)]
+    const n=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/n,nz=(bx-ax)/n
+    for(const [list,from,to] of [[furrow,-.24,.24],[lip,.24,.36]] as const)for(const k of [from,to]){
+      const px=x+nx*k,pz=z+nz*k
+      list.push(px,dunes(px,pz)+.05,pz)
+    }
+  })
+  const strip:number[]=[]
+  for(let i=0;i<course.length-1;i++)strip.push(2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3)
+  for(const [list,tone] of [[furrow,'#864850'],[lip,'#f4b490']] as const){
+    const geoglyph=new T.BufferGeometry()
+    geoglyph.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    geoglyph.setIndex(strip);geoglyph.computeVertexNormals()
+    const paint=w.mat(tone,'plaster');paint.side=T.DoubleSide
+    paint.polygonOffset=true;paint.polygonOffsetFactor=-2;paint.polygonOffsetUnits=-2
+    w.mesh(geoglyph,paint,0,0,0).castShadow=false
+  }
   crownDesert(w,dunes)
   // One pilgrim stands on the crest under the sun, off the route: the only
   // figure in the basin, and the measure of the dune.

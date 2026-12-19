@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 121 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 121; commits that only
+**State:** 122 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 122; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2618,3 +2618,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   blank frames it gave were all a gate's own frame at arm's length.
 - **Shots:** `shots/121-solarium-lit-ceiling.jpg` (left before, right
   after: from the couch side, and from the far corner).
+
+## 122 · A line in the sand, for whoever rises
+
+- **Opportunity:** pillar 3 asks for rare, wordless discoveries from
+  high vantage. Levitation in the Ochre Basin lifts 26 m over open
+  dunes, and the wide east plain beyond the rocks, which no walker
+  can reach, held nothing.
+- **Change:** `src/scenes/exteriorPark.ts`: one unbroken line drawn
+  in that plain, a four-turn spiral 14 m across whose tail runs out
+  north over the ridge toward the sun. It is a shallow furrow with a
+  pale lip on one side, laid on the dunes' own height function, lit
+  and shadowed like the sand. Two strips, about 640 triangles.
+- **Judged:** from the air it is unmistakable and belongs to the
+  decade (the first pass had a kink where the tail met the spiral;
+  fixed, and the line toned a step softer). From the route it shows
+  only as a few thin ellipses beyond the rocks, enough to make
+  someone wonder and rise. Arrival frame unchanged (thumbnail peak
+  7). Kept. **For your eyes:** this is the boldest addition of the
+  shift; it is one block if you would rather the plain stay empty.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/122-ochre-basin-spiral.jpg` (left before, right
+  after: from 27 m up, and from the route at eye height).
