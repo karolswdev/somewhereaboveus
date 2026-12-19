@@ -3202,7 +3202,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/144-moons-answer-resonance.jpg` (left at rest,
   right at the note's peak).
 
-## 145 · Night windows round the Skymall's upper level
+## 145 · Night windows round the Skymall's upper level (`d7a1c97`)
 
 - **Defect:** walk the Skymall's upper galleries and the outer wall
   is 27 blind arches filled with flat dark plum: nine on each long
