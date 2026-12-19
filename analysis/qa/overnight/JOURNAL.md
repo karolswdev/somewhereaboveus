@@ -3056,7 +3056,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   right after: from the gate end of the path, and from 14 m up),
   `shots/138-villa-moonflowers-close.jpg`.
 
-## 139 · The moon's phases at the head of the Rotunda's stair
+## 139 · The moon's phases at the head of the Rotunda's stair (`b14ad20`)
 
 - **Defect:** looking back from the top of the Lunar Rotunda's grand
   stair, half the frame was the landing itself: a bare lilac slab
