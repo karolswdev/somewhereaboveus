@@ -935,7 +935,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/45-emerge-resonance.jpg` (top before, bottom after;
   each row: at rest, 1.5 s and 2.5 s after the note)
 
-## 46 · The Disc's worlds glow with the note
+## 46 · The Disc's worlds glow with the note (`876fd02`)
 
 - **Seen:** the Disc's answer (40) was the smallest of all, because the
   island is small in its arrival view while the four planets fill it.
