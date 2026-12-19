@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 96 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 97 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 96; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -2022,3 +2022,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/96-skymall-deck-runners.jpg` (top before, bottom
   after: rear deck twice, front deck).
+
+## 97 · The four ascents, filmed
+
+- **Question:** the world's rarest moments are its four ascents: `E`
+  at the centre of the Hall of Emergence, levitating into the
+  Anointing's pillar, under the Apex pendant, and high above the Disc.
+  Nothing this shift had looked at them, and several cycles changed the
+  rooms they start in (levitation ceilings in 59 and 65, the oculus in
+  06, the Disc's planets in 46).
+- **Checked:** new `ascents.mjs` enters the real app, stands at each
+  trigger, presses `E` and takes seven stills across the nine seconds.
+  All four fire, rise, bloom to white-gold, and resolve on the Disc
+  seen from above, with the interface hidden throughout and restored
+  after. No console errors. The levitation ceilings do not clip the
+  climbs (17.2 m in the Hall, through the oculus in the Anointing).
+- **Verified:** no source change since 96, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/97-ascent-anointing.jpg` (six stills, left to
+  right, top row first).
