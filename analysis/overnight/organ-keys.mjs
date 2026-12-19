@@ -1,3 +1,5 @@
+// Stand at the Prism Organ, play a scale and two four-key chords in every
+// movement, and meter the result.   node analysis/overnight/organ-keys.mjs   (dev server on 5193)
 import {chromium} from 'playwright'
 const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
 try{
