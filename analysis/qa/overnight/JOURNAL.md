@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 97 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 98 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 96; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -2041,3 +2041,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/97-ascent-anointing.jpg` (six stills, left to
   right, top row first).
+
+## 98 · The visitor's traces and the attunement echo
+
+- **Question:** two quiet systems had not been looked at this shift.
+  A walker leaves fading footprints on five polished floors and wakes
+  in seven waters (`presence.ts`); and after several minutes of
+  drifting or standing still, the picture gains a faint double
+  exposure at its edges (`echo` in `ascendancy.ts`). Do they still
+  read after 96 cycles of changes to floors and thresholds?
+- **Checked:** walked five seconds in eight realms in the harness and
+  turned round. Footprints glint and fade on the Skymall, Procession,
+  Star Drapes, Basilica and Rotunda floors; rings spread on the Canal
+  and the Gallery pool. Then forced the echo to full strength in four
+  realms: a soft colour-shifted ghost at the frame's edge, nothing in
+  the centre, nothing harsh.
+- **Found:** nothing to change. The plane fixes of 86 and 87 (Masks
+  floor, Gallery discs) did not disturb either effect.
+- **Verified:** no source change since 96, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/98-traces-and-wakes.jpg`,
+  `shots/98-attunement-echo.jpg` (top without, bottom with).
