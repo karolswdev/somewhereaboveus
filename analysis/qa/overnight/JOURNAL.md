@@ -1438,7 +1438,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 73 · Stairs underfoot, five untouched realms, and the evidence put on the branch
+## 73 · Stairs underfoot, five untouched realms, and the evidence put on the branch (`aa306b2`)
 
 - **Stairs:** recorded the eye height frame by frame walking and
   sprinting the Terrace stair both ways, the Lobby's curved stair and
