@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 110 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 111 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 110; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2333,3 +2333,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+
+## 111 · How deep the waters go
+
+- **Question:** now that eleven realms have water a walker can enter,
+  can the eye ever sink under a surface?
+- **Checked:** `water-audit.mjs` now also reports the deepest
+  walkable water per realm (sheet height above the floor).
+- **Found:** no. The deepest is the Valley of Spires' pond at 0.67 m,
+  then the Bathers at 0.60 and the Reservoir at 0.45; the eye is 1.67 m
+  above the floor, so it stays a metre clear everywhere. The Rift
+  and the Bubble Causeway are walked on the surface (0.01 and 0.00).
+  After 109 the wake system misses 52 of 7,175 on-water spots, all
+  single cells along a shoreline (38 of them on the Canal's banks).
+- **Verified:** no source change since 110, whose gate run stands; the
+  gate was not re-run for this commit.

@@ -16,25 +16,25 @@ for(const id of want.length?want:ids){
     const isWater=o=>{const u=o.material?.uniforms;return !!u&&'footsteps' in u&&'lastStep' in u}
     w.scene.updateMatrixWorld(true)
     const sheets=[],lids=[];w.scene.traverse(o=>{if(!o.isMesh||!o.visible)return;if(isWater(o))sheets.push(o);else if(!o.material?.transparent&&o.material?.depthWrite!==false)lids.push(o)})
-    let on=0,known=0,missed=0,phantom=0;const miss=[],ph=[]
+    let on=0,known=0,missed=0,phantom=0,deepest=0;const miss=[],ph=[]
     for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5){
       const f=w.floor(x,z);if(w.blocked(x,f+1.67,z))continue
-      ray.set(new T.Vector3(x,f+1.2,z),down);ray.far=1.95
+      ray.set(new T.Vector3(x,f+2.4,z),down);ray.far=3.2
       // A sheet at or above the floor: the walker is on it or in it.
       const sheet=ray.intersectObjects(sheets,false).find(h=>h.point.y>f-.02)
       // Ground that covers the sheet (a bank, a deck, a stepping stone) keeps the walker dry.
       const wet=!!sheet&&!ray.intersectObjects(lids,false).some(h=>h.point.y>sheet.point.y+.015)
       const sub=w.presence.submerged(x,z)
-      if(wet)on++
+      if(wet){on++;deepest=Math.max(deepest,sheet.point.y-f)}
       if(wet&&sub)known++
       if(wet&&!sub){missed++;miss.push([x,z,+f.toFixed(2),+sheet.point.y.toFixed(2)])}
       if(!wet&&sub){phantom++;ph.push([x,z])}
     }
     const box=a=>a.length?`x ${Math.min(...a.map(q=>q[0]))}..${Math.max(...a.map(q=>q[0]))} z ${Math.min(...a.map(q=>q[1]))}..${Math.max(...a.map(q=>q[1]))}`:''
-    return {on,known,missed,phantom,miss:box(miss),ph:box(ph),cells:miss}
+    return {on,known,missed,phantom,deepest,miss:box(miss),ph:box(ph),cells:miss}
   },id)
   if(process.env.CELLS&&r.cells.length)console.log(r.cells.map(c=>c.join(',')).join('  '))
-  if(r.on||r.phantom)console.log(id.padEnd(11),`on water ${String(r.on).padStart(4)}  wakes ${String(r.known).padStart(4)}  silent ${String(r.missed).padStart(4)} ${r.miss?'('+r.miss+')':''}  wakes on dry ${r.phantom} ${r.ph?'('+r.ph+')':''}`)
+  if(r.on||r.phantom)console.log(id.padEnd(11),`on water ${String(r.on).padStart(4)}  deepest ${r.deepest.toFixed(2)} m  wakes ${String(r.known).padStart(4)}  silent ${String(r.missed).padStart(4)} ${r.miss?'('+r.miss+')':''}  wakes on dry ${r.phantom} ${r.ph?'('+r.ph+')':''}`)
 }
 
 await b.close()
