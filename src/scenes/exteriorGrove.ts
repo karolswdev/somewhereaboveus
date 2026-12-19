@@ -548,6 +548,8 @@ export function villa(w:World){
     }
   }
   const petal=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  // The crescent answers Dream Resonance with the rest of the lawn.
+  w.tick(()=>petal.color.setScalar(1+.75*w.resonance.bloom.value))
   for(const [list,m] of [[stems,new T.MeshStandardMaterial({color:'#3c6e48',side:T.DoubleSide})],[blooms,petal]] as const){
     const moonflower=new T.BufferGeometry()
     moonflower.setAttribute('position',new T.Float32BufferAttribute(list,3))

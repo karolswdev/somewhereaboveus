@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 143 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 143; commits that only
+**State:** 144 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 144; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -3178,3 +3178,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/143-touch-stick-withdraws.jpg` (left: withdrawn
   at 36 s; right: the stick showing while held).
+
+## 144 · The two moons answer Dream Resonance
+
+- **Opportunity:** the moon-phase dial (139) and the moonflower
+  crescent (138) were still things: the rooms round them brighten to
+  Dream Resonance (`E`) and they did not.
+- **Change:** `src/scenes/interiorPrivate.ts`: the dial's phases
+  fill with light while the note lasts (`resonance.swell`).
+  `src/scenes/exteriorGrove.ts`: the crescent's petals brighten with
+  the lawn's fireflies.
+- **Judged:** at the note's peak the phases glow like lit glass and
+  the crescent throws a soft halo on the grass; both settle back
+  over six seconds. Small, and of a piece with how every other realm
+  answers. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms. Arrival
+  frames untouched (neither is in one, and both rest at their old
+  brightness).
+- **Shots:** `shots/144-moons-answer-resonance.jpg` (left at rest,
+  right at the note's peak).

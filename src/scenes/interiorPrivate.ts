@@ -200,6 +200,8 @@ export function lobby(w:World){
     phases.push(new T.ShapeGeometry(moon,1).rotateX(-pi/2).translate(x,4.013,z))
   }
   w.mesh(mergeGeometries(phases),lit).castShadow=false
+  // The phases answer Dream Resonance: they fill with light while the note lasts.
+  w.resonance.swell(1.5,lit)
   pool(w,'#aab4ff',3.65,4.016,-10.35,1.1,1.1,.3)
   for(const s of sides) w.solid(3.65+s*2.19,-8.28,.45,.57,-1,3.99)
   shade(w,3.65,.024,-8.63,4.35,5.25)
