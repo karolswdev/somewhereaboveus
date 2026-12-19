@@ -291,14 +291,16 @@ export function organ(w:World){
   const tree=kit(w,'Cypress',finish(w,'cypress',{rough:.86,glow:.07}),13)
   const arches:{mesh:T.Mesh,angle:number}[]=[]
   for(let i=0;i<16;i++){
-    if(i%8===0||i===1||i===15)continue
+    if(i%8===0)continue
     const a=pi*i/8,x=Math.sin(a)*13,z=Math.cos(a)*13
     const c=['#475d95','#a794be','#595288'][i%3]
     arches.push({mesh:pane(w,aperture(w,'galaxy',[0,1,0],.1,c),x,0,z,2.52,14,a+pi),angle:a})
     w.arch('#78668f',x,0,z,2.52,14,.37,.61,a+pi)
     w.ball(flat(w,'#ffe7ed',1.68),x*.96,10,z*.96,.17)
     w.round(x,z,1.77)
-    // A slender cypress in a fluted travertine urn before each window.
+    // A slender cypress in a fluted travertine urn before each window,
+    // except the two beside the entrance, which would stand in the arrival view.
+    if(i===1||i===15)continue
     const dx=x*.835,dz=z*.835,tall=1.18+.14*Math.sin(i*2.4)
     urn(dx,0,dz,i%2?'#e3d6cc':'#d6cad0',a,1.28)
     tree(dx,1.2,dz,['#2f6048','#356a4c','#2a5744'][i%3],a*3.1,[1.3,tall,1.3])

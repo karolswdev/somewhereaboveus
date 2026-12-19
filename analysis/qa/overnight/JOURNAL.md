@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 119 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 119; commits that only
+**State:** 120 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 120; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -42,7 +42,8 @@ check asserts it on a fresh load).
   the Skymall's two upper end decks (96) and blind arches on their end
   walls (99). From above, the Villa's bare roof has a lit roof light
   over each wing (115). The Terrace's bare marble flanks are a starlit
-  pool to the platform's edge (119).
+  pool to the platform's edge (119). The Prism Chapel's ring of star
+  windows now runs unbroken to its entrance (120).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   Vesper Falls' exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -2568,3 +2569,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/119-terrace-flank-pool.jpg` (left before, right
   after: from the apron, between the columns, and from above the
   wall).
+
+## 120 · The Prism Chapel's ring of windows closes
+
+- **Defect:** fourteen bays of the chapel's drum could hold a star
+  window; twelve did. The two beside the entrance were skipped, which
+  left a blank wall four metres wide and fourteen high on each side
+  of the porch: the first thing seen on turning round, and the
+  plainest frame in the realm's side views.
+- **Change:** `src/scenes/interiorCeremony.ts`: those two bays get
+  the same window as the others (arch, galaxy pane, one small star).
+- **Judged, twice:** the first pass also gave them the cypress and
+  urn every other window has. In the arrival view the left-hand tree
+  stood in front of the organ's gold pipes, which is presumably why
+  the bays were left empty. Took the two trees out and kept the
+  windows: the arrival frame is unchanged but for a sliver of stars
+  at each edge (thumbnail peak 6), and the wall behind the visitor is
+  finished.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; the chapel
+  is sealed from all 108 audited views.
+- **Shots:** `shots/120-chapel-entrance-windows.jpg` (top before,
+  bottom after: each side of the entrance porch).
