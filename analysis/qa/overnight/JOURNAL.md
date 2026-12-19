@@ -796,7 +796,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/38-rotunda-resonance.jpg` (before, then 1.8 s,
   2.8 s and 4.2 s after)
 
-## 39 · The Terrace answers Dream Resonance
+## 39 · The Terrace answers Dream Resonance (`aa15a66`)
 
 - **Seen:** the hanging garden was one of the seven realms that did not
   react to a resonance (38).
