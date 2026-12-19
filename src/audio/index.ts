@@ -348,6 +348,19 @@ class Room {
       case 'wardrobe': return 'carpet'
       case 'cathedral': return Math.abs(pos.x) < 3 ? 'carpet' : this.surface
       case 'desert': return 'sand'
+      case 'mall': {
+        // The wine runner of the upper floor: both galleries, the two end
+        // decks and the spur to the Forest gate.
+        const x = Math.abs(pos.x), z = Math.abs(pos.z)
+        const runner = (x > 10.95 && x < 13.45 && z < 31.6) || (z > 29.1 && z < 31.6 && x < 13.45) ||
+          (x < 1.25 && pos.z < -31.6 && pos.z > -33.9)
+        return pos.y > 5.5 && runner ? 'carpet' : this.surface
+      }
+      case 'masks': {
+        // The colonnade's centre runner and the two beside it.
+        const x = Math.abs(pos.x)
+        return (x < .63 && pos.z > 9.3 && pos.z < 65.1) || (Math.abs(x - 3.57) < .89 && pos.z > 12 && pos.z < 65.4) ? 'carpet' : this.surface
+      }
       default: return this.surface
     }
   }

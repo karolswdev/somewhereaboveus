@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 102 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 99; commits that only
+**State:** 103 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 103; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -71,7 +71,8 @@ check asserts it on a fresh load).
   in the Ochre Basin to give the dunes their size (75).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
-- *Sound:* parquet, carpet and sand footsteps (11). Measured: all 34
+- *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
+  Skymall's upper runner and the Masks' colonnade runners (103). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -89,7 +90,7 @@ check asserts it on a fresh load).
 
 **Needs your ears or eyes — I could not judge these myself**
 
-1. **Footsteps (11).** Checked by meter only. Walk the Solarium (wood),
+1. **Footsteps (11, 103).** Checked by meter only. Walk the Solarium (wood),
    the Vestments and the Basilica's runner (carpet), the Ochre Basin (sand).
 2. **Link preview (17).** URLs assume `https://somewhereabove.us`; the
    description sentence is mine.
@@ -2153,3 +2154,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   lit by pendants, slots or rings that are the thing to look at.
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 103 · Carpet sounds like carpet in the Skymall and the Masks
+
+- **Defect:** cycle 11 gave the Vestments and the Basilica's runner a
+  soft carpet footstep, but the two other carpets a walker crosses
+  still rang like stone: the wine runner round the Skymall's upper
+  floor (longer since 96) and the three runners down the Hall of
+  Masks' colonnade.
+- **Change:** `src/audio/index.ts`, `ground()`: on the Skymall's upper
+  floor the runner's footprint (galleries, both end decks, the spur
+  to the Forest gate) returns carpet; so do the Masks' centre runner
+  and the two beside it. Stepping off either is stone or tile again.
+- **Checked:** asked the running app what is underfoot at sixteen
+  points: on the runner, beside it, below it on the ground floor, on
+  the bare deck. All sixteen answer correctly. Walked both under the
+  meter: Skymall 0.068 → 0.070 RMS, Masks 0.096 → 0.101, no
+  non-finite samples, no errors.
+- **Not judged:** I cannot hear it. It is the same synthesis as the
+  Basilica's runner, so if that one sounds right, these do.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
