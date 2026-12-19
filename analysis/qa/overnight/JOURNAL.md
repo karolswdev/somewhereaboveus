@@ -694,10 +694,11 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   views from reachable points twice, with only the near plane moved by
   1.3 mm, and looks for patches that swap colour — the signature of two
   surfaces sharing a plane. 27 realms report nothing. The 23 views that
-  do report, in seven realms, were all opened with `zfight-view.mjs`:
-  every one is an outline where the near plane cuts something the camera
-  is standing against (a robe, a waterfall sheet, a column), not
-  flicker. (A first version that moved the camera instead was useless:
+  do report are in seven realms. I opened the five strongest with
+  `zfight-view.mjs`: each is an outline where the near plane cuts
+  something the camera is standing against (a robe, a waterfall sheet,
+  a column), not flicker. The other 18 are weaker and at the same kinds
+  of spot; I did not open them one by one. (A first version that moved the camera instead was useless:
   near objects shift by many pixels.)
 - **Verified:** no source change since 32, whose gate run stands; the gate
   was not re-run for this commit.
