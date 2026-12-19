@@ -1281,7 +1281,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 65 · Hall of Emergence: levitation stops under the pendant globes
+## 65 · Hall of Emergence: levitation stops under the pendant globes (`a77ea08`)
 
 - **Seen:** the item I left open in 63, compared side by side. The dome
   let the eye rise to 21.5 m at the centre, 3 m above the ring of
