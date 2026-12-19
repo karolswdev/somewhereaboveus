@@ -1416,7 +1416,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 72 · Looked for invisible walls: one design question, no faults
+## 72 · Looked for invisible walls: one design question, no faults (`e6d0745`)
 
 - **Checked:** `unseen-wall-audit.mjs` (new) is the converse of 25–27.
   From every reachable spot that borders a blocked one, inside the
