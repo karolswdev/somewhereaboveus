@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 74 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 74; commits that only
+**State:** 75 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 75; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -108,6 +108,9 @@ check asserts it on a fresh load).
     runs 17 m past where a walker is stopped and ends in the void, with
     nothing on it. A plinth in space, or an unfinished flank? See
     `shots/72-terrace-apron-east.jpg`.
+13. **The lone pilgrim in the Ochre Basin (75).** The only thing this
+    shift added to a realm's cast. One line to remove if the basin was
+    meant to be empty; see `shots/75-ochre-basin-lone-pilgrim.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -118,7 +121,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1476,3 +1479,32 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   was a parsing mistake of mine, caught before touching anything.)
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 75 · One pilgrim in the Ochre Basin; twenty minutes of every realm
+
+- **Checked:** `long-run-actors.mjs` (new) runs twenty simulated minutes
+  of each realm and watches all 242 actors. None leaves its realm,
+  sinks, rises or goes non-finite; the furthest any walker ends from
+  where it began is the Procession's 50 m, which is its route.
+- **Seen:** the same table shows twelve realms with no figure at all.
+  Most read well empty. The Ochre Basin is bare dunes under a violet
+  sun with nothing to give them size.
+- **Changed (a taste call, made in your absence):** one pale-robed
+  pilgrim stands in the saddle beside the great dune, off the route,
+  back to the arrival, facing the far basin (`desert()` in
+  `src/scenes/exteriorPark.ts`, one line). From the arrival it is a
+  small moonlit mark at the dune's shoulder, and the dune becomes large.
+  My first placement, on the crest under the sun, lost the figure
+  against the mesa behind it, so it moved. The Atlas thumbnail is
+  refreshed (`public/atlas/desert.webp`).
+- **Also:** re-rendered all 29 opening stills the atlas check covers
+  and compared again: only the Ochre Basin had moved. The Terrace's
+  thumbnail, which that check does not cover and which I had called
+  matching in 69 without a fresh render, was laid beside a fresh
+  arrival render: it matches.
+- **Shots:** `analysis/qa/overnight/shots/75-ochre-basin-lone-pilgrim.jpg`
+  (top row before, bottom after: arrival, mid-route, from the left
+  flank) and `shots/75-ochre-basin-pilgrim-close.jpg`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms (run
+  again after the thumbnail was replaced). Reach and drift audits clean.
