@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 50 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 51 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 49; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+396 / −83 lines). `main` and
@@ -98,7 +98,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1018,5 +1018,15 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   stills within grain (worst peak 9 of 255); leak audit over five tours
   (run after 41) — no growth in geometries or textures, 75 shader
   programs throughout. Nothing to fix.
+- **Verified:** no source change since 49, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 51 · The resonance answers and the drift, in the real app
+
+- **Checked:** the answers of 38–46 were built and judged on the check
+  page. `live-resonance.mjs` opens the app itself, enters, travels to
+  each of the 34 realms, presses `E`, then `C` twice. In all 34 the
+  note sounded and the bloom rose, `C` started the drift from the
+  arrival point, and there were no console or page errors.
 - **Verified:** no source change since 49, whose gate run stands; the gate
   was not re-run for this commit.
