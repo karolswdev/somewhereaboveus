@@ -1855,7 +1855,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 89 · Looked for props that hover: none
+## 89 · Looked for props that hover: none (`1255eda`)
 
 - **Checked:** new `analysis/overnight/hover-audit.mjs` measures, for
   every mesh and every instance of a casting, the gap between its
