@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 141 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 141; commits that only
+**State:** 142 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 142; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -243,9 +243,10 @@ check asserts it on a fresh load).
     Villa's east lawn; levitate (`L`) to see what shape it is.
 29. **The Rotunda's landing (139).** Climb the grand stair in the
     Lunar Rotunda: the landing has a moon-phase medallion.
-30. **Two realms grounded from above (140, 141).** The Bubble
-    Causeway's arch is turfed, and the Violet Rift sits in a moor
-    instead of empty sky. Levitate (`L`) in both.
+30. **Three realms grounded from above (140 to 142).** The Bubble
+    Causeway's arch is turfed; the Violet Rift and Vesper Falls sit
+    in land that runs to a horizon instead of empty sky. Levitate
+    (`L`) in each.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3127,3 +3128,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/141-rift-high-moor.jpg` (left before, right
   after: from 18 m up over the river, and from the levitation
   ceiling over the far gate).
+
+## 142 · Dusk upland behind Vesper Falls
+
+- **Defect:** after the Rift I looked outward from the levitation
+  ceiling in the sixteen other open-air realms. Fourteen have land,
+  cloud, city or deliberate space to the horizon. Vesper Falls did
+  not: its cliffs were an island in flat orange with no horizon at
+  all.
+- **Change:** `src/scenes/exteriorFalls.ts`: dusk upland runs away
+  behind the cliffs on both sides, plum against the orange sky, with
+  far ridges for a horizon; the valley floor carries on dark before
+  and beyond the city. One terrain sheet, low under the citadel
+  itself.
+- **Judged:** arrival and the look back from the falls are identical
+  before and after. From above there is now a horizon for the sun to
+  be setting behind, and the lit river reads as the one bright thing
+  in a darkening country. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 7).
+- **Shots:** `shots/142-vesper-dusk-upland.jpg` (left before, right
+  after: looking back over the arrival gate, and toward the sun over
+  the city, both from the levitation ceiling).

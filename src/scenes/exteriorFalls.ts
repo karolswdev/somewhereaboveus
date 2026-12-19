@@ -309,6 +309,14 @@ export function citadel(w:World){
   w.fog('#763f50',19,102); w.celestial('sun',[-1.95,41,-85],.109,'#ff6327')
   l.route([0,1.67,17],[0,5.1,0],52,[[1,1.8,12],[2.3,1.67,7],[2.43,1.67,1],[3.86,1.67,-5]],[-6,7,-6,25],'#d994aa','#a96b99')
   const stone=w.mat('#443440','rock'),crags=new Geology(w)
+  // From above the citadel's cliffs stood on nothing, an island in flat
+  // orange. Dusk upland now runs away behind them on either side, and the
+  // valley floor carries on, dark, before and beyond the city.
+  const upland=(x:number,z:number)=>{
+    const shoulder=step(15.5,23,abs(x)+1.2*sin(z*.17)+.6*sin(z*.43))
+    return -3.2+shoulder*(8.2+2.2*folds(x*.21,z*.19)+1.2*sin(x*.07-z*.05))+step(45,130,abs(x))*7
+  }
+  l.terrain(upland,280,280,0,(_,y,__,up)=>new Color('#2c1d2b').lerp(new Color('#6b4352'),step(1,8,y)*step(.5,.95,up)),'rock',170,170)
   // The citadel in its last light: lit towers, ribbed domes, fluted deco
   // shafts and needle clusters, each in its own dusk colour.
   const dusk=masonry(w,{rough:.6,glow:.15,rim:.34,flare:'#ffcf8a',gain:.36,speed:10})
