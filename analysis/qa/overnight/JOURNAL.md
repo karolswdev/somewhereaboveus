@@ -2965,7 +2965,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after: looking down the path from the gate, and up from under the
   cap).
 
-## 136 · An astrolabe on the observatory's ceiling
+## 136 · An astrolabe on the observatory's ceiling (`e9cfcc5`)
 
 - **Defect:** look up on arriving in the Penthouse Observatory and
   between the brass wheels the ceiling was six metres of flat black:
