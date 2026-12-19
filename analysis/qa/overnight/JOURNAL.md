@@ -1335,7 +1335,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 68 · What the new ground and the high views cost
+## 68 · What the new ground and the high views cost (`8aee5eb`)
 
 - **Checked:** GPU time per frame (40 frames, forced to finish) at the
   arrival view and at the top of levitation over the middle of the
