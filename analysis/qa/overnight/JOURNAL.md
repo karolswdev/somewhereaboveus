@@ -2454,13 +2454,13 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/115-villa-roof-lights.jpg` (top row before, bottom
   row after; from the top of levitation and from over the west lawn).
 
-## 116 · The other fifteen rooftops, and the rims of the older waters (`1d89f55`)
+## 116 · The other fourteen rooftops, and the rims of the older waters (`1d89f55`)
 
 - **Question:** 115 dressed the Villa's roof. Is any other open-air
   realm bare or broken from the top of levitation, and does it want
   the same treatment?
 - **Checked:** forward and back from the highest reachable point in
-  sixteen open-air realms (Sanctum, Grove, Villa, Canal, Pyramids,
+  fifteen open-air realms (Sanctum, Grove, Villa, Canal, Pyramids,
   Chromatic Spires, Reservoir, Valley, Evapopark, City Above Clouds,
   Vesper Falls, Spore road, Ochre Basin, Bubble Causeway, Violet
   Rift).
