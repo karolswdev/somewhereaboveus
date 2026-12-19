@@ -1,11 +1,15 @@
 # Overnight refinement journal — *Somewhere Above Us*
 
 Branch `overnight/lucid-refinement`, cut from `main` at `b26809d` (the merged
-Crown). One entry per commit. Every entry was verified with
+Crown). One entry per cycle. Every entry that changed the game was verified with
 `analysis/overnight/verify.sh` (`tsc --noEmit`, `npm run build` with no
 chunk over 500 kB, `node analysis/crown-check.mjs`: 35 assertions, the
 AudioWorklet meter, frame times in all 34 realms). Before/after sheets are in
 `analysis/qa/overnight/shots/` (top row before, bottom row after).
+
+**Before merging:** the 113 evidence stills in `shots/` weigh 31 MB. If you
+do not want them in `main`'s history, squash-merge and leave `shots/` out;
+nothing in the game reads them.
 
 Tools added for the shift, in `analysis/overnight/`:
 `sweep.mjs` (six off-angle stills per realm: look back, look up, two
@@ -17,7 +21,7 @@ sideways from the path, levitated, look down — or any custom camera),
 **State:** 115 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 115; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
