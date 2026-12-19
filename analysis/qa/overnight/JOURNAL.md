@@ -2135,7 +2135,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 102 · Bare soffits: one trial, reverted
+## 102 · Bare soffits: one trial, reverted (`8148bfe`)
 
 - **Looked:** `blank-audit.mjs` gained `UP=1`: the same 320 views per
   realm, tilted steeply upward, to find flat ceilings within reach.
