@@ -3129,7 +3129,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after: from 18 m up over the river, and from the levitation
   ceiling over the far gate).
 
-## 142 · Dusk upland behind Vesper Falls
+## 142 · Dusk upland behind Vesper Falls (`d3b3dcf`)
 
 - **Defect:** after the Rift I looked outward from the levitation
   ceiling in the sixteen other open-air realms. Fourteen have land,
