@@ -1225,7 +1225,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 62 · Star Drapes and Hall of Emergence: the last two places levitation cleared a roof
+## 62 · Star Drapes and Hall of Emergence: the last two places levitation cleared a roof (`592b8f7`)
 
 - **Seen:** the two cases I had called slight in 60, measured. In the
   Star Drapes the nested arches step down toward the exit (7.0 m at
