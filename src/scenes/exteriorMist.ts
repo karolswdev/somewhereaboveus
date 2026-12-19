@@ -159,6 +159,30 @@ export function bubbles(w:World){
   })
   crownBubbles(w)
   w.sound('pool',1,0,5,.65);w.sound('hum',0,4,-18,.47)
+  // The banks were bare from the path to the skyline: meadow grass in tufts,
+  // and here and there a pale flower the colour of the river.
+  const bank=(x:number,z:number)=>min(16,w.floor(x,z)*Math.exp(-abs(x)*.04))+max(0,abs(x)-5)**1.39*(.27+.11*sin(z*.24))-.1
+  const blades:number[]=[],petals:number[]=[]
+  for(let i=0;i<2600;i++){
+    const x=(w.rand()>.5?1:-1)*(4.25+13*w.rand()**1.5),z=-21+w.rand()*45
+    const y=bank(x,z)-.02,h=.07+w.rand()*.11
+    for(let j=0;j<7;j++){
+      const a=x+w.rand()*.3-.15,b=z+w.rand()*.22-.11
+      blades.push(a-.013,y,b,a+.013,y,b,a-.05+w.rand()*.07,y+h*(.68+w.rand()*.52),b+.045)
+    }
+    if(i%6===0){
+      const a=x+.1,t=y+h+.07,r=.034
+      petals.push(a-r,t,z,a+r,t,z,a,t+r*1.5,z, a-r,t,z,a,t-r*1.5,z,a+r,t,z)
+      blades.push(a-.006,y,z,a+.006,y,z,a,t,z)
+    }
+  }
+  for(const [list,m] of [[blades,new T.MeshStandardMaterial({color:'#5f9a5c',side:T.DoubleSide})],
+    [petals,new T.MeshBasicMaterial({color:'#f6c1ea',side:T.DoubleSide})]] as const){
+    const tufts=new T.BufferGeometry()
+    tufts.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    tufts.computeVertexNormals()
+    w.mesh(tufts,m).castShadow=false
+  }
 }
 
 function town(w:World,l:Landscape,pale:boolean){

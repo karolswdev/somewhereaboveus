@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 126 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 126; commits that only
+**State:** 127 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 127; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2753,3 +2753,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/126-canal-roof-lights.jpg` (left before, right
   after: from 22 m and from 14 m).
+
+## 127 · A meadow for the Bubble Causeway
+
+- **Defect:** every other green realm has grass in tufts; the Bubble
+  Causeway's banks were smooth bare green from the edge of the river
+  to the skyline, and a walker stands a metre from them the whole
+  way.
+- **Change:** `src/scenes/exteriorMist.ts`: 2,600 tufts on the banks,
+  thickest beside the path and thinning up the slopes, laid on the
+  land's own height function (the realm's `floor` only describes the
+  river), and at one tuft in six a small pale flower the colour of
+  the river. Two meshes, built last so the bubbles keep their places.
+- **Judged:** modest and right: the bank beside the path now has a
+  nap, and the flowers scatter up the dusk slopes like the first
+  stars. Not busier; the bubbles still own the frame. Kept.
+- **Thumbnail:** the flowers show in the arrival frame (peak 44), so
+  `public/atlas/bubbles.webp` was refreshed from the new still.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/127-bubble-causeway-meadow.jpg` (left before,
+  right after: the east bank, and the arrival view).
