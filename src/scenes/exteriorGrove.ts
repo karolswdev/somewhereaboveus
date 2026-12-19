@@ -331,6 +331,9 @@ export function canal(w:World){
 export function villa(w:World){
   const l=night(w,20,82)
   w.floor=(_,z)=>min(1.12,max(0,(-z-4)*.27))
+  // The porch soffit is a roof to a levitating visitor; above it is the
+  // inside of the house.
+  w.ceiling=(_,z)=>z< -7.2?4.6:Infinity
   l.route([-4.4,1.67,15],[.36,4.15,-3],46,[[1,1.7,9],[2,1.7,4],[2,1.7,-3],[2,2.26,-6],[2,2.79,-9.6]],[-12,12,-11,24],'#ffac40','#c56a3e',4,3.31)
   const lavender='#d8aace'
   const rooms=interiors(w)

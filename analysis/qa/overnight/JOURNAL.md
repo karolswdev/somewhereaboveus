@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 58 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 58; commits that only
+**State:** 59 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 59; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -47,7 +47,9 @@ check asserts it on a fresh load).
   ahead instead of into a wall (52). Dream Drift no longer whips in
   the Apex (399 → 61°/s) or the Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13),
-  nor above the roof in the Arcade's end halls (57).
+  nor above the roof in the Arcade's end halls (57), through the
+  Spore canopy (58), into the Villa's upper floor or over the Basilica's
+  vault (59).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
@@ -1147,5 +1149,31 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/c58/spores-before-after.jpg` (top:
   eye 1.7, 4 and 8.7 m before; bottom: the two highest views under the
   canopy after, and the canopy from 20 m over open ground).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 59 · Villa and Red Basilica: levitation went through the roof
+
+- **Seen:** `rise-audit.mjs`, then stills from the spots it named.
+  *Villa of Lights:* from the porch a visitor rose through the soffit
+  (4.4–4.8 m) into the empty upper floor of the house and looked out
+  through the back of its windows. *Red Basilica:* the cap was a flat
+  16.9 m, above the vault web (16.3 m at its lowest) in the nave, and in
+  the aisles high enough to stand over the arcade wall and see the back
+  of the nave vault against black.
+- **Changed:** two `w.ceiling` lines. Villa: under the porch (z < −7.2)
+  the eye tops out at 3.5 m. Basilica: 15.6 m in the nave, under the
+  web; 9.3 m in the aisles and between the columns, under the arcade
+  arches.
+- **Looked at and left:** the audit's other reports with stills — the
+  Bathers' slide platforms, the Valley's rock arch, the Bubble
+  Causeway's dark arches and the Arcade's gallery slab (the eye stops
+  level with it) all look fine from above. Boughs, spore balls, gate
+  crowns and the Disc's planets are meant to be passed.
+- **After:** the audit lists nothing in the Basilica but one hanging
+  swag, and in the Villa only boughs and gate crowns.
+- **Shots:** `analysis/qa/overnight/c59/villa-basilica-before-after.jpg`
+  (top before: inside the house twice, over the aisle, on the vault;
+  bottom after: the two highest porch views, the nave at 15.6 m twice).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

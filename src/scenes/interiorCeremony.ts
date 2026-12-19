@@ -377,6 +377,9 @@ export function organ(w:World){
 
 export function cathedral(w:World){
   room(w,10,26,18,'#571128',w.mat('#b52b37','terrazzo'),'#190711')
+  // Levitation stays under the vault web in the nave, and in the aisles
+  // under the arcade arches: higher there shows the back of the vault.
+  w.ceiling=x=>Math.abs(x)<5.2?16.7:10.4
   w.light('#ffbaab','#d21a36',1.45,'#ffd1af',1.78,[15,16,-14])
   w.fog('#4a0b1c',21,77)
   aisle(w,24.7,13,4.51,63)
