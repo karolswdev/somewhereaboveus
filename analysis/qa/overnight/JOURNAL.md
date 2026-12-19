@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 51 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 49; commits that only
+**State:** 52 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 52; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+396 / −83 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -98,7 +98,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1030,3 +1030,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   arrival point, and there were no console or page errors.
 - **Verified:** no source change since 49, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 52 · The Silver Pools drift no longer stares at a wall
+
+- **Seen:** `drift-sheet.mjs` (new) lays five frames of every realm's
+  Dream Drift side by side. 33 drifts read well throughout. In the
+  Silver Pools, from about 50% to 62% of the way (three seconds), the
+  camera passed the slide housing while looking sideways into it: a flat
+  orange wall filled half to most of the frame.
+- **Changed:** three gaze points in `src/scenes/pools.ts`. Over that
+  stretch the camera now looks ahead through the arch to the fall
+  columns and the lit steps. The path itself is unchanged.
+- **Judged:** kept. Peak turn in the drift is 21°/s.
+- **Shots:** `analysis/qa/overnight/c52/gallery-before-after.jpg` (top
+  before, bottom after, at 44, 50, 55, 60 and 66% of the drift); all
+  realms in `analysis/qa/overnight/driftsheet/sheet0–3.jpg`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
