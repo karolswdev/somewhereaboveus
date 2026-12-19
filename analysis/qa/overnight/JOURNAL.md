@@ -1130,7 +1130,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 58 · Spore Metropolis: levitation passed up through the entrance canopy
+## 58 · Spore Metropolis: levitation passed up through the entrance canopy (`2ad7958`)
 
 - **Seen:** in the levitated stills of 57. The dark canopy over the
   entrance (a ring 11 m across at 8.5 m, with an orange-rimmed oculus)
