@@ -878,7 +878,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   solid (127 standing ones are; 14 that moved are not). Every gate can
   still be walked to.
 
-## 43 · Every doorway's approach checked: nothing to fix
+## 43 · Every doorway's approach checked: nothing to fix (`4b2f96e`)
 
 - **Checked:** after the fern fronds of 37, `doorway-audit.mjs` draws
   the slab of air in front of each of the 114 gates on its own and
