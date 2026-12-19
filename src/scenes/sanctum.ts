@@ -54,11 +54,15 @@ function understory(w:World,land:Landscape){
   const ferns=new T.InstancedMesh(geo,fernMat,5000),obj=new T.Object3D()
   ferns.count=0;ferns.receiveShadow=true
   w.scene.add(ferns)
+  const doors=[[1,39.9],[-15.7,-28],[-15.6,19],[15.8,7],[0,-41]]
   const rosette=(x:number,y:number,z:number,r:number)=>{
     for(let i=0;i<7&&ferns.count<5000;i++){
       obj.position.set(x,y,z)
       obj.rotation.set((w.rand()-.5)*.49,i*2.39+x,.138+w.rand()*.86,'YXZ')
       obj.scale.setScalar(r*(.75+w.rand()*.61))
+      // No fronds on a threshold (the dice are still rolled, so nothing
+      // else in the wood moves).
+      if(doors.some(([a,b])=>hypot(x-a,z-b)<2.7))continue
       obj.updateMatrix();ferns.setMatrixAt(ferns.count++,obj.matrix)
     }
   }
