@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 import {vert} from './surfaces'
 import type {World} from '../world'
 
 // One local wardrobe for the entire tour. Reconstruct the shape-key normals
 // once so the download only carries position deltas for the six poses.
-const {scene}=await new GLTFLoader().loadAsync('/models/vestments.glb')
+const {scene}=await casting('vestments')
 const styles=new Map<string,T.BufferGeometry>()
 for(const child of scene.children){
   if(!(child instanceof T.Mesh))continue

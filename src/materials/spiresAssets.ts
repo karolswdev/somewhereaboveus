@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 
-const {scene}=await new GLTFLoader().loadAsync('/models/spires.glb')
+const {scene}=await casting('spires')
 const castings=new Map<string,T.BufferGeometry>()
 scene.traverse(o=>{
   if(!(o instanceof T.Mesh))return

@@ -14,10 +14,10 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 84 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 83; commits that only
+**State:** 85 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 85; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 50 files (+497 / −110 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -75,7 +75,8 @@ check asserts it on a fresh load).
   on a phone (79).
 - *Load:* the waiting Enter button breathes (81); the three heaviest
   models, then foliage and geology, are packed like the Crown kits:
-  4.9 MB off the first load (82, 83).
+  4.9 MB off the first load (82, 83); all twelve download together,
+  starting with the page (85).
 - *Checked and left alone (64–75):* a day-old clock, the world at
   2560 × 1080, invisible walls, stairs underfoot, loudness per realm,
   twenty minutes of every actor, frame cost at the top of levitation.
@@ -127,8 +128,10 @@ check asserts it on a fresh load).
     desktop, so a narrow horizontal view. `wideLens()` in
     `src/engine.ts` is where a portrait rule would go (it already has
     one for the Disc). See `shots/78-portrait-lens-58-vs-74.jpg`.
-15. **First load (81–83).** It was 16.9 MB before Enter; packing five
-    of the older models with your own `pack()` brings it to about 12 MB.
+15. **First load (81–85).** It was 16.9 MB before Enter; packing five
+    of the older models with your own `pack()` brings it to about 12 MB,
+    and the models now download together from the first moment (7.3 →
+    4.9 s at 20 Mbit/s). Safari and Firefox were not tried (see 85).
     All twelve GLBs still load up front. Loading each realm's models
     when it is first visited would cut the wait much further, but that
     restructures the material modules and wants you awake. Please also
@@ -144,7 +147,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1724,3 +1727,28 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   the terrain builders are the first place to look.
 - **Verified:** no source change since 83, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 85 · All twelve models arrive together, starting with the page
+
+- **Measured (new `analysis/overnight/first-load.mjs`, production build,
+  throttled link):** the models downloaded one after another, and the
+  first did not start until the scripts had arrived and run: vestments
+  at 0.39 s, then the Spires, then the planets … the last (geology)
+  began at 4.9 s. Each material module awaited its own file in turn.
+- **Changed:** a small `src/materials/castings.ts` asks for all twelve
+  files at once and the seven material modules await their kit from it
+  (one line each). `index.html` preloads the same twelve files at low
+  priority, so they begin with the page, behind the scripts.
+- **Result (time until Enter can be pressed, after 83's packing):**
+  5.50 → 4.92 s at 20 Mbit/s; 1.81 → 1.36 s at 100 Mbit/s; 23.8 →
+  22.7 s at 4 Mbit/s. With 82 and 83 the 20 Mbit/s wait is 7.3 → 4.9 s.
+  Still 34 requests: nothing is fetched twice, and Chrome raises no
+  "preloaded but not used" warning at any of the three speeds or on
+  the dev server. (Preloading alone did raise it on the slow link,
+  which is why the modules now ask together.)
+- **Not checked:** Safari and Firefox. If either does not match a
+  preload to the fetch, the cost is a second download of that file and
+  a console warning, not a failure; worth one look in Safari's network
+  tab.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

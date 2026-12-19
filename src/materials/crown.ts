@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 import type {World,Pt} from '../world'
 import {pigmentMap} from './pigment'
 import {vault,gateCut} from './surfaces'
@@ -7,8 +7,7 @@ export {gateCut}
 
 // The Crown kits: Blender castings shared by the original realms. Each
 // carries baked relief in its point colours and takes its hue per instance.
-const loader=new GLTFLoader()
-const kits=await Promise.all(['skymall_crown','crown_interiors','crown_ceremony','crown_exteriors','crown_gardens','crown_grove'].map(name=>loader.loadAsync('/models/'+name+'.glb')))
+const kits=await Promise.all((['skymall_crown','crown_interiors','crown_ceremony','crown_exteriors','crown_gardens','crown_grove'] as const).map(casting))
 const castings=new Map<string,T.BufferGeometry>()
 for(const {scene} of kits)scene.traverse(o=>{
   if(!(o instanceof T.Mesh))return
