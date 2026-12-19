@@ -14,10 +14,10 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 100 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 101 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 99; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; ten of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -143,6 +143,16 @@ check asserts it on a fresh load).
     restructures the material modules and wants you awake. Please also
     glance at the Spires, the Disc's planets and the Hall of Emergence
     once: I compared 74 stills and found no visible change.
+16. **The Skymall's upper floor (93, 96, 99).** The opening realm
+    gained three things nobody asked for: a blind moonlit window on the
+    back of each escalator, carpet runners round both end decks, and
+    the galleries' blind arches on the two end walls. All use the
+    hall's own colours and motifs, and none shows in the opening view.
+    Ride an escalator up and walk the circuit; each is a few lines in
+    `src/scenes/interiorMall.ts` to undo.
+17. **Stars over Evapopark (92).** The Park's sky was the only clear
+    night sky without stars; if that was deliberate, it is one argument
+    in `src/scenes/exteriorPark.ts`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -154,7 +164,10 @@ seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
 `doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `plane-audit.mjs` (any two meshes sharing a plane), `feet-audit.mjs` (pilgrims' feet against the ground), `hover-audit.mjs` (props hovering over what is under them), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
-`sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
+`sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback`, `KINDS=exit` or
+`KINDS=midup,endup`; and from 90–98: `closeup.mjs` (`WANDER=1`),
+`from-gates.mjs`, `stocks.mjs`, `blank-audit.mjs`, `high-ground.mjs`,
+`ascents.mjs`.
 
 ---
 
@@ -2103,5 +2116,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   balustrade, gate and skylights; the Park platform and the Villa
   steps look back on finished views.
 - **Found:** nothing to change.
+- **Verified:** no source change since 99, whose gate run stands; the
+  gate was not re-run for this commit.
+
+## 101 · Memory after the Skymall work, and the summary brought up to date
+
+- **Checked:** `leak-audit.mjs` over four tours of all 34 realms after
+  the additions of 92–99. Geometries and textures: no growth between
+  the third and fourth tour in any realm; 77 shader programs
+  throughout; heap after collection 71, 72, 72, 72 MB. (A three-tour
+  run reports growth of up to 12 between the second and third tour:
+  shared textures are still being created for the first time then. Use
+  four or more laps.)
+- **Journal:** the summary's diff size is refreshed (53 files, +559 /
+  −120 lines against `main`), items 16 and 17 added to the list of
+  things to judge by eye, and the audit list now names the six tools
+  written since cycle 90.
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
