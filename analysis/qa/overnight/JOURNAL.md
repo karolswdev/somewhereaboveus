@@ -1803,7 +1803,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Atlas
   thumbnails still match (peak 9).
 
-## 87 · A buried arch at the Arcade's stairhead, and the Gallery's floor discs
+## 87 · A buried arch at the Arcade's stairhead, and the Gallery's floor discs (`b714d72`)
 
 - **How it was found:** 86's audit only saw boxes. New
   `analysis/overnight/plane-audit.mjs` files every triangle of every
