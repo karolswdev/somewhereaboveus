@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 83 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 84 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 83; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
@@ -1706,3 +1706,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Luminous Grove's boughs).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 84 · The pause inside a threshold
+
+- **Measured:** stepping through a gate builds the next realm and draws
+  its first frame in one go, under the dissolve. Timed for all 34
+  realms at 1280 × 720 on this machine, GPU forced to finish: median
+  150 ms on a first visit (worst 367 ms, the Skymall, whose first frame
+  compiles the most shaders) and 137 ms on a second visit (worst
+  296 ms, the Valley, 182 ms of which is building terrain). The ground
+  I added to the Valley and the Cascade Gardens in 61 is part of their
+  build time; both remain within the band of the other outdoor realms
+  (Spores 175 ms, Citadel 136 ms).
+- **Conclusion:** a sixth of a second, once per crossing, behind the
+  dissolve and with the score running on its own clock. Nothing to
+  change tonight. If crossings ever feel sticky on a slower machine,
+  the terrain builders are the first place to look.
+- **Verified:** no source change since 83, whose gate run stands; the gate
+  was not re-run for this commit.
