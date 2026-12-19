@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 49 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 50 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 49; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+396 / −83 lines). `main` and
@@ -1008,3 +1008,14 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Please feel it:** press `C` from a far corner of the Skymall floor.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 50 · Regression pass over the whole branch
+
+- **Checked, at `b1f51de`:** hole audit at walking height — all 34
+  realms sealed; drift audit — all 34 paths clear of collision; reach
+  audit — every gate can be walked to; Atlas drift — all 29 compared
+  stills within grain (worst peak 9 of 255); leak audit over five tours
+  (run after 41) — no growth in geometries or textures, 75 shader
+  programs throughout. Nothing to fix.
+- **Verified:** no source change since 49, whose gate run stands; the gate
+  was not re-run for this commit.
