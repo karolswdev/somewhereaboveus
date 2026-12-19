@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 72 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 73 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -1435,5 +1435,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   it in; it is item 12 below.
 - **Shots:** `analysis/qa/overnight/shots/72-terrace-apron-east.jpg` (from
   the plaza's east flank, looking out along the slab).
+- **Verified:** no source change since 69, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 73 · Stairs underfoot, five untouched realms, and the evidence put on the branch
+
+- **Stairs:** recorded the eye height frame by frame walking and
+  sprinting the Terrace stair both ways, the Lobby's curved stair and
+  the Arcade's. The eye glides: it never trails the floor by more than
+  0.15 m and vertical acceleration peaks at 20–46 m/s² (a raw 17 cm
+  step would be over 600). Nothing to change.
+- **Five realms this branch had not touched** (Ochre Basin, Lunar
+  Pyramids, Bubble Causeway, the Cloud realm, Chromatic Spires): the
+  standard six off-angle stills each (look back, down, high, two
+  sideways, up). All hold; nothing to fix.
+- **Bookkeeping fault of mine, corrected:** from cycle 52 on I had
+  written the before/after sheets to per-cycle folders that `.gitignore`
+  excludes, so the journal pointed at files that were on disk but not
+  on the branch. They are now in `analysis/qa/overnight/shots/` with
+  the cycle number as prefix (33 files, 11 MB) and every path in this
+  journal has been checked to exist.
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
