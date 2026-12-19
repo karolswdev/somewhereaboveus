@@ -2673,7 +2673,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   path is by reading only; it has not been on a phone.
 - **Shots:** `shots/123-hud-withdraws.jpg` (left 37 s, right 51 s).
 
-## 124 · The Arcade's stair is lit to the walls
+## 124 · The Arcade's stair is lit to the walls (`5840595`)
 
 - **Defect:** the Arcade's great stair is 22 m wide, and only its
   middle 8 m carried the glowing nosings. Under the galleries on
