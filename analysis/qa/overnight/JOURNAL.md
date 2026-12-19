@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 134 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 134; commits that only
+**State:** 135 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 135; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 55 files (+818 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -220,7 +220,8 @@ check asserts it on a fresh load).
 26. **Two first impressions (133, 134).** The Skymall's rear gallery
     stood on four bare grey drums, the first thing seen on turning
     round at the start; they are piers now. The Spore Metropolis's
-    arrival canopy stood on four plain tubes; they are stalks now.
+    arrival canopy stood on four plain tubes; they are stalks now,
+    and the cap has gills (135).
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2937,3 +2938,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   thumbnail unchanged (peak 6).
 - **Shots:** `shots/134-spore-canopy-stalks.jpg` (left before, right
   after: from beside the path, and looking back at the gate).
+
+## 135 · Gills under the cap
+
+- **Defect:** with the posts turned into stalks (134), the canopy
+  they carry was still a flat dark washer with an ember hole: look
+  up on arriving in the Spore Metropolis and there was nothing on
+  it.
+- **Change:** `src/scenes/exteriorMist.ts`: the underside has gills:
+  72 fine ribs running from the oculus to the rim, every other one
+  starting further out, faintly lit by the ember ring. One merged
+  mesh.
+- **Judged, three passes:** first too red, like rays of light;
+  toned down they read as ribs. Then they bit notches out of the
+  stalks' trumpets where the two met; the ribs now stop short of
+  each trumpet. Stalks, collars, gills and oculus are one mushroom
+  now, which is what a gate into a city of spores should be. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 6).
+- **Shots:** `shots/135-spore-canopy-gills.jpg` (left before, right
+  after: looking down the path from the gate, and up from under the
+  cap).

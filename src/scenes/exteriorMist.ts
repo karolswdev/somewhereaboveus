@@ -221,6 +221,19 @@ export function spores(w:World){
   w.box(w.mat('#855e83','rock'),0,-.17,0,4.3,.34,56)
   w.box(moss,0,-.36,20,20,.65,13)
   w.mesh(new T.RingGeometry(5,11,64),new T.MeshStandardMaterial({color:'#3e2238',side:T.DoubleSide}),0,8.5,18).rotation.x=pi/2
+  // Under the cap, gills: fine ribs running from the oculus to the rim, every
+  // other one stopping short, lit a little by the ember ring.
+  const gills:T.BufferGeometry[]=[]
+  for(let i=0;i<72;i++){
+    const a=2*pi*i/72,from=i%2?6.6:5.25
+    // Where a stalk's trumpet meets the cap the gills stop short of it.
+    const stalk=[.983,2.159,4.124,5.3].some(b=>abs(Math.atan2(sin(a-b),cos(a-b)))<.29)
+    if(stalk&&i%2)continue
+    const len=(stalk?5.35:10.85)-from
+    gills.push(new T.BoxGeometry(.05,.16,len).translate(0,0,from+len/2).rotateY(a).translate(0,8.42,18))
+  }
+  const underside=new T.MeshStandardMaterial({color:'#6b3a55',emissive:'#ff4a22',emissiveIntensity:.042,roughness:.9})
+  w.mesh(mergeGeometries(gills),underside).castShadow=false
   // The canopy is a roof to a levitating visitor, oculus included.
   w.ceiling=(x,z)=>Math.hypot(x,z-18)<11.3?8.5:Infinity
   w.mesh(new T.CylinderGeometry(5,5,.8,64,1,true),new T.MeshStandardMaterial({color:'#f88762',emissive:'#ff3c18',emissiveIntensity:.31,side:T.DoubleSide}),0,8.9,18)
