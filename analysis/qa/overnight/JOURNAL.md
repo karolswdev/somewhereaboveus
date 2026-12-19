@@ -915,7 +915,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/44-city-windows-resonance.jpg` (left before, right
   1.2 s after: Apex, Spires, Masks)
 
-## 45 · The first hall hints at its centre when you resonate
+## 45 · The first hall hints at its centre when you resonate (`96f886e`)
 
 - **Seen:** in the opening hall a resonance from where you arrive did
   almost nothing (0.7% of the frame): the vault only answers a visitor
