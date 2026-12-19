@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 90 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 91 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 87; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -1886,3 +1886,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   stands half in cumulus on its seaward side. Left alone.
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 91 · A backgrounded phone tab comes back whole
+
+- **Question:** phones throw away a backgrounded tab's WebGL context.
+  Nothing in `src/` listens for `webglcontextlost`; does the world come
+  back, or return as a black or white rectangle?
+- **Checked:** new `context-loss.mjs` enters the real app, loses the
+  context for 1.2 s, restores it, then opens the Atlas, walks, and
+  travels to the City Above Clouds. The Skymall returns complete
+  (reflections, shaft, pilgrims, tape wear), walking continues, and the
+  next realm builds normally. three.js rebuilds everything by itself.
+- **One blemish, left alone:** on the first realm change after a
+  restore Chrome logs "object does not belong to this context" while
+  the old realm's buffers are disposed. It is a warning about handles
+  that are already gone; nothing is drawn wrong and it cannot happen on
+  a normal visit.
+- **Also re-run after 86 and 87:** hole audit, all 34 realms sealed.
+  The first load makes 34 requests; the 34 Atlas thumbnails (0.63 MB)
+  wait until the Atlas is opened.
+- **Verified:** no source change since 87, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/91-context-loss.jpg` (before, after restore, after
+  walking, next realm).
