@@ -2,7 +2,7 @@ import * as T from 'three'
 import {beltSpeed} from '../rides'
 import type {World} from '../world'
 import {pi, sides, robes, room, pool, pane, ring, pot, rail, flat, shade} from './interiorForms'
-import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel} from '../materials/crown'
+import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel,starGlass} from '../materials/crown'
 import {shaft} from '../materials/hallLight'
 import {stainedVault,alabaster,spectralCaustic,graze,grazePlane} from './privateCrown'
 import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
@@ -81,6 +81,7 @@ export function mall(w:World){
   // The Grand Nexus. The film's two-storey atrium, its orange mezzanine,
   // twin floor discs and stacked oculi, rebuilt around the Crown castings.
   room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'')
+  const nightX=starGlass(w,'#141a44','x'),nightZ=starGlass(w,'#141a44','z')
   const feel=atrium()
   const vault=skyCeiling(w,feel)
   constellations(w,feel,vault.lids,vault.y)
@@ -143,7 +144,7 @@ export function mall(w:World){
       w.box('#d4b8aa',x,4,z,.66,.27,6)
       w.box('#e2d2c2',x,11.98,z,.65,.84,6)
       w.arch('#a17870',s*16.27,5.2,z,3.8,5.85,.21,.23,pi/2)
-      pane(w,flat(w,i%2===0?'#40263a':'#362a3b',.48),16.3*s,5.2,z,3.8,5.85,-s*pi/2)
+      pane(w,nightX,16.3*s,5.2,z,3.8,5.85,-s*pi/2)
       for(const j of sides) w.cyl(flat(w,'#fff4cb',1.7),s*11.4,4.64,z+j*1.25,.148,.148,.06,16)
       if(i%3===0)pot(w,x-s*1.22,0,z,1.1)
     }
@@ -210,7 +211,8 @@ export function mall(w:World){
   for(const e of sides)for(const x of [-12,-6,0,6,12]){
     if(e<0&&x===0)continue
     w.arch('#a17870',x,5.2,e*35.77,3.8,5.85,.21,.23)
-    pane(w,flat(w,(x/6+e)%2===0?'#40263a':'#362a3b',.48),x,5.2,e*35.8,3.8,5.85,e>0?pi:0)
+    // The blind arches of the upper level are night windows: this mall is in the sky.
+    pane(w,nightZ,x,5.2,e*35.8,3.8,5.85,e>0?pi:0)
   }
   for(const z of [-27,-13,1,15,29]){
     // Shallow ribs spring from the upper arcade across the nave.

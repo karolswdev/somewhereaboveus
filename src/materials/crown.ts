@@ -246,7 +246,11 @@ export function lightCurtain(w:World,a:Pt,b:Pt,height:number,tint:string,tint2:s
 }
 
 /** Night glass: a sliver of the firmament seen through the ceiling. */
-export function starGlass(w:World,tint='#141a44'){
+export function starGlass(w:World,tint='#141a44',facing:'up'|'x'|'z'='up'){
+  // A pane in a wall looks out, not up: the stars lie behind it along the
+  // wall's own axis, and the sky pales a little toward the sill.
+  const sky=facing==='up'?'wp.xz+rd.xz/max(.2,rd.y)*9.':facing==='z'?'wp.xy+rd.xy/max(.2,abs(rd.z))*9.':'wp.zy+rd.zy/max(.2,abs(rd.x))*9.'
+  const dusk=facing==='up'?'':'c+=vec3(.05,.035,.11)*exp(-max(0.,p.y-4.)*.45);'
   return new T.ShaderMaterial({uniforms:{tm:w.u.tm,tint:col(tint)},
     vertexShader:`varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp;uniform float tm;uniform vec3 tint;
@@ -254,8 +258,9 @@ export function starGlass(w:World,tint='#141a44'){
       void main(){
         // Parallax: the stars sit far behind the pane.
         vec3 rd=normalize(wp-cameraPosition);
-        vec2 p=wp.xz+rd.xz/max(.2,rd.y)*9.;
+        vec2 p=${sky};
         vec3 c=tint*(.55+.45*sin(p.x*.21+p.y*.17));
+        ${dusk}
         for(int k=0;k<2;k++){
           vec2 g=p*(k==0?2.3:5.1),cell=floor(g),f=fract(g)-.5;
           float h=hash(cell+float(k)*17.);

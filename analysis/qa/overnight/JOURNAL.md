@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 144 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 144; commits that only
+**State:** 145 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 145; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -249,6 +249,8 @@ check asserts it on a fresh load).
     Causeway's arch is turfed; the Violet Rift and Vesper Falls sit
     in land that runs to a horizon instead of empty sky. Levitate
     (`L`) in each.
+31. **The Skymall has windows (145).** Take the escalator up: the
+    blind arches round the upper level look out on the stars.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3199,3 +3201,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   brightness).
 - **Shots:** `shots/144-moons-answer-resonance.jpg` (left at rest,
   right at the note's peak).
+
+## 145 · Night windows round the Skymall's upper level
+
+- **Defect:** walk the Skymall's upper galleries and the outer wall
+  is 27 blind arches filled with flat dark plum: nine on each long
+  side, between and behind the vitrines, and nine across the two end
+  walls, where they are all there is to look at.
+- **Change:** `src/materials/crown.ts`: `starGlass` takes a facing
+  (`up`, as before, or `x` / `z` for a pane in a wall), so the stars
+  lie behind a wall pane along the wall's own axis and the sky pales
+  a little toward the sill. `src/scenes/interiorMall.ts`: all 27
+  blind arches are glazed with it. The ceiling panes are unchanged.
+- **Judged:** the upper level is now ringed with windows onto the
+  same firmament the ceiling shows, the stars slide behind the frames
+  as you walk, and the end galleries have a reason to be walked to.
+  It is also the first thing in the Skymall that says the mall is in
+  the sky. From the floor the windows are small and far; the arrival
+  frame barely moves (thumbnail peak 12, within tolerance). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/145-skymall-night-windows.jpg` (left before,
+  right after: along the south end gallery, and up from the nave
+  floor).
