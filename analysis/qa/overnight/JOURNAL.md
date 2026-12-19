@@ -1258,7 +1258,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 62, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 64 · Violet Rift: levitating inside the great gate put the eye in the stone
+## 64 · Violet Rift: levitating inside the great gate put the eye in the stone (`c98e773`)
 
 - **Seen:** `inside-audit.mjs` (new) looks for places where a levitating
   eye is inside a closed object: at every 1.25 m above each reachable
