@@ -39,6 +39,28 @@ function observatory(w:World){
     const ceiling=w.mesh(new T.RingGeometry(a,b,108).rotateX(PI/2),m,0,y,4)
     ceiling.castShadow=false
   }
+  // The dark of the ceiling is the plate of an astrolabe: twenty-four hour
+  // lines, the ecliptic as an off-centre circle touching both brass wheels,
+  // and a scatter of small fixed stars.
+  const hours=new T.BufferGeometry(),astrolabe:number[]=[],plate:number[]=[]
+  for(let i=0;i<24;i++){
+    const t=i*PI/12,c=cos(t),n=sin(t),from=i%2?8.6:7.45,k=.016
+    const corners=[[from,-k],[13.68,-k],[13.68,k],[from,k]].map(([r,o])=>[r*c-o*n,r*n+o*c])
+    const base=astrolabe.length/3
+    for(const [x,z] of corners)astrolabe.push(x,10.705,4+z)
+    plate.push(base,base+1,base+2,base,base+2,base+3)
+  }
+  hours.setAttribute('position',new T.Float32BufferAttribute(astrolabe,3));hours.setIndex(plate);hours.computeVertexNormals()
+  w.mesh(hours,brass).castShadow=false
+  const ecliptic=w.mesh(new T.TorusGeometry(10.56,.022,6,144).rotateX(-PI/2),border,-3.25*sin(.6),10.7,4-3.25*cos(.6))
+  ecliptic.castShadow=false
+  const fixed=new T.InstancedMesh(new T.SphereGeometry(.045,8,6),w.mat('#ffe2c4','flat',1.5),46)
+  const place=new T.Matrix4()
+  for(let i=0;i<46;i++){
+    const r=7.9+5.4*((i*.618034)%1),t=i*2.39996+.7*sin(i*1.7),size=.6+1.1*((i*.381966)%1)**3
+    fixed.setMatrixAt(i,place.makeScale(size,size*.5,size).setPosition(r*cos(t),10.7,4+r*sin(t)))
+  }
+  fixed.frustumCulled=false;w.scene.add(fixed)
   wheel(14.42,10.51,.262,copper)
   wheel(14.1,10.41,.054,border)
   wheel(13.81,10.69,.13,brass)

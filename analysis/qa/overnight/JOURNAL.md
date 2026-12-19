@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 135 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 135; commits that only
+**State:** 136 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 136; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 55 files (+818 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -222,6 +222,9 @@ check asserts it on a fresh load).
     round at the start; they are piers now. The Spore Metropolis's
     arrival canopy stood on four plain tubes; they are stalks now,
     and the cap has gills (135).
+27. **An astrolabe overhead (136).** The Penthouse Observatory's
+    black ceiling band carries hour lines, an off-centre ecliptic and
+    small fixed stars; its Atlas thumbnail was refreshed.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2961,3 +2964,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/135-spore-canopy-gills.jpg` (left before, right
   after: looking down the path from the gate, and up from under the
   cap).
+
+## 136 · An astrolabe on the observatory's ceiling
+
+- **Defect:** look up on arriving in the Penthouse Observatory and
+  between the brass wheels the ceiling was six metres of flat black:
+  in an observatory, the one surface that should say what the room
+  is for.
+- **Change:** `src/scenes/apex.ts`: the dark band is the plate of an
+  astrolabe. Twenty-four fine brass hour lines run out from the
+  inner wheel, alternately long and short; the ecliptic is one thin
+  glowing circle set off-centre so that it touches both wheels; and
+  46 small fixed stars are scattered over the plate, a few of them
+  larger. One strip mesh, one torus, one instanced mesh; no random
+  numbers drawn.
+- **Judged:** fine enough to read as engraving, and it gives the
+  great dark disc a subject while the oculus keeps the real stars.
+  Kept.
+- **Thumbnail:** the plate shows along the top of the arrival frame
+  (peak 74), so `public/atlas/apex.webp` was refreshed from the new
+  still, which I looked at: the room below is unchanged.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/136-apex-astrolabe-ceiling.jpg` (left before,
+  right after: looking up from the arrival landing, and from the
+  floor by the west glazing).
