@@ -2273,7 +2273,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/108-print-stock-sheet.jpg` (twelve of the 34).
 
-## 109 · Four waters that made no wake
+## 109 · Four waters that made no wake (`f3da5f3`)
 
 - **Defect:** cycle 98 waded the seven realms the wake system lists
   and found them fine. It never asked whether the list was complete.
