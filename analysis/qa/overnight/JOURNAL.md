@@ -1204,7 +1204,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 61 · Valley of Spires and Cascade Gardens: the hills stopped short behind the arrival
+## 61 · Valley of Spires and Cascade Gardens: the hills stopped short behind the arrival (`72da35c`)
 
 - **Seen:** `aerial.mjs` (new) photographs the 16 open-air realms from
   22 m up, looking outward and down from over both ends of the path.
