@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 132 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 132; commits that only
+**State:** 133 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 133; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2890,3 +2890,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   before. tsc 0 errors, build clean with no chunk over 500 kB, Crown
   check 35/35, 0 silent quanta, 0 non-finite samples, 0 console, page
   or HTTP errors.
+
+## 133 · The Skymall's rear gallery stands on piers
+
+- **Defect:** turn round at the very first spot in the game and the
+  rear gallery, over the three gates behind you, stood on four bare
+  grey drums: plain untextured cylinders, in a hall whose every other
+  support is a fluted travertine pier with a brass capital and an
+  uplight. It was the least finished thing a new visitor could see
+  in their first ten seconds.
+- **Change:** `src/scenes/mallCrown.ts`, `src/scenes/interiorMall.ts`:
+  the four drums are four more of the hall's own piers (same kit,
+  7.5 % taller to meet the rear gallery's soffit), each with its
+  capital and its amber uplight on the face toward the hall.
+  Collision unchanged.
+- **Judged:** the back wall now belongs to the room. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 7); the Skymall is sealed from all 690
+  audited views.
+- **Shots:** `shots/133-skymall-rear-piers.jpg` (left before, right
+  after: close to the rear gates, and turning round at the start).

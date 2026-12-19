@@ -152,7 +152,6 @@ export function mall(w:World){
       shade(w,x,.028,-27+i*6,1.13,.77)
     }
     for(let i=0;i<2;i++){
-      w.cyl('#eed8bb',s*(4.5+7*i),2.13,31,.56,.58,4.26)
       w.round(s*(4.5+7*i),31,.59,0,4.3)
       pot(w,s*(4.5+6*i),0,-31,1.25)
     }
