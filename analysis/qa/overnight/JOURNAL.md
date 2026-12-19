@@ -1514,7 +1514,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms (run
   again after the thumbnail was replaced). Reach and drift audits clean.
 
-## 76 · Keys the Crown check does not press; the exposure of every arrival
+## 76 · Keys the Crown check does not press; the exposure of every arrival (`b5d23ae`)
 
 - **Checked in the real app:** `H` hides and restores the header and
   footer; `V` takes the master to silence and back to 0.75; `]` and `[`
