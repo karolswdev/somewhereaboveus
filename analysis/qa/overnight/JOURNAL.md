@@ -1620,7 +1620,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 79, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 81 · The door breathes while the world arrives
+## 81 · The door breathes while the world arrives (`acbf811`)
 
 - **Measured on the production build:** before Enter is ready the page
   fetches 36 files, 16.9 MB: twelve GLBs are 15.4 MB of it (the Spires
