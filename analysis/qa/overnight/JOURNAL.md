@@ -107,7 +107,7 @@ check asserts it on a fresh load).
 12. **The Terrace's bare apron (72).** Beside the plaza the marble slab
     runs 17 m past where a walker is stopped and ends in the void, with
     nothing on it. A plinth in space, or an unfinished flank? See
-    `c72/terrace-apron-east.jpg`.
+    `shots/72-terrace-apron-east.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1062,9 +1062,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   stretch the camera now looks ahead through the arch to the fall
   columns and the lit steps. The path itself is unchanged.
 - **Judged:** kept. Peak turn in the drift is 21°/s.
-- **Shots:** `analysis/qa/overnight/c52/gallery-before-after.jpg` (top
+- **Shots:** `analysis/qa/overnight/shots/52-gallery-before-after.jpg` (top
   before, bottom after, at 44, 50, 55, 60 and 66% of the drift); all
-  realms in `analysis/qa/overnight/driftsheet/sheet0–3.jpg`.
+  realms in `analysis/qa/overnight/shots/52-driftsheet-sheet0–3.jpg`.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
@@ -1078,7 +1078,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   walking toward light at the far end) and the Terrace's sunken walk
   between planters. Both are as authored and read well. Peak turn over
   all drifts is 64°/s (Sanctum, looking up into the caps).
-- **Shots:** `analysis/qa/overnight/driftphone/sheet0–2.jpg`.
+- **Shots:** `analysis/qa/overnight/shots/53-driftphone-sheet0–2.jpg`.
 - **Verified:** no source change since 52, whose gate run stands; the gate
   was not re-run for this commit.
 
@@ -1092,7 +1092,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Changed:** tiles align to the top (`justify-content:flex-start` on
   `#grid button` in `src/style.css`). Pictures in a row share one top
   edge; a long name wraps downward.
-- **Shots:** `analysis/qa/overnight/c54/atlas-row-before-after.jpg`
+- **Shots:** `analysis/qa/overnight/shots/54-atlas-row-before-after.jpg`
   (top before, bottom after).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
@@ -1138,10 +1138,10 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   looking down the vault. On the raised rear landing at the far sides
   levitation now lifts only 0.3 m (eye 4.7 → 5.0 m); say if that feels
   pinned.
-- **Shots:** `analysis/qa/overnight/c57/arcade-before-after.jpg` (top
+- **Shots:** `analysis/qa/overnight/shots/57-arcade-before-after.jpg` (top
   six before at up to 11.2 m, bottom four the highest views after);
   levitated stray corners of every realm in
-  `analysis/qa/overnight/levitated/sheet0–5.jpg` (the Arcade tile there
+  `analysis/qa/overnight/shots/57-levitated-sheet0–5.jpg` (the Arcade tile there
   is from before the change).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
@@ -1160,7 +1160,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   spot and reports where levitation ends above the first opaque surface.
   It lists 668 spots; most are boughs, spore balls, gate crowns and
   orbiting planets. The ones that look real are taken in 59 onward.
-- **Shots:** `analysis/qa/overnight/c58/spores-before-after.jpg` (top:
+- **Shots:** `analysis/qa/overnight/shots/58-spores-before-after.jpg` (top:
   eye 1.7, 4 and 8.7 m before; bottom: the two highest views under the
   canopy after, and the canopy from 20 m over open ground).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
@@ -1186,7 +1186,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   crowns and the Disc's planets are meant to be passed.
 - **After:** the audit lists nothing in the Basilica but one hanging
   swag, and in the Villa only boughs and gate crowns.
-- **Shots:** `analysis/qa/overnight/c59/villa-basilica-before-after.jpg`
+- **Shots:** `analysis/qa/overnight/shots/59-villa-basilica-before-after.jpg`
   (top before: inside the house twice, over the aisle, on the vault;
   bottom after: the two highest porch views, the nave at 15.6 m twice).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
@@ -1211,7 +1211,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   enter the crown of the last arch by the exit, and in the Hall of
   Emergence it can clear the soffit ring by 0.2 m at the walls; both
   are slight and I left them.
-- **Shots:** `analysis/qa/overnight/c60/canal-before-after.jpg` (top
+- **Shots:** `analysis/qa/overnight/shots/60-canal-before-after.jpg` (top
   before, bottom after: from 14 m and 26 m looking back).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
@@ -1230,9 +1230,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Judged:** kept. The hills carry on into the mountains from the air;
   no seam shows at the join from 8 m or from 26 m; ground views are
   unchanged.
-- **Shots:** `analysis/qa/overnight/c61/hills-before-after.jpg` (top
+- **Shots:** `analysis/qa/overnight/shots/61-hills-before-after.jpg` (top
   before, bottom after; Valley left, Cascade Gardens right);
-  `analysis/qa/overnight/aerial/sheet0–1.jpg` (all 16, before this
+  `analysis/qa/overnight/shots/61-aerial-sheet0–1.jpg` (all 16, before this
   change).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
@@ -1249,7 +1249,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   down (`src/scenes/interiorCeremony.ts`). Emergence: within 0.9 m of
   the wall the cornice is the roof (`src/scenes/emerge.ts`). I was wrong
   to call the Drapes case slight.
-- **Shots:** `analysis/qa/overnight/c62/drapes-emergence-before-after.jpg`
+- **Shots:** `analysis/qa/overnight/shots/62-drapes-emergence-before-after.jpg`
   (top before, bottom after: Drapes at z = −18 and −20, Emergence at the
   wall twice).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
@@ -1266,7 +1266,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   pendant globes, which fill the frame with glare (as built; say if you
   want the cap under them), and the Rotunda's dark upper band is its
   coffered dome.
-- **Shots:** `analysis/qa/overnight/top/sheet0–2.jpg`.
+- **Shots:** `analysis/qa/overnight/shots/63-top-sheet0–2.jpg`.
 - **Verified:** no source change since 62, whose gate run stands; the gate
   was not re-run for this commit.
 
@@ -1283,7 +1283,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Changed:** inside the gate the arch is the levitation roof
   (`gorge()` in `src/scenes/exteriorPark.ts`): eye height tops out at
   7.9 m on the centre line and lower toward the legs.
-- **Shots:** `analysis/qa/overnight/c64/rift-before-after.jpg` (first
+- **Shots:** `analysis/qa/overnight/shots/64-rift-before-after.jpg` (first
   frame before, at 9.2 m; then after: the highest view back down the
   Rift, into the gate, and the portal from 12 m in the open).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
@@ -1303,7 +1303,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   16.4 m, 15.4 m at the wall. The gallery behind the witnesses is still
   reached as before. This is a taste call made in your absence: it is
   one line to undo.
-- **Shots:** `analysis/qa/overnight/c65/emergence-above-below-globes.jpg`
+- **Shots:** `analysis/qa/overnight/shots/65-emergence-above-below-globes.jpg`
   (looking down and across from 21.5 m, then the same two from 16.4 m).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
@@ -1374,7 +1374,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   (radius 2.39 → 1.9 m, centre 0.66 m further out;
   `src/scenes/terrace.ts`). The walk along the stair is 1 m clear at
   its narrowest and opens straight into the gate's court.
-- **Shots:** `analysis/qa/overnight/c69/terrace-stair-walk-before-after.jpg`
+- **Shots:** `analysis/qa/overnight/shots/69-terrace-stair-walk-before-after.jpg`
   (top row before, bottom after: from the stair foot toward the court,
   the arrival view, from the stair, from above, from the court looking
   back, and from the lower plaza). The arrival view is all but
@@ -1392,7 +1392,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   grain are as crisp as at the start. No banding, stepping or frozen
   motion. The only differences are things that move (planets, pilgrims,
   a cloud bank that has drifted clear over the desert).
-- **Shots:** `analysis/qa/overnight/c70/day-old-clock.jpg` (top row at
+- **Shots:** `analysis/qa/overnight/shots/70-day-old-clock.jpg` (top row at
   6 s, bottom row at 24 h).
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
@@ -1411,7 +1411,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   inside, so this is the room's intent rather than a fault. If it reads
   too bleached to you, the `energy` of the shafts in `suite()` (0.4) is
   the dial.
-- **Shots:** `analysis/qa/overnight/c71/solarium-through-the-shaft.jpg`
+- **Shots:** `analysis/qa/overnight/shots/71-solarium-through-the-shaft.jpg`
   (seven frames from 30 % to 70 % of the drift).
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
@@ -1433,7 +1433,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   to the realm's bounds a few metres north of there. It reads as a
   plinth in space, which may be exactly the intent, so I did not wall
   it in; it is item 12 below.
-- **Shots:** `analysis/qa/overnight/c72/terrace-apron-east.jpg` (from
+- **Shots:** `analysis/qa/overnight/shots/72-terrace-apron-east.jpg` (from
   the plaza's east flank, looking out along the slab).
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
