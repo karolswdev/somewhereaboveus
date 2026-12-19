@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 105 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 106 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 105; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2215,3 +2215,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+
+## 106 · The whole visit, on the production build
+
+- **Question:** every check since 85 ran on the dev server. Does the
+  built site (`npm run build`, served by `vite preview`) carry the
+  same world, with all of 86–105 in it?
+- **Checked:** on a fresh profile at 1366 × 768: Enter ready 0.57 s
+  after navigation on localhost; entered; walked; resonated; five
+  seconds of Dream Drift; levitated; opened the Analog Deck (Worn VHS
+  is the selected stock, storage empty); pressed `P` and received
+  `skymall-mall-….png`; opened the Atlas (34 realms and a close
+  button) and travelled to Evapopark, where the address became
+  `?scene=park` and the stars of 92 are overhead. The drift frame
+  shows the Skymall's end-wall arches of 99 behind the light shaft.
+- **Found:** no console errors or warnings, no failed or 4xx/5xx
+  requests.
+- **Verified:** no source change since 105, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/106-production-flow.jpg` (entered, drift, levitate;
+  Deck, Evapopark).
