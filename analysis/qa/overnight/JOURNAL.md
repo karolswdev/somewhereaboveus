@@ -2254,7 +2254,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 105, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 108 · The third stock: all 34 realms in 1970s Print
+## 108 · The third stock: all 34 realms in 1970s Print (`9aea807`)
 
 - **Question:** Worn VHS is what every still of this shift was judged
   in, and 94 read the realms in Clean Digital. The third Analog Deck
