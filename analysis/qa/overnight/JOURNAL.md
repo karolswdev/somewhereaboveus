@@ -1910,7 +1910,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/91-context-loss.jpg` (before, after restore, after
   walking, next realm).
 
-## 92 · Stars over the Evaporated Park
+## 92 · Stars over the Evaporated Park (`682017c`)
 
 - **Looked:** `sweep.mjs` gained two views, `midup` and `endup`: straight
   overhead from the middle and from the end of every path (68 stills).
