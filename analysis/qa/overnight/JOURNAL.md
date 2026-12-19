@@ -2570,7 +2570,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after: from the apron, between the columns, and from above the
   wall).
 
-## 120 · The Prism Chapel's ring of windows closes
+## 120 · The Prism Chapel's ring of windows closes (`72a3630`)
 
 - **Defect:** fourteen bays of the chapel's drum could hold a star
   window; twelve did. The two beside the entrance were skipped, which
