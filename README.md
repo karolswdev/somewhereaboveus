@@ -12,7 +12,9 @@ Take the escalator on the right. Walk through the arch on the upper floor. On th
 
 **Somewhere Above** is a first-person journey through 34 connected worlds. Put on headphones. The music follows you through all 114 doorways, and sometimes you can hear the next room before you see it.
 
-Choose **Enter**. Walk with **WASD** and look with the mouse. On a phone, steer with your left thumb and drag to look around. Or press **C** for Dream Drift, put your hands in your lap and see where you end up.
+Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Last Call*. A child is asking you to turn the lights back on. The voice sounds like yours. Follow the brass lamps through 34 chapters, make six choices and find out who stayed behind after closing.
+
+Walk with **WASD** and look with the mouse. On a phone, steer with your left thumb and drag to look around. In Free Explore, press **C** for Dream Drift, put your hands in your lap and see where you end up.
 
 ## Three doors left open
 
@@ -60,6 +62,8 @@ Open the URL Vite prints. For a production build, run `npm run build` followed b
 
 <details>
 <summary><strong>Testing, deployment and rollback</strong></summary>
+
+With Chrome installed and Vite running on port 5187, run `node analysis/story.mjs` for the prologue, mode changes, first chapter and save transfer. Run `node analysis/story-circuit.mjs` to check physical reachability, progression, puzzle solutions and the path to 100%.
 
 With Google Chrome installed, run `node analysis/spires/ride.mjs` to check the chute camera, landing and lift. For the full world audit, start `npm run dev -- --port 5187 --strictPort` and run `npm run audit:world` in a second terminal.
 

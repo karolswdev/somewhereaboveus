@@ -684,6 +684,10 @@ export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:Witness){
   // One warm lamp serves whichever disc is most awake.
   const lamp=w.point('#ffc46a',0,2.2,8,0,9)
   let converging=-100
+  w.lightDiscs=()=>{
+    converging=-100
+    for(const l of links)l.until=w.u.tm.value+11
+  }
   w.resonance.heard(origin=>{
     if(origin.y>=3)return
     for(const l of links){
@@ -700,7 +704,7 @@ export function harmonicDiscs(w:World,a:Atrium,discs:Disc[],witness:Witness){
       l.dwell=on?l.dwell+dt:0
       if(l.dwell>1.5)l.until=Math.max(l.until,t+7)
       const live=t<l.until
-      if(live&&!l.sung){l.sung=true;w.play('swell',{x:l.d.x,y:1.4,z:l.d.z},1)}
+      if(live&&!l.sung){l.sung=true;w.onDiscLit?.();w.play('swell',{x:l.d.x,y:1.4,z:l.d.z},1)}
       if(!live&&l.awake.value<.02)l.sung=false
       l.awake.value=damp(l.awake.value,live?1:0,live?.95:.42,dt)
       l.unfurl.value=damp(l.unfurl.value,live?1:0,live?.8:.5,dt)

@@ -43,6 +43,7 @@
     <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9.7a3 3 0 1 1 4.5 2.5c-1.1.6-1.5 1-1.5 2.3M12 16.4v1.3"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
     <symbol id="settings" viewBox="0 0 24 24"><path d="M3 8h4m4 0h10M3 16h10m4 0h4"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
   </svg>
   <main>
@@ -51,7 +52,10 @@
         <div class="emblem"><img src="/mark.svg" alt="" /></div>
         <h1>Skymall</h1>
         <div class="eyebrow"><span>An interactive dream</span><em>Release the weight of the waking world</em></div>
-        <button id="enter" disabled>Enter <svg><use href="#arrow"/></svg></button>
+        <div class="modes" role="group" aria-label="Choose how to play">
+          <div><button id="enter" disabled>Free Explore <svg aria-hidden="true"><use href="#arrow"/></svg></button><small>Wander all 34 worlds</small></div>
+          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Last Call · A story in 34 chapters</small></div>
+        </div>
       </section>
       <div id="phones"><svg><use href="#ear"/></svg>Headphones recommended</div>
       <a id="creator" href="https://github.com/karolswdev" target="_blank" rel="noopener noreferrer">
@@ -64,12 +68,19 @@
       <button id="volume"><svg><use href="#sound"/></svg><span>Sound on</span></button>
     </header>
     <footer>
+      <button id="journalButton" hidden><svg><use href="#book"/></svg>Journal <kbd>J</kbd></button>
       <button id="drift"><svg><use href="#play"/></svg>Dream Drift <kbd>C</kbd></button>
       <button id="help" aria-label="Controls"><svg><use href="#question"/></svg><span>Controls</span> <kbd>?</kbd></button>
       <button id="fx"><svg><use href="#settings"/></svg>Analog Deck <kbd>F</kbd></button>
       <button id="still" aria-label="Save still" title="Save still (P)"><svg><use href="#camera"/></svg></button>
       <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
     </footer>
+    <section id="chapter" hidden aria-label="Last Call" aria-live="polite" aria-atomic="true">
+      <p id="line"></p>
+      <p id="objective"></p>
+      <div id="playNotes" hidden aria-label="Organ keys"></div>
+      <button id="tool" hidden></button>
+    </section>
     <div id="whisper">Ascend</div>
     <div id="veil" aria-live="polite">The instruments sleep<i>·</i><span class="keys">H wakes them</span><span class="touch">touch the sky to wake them</span></div>
     <div id="reticle"></div>
@@ -77,8 +88,18 @@
     <div id="stick"><i></i></div>
   </main>
   <div id="exposure" aria-hidden="true"></div>
+  <dialog id="journal" aria-labelledby="journalTitle">
+    <div class="panelHead"><h2 id="journalTitle" tabindex="-1" autofocus>Last Call</h2><button class="dismiss" aria-label="Close journal"><svg><use href="#close"/></svg></button></div>
+    <div id="pages"></div>
+  </dialog>
   <dialog id="atlas" aria-labelledby="atlasTitle">
     <div class="panelHead"><div><p class="tag">Skymall &nbsp; / &nbsp; <span data-count>34</span> locations</p><h2 id="atlasTitle">Dimension Atlas</h2></div><button class="dismiss" aria-label="Close atlas"><svg><use href="#close"/></svg></button></div>
+    <div id="playMode">
+      <span id="modeName">Free Explore</span>
+      <button id="atlasJournal" hidden>Journal</button>
+      <button id="checkpoint" hidden></button>
+      <button id="switchMode"></button>
+    </div>
     <div id="grid"></div>
   </dialog>
   <dialog id="controls" aria-labelledby="controlsTitle">
@@ -97,11 +118,12 @@
       <span>Save still</span><kbd>P</kbd>
       <span>Previous · Next realm</span><span><kbd>[</kbd> &nbsp; <kbd>]</kbd></span>
       <span>Dimension Atlas</span><kbd>M</kbd>
-      <span>Dream Drift</span><kbd>C</kbd>
+      <span>Journal · Story Mode</span><kbd>J</kbd>
+      <span>Dream Drift · Free Explore</span><kbd>C</kbd>
       <span>Analog Deck</span><kbd>F</kbd>
       <span>Hide interface · Mute</span><span><kbd>H</kbd> &nbsp; <kbd>V</kbd></span>
     </div>
-    <p>Walk onto the sky-chute or press E at its crest. Use E on the split disc or under the A-frame to ascend. Dream Drift visits all <span data-count>34</span> locations after three quiet minutes.</p>
+    <p>Walk onto the sky-chute or press E at its crest. Use E on the split disc or under the A-frame to ascend. Switch modes in the Atlas. In Free Explore, Dream Drift starts after three quiet minutes.</p>
   </dialog>
   <dialog id="deck" aria-labelledby="deckTitle">
     <div class="panelHead">

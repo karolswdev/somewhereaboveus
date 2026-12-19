@@ -2,6 +2,26 @@
 
 [Enter Skymall](https://somewhereabove.us/) · [Illustrated Atlas](atlas.md) · [All routes](#the-circuit) · [Back to the project](../README.md)
 
+## Two ways in
+
+Choose **Free Explore** for an open visit. A link to a particular room brings you straight there. Pressing **Enter** on the title screen also chooses Free Explore. Choose **Story Mode** for *Last Call*. It begins in Skymall and resumes at the entrance to your current chapter. Open the **Dimension Atlas** to switch modes at any time.
+
+In the prologue, walk a few steps to either side and stand on an orange floor disc until it lights up. Follow the gold instruction. When a brass lamp appears, walk close and press **E** or double-tap the scene. The first lamp opens a page, the middle of the chapter asks you to do something in the room, and the last lamp needs a repair. In the chapel, face the console to play the numbered notes. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
+
+**J** opens the journal. Read past scenes, check each room’s doors or return to your current chapter. If you wander off, use the Atlas shortcut to come back. Story Mode leaves Dream Drift off. Visiting rooms freely still leaves stars in Skymall, but only Story Mode can advance your story.
+
+### Saving and completion
+
+Your browser remembers the current story step, choices, crossings and unfinished boards. Use **Download ticket** in the journal to keep a backup. **Load ticket** asks before replacing your progress. Keep a copy before clearing browser data or trying another path through a conversation.
+
+The main story spans six movements and 34 chapters. Each movement has one conversation with a choice. You can reach 100% with either answer. To see the extra ending, finish all three parts of the night register.
+
+- Complete the story and make the last announcement.
+- Finish seven optional shifts per chapter. The first restores a postcard from Ada. The next five include harder repairs with rules that change after the third shift. The last sends you on a relay through five physical doorways. Each crossing saves, and you can pause a relay in the journal.
+- Walk through each of the 114 directed doors. The 46 shortcuts have messages you can reread in the journal. Atlas travel and bracket keys leave those entries untouched.
+
+Use **Hint** on a repair for one suggested move. **Reset board** resets that puzzle alone. There’s no clock running on the story or the night shifts.
+
 ## Controls
 
 | Input | Action |
@@ -9,7 +29,8 @@
 | WASD or arrows | Walk, hold Shift for a faster pace |
 | Mouse | Look around when captured. Esc releases the cursor. Drag the scene for free look or click to capture again. |
 | M or Tab after entering | Open Dimension Atlas. Select any location to travel there. M or Esc closes the panel. |
-| C | Dream Drift. Ease onto the tour nearby. Press C, walk, tap the scene or open a panel to take over. |
+| J | Story journal |
+| C | Dream Drift in Free Explore. Ease onto the tour nearby. Press C, walk, tap the scene or open a panel to take over. |
 | H | Hide or restore the entire interface |
 | F | Analog Deck. Choose Worn VHS (default), 1970s Print or Clean. Adjust grain, bloom, halation, chroma and scanlines. Mix master, music and environment independently. |
 | L or double-tap Space | Toggle levitation. Hold Space to rise. Hold Q or Ctrl to descend, or glide forward while looking down. Switch off to settle gently. |
@@ -23,11 +44,11 @@
 | ? | Show the controls |
 | Touch | Drag to look, use the left pad to move, tap the HUD for Atlas, Drift and Deck |
 
-On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. A enters the world, plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y toggles Drift, Start toggles the Atlas and B closes a dialog.
+On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. At the title, A starts Free Explore and X starts Story Mode. In the world, A plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y opens the journal in Story Mode or toggles Drift in Free Explore. Use the directional pad and A in the journal. At the organ use left and right to select a key and A to play it. Start toggles the Atlas, X switches modes in the Atlas and B closes a dialog.
 
 The Deck remembers the film preset, sliders and selected movement on this browser. Auto follows the whole score. I loops Mallets, II loops Fanfare, III loops Rhodes, IV loops Celesta, V loops Emerge and VI loops Spires. A switch keeps the current beat and the decay of previous notes. Reset restores the defaults and preserves the current mute state. The address follows each arrival, so reloading returns you to that location.
 
-After three minutes without input, Dream Drift starts automatically once you have entered and closed any open panel. The interface fades away. Move the pointer or scroll to bring the controls back without interrupting the tour. H still toggles manual cinema mode.
+In Free Explore, after three minutes without input, Dream Drift starts automatically once you have entered and closed any open panel. The interface fades away. Move the pointer or scroll to bring the controls back without interrupting the tour. H still toggles manual cinema mode.
 
 Walk into a recessed arch. When close, its destination appears under the center dot. Each arrival is framed to match a source view. In Skymall, stand on the right escalator to reach the upper gallery and forest exit. The left one descends. At the Valley of Spires the monumental pink opening returns directly to Skymall.
 

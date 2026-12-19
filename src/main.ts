@@ -6,6 +6,9 @@ import {zones} from './world'
 import {Controller} from './gamepad'
 import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
+import {Story} from './story'
+import {overhears} from './story/overhears'
+import {journal} from './story/journal'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 const engine=new Engine()
@@ -14,6 +17,8 @@ const canvas=renderer.domElement
 const audio=new Soundtrack()
 const buttons=new Set<string>()
 const controller=new Controller()
+const story=new Story()
+let gamepadMode=false
 const stick=new T.Vector2(),forward=new T.Vector3()
 const query=new URLSearchParams(location.search)
 let entered=false,drift=false,muted=false,drag=false
@@ -33,15 +38,27 @@ for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
   window.addEventListener(name,activity,{capture:true,passive:true})
 const pad=(i:number)=>String(i).padStart(2,'0')
 const zone=(id:string)=>zones.find(z=>z.id===id)!
+let doorMessage='',doorUntil=0
 function load(id:string){
+  story.unloaded()
   engine.load(id)
   engine.world.timeScale=scale
   lastSpace=-Infinity
   sinceLoad=0
   const w=engine.world
-  w.play=(kind,pos,value)=>audio.play(kind,pos,value)
+  w.play=(kind,pos,value)=>{
+    audio.play(kind,pos,value)
+    if(!panel&&!drift&&!target)story.listen(w,kind,value)
+  }
   // Only a visitor who has stepped inside leaves a trace of the journey.
   if(entered)journey.visit(id)
+  if(id==='mall')w.onDiscLit=()=>{
+    if(!drift&&!panel&&!target&&story.advance('call'))renderStory()
+  }
+  if(story.active){
+    if(id==='emerge'&&!drift)story.advance('cross')
+    renderStory()
+  }
   audio.setZone(id,w.emitters,w.gates)
   const url=new URL(location.href)
   if(url.searchParams.get('scene')!==id){
@@ -82,12 +99,16 @@ function show(id:string){
   drag=false
   panel=next
   next.showModal()
-  if(id==='atlas')$('visit-'+engine.world.id).scrollIntoView({block:'nearest'})
+  if(id==='atlas'){
+    if(entered)next.scrollTop=0
+    else $('visit-'+engine.world.id).scrollIntoView({block:'nearest'})
+  }
 }
 for(const modal of document.querySelectorAll('dialog')){
   modal.querySelector('button.dismiss')!.addEventListener('click',dismiss)
   modal.oncancel=()=>{panel=undefined}
   modal.onclick=e=>{
+    if(e.target!==modal||!e.detail)return
     const b=modal.getBoundingClientRect()
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()
   }
@@ -111,6 +132,93 @@ window.addEventListener('pointermove',e=>{
   if(document.body.classList.contains('veiled'))unveil()
   else if(veilAt<Infinity)veilAt=performance.now()+30_000
 },{capture:true,passive:true})
+const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',camera.position,n))
+function openJournal(read=false){
+  if(!story.active||target||arc.active||engine.world.rides.active)return
+  if(panel?.id==='journal'){dismiss();return}
+  show('journal')
+  if(read)journalUI.read()
+  else journalUI.home()
+}
+$('journalButton').onclick=$('atlasJournal').onclick=()=>openJournal()
+const action=()=>gamepadMode?'X':touch?'double-tap':'E'
+function renderStory(){
+  const {active,scene}=story
+  const here=engine.world.id===scene.room
+  $('story').querySelector('span')!.textContent=story.label
+  $('storyHint').textContent=story.started?'Last Call · '+story.percent+'% complete':'Last Call · A story in 34 chapters'
+  $('modeName').textContent=active?'Last Call · '+story.percent+'%':'Free Explore'
+  $('switchMode').textContent=active?'Free Explore':story.label
+  $('checkpoint').hidden=!active
+  $('checkpoint').textContent='Go to '+zone(story.destination).title
+  $('chapter').hidden=!active||drift
+  $('journalButton').hidden=$('atlasJournal').hidden=!active
+  $('drift').hidden=active
+  $('playNotes').hidden=$('tool').hidden=true
+  document.body.classList.toggle('story',active)
+  const sky=engine.world.scene.getObjectByName('Closing light')
+  if(sky)sky.visible=active&&story.done
+  if(!active)return
+  const act=touch&&!gamepadMode?'double-tap':'press '+action()
+  $('line').textContent=scene.line
+  $('objective').textContent=here||story.done&&story.data.relay===-1
+    ?scene.hint.replace('{act}',story.chapter?act:action()).replace('{Act}',act[0].toUpperCase()+act.slice(1))
+    :'Open the Atlas to continue in '+zone(story.destination).title+'.'
+  if(here&&story.chapter==='call'){
+    const walk=gamepadMode?'Use the left stick':touch?'Use the left pad':'Use WASD'
+    $('objective').textContent=walk+' to walk. Stand still on an orange floor disc until it glows.'
+  }
+  if(story.done&&engine.world.id==='mall'){
+    let light=sky as T.HemisphereLight|undefined
+    if(!light){
+      light=new T.HemisphereLight('#fff5cf','#74526a',0)
+      light.name='Closing light'
+      engine.world.scene.add(light)
+    }
+    const dawn=story.percent===100
+    light.color.set(dawn?'#fff5cf':story.data.answers[5]?'#9189f5':'#ffd489')
+    light.intensity=dawn?1.6:.62
+  }
+}
+function startStory(){
+  story.start()
+  if(!entered){
+    if(engine.world.id!==story.scene.room)load(story.scene.room)
+    enter()
+  }else{
+    // Begin at the chapter entrance, even when resuming from the same world.
+    goTo(story.scene.room)
+  }
+  renderStory()
+  unveil()
+}
+function freeExplore(){
+  story.leave()
+  doorMessage=''
+  dismiss()
+  renderStory()
+  unveil()
+}
+$('switchMode').onclick=()=>story.active?freeExplore():startStory()
+$('checkpoint').onclick=()=>goTo(story.destination)
+let selectedNote=0
+for(let n=0;n<8;n++){
+  const key=document.createElement('button')
+  key.textContent=String(n+1)
+  key.onclick=()=>{
+    if(engine.world.organ?.near())engine.world.organ.note(n)
+  }
+  $('playNotes').append(key)
+}
+function selectNote(step:number){
+  selectedNote=(selectedNote+step+8)%8
+  Array.from($('playNotes').children).forEach((b,j)=>b.classList.toggle('selected',j===selectedNote))
+}
+$('tool').onclick=()=>{
+  if(story.tool==='Levitate')levitate()
+  else if(story.tool==='Dream Time')slow=!slow
+}
+$('story').onclick=startStory
 function enter(){
   if(entered)return
   activity()
@@ -142,6 +250,7 @@ $('full').onclick=()=>document.fullscreenElement?void document.exitFullscreen():
 $('drift').onclick=()=>setDrift(!drift)
 if(!document.fullscreenEnabled)$('full').style.display='none'
 function setDrift(on:boolean){
+  if(on&&story.active)return
   if(on)arc.cancel(engine)
   if(drift===on||(on&&engine.world.rides.active))return
   lastInput=performance.now()
@@ -162,19 +271,20 @@ function setDrift(on:boolean){
     travel(engine.world.id)
   }
 }
+function goTo(id:string){
+  audio.resume(true)
+  dismiss()
+  if(!entered)enter()
+  if(!target)travel(id)
+  else if(transition<.4)target=id
+  else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(id)}
+}
 for(const label of document.querySelectorAll('[data-count]'))label.textContent=String(zones.length)
 for(const [i,z] of zones.entries()){
   const b=document.createElement('button')
   b.innerHTML='<img loading="lazy" src="/atlas/'+z.id+'.webp" alt=""/><span><small>'+pad(i+1)+'</small>'+z.title+'</span>'
   b.id='visit-'+z.id
-  b.onclick=()=>{
-    audio.resume(true)
-    dismiss()
-    if(!entered)enter()
-    if(!target)travel(z.id)
-    else if(transition<.4)target=z.id
-    else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(z.id)}
-  }
+  b.onclick=()=>goTo(z.id)
   $('grid').appendChild(b)
 }
 const preset=$('preset')
@@ -378,6 +488,7 @@ function levitate(){
 function resonate(){
   if(!entered||target||panel||drift||arc.active)return
   const w=engine.world
+  if(story.canRead&&!w.rides.active){openJournal(true);return}
   const chute=w.rides.chute
   if(chute&&!w.rides.active&&chute.crest){
     engine.flight.reset(w)
@@ -391,6 +502,10 @@ function resonate(){
     engine.align()
   }else if(!w.rides.active){
     w.resonance.send()
+    if(w.id==='disc'&&story.advance('reply')){
+      travel('mall')
+      return
+    }
     arc.invite(engine,'resonate')
     if(arc.active)buttons.clear()
   }
@@ -415,6 +530,7 @@ window.onkeydown=e=>{
     if(key==='Enter'&&!panel&&document.activeElement===document.body)enter()
     return
   }
+  if(story.active&&key==='KeyJ'){openJournal();return}
   if(key==='KeyF')show('deck')
   else if(key==='Slash')show('controls')
   else if(!panel){
@@ -450,15 +566,37 @@ window.onkeyup=e=>buttons.delete(e.code)
 window.onblur=()=>{buttons.clear();drag=false}
 const held=(a:string,b:string)=>Number(buttons.has(a)||buttons.has(b))
 function padPress(i:number){
-  if(i===9)show('atlas')
+  if(!gamepadMode){
+    gamepadMode=true
+    selectNote(0)
+    if(story.active)renderStory()
+  }
+  if(panel?.id==='journal'&&i!==1){
+    const controls=Array.from(panel.querySelectorAll('button'))
+    const at=controls.indexOf(document.activeElement as HTMLButtonElement)
+    if(i===0)controls[Math.max(0,at)]?.click()
+    if(i>=12&&i<=15){
+      const cells=controls[at]?.closest<HTMLElement>('.lampGrid')
+      const stride=cells&&i<=13?Number(cells.style.getPropertyValue('--size')):1
+      controls[(Math.max(0,at)+controls.length+((i===12||i===14)?-stride:stride))%controls.length]?.focus()
+    }
+    return
+  }
+  if(i===3&&story.active)openJournal()
+  else if(i===9)show('atlas')
+  else if(i===2&&panel?.id==='atlas'&&entered)$('switchMode').click()
+  else if(i===0&&panel?.id==='atlas'&&story.active&&!$('checkpoint').hidden)$('checkpoint').click()
   else if(i===1&&panel)dismiss()
   else if(i===1&&arc.active)arc.cancel(engine)
   else if(!panel){
     if(i===0){
       if(!entered)enter()
+      else if(!$('playNotes').hidden)engine.world.organ?.note(selectedNote)
+      else if(story.tool==='Dream Time')slow=!slow
       else interact()
     }
-    if(i===2)resonate()
+    if((i===14||i===15)&&!$('playNotes').hidden)selectNote(i===14?-1:1)
+    if(i===2)entered?resonate():startStory()
     if(i===4||i===5)levitate()
     if(i===3&&entered)setDrift(!drift)
   }
@@ -476,7 +614,11 @@ function animate(now:number){
   const steering=stick.lengthSq()>.005||controller.move.lengthSq()>.005||moves.slice(0,8).some(k=>buttons.has(k))
   if(steering&&arc.active)arc.cancel(engine)
   if(steering&&entered)engine.world.arrival?.release()
-  arc.update(engine,dt,load)
+  arc.update(engine,dt,id=>{
+    // A direct Atlas visit to the Disc is not the ascent from the Hall.
+    if(engine.world.id==='emerge'&&id==='disc')story.advance('rise')
+    load(id)
+  })
   const w=engine.world
   if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
   $('whisper').style.opacity=String(arc.whisper)
@@ -501,7 +643,7 @@ function animate(now:number){
     if(drift&&now>=quietAt){
       document.body.classList.add('drift-quiet')
       quietAt=Infinity
-    }else if(!drift&&!target&&!drag&&!buttons.size&&!stick.lengthSq()&&now-lastInput>=idleMs){
+    }else if(!story.active&&!drift&&!target&&!drag&&!buttons.size&&!stick.lengthSq()&&now-lastInput>=idleMs){
       setDrift(true)
     }
   }
@@ -524,9 +666,37 @@ function animate(now:number){
         arc.invite(engine,'torrent')
       const gate=engine.nearby(3.2),chute=w.rides.chute
       $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
+      if(story.active&&story.field(engine,dt,action(),s=>$('objective').textContent=s)){
+        renderStory()
+        unveil()
+      }
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
-      if(threshold)travel(threshold.target)
+      if(threshold){
+        if(story.active){
+          const relay=story.data.relay
+          story.crossing(w.id,threshold.target)
+          const finished=relay!==-1&&story.data.relay===-1
+          doorMessage=finished?'Relay complete · '+zones[relay].title:overhears[w.id+'/'+threshold.target]??''
+          if(finished)w.play('convergence',camera.position,1)
+          doorUntil=now+7500
+        }
+        travel(threshold.target)
+      }
       else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)
+    }
+  }
+  if(story.active&&!panel&&!target&&!arc.active){
+    $('playNotes').hidden=!(story.reading&&story.page===1&&w.organ?.near()&&!story.canRead)
+    const tool=story.tool
+    $('tool').hidden=!touch||!tool
+    if(tool&&$('tool').textContent!==tool)$('tool').textContent=tool
+    if(doorMessage){
+      if(now<doorUntil){
+        if($('line').textContent!==doorMessage)$('line').textContent=doorMessage
+      }else{
+        doorMessage=''
+        $('line').textContent=story.scene.line
+      }
     }
   }
   if(target){
@@ -562,9 +732,11 @@ load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
 // The first room waits, dim, until the visitor chooses to enter.
 engine.world.arrival?.hold()
 engine.draw(0,.01)
+renderStory()
 $<HTMLButtonElement>('enter').disabled=false
+$<HTMLButtonElement>('story').disabled=false
 if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{
-  engine,audio,load,travel,
+  engine,audio,load,travel,story,
   get target(){return target},get drift(){return drift},
   get idleMs(){return idleMs},
   set idleMs(ms:number){if(Number.isFinite(ms)&&ms>=0)idleMs=ms}
