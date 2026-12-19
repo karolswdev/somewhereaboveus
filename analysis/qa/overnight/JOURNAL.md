@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 113 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 114 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 110; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2396,3 +2396,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/113-footprint-trial-not-kept.jpg` (Skymall as it
   is, then the seven trial realms).
+
+## 114 · All 34 Atlas thumbnails against the realms as they are now
+
+- **Question:** after 113 cycles, does every Atlas thumbnail still
+  show its realm's opening view?
+- **Checked:** `atlas-drift.py` for the 29 realms it covers: highest
+  peak 8 of 255 (the threshold for "drifted" is 12), means under 0.9.
+  It does not cover the Sanctum, Masks, Terrace, Disc or Maze, whose
+  thumbnails come from another pipeline, so I shot those five opening
+  views and laid each beside its thumbnail.
+- **Found:** all 34 match. In the five hand-compared realms the only
+  differences are things that move: the drifting white apparition in
+  the Terrace, Disc and Maze is at another point of its path, and the
+  Sanctum's saucer light is at another moment. The Terrace's stair
+  change of 69 does not show from the arrival point.
+- **Also, from the morning:** the dev server (5193) reloads every open
+  page when a source file changes, which throws a visitor back to the
+  entry screen. If you play while a shift like this is running, use
+  the production preview on 5194. Portals themselves were crossed
+  nine times on both servers without a reload or an error.
+- **Verified:** no source change since 110, whose gate run stands; the
+  gate was not re-run for this commit.
