@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 107 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 108 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 105; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2253,3 +2253,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   its rock, seen edge-on: as built, left alone.
 - **Verified:** no source change since 105, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 108 · The third stock: all 34 realms in 1970s Print
+
+- **Question:** Worn VHS is what every still of this shift was judged
+  in, and 94 read the realms in Clean Digital. The third Analog Deck
+  stock, 1970s Print, had not been looked at since the changes began.
+- **Checked:** the opening view of all 34 realms in 1970s Print, read
+  on three sheets.
+- **Found:** every realm holds. The print's warmer, softer grade
+  suits the additions as well as the originals (Evapopark's stars,
+  the Skymall's upper floor, the Arcade's rear bays); nothing clips,
+  bands or goes muddy, and no console errors.
+- **Verified:** no source change since 105, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/108-print-stock-sheet.jpg` (twelve of the 34).
