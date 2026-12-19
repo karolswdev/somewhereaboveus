@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 47 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 48 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 46; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 36 files (+378 / −71 lines). `main` and
@@ -80,6 +80,10 @@ check asserts it on a fresh load).
 7. **The opening hall's hint (45).** A resonance from the doorway now
    brings the centre's light down for a moment. One line in
    `src/scenes/emerge.ts` to undo.
+8. **`C` from the Skymall's gallery dissolves the room (48).** Already
+   so on `main`: from 13% of reachable spots (all of the Mall's upper
+   level, the Forest floor, half the Terrace) Dream Drift cannot find a
+   clear line to the path and re-arrives instead. Measured, not changed.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -90,7 +94,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -955,5 +959,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   eye: all five match (only moving things differ — the saucer, the
   sparkling figure, mist). Also looked at stray corners of every realm
   tilted up and down (`TILT=up|down` on `wander.mjs`): nothing to fix.
+- **Verified:** no source change since 46, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 48 · Where Dream Drift cannot be joined (measured, not changed)
+
+- **Checked:** pressing `C` away from the path looks for a clear line
+  onto it; if there is none the realm dissolves and you re-arrive.
+  `join-audit.mjs` tries it from a 2 m grid of reachable spots in every
+  realm: 914 of 7,045 spots dissolve (13%). The same audit on `main`'s
+  source gives 924 of 7,317, so the night's new solid things did not
+  make it worse overall (the Organ's backstage is gone; the Sanctum,
+  Arcade, Disc and Masks each lost a handful of spots to new stones,
+  arch legs, groves and beds).
+- **Where it happens:** the Skymall's upper gallery (322 of 324 spots
+  there), the Lantern Forest's ground below the boardwalk (103 of 109),
+  half of the Terrace's lower ground (134 of 267), the Cloud terraces
+  (40 of 195), and under a tenth of the spots elsewhere.
+- **Tried:** letting the join rise early or descend late instead of
+  flying a straight line. It rescued 40 Terrace spots and none in the
+  Mall, Forest, Cloud or Arcade (the things in the way are full-height),
+  so I did not change the engine. A real fix would walk the visitor to
+  the path, which is a design decision for you.
 - **Verified:** no source change since 46, whose gate run stands; the gate
   was not re-run for this commit.
