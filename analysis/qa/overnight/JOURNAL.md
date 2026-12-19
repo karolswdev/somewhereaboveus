@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 98 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 96; commits that only
+**State:** 99 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 99; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -29,7 +29,8 @@ check asserts it on a fresh load).
   stairhead (09, 10, 15), pool planter and drums (14, glaze corrected in
   28), Rotunda cypresses (16), stars over Evapopark (92), a moonlit blind
   window on the back of each Skymall escalator (93), carpet runners round
-  the Skymall's two upper end decks (96).
+  the Skymall's two upper end decks (96) and blind arches on their end
+  walls (99).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -2011,8 +2012,8 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   one circuit; on the rear deck a spur leads to the gate. Fourteen
   boxes, laid clear of the escalator comb plates.
 - **Judged:** the decks read as part of the hall and the floor now
-  points at the gate. The end walls above are still plain; I left them,
-  since a second motif there would compete with the gate. Not visible
+  points at the gate. The end walls above were still plain; I left them
+  here and came back to them in 99. Not visible
   from the opening view (thumbnail unchanged).
 - **Also seen, left alone:** the other 28 high views (Arcade stairhead,
   Rotunda stair, the slide towers, hilltops, the Apex dais, the
@@ -2065,3 +2066,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/98-traces-and-wakes.jpg`,
   `shots/98-attunement-echo.jpg` (top without, bottom with).
+
+## 99 · The Skymall's end walls take up the galleries' arches
+
+- **Defect:** left over from 96. Above the two end decks the walls were
+  flat brown from floor to coffers, 33 m wide, while the side walls
+  beside them carry a blind arch in every bay. In 96 I thought arches
+  there would compete with the Forest gate; they are the hall's own
+  motif, so I tried it.
+- **Change:** `interiorMall.ts`: nine blind arches, the same frame and
+  the same two dusk panes as the side galleries, five on the front
+  wall and four on the rear either side of the gate.
+- **Judged:** on the decks the walls now belong to the hall. Down the
+  nave with a long lens the rear arches sit dim behind the light shaft
+  and the gate still owns the wall. The opening view is unchanged
+  (Atlas drift peak 7, mean 0.77: matches). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/99-skymall-end-wall-arches.jpg` (top before, bottom
+  after: rear deck twice, front deck),
+  `shots/99-skymall-end-wall-arches-far.jpg` (down the nave, and along a
+  gallery).

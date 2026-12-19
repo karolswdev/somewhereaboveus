@@ -207,6 +207,12 @@ export function mall(w:World){
   }
   w.box(runner,0,5.215,-32.75,2.5,.026,2.3)
   for(const s of sides)strip(s*1.29,-32.77,.05,2.31)
+  // The end walls carry the galleries' blind arches round the corners.
+  for(const e of sides)for(const x of [-12,-6,0,6,12]){
+    if(e<0&&x===0)continue
+    w.arch('#a17870',x,5.2,e*35.77,3.8,5.85,.21,.23)
+    pane(w,flat(w,(x/6+e)%2===0?'#40263a':'#362a3b',.48),x,5.2,e*35.8,3.8,5.85,e>0?pi:0)
+  }
   for(const z of [-27,-13,1,15,29]){
     // Shallow ribs spring from the upper arcade across the nave.
     const rib=w.arch(w.mat('#262337','metal',.093),0,10.72,z,17.63,9.01,.22,.31)
