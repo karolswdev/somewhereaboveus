@@ -103,6 +103,14 @@ function unveil(){
 window.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'&&e.clientY<innerHeight*.14&&document.body.classList.contains('veiled'))unveil()
 },{capture:true,passive:true})
+// A free cursor carried to the top or bottom edge, where the instruments
+// were, finds them again, and they stay while it rests there.
+window.addEventListener('pointermove',e=>{
+  if(!entered||e.pointerType!=='mouse'||e.buttons||document.pointerLockElement)return
+  if(e.clientY>innerHeight*.14&&e.clientY<innerHeight*.86)return
+  if(document.body.classList.contains('veiled'))unveil()
+  else if(veilAt<Infinity)veilAt=performance.now()+30_000
+},{capture:true,passive:true})
 function enter(){
   if(entered)return
   activity()

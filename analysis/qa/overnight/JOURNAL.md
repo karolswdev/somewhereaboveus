@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 131 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 131; commits that only
+**State:** 132 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 132; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2871,3 +2871,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   realms' arrival thumbnails unchanged (peaks 7 and 6).
 - **Shots:** `shots/131-vesper-falls-skein.jpg` (39 s and 43 s after
   arriving).
+
+## 132 · A free cursor finds the instruments again
+
+- **Defect (mine, from 123):** with the pointer unlocked (after Esc,
+  or in a browser that refuses pointer lock) the HUD still withdrew
+  after 30 s, and then the only way back was the H key: a visitor
+  with a cursor in hand and no buttons to press it on.
+- **Change:** `src/main.ts`: when the pointer is not locked, carrying
+  the bare cursor into the top or bottom seventh of the screen, where
+  the instruments were, brings them back, and they stay while it
+  rests there. Moving about the middle of the picture does not, and
+  nor does dragging to look, so the HUD still goes for anyone
+  playing.
+- **Verified:** in the real app: unlocked, withdrawn with its line
+  at 32 s, unchanged by movement mid-screen, back on reaching the
+  top edge; no errors. The locked-pointer run of 123 repeats as
+  before. tsc 0 errors, build clean with no chunk over 500 kB, Crown
+  check 35/35, 0 silent quanta, 0 non-finite samples, 0 console, page
+  or HTTP errors.
