@@ -1178,7 +1178,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 60 · Lantern Canal: the ground ended in open sky when seen from the air
+## 60 · Lantern Canal: the ground ended in open sky when seen from the air (`635877c`)
 
 - **Seen:** following the last rise-audit reports. From high levitation
   over the Canal, looking back past the entrance or out over the houses,
