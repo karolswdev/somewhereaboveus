@@ -18,7 +18,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 115 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 116 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 115; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2453,3 +2453,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/115-villa-roof-lights.jpg` (top row before, bottom
   row after; from the top of levitation and from over the west lawn).
+
+## 116 · The other fifteen rooftops, and the rims of the older waters
+
+- **Question:** 115 dressed the Villa's roof. Is any other open-air
+  realm bare or broken from the top of levitation, and does it want
+  the same treatment?
+- **Checked:** forward and back from the highest reachable point in
+  sixteen open-air realms (Sanctum, Grove, Villa, Canal, Pyramids,
+  Chromatic Spires, Reservoir, Valley, Evapopark, City Above Clouds,
+  Vesper Falls, Spore road, Ochre Basin, Bubble Causeway, Violet
+  Rift).
+- **Found:** nothing else to do. The Canal's roofs are small and sit
+  among lit windows and water; the City's domes, the Falls' towers
+  and the Evapopark's track fill their frames; the rest are land and
+  sky. One discovery is a discovery; a second roof light would be a
+  habit.
+- **Also:** listed every spot where the seven older waters make a
+  wake with no open water underfoot (111 of them). All are rim cells:
+  the Masks fountain's kerb, the foot of the Reservoir's dam, the
+  Gallery's basin edges. Nothing a walker would notice.
+- **Verified:** no source change since 115, whose gate run stands; the
+  gate was not re-run for this commit.
