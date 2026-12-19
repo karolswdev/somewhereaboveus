@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 54 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 55 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 54; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+397 / −84 lines). `main` and
@@ -89,6 +89,8 @@ check asserts it on a fresh load).
    clear line to the path and re-arrives instead. Measured, not changed.
 9. **The longer glide onto the drift path (49).** `C` from a far corner
    now takes up to 4.5 s to reach the path instead of always 1.2 s.
+10. **Controls panel on a phone (55).** It lists keyboard keys only; a
+    touch version needs your wording.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1077,3 +1079,17 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   (top before, bottom after).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 55 · The other panels by eye
+
+- **Checked:** after 54 I stopped trusting the overflow check alone and
+  looked at the title card, the world view, the Atlas, the Analog Deck
+  and the Controls panel at 2560 × 1080, 1366 × 768 and 390 × 844.
+  Everything sits inside its panel and lines up; the Controls panel
+  fits without scrolling at all three.
+- **Not changed, for you to decide:** on a touch screen the Controls
+  panel still lists keyboard keys only (W A S D, Shift, E …). The stick
+  and the on-screen buttons are not described there. Writing a touch
+  version means choosing words, so I left it.
+- **Verified:** no source change since 54, whose gate run stands; the gate
+  was not re-run for this commit.
