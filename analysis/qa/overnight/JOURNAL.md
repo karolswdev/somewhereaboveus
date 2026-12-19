@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 59 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 59; commits that only
+**State:** 60 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 60; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -1175,5 +1175,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/c59/villa-basilica-before-after.jpg`
   (top before: inside the house twice, over the aisle, on the vault;
   bottom after: the two highest porch views, the nave at 15.6 m twice).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 60 · Lantern Canal: the ground ended in open sky when seen from the air
+
+- **Seen:** following the last rise-audit reports. From high levitation
+  over the Canal, looking back past the entrance or out over the houses,
+  the land stopped at the edge of the banks (14 m either side, 28 m fore
+  and aft) and the bright band of lower sky showed between it and the
+  foot of the mountains. Invisible from the water; plain from 8 m up.
+- **Changed:** a dark forest-floor apron from the banks out past the
+  skyline (`canal()` in `src/scenes/exteriorGrove.ts`, one flat mesh with
+  the basin cut out of it, just under the top of the banks).
+- **Judged:** kept. From the water nothing changes (the Atlas still
+  matches the arrival view, peak 6 of 255); from the air the houses now
+  sit in a wooded valley.
+- **Also looked at and left** (stills from the audit's remaining
+  spots): the Anointing, Evapopark, the Apex and the Terrace's tiers
+  read well from their highest points. In the Star Drapes the eye can
+  enter the crown of the last arch by the exit, and in the Hall of
+  Emergence it can clear the soffit ring by 0.2 m at the walls; both
+  are slight and I left them.
+- **Shots:** `analysis/qa/overnight/c60/canal-before-after.jpg` (top
+  before, bottom after: from 14 m and 26 m looking back).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

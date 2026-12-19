@@ -279,6 +279,14 @@ export function canal(w:World){
       bar(3.521,4.426,.36,.026,.478,.071,wood)
     }
   }
+  // Forest floor out to the mountains, so a levitating visitor never sees
+  // the banks end against open sky.
+  const apron=new T.Shape()
+  apron.moveTo(-60,-60);apron.lineTo(60,-60);apron.lineTo(60,60);apron.lineTo(-60,60);apron.closePath()
+  const basin=new T.Path()
+  basin.moveTo(-13.8,-27.8);basin.lineTo(-13.8,27.8);basin.lineTo(13.8,27.8);basin.lineTo(13.8,-27.8);basin.closePath()
+  apron.holes.push(basin)
+  w.mesh(new T.ShapeGeometry(apron).rotateX(-pi/2),w.mat('#2c4a2b','grass'),0,.16,0).receiveShadow=true
   for(const s of signs){
     w.box(grass,s*10,-.42,0,8,1.3,56)
     for(let i=0;i<7;i++){
