@@ -3028,7 +3028,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/137-arcade-soffit-lamps.jpg` (left before, right
   after: down the east aisle, and looking up beside a plant).
 
-## 138 · A crescent of moonflowers at the Villa
+## 138 · A crescent of moonflowers at the Villa (`85494f9`)
 
 - **Opportunity:** the Moonrise Villa's east lawn was plain turf
   from the path to the pines, and from levitation height the realm
