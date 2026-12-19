@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 112 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 113 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 110; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -165,6 +165,12 @@ check asserts it on a fresh load).
     footstep. That matches the Bubble Causeway, but it changes how the
     Rift sounds end to end. If the river was meant as a glass floor,
     remove the `gorge` case in `src/presence.ts`.
+
+19. **Footprints in more realms? (113, not done.)** Glowing prints
+    follow a walker in five realms only. They would work as they are
+    in the Maze, on the Masks' runner, in the Prism Chapel and the
+    Anointing: add the ids to the list in `src/presence.ts`. See
+    `shots/113-footprint-trial-not-kept.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2364,3 +2370,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   pool water under the stones that line its edge: correct.
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 113 · Footprints elsewhere: tried, not kept; the Valley's rings
+
+- **Question:** 109 found the list of waters incomplete. The list of
+  realms where a walker leaves glowing footprints has five names
+  (Skymall, Processional Way, Star Drapes, Red Basilica, Lunar
+  Rotunda). Is it incomplete too?
+- **Tried:** switched prints on in seven more polished-floor realms
+  and walked each. The floor shader already supports them, and they
+  appear cleanly in the Maze, on the Masks' runner, in the Prism
+  Chapel and the Anointing. On the Arcade's animated floor they are
+  one more moving thing; in the Hall of Emergence and the Apex they
+  barely show.
+- **Judged:** not mine to extend. The five are a choice, not an
+  oversight: the Chapel and the Anointing are original realms with
+  glazed floors and were left out. Unlike a river that makes no
+  ripple, a floor without prints is not a defect. **Reverted**;
+  `src/` is as it was at 110. Listed as item 19 for you.
+- **Also checked:** the Valley pond's wake rings (109) are hard to
+  see against its caustics. The Reservoir, which has always had
+  wakes, looks the same from the same angle, so the pond matches
+  its sibling.
+- **Verified:** no source change since 110, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/113-footprint-trial-not-kept.jpg` (Skymall as it
+  is, then the seven trial realms).
