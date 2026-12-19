@@ -3305,7 +3305,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/148-evapopark-parterres.jpg` (left before, right
   after: from the west walk, and from coaster height).
 
-## 149 · The Apex astrolabe turns
+## 149 · The Apex astrolabe turns (`5fcab40`)
 
 - **Opportunity:** the astrolabe drawn on the observatory ceiling in
   cycle 136 was a still engraving, and it was the one part of the
