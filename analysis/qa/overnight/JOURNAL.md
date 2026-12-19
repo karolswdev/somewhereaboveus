@@ -1480,7 +1480,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 75 · One pilgrim in the Ochre Basin; twenty minutes of every realm
+## 75 · One pilgrim in the Ochre Basin; twenty minutes of every realm (`d734a0a`)
 
 - **Checked:** `long-run-actors.mjs` (new) runs twenty simulated minutes
   of each realm and watches all 242 actors. None leaves its realm,
