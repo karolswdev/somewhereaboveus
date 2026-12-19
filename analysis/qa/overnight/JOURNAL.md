@@ -2236,7 +2236,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/106-production-flow.jpg` (entered, drift, levitate;
   Deck, Evapopark).
 
-## 107 · Regression read: the standard sweep again, after 106 cycles
+## 107 · Regression read: the standard sweep again, after 106 cycles (`f1b5a41`)
 
 - **Question:** the look-back, two sideways and look-down views of
   every realm were last read as a set near the start of the shift.
