@@ -2371,7 +2371,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 113 · Footprints elsewhere: tried, not kept; the Valley's rings
+## 113 · Footprints elsewhere: tried, not kept; the Valley's rings (`2382ce1`)
 
 - **Question:** 109 found the list of waters incomplete. The list of
   realms where a walker leaves glowing footprints has five names
