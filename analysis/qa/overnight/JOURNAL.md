@@ -2619,7 +2619,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/121-solarium-lit-ceiling.jpg` (left before, right
   after: from the couch side, and from the far corner).
 
-## 122 · A line in the sand, for whoever rises
+## 122 · A line in the sand, for whoever rises (`df7ed88`)
 
 - **Opportunity:** pillar 3 asks for rare, wordless discoveries from
   high vantage. Levitation in the Ochre Basin lifts 26 m over open
