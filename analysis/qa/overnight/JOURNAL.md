@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 46 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 47 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 46; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 36 files (+378 / −71 lines). `main` and
@@ -946,3 +946,14 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Disc 0.5 → 1.9% of the frame.
 - **Shots:** `shots/46-disc-worlds-resonance.jpg` (left at rest, right
   1.2 s after)
+
+## 47 · The five Atlas thumbnails the drift check does not cover
+
+- **Checked:** `atlas-drift.py` compares 29 thumbnails; the Sanctum,
+  Masks, Spires, Disc and Rotunda are not in its still set. I rendered
+  those five arrival views and laid them beside their thumbnails by
+  eye: all five match (only moving things differ — the saucer, the
+  sparkling figure, mist). Also looked at stray corners of every realm
+  tilted up and down (`TILT=up|down` on `wander.mjs`): nothing to fix.
+- **Verified:** no source change since 46, whose gate run stands; the gate
+  was not re-run for this commit.
