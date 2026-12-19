@@ -1009,7 +1009,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 50 · Regression pass over the whole branch
+## 50 · Regression pass over the whole branch (`a83247f`)
 
 - **Checked, at `b1f51de`:** hole audit at walking height — all 34
   realms sealed; drift audit — all 34 paths clear of collision; reach
