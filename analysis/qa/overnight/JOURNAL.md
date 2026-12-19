@@ -1832,7 +1832,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   audit: Arcade and Gallery still sealed. Atlas thumbnails still match
   (peak 9).
 
-## 88 · Do the pilgrims stand on the ground? Yes. And surfaces a hair apart
+## 88 · Do the pilgrims stand on the ground? Yes. And surfaces a hair apart (`fa8cfe1`)
 
 - **Feet (new `analysis/overnight/feet-audit.mjs`):** for all 196
   actors, the height of the feet over the walking floor through two
