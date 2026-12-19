@@ -2119,7 +2119,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 101 · Memory after the Skymall work, and the summary brought up to date
+## 101 · Memory after the Skymall work, and the summary brought up to date (`47a3f7d`)
 
 - **Checked:** `leak-audit.mjs` over four tours of all 34 realms after
   the additions of 92–99. Geometries and textures: no growth between
