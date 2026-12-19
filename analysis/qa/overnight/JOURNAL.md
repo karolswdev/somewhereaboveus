@@ -2349,7 +2349,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 112 · The interface by keyboard alone
+## 112 · The interface by keyboard alone (`01dac5f`)
 
 - **Question:** can the page be used without a pointer, and can a
   keyboard user always see where focus is?
