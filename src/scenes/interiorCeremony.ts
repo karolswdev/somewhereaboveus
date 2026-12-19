@@ -1,4 +1,5 @@
 import {starlightFilaments} from './crownMoments'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import {aperture} from './interiorSky'
 import type {World} from '../world'
@@ -397,6 +398,22 @@ export function cathedral(w:World){
   const swag=kit(w,'Swag',finish(w,'burgundy',{rough:.82,glow:.16}),18)
   const web=kit(w,'VaultWeb',finish(w,'vault',{rough:.84,glow:.1}),9,false)
   const ribs=kit(w,'VaultRibs',finish(w,'rib',{rough:.5,glow:.16}),9,false)
+  // The aisle windows were blank slabs of light. Each has tracery now: two
+  // lancets, a rose over them and a transom, dark against the glass.
+  const leads:T.BufferGeometry[]=[]
+  const lancet=(width:number,height:number,b:number)=>{
+    const r=width/2,h=height-r,f=new T.Shape()
+    f.moveTo(-r-b,0);f.lineTo(-r-b,h);f.absarc(0,h,r+b,pi,0,true);f.lineTo(r+b,0);f.lineTo(r,0);f.lineTo(r,h)
+    f.absarc(0,h,r,0,pi,false);f.lineTo(-r,0)
+    return new T.ExtrudeGeometry(f,{depth:.08,bevelEnabled:false,curveSegments:20}).translate(0,0,-.04)
+  }
+  const tracery=(s:number,z:number)=>{
+    const parts=[lancet(3.56,10.6,.12),lancet(1.58,7.5,.07).translate(-.89,0,0),lancet(1.58,7.5,.07).translate(.89,0,0),
+      new T.TorusGeometry(.74,.06,6,40).translate(0,8.52,0),new T.TorusGeometry(.26,.04,6,24).translate(0,8.52,0),
+      new T.BoxGeometry(3.56,.09,.08).translate(0,3.3,0)]
+    for(let k=0;k<4;k++)parts.push(new T.BoxGeometry(.05,.48,.06).translate(0,.5,0).rotateZ(k*pi/2+pi/4).translate(0,8.52,0))
+    for(const g of parts)leads.push((g.index?g.toNonIndexed():g).rotateY(-s*pi/2).translate(s*9.86,2.18,z))
+  }
   // Ribbed vaults carry the nave from the capitals to the ridge.
   for(let i=0;i<9;i++){
     web(0,13.92,24-6*i,i%2?'#9a2238':'#a3263c')
@@ -417,6 +434,7 @@ export function cathedral(w:World){
       swag(s*4.74,12.86,z-3,i%2?'#8f1733':'#a01c38',-s*pi/2,[.93,1.15,1.2])
       if(z!==3||s===-1){
         pane(w,flat(w,'#fa6b58'),s*9.91,2.18,z-3,3.8,10.72,-s*pi/2)
+        tracery(s,z-3)
         pool(w,'#ff916a',s*6.4,.059,z-3,3.4,2.5,.36,.22*s)
       }
     }
@@ -436,6 +454,7 @@ export function cathedral(w:World){
     w.point('#fc4857',s*4,4,7,81,14)
     w.point('#ff6348',s*4,3,-9,64,14)
   }
+  w.mesh(mergeGeometries(leads),w.mat('#4a0c1f','plaster')).castShadow=false
   swag(0,13.75,-20.75,'#8c1632',0,[1.42,1.05,1.6])
   swag(0,13.75,-21.6,'#6d0f2a',pi,[1.42,1.05,1.2])
   w.box(w.mat('#e2ad66','metal',.14),0,13.86,-21.15,8.9,.14,1.3).castShadow=false

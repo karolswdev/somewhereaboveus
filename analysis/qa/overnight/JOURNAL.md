@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 145 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 145; commits that only
+**State:** 146 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 146; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -256,6 +256,8 @@ check asserts it on a fresh load).
     (`L`) in each.
 31. **The Skymall has windows (145).** Take the escalator up: the
     blind arches round the upper level look out on the stars.
+32. **The Basilica's windows (146).** Tracery in all thirteen; its
+    Atlas thumbnail was refreshed.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3230,3 +3232,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/145-skymall-night-windows.jpg` (left before,
   right after: along the south end gallery, and up from the nave
   floor).
+
+## 146 · Tracery in the Red Basilica's windows
+
+- **Defect:** the Basilica's thirteen aisle windows were plain slabs
+  of salmon light, 3.8 m wide and nearly 11 m tall. Between the
+  carved columns and the ribbed vault they were the one thing in the
+  room with nothing on it, and one of them is in the arrival frame.
+- **Change:** `src/scenes/interiorCeremony.ts`: each window has dark
+  tracery standing just proud of the glass: a frame, two lancets, a
+  rose with four small spokes over them and a transom. All thirteen
+  are one merged mesh, so the room gains a single draw call.
+- **Judged:** the leads are fine, which suits glass this tall; from
+  the nave they turn the slabs into windows, and close to they give
+  the eye something to climb. The light itself is unchanged. Kept.
+- **Thumbnail:** the arrival frame's left window now shows its
+  tracery (peak 62), so `public/atlas/cathedral.webp` was refreshed
+  from the new still, which I looked at.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/146-basilica-window-tracery.jpg` (left before,
+  right after: under a window in the south aisle, and down the nave
+  from beside a column).
