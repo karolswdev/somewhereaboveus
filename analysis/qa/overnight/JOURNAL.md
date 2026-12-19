@@ -2917,7 +2917,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/133-skymall-rear-piers.jpg` (left before, right
   after: close to the rear gates, and turning round at the start).
 
-## 134 · The Spore Metropolis's canopy stands on stalks
+## 134 · The Spore Metropolis's canopy stands on stalks (`10b39b6`)
 
 - **Defect:** found by searching every scene for tall bare cylinders
   after 133. The Spore Metropolis's arrival canopy, the ring with the
