@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 57 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 57; commits that only
+**State:** 58 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 58; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -102,7 +102,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1127,5 +1127,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   levitated stray corners of every realm in
   `analysis/qa/overnight/levitated/sheet0–5.jpg` (the Arcade tile there
   is from before the change).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 58 · Spore Metropolis: levitation passed up through the entrance canopy
+
+- **Seen:** in the levitated stills of 57. The dark canopy over the
+  entrance (a ring 11 m across at 8.5 m, with an orange-rimmed oculus)
+  was no obstacle to a levitating visitor: from anywhere beneath it the
+  eye rose through the disc and stood over its flat unlit top.
+- **Changed:** the canopy is a ceiling for levitation, oculus included
+  (`w.ceiling` in `src/scenes/exteriorMist.ts`). Beneath it the eye tops
+  out at 7.4 m, and a visitor already high over the open ground cannot
+  glide in above it. Away from the canopy nothing changes.
+- **New audit:** `rise-audit.mjs` casts a ray up from every reachable
+  spot and reports where levitation ends above the first opaque surface.
+  It lists 668 spots; most are boughs, spore balls, gate crowns and
+  orbiting planets. The ones that look real are taken in 59 onward.
+- **Shots:** `analysis/qa/overnight/c58/spores-before-after.jpg` (top:
+  eye 1.7, 4 and 8.7 m before; bottom: the two highest views under the
+  canopy after, and the canopy from 20 m over open ground).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

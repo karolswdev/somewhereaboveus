@@ -197,6 +197,8 @@ export function spores(w:World){
   w.box(w.mat('#855e83','rock'),0,-.17,0,4.3,.34,56)
   w.box(moss,0,-.36,20,20,.65,13)
   w.mesh(new T.RingGeometry(5,11,64),new T.MeshStandardMaterial({color:'#3e2238',side:T.DoubleSide}),0,8.5,18).rotation.x=pi/2
+  // The canopy is a roof to a levitating visitor, oculus included.
+  w.ceiling=(x,z)=>Math.hypot(x,z-18)<11.3?8.5:Infinity
   w.mesh(new T.CylinderGeometry(5,5,.8,64,1,true),new T.MeshStandardMaterial({color:'#f88762',emissive:'#ff3c18',emissiveIntensity:.31,side:T.DoubleSide}),0,8.9,18)
   for(const s of signs)for(const d of signs){
     w.cyl('#ad969f',s*6,4.2,18+d*4,.64,.76,8.61)
