@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 69 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 70 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
@@ -111,7 +111,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1375,3 +1375,17 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Reach
   audit and drift audit clean for the Terrace.
+
+## 70 · A session left open for a day
+
+- **Checked:** `long-clock.mjs` (new) renders each realm's arrival view
+  with the clock at 6 s and again hours later. All 34 realms at 2 hours,
+  and the four most shader-heavy (Canal, Bathers, Cascade Gardens, Ochre
+  Basin) at 24 hours at full size: water, falls, sky, stars and the VHS
+  grain are as crisp as at the start. No banding, stepping or frozen
+  motion. The only differences are things that move (planets, pilgrims,
+  a cloud bank that has drifted clear over the desert).
+- **Shots:** `analysis/qa/overnight/c70/day-old-clock.jpg` (top row at
+  6 s, bottom row at 24 h).
+- **Verified:** no source change since 69, whose gate run stands; the gate
+  was not re-run for this commit.
