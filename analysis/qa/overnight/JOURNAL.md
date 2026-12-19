@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 104 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 104; commits that only
+**State:** 105 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 105; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -74,7 +74,7 @@ check asserts it on a fresh load).
 - *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
   Skymall's upper runner and the Masks' colonnade runners (103); stone
   under the Luminous Grove's promenade and the Chromatic Spires' path,
-  stair and terrace (104). Measured: all 34
+  stair and terrace (104); carpet on the `spires` arrival runway (105). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -92,7 +92,7 @@ check asserts it on a fresh load).
 
 **Needs your ears or eyes — I could not judge these myself**
 
-1. **Footsteps (11, 103, 104).** Checked by meter only. Walk the Solarium (wood),
+1. **Footsteps (11, 103–105).** Checked by meter only. Walk the Solarium (wood),
    the Vestments and the Basilica's runner (carpet), the Ochre Basin (sand).
 2. **Link preview (17).** URLs assume `https://somewhereabove.us`; the
    description sentence is mine.
@@ -2196,6 +2196,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Cloud, Spores, Valley, Citadel) keep one surface each; their paths
   cannot be described by a rectangle or two, and a wrong edge would
   be worse than a uniform step.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+
+## 105 · The last walkable carpet: the `spires` arrival runway
+
+- **Looked:** listed every floor in `src/scenes/` made of the carpet
+  or cloth material and compared it with what `ground()` answers.
+  After 11, 103 and 104 one was left: the ten-metre orange runway a
+  visitor arrives on in the `spires` realm, which rang like the stone
+  deck under it. (The Apex's velvet is a solid dais nobody walks on;
+  the Vestments' whole floor is already carpet.)
+- **Change:** `src/audio/index.ts`, `ground()`: carpet inside the
+  runway's footprint, stone beside and beyond it.
+- **Checked:** six points asked of the running app (on the runway, off
+  each side, past each end): all correct.
 - **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.

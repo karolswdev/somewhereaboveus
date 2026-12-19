@@ -360,6 +360,8 @@ class Room {
       // promenade and plaster walk, the Temple's flagged path, stair and terrace.
       case 'forest': return Math.abs(pos.x) < 2.1 && pos.z > -30 && pos.z < 20 ? 'stone' : this.surface
       case 'temple': return pos.z < -3 || (Math.abs(pos.x) < .93 && pos.z < 23.5) ? 'stone' : this.surface
+      // The Spires' arrival runway is carpet laid on the stone deck.
+      case 'spires': return Math.abs(pos.x) < 1.4 && pos.z > 14 && pos.z < 24 ? 'carpet' : this.surface
       case 'masks': {
         // The colonnade's centre runner and the two beside it.
         const x = Math.abs(pos.x)
