@@ -3105,7 +3105,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/140-bubbles-turfed-arch.jpg` (left before, right
   after: from 24 m over the path, and from above the arch).
 
-## 141 · The Violet Rift is a cleft in a high moor
+## 141 · The Violet Rift is a cleft in a high moor (`a77602e`)
 
 - **Defect:** levitate in the Violet Rift and the canyon's walls
   turned out to stand on nothing: past the outermost crags there was
