@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 148 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 148; commits that only
+**State:** 149 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 149; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -3304,3 +3304,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/148-evapopark-parterres.jpg` (left before, right
   after: from the west walk, and from coaster height).
+
+## 149 · The Apex astrolabe turns
+
+- **Opportunity:** the astrolabe drawn on the observatory ceiling in
+  cycle 136 was a still engraving, and it was the one part of the
+  room that did not answer Dream Resonance.
+- **Change:** `src/scenes/apex.ts`: the ecliptic circle wheels about
+  the pole once in four minutes, still touching both brass wheels as
+  it goes. A small amber sun and a quicker, paler moon ride it. The
+  46 fixed stars swell with resonance.
+- **Judged:** slow enough that you do not see it move, only that it
+  has moved when you look up again; the sun is a warm bead crossing
+  the dark of the plate. No new clutter at eye level. Kept.
+- **Thumbnail:** the moon bead sits in the top of the arrival frame
+  (peak 74 over a few pixels); `public/atlas/apex.webp` refreshed
+  from the new still, which I looked at.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/149-apex-astrolabe-turns.jpg` (left: two minutes
+  in, the sun at lower left of the plate; right: the stars under
+  resonance).

@@ -61,6 +61,19 @@ function observatory(w:World){
     fixed.setMatrixAt(i,place.makeScale(size,size*.5,size).setPosition(r*cos(t),10.7,4+r*sin(t)))
   }
   fixed.frustumCulled=false;w.scene.add(fixed)
+  // The plate is not still. The ecliptic wheels about the pole once in four
+  // minutes, a sun and a quicker moon ride it, and the fixed stars answer
+  // Dream Resonance.
+  const sun=w.mesh(new T.SphereGeometry(.24,24,14),w.mat('#ffc27a','flat',1.6),0,10.66,4)
+  const moon=w.mesh(new T.SphereGeometry(.15,20,12),w.mat('#dfe6ff','flat',1.3),0,10.66,4)
+  sun.castShadow=moon.castShadow=false
+  w.resonance.swell(1.4,fixed.material as T.MeshStandardMaterial)
+  w.tick(t=>{
+    const a=.6+t*.026
+    ecliptic.position.set(-3.25*sin(a),10.7,4-3.25*cos(a))
+    for(const [body,b] of [[sun,2.2+t*.017],[moon,5+t*.071]] as const)
+      body.position.set(ecliptic.position.x+10.56*cos(b),10.66,ecliptic.position.z+10.56*sin(b))
+  })
   wheel(14.42,10.51,.262,copper)
   wheel(14.1,10.41,.054,border)
   wheel(13.81,10.69,.13,brass)
