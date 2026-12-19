@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 76 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 77 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 75; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -1525,5 +1525,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   sits between 47 and 95. Nothing is clipped to white in any of them
   and none is crushed (5th percentile 2–40). The realms are one family
   of exposures; nothing to change.
+- **Verified:** no source change since 75, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 77 · The first changes of the shift, looked at again; my own diff re-read
+
+- **Checked by eye:** the look-back and look-up views in the eight
+  realms changed in cycles 01–15 (Arcade beacon and rear bays, Lobby
+  dusk windows, Prism Chapel porch, Ritual oculus, Sanctum and Valley
+  barrows, Solarium pendant, Villa lodge). Sixty later cycles have not
+  disturbed any of them.
+- **Re-read** the whole engine-level diff against `main` (`world.ts`,
+  `engine.ts`, `resonance.ts`, the audio room, the stylesheet) for
+  mistakes of my own. Found none. One thing confirmed on the way: the
+  levitation ceilings added in 57–65 cannot stop anyone on foot;
+  `canGlide` returns early for a walker.
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
