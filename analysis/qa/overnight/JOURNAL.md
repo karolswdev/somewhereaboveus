@@ -2200,7 +2200,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 
-## 105 · The last walkable carpet: the `spires` arrival runway
+## 105 · The last walkable carpet: the `spires` arrival runway (`0cbd768`)
 
 - **Looked:** listed every floor in `src/scenes/` made of the carpet
   or cloth material and compared it with what `ground()` answers.
