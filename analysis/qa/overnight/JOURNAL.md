@@ -1152,7 +1152,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 59 · Villa and Red Basilica: levitation went through the roof
+## 59 · Villa and Red Basilica: levitation went through the roof (`9bbf39e`)
 
 - **Seen:** `rise-audit.mjs`, then stills from the spots it named.
   *Villa of Lights:* from the porch a visitor rose through the soffit
