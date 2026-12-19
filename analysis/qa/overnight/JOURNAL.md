@@ -17,7 +17,7 @@ sideways from the path, levitated, look down — or any custom camera),
 **State:** 71 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself differs in 38 files (+431 / −86 lines). `main` and
+`main` the game itself differs in 38 files (+436 / −88 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -51,7 +51,10 @@ check asserts it on a fresh load).
   glass, over the Procession's arches, or through the new vaults (12, 13),
   nor above the roof in the Arcade's end halls (57), through the
   Spore canopy (58), into the Villa's upper floor or over the Basilica's
-  vault (59), or over the Star Drapes' arches (62).
+  vault (59), over the Star Drapes' arches (62), into the stone of the
+  Violet Rift's gate (64) or above the Hall of Emergence's globes (65).
+  On the Terrace the gate under the landing can be walked to along the
+  stair instead of only through a slot between two beds (69).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
