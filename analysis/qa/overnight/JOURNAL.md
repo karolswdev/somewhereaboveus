@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 92 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 92; commits that only
+**State:** 93 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 93; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -1932,3 +1932,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/92-park-stars.jpg` (top before, bottom after: from
   the gate, and looking up).
+
+## 93 · A moonlit window on the back of the Skymall's escalators
+
+- **Looked:** new `from-gates.mjs` stands in front of each of the 114
+  gates with its back to the arch and looks into the realm: what you
+  see on turning away from a threshold.
+- **Defect:** in front of the Skymall's rear gates (Spectrum Arcade,
+  Hall of Emergence, the Spires) the view was half filled by a blank
+  near-black slab, 3 m wide and 5.2 m tall: the back of each
+  escalator's undercarriage.
+- **Change:** `interiorMall.ts`, in `escalator()`: each back now has a
+  blind arched window in the hall's pale stone, a brass sill, a dusk
+  violet pane and one small lamp that reads as a moon. First tries (a
+  dark full-height arch, then a full-height violet one) looked like a
+  sealed door or a fifth gate; raising it onto a sill made it a window.
+- **Judged:** quiet, in the hall's own vocabulary (it echoes the
+  vitrines along the walls), and it gives the three rear gates
+  something to face. It cannot be seen from the opening view, so the
+  Atlas thumbnail is unchanged and the drift check was not re-run.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/93-skymall-escalator-window.jpg` (top before,
+  bottom after), `shots/93-skymall-escalator-window-near.jpg`.

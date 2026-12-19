@@ -68,6 +68,13 @@ function escalator(w:World,s:number){
   const triangle=new T.Shape()
   triangle.moveTo(0,0);triangle.lineTo(run,rise);triangle.lineTo(run,0);triangle.closePath()
   w.mesh(new T.ExtrudeGeometry(triangle,{depth:3,bevelEnabled:false}),side,x-1.5,0,base).rotation.y=pi/2
+  // Its back faces the three rear gates: a blind window with a sill and
+  // one small lamp, like the vitrines along the walls, instead of a slab.
+  w.arch('#d4b8aa',x,1.12,-27.06,1.7,2.75,.15,.2)
+  pane(w,flat(w,'#43356f',.9),x,1.12,-27.012,1.7,2.75,pi)
+  w.box(w.mat('#c49a5c','metal',.3),x,1.07,-27.1,2.2,.1,.3)
+  w.cyl(flat(w,'#fff4cb',1.7),x,2.95,-27.03,.1,.1,.05,16).rotation.x=pi/2
+  w.glow('#b9a8ff',x,2.95,-27.2,1.4,.18)
 }
 
 export function mall(w:World){
