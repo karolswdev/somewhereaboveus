@@ -284,7 +284,9 @@ export function emerge(w:World){
     // The camera turns toward the bulbs midway up. Let the individual
     // amber cores read before the final three haloes overlap.
     const u=w.ascendancy
-    const invitation=energy*(.89-.45*u+extra*(1-u)**3)
+    // A resonance from anywhere in the hall half-wakes the vault: a hint
+    // of what standing at the centre does.
+    const invitation=energy*(.89-.45*u)+extra*(1-u)**3*Math.max(energy,.55)
     light.value=T.MathUtils.damp(light.value,invitation+1.79*u**6,2.52,dt)
   })
   w.start=[0,1.67,10.61]

@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 44 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 44; commits that only
+**State:** 45 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 45; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 36 files (+378 / −71 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -77,6 +77,9 @@ check asserts it on a fresh load).
 6. **Resonance answers (38–41, 44).** Press the resonance key in the
    Rotunda, Terrace, Sanctum, Spires, Disc, Masks and Apex. I judged them from stills
    only.
+7. **The opening hall's hint (45).** A resonance from the doorway now
+   brings the centre's light down for a moment. One line in
+   `src/scenes/emerge.ts` to undo.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -911,3 +914,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   With this every one of the 34 realms answers from where you arrive.
 - **Shots:** `shots/44-city-windows-resonance.jpg` (left before, right
   1.2 s after: Apex, Spires, Masks)
+
+## 45 · The first hall hints at its centre when you resonate
+
+- **Seen:** in the opening hall a resonance from where you arrive did
+  almost nothing (0.7% of the frame): the vault only answers a visitor
+  standing inside the ring of pilgrims, and a newcomer pressing the key
+  for the first time is ten metres from it.
+- **Changed:** a resonance from anywhere in the hall now half-wakes the
+  vault for the length of the note — the warm shafts come down on the
+  centre and the floor disc glows — at 55% of what standing there does.
+  At the centre itself nothing changes.
+- **Judged:** it points at the centre without a word, which is what the
+  room wants a newcomer to find. This is your opening room and the one
+  change I would most like you to look at.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  0.7 → 8.1% of the frame. The arrival still is unchanged (Atlas drift
+  check within grain).
+- **Shots:** `shots/45-emerge-resonance.jpg` (top before, bottom after;
+  each row: at rest, 1.5 s and 2.5 s after the note)
