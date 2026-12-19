@@ -1080,7 +1080,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 55 · The other panels by eye
+## 55 · The other panels by eye (`eda1543`)
 
 - **Checked:** after 54 I stopped trusting the overflow check alone and
   looked at the title card, the world view, the Atlas, the Analog Deck
