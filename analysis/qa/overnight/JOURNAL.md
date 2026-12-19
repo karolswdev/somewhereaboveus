@@ -18,7 +18,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 116 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 117 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 115; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -182,6 +182,11 @@ check asserts it on a fresh load).
     garden and look down. Six lines in `src/scenes/exteriorGrove.ts`
     to remove; see `shots/115-villa-roof-lights.jpg`.
 
+21. **Movement III is the quiet one (117).** Metered alone in the
+    Skymall, Rhodes (III) sits about 10 dB under Spires (VI) and 6 dB
+    under the others. Ten-second windows, so partly the music's own
+    dynamics; if it is not meant, the balance is in `src/audio/score.ts`.
+
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
 `reach-audit.mjs` (every gate reachable on foot), `leak-audit.mjs` (GPU
@@ -196,7 +201,8 @@ seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `KINDS=midup,endup`; and from 90–98: `closeup.mjs` (`WANDER=1`),
 `from-gates.mjs`, `stocks.mjs`, `blank-audit.mjs`, `high-ground.mjs`,
 `ascents.mjs`; and `water-audit.mjs` (walkable water the wake system
-does not know) with `wade.mjs` (photograph a wake).
+does not know) with `wade.mjs` (photograph a wake), and `movements.mjs`
+(meter each movement of the score alone).
 
 ---
 
@@ -2473,5 +2479,33 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   wake with no open water underfoot (111 of them). All are rim cells:
   the Masks fountain's kerb, the foot of the Reservoir's dam, the
   Gallery's basin edges. Nothing a walker would notice.
+- **Verified:** no source change since 115, whose gate run stands; the
+  gate was not re-run for this commit.
+
+## 117 · Each of the six movements under the meter
+
+- **Question:** the gate's meter and the loudness survey of 67 both
+  listened with the score on Auto. The Analog Deck lets a visitor
+  pin any one of six movements. Has each ever been checked alone?
+- **Checked:** `movements.mjs` (new) selects Auto and then I to VI in
+  turn through the Deck's own buttons, in the Skymall and in the
+  Prism Chapel, and meters ten seconds of each with a resonance sung
+  halfway through. 14 windows, about 3,750 audio quanta each.
+
+  | | Skymall RMS / peak | Chapel RMS / peak |
+  |---|---|---|
+  | Auto | 0.086 / 0.36 | 0.160 / 0.54 |
+  | I Mallets | 0.104 / 0.37 | 0.073 / 0.37 |
+  | II Fanfare | 0.085 / 0.40 | 0.101 / 0.44 |
+  | III Rhodes | 0.045 / 0.22 | 0.056 / 0.28 |
+  | IV Celesta | 0.075 / 0.31 | 0.101 / 0.43 |
+  | V Emerge | 0.075 / 0.38 | 0.095 / 0.44 |
+  | VI Spires | 0.152 / 0.50 | 0.163 / 0.53 |
+
+- **Found:** no silent quantum, no non-finite sample and nothing at
+  full scale in any window; the loudest peak anywhere is 0.54, so
+  there is 5 dB of headroom even with a resonance on top. No console
+  errors. The one thing to hear for yourself is the spread: III is
+  the quietest by a clear margin (item 21).
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
