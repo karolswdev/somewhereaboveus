@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 137 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 137; commits that only
+**State:** 138 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 138; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -239,6 +239,8 @@ check asserts it on a fresh load).
 27. **An astrolabe overhead (136).** The Penthouse Observatory's
     black ceiling band carries hour lines, an off-centre ecliptic and
     small fixed stars; its Atlas thumbnail was refreshed.
+28. **Moonflowers (138).** A crescent of pale flowers on the Moonrise
+    Villa's east lawn; levitate (`L`) to see what shape it is.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3025,3 +3027,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/137-arcade-soffit-lamps.jpg` (left before, right
   after: down the east aisle, and looking up beside a plant).
+
+## 138 · A crescent of moonflowers at the Villa
+
+- **Opportunity:** the Moonrise Villa's east lawn was plain turf
+  from the path to the pines, and from levitation height the realm
+  had nothing that answered being seen from above.
+- **Change:** `src/scenes/exteriorGrove.ts`: 430 moonflowers on the
+  east lawn, planted in the shape of the crescent that hangs over
+  the house. Each is a stem and five pointed, cupped petals, violet
+  at the throat and pale at the tips. Two merged meshes; positions
+  come from a hash, so no random numbers are drawn and nothing else
+  in the scene moved.
+- **Judged, three passes:** first near-white, which glared on the
+  dark lawn, then toned to moonlit lilac; first as filled pentagons,
+  which from a metre away were paper discs, then as separate pointed
+  petals, which read as flowers at your feet. From the path it is a
+  drift of pale blooms that one might take for chance; from above it
+  is the moon. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 6: the crescent lies out of the arrival
+  frame, to the right).
+- **Shots:** `shots/138-villa-moonflower-crescent.jpg` (left before,
+  right after: from the gate end of the path, and from 14 m up),
+  `shots/138-villa-moonflowers-close.jpg`.

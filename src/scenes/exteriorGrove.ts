@@ -526,4 +526,33 @@ export function villa(w:World){
     for(const h of hearths)h.intensity=9*(1+.04*sin(t*3.1)+1.2*b)
     lawn.value=1+b
   })
+  // Moonflowers on the east lawn. From the path they are a drift of pale
+  // blooms; from above they are the crescent that hangs over the house.
+  const stems:number[]=[],blooms:number[]=[],shade:number[]=[]
+  const hash=(n:number)=>{const v=sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
+  for(let i=0,n=0;n<430&&i<9000;i++){
+    const x=3.8+7*hash(i),z=10.5+7*hash(i+.37)
+    if(Math.hypot(x-7.3,z-14)>3.5||Math.hypot(x-8.75,z-13.15)<3.15)continue
+    n++
+    const h=.12+.2*hash(i+.71),r=.05+.045*hash(i+.13),turn=hash(i+.53)*pi,lift=r*(.35+.5*hash(i+.29))
+    stems.push(x-.008,0,z,x+.008,0,z,x,h,z)
+    // Five pointed petals, cupped: violet at the throat, pale at the tips.
+    for(let j=0;j<5;j++){
+      const p=turn+j*2*pi/5
+      const tip=[x+r*cos(p),h+lift,z+r*sin(p)]
+      for(const k of [-1,1]){
+        const q=p+k*.46
+        blooms.push(x,h,z,...tip,x+r*.62*cos(q),h+lift*.5,z+r*.62*sin(q))
+        shade.push(.42,.36,.66, .8,.78,.98, .62,.58,.86)
+      }
+    }
+  }
+  const petal=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  for(const [list,m] of [[stems,new T.MeshStandardMaterial({color:'#3c6e48',side:T.DoubleSide})],[blooms,petal]] as const){
+    const moonflower=new T.BufferGeometry()
+    moonflower.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    if(m===petal)moonflower.setAttribute('color',new T.Float32BufferAttribute(shade,3))
+    moonflower.computeVertexNormals()
+    w.mesh(moonflower,m).castShadow=false
+  }
 }
