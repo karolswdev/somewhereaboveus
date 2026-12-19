@@ -1300,7 +1300,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 66 · Regression pass after the levitation and ground work
+## 66 · Regression pass after the levitation and ground work (`f0ed3d2`)
 
 - **Checked, at `a77ea08`:** leak audit over five tours of all 34
   realms — no growth in geometries or textures over the last two laps,
