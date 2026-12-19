@@ -3349,7 +3349,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/150-silver-pools-entry-niches.jpg` (left before,
   right after: close to the wall, and looking back across the pool).
 
-## 151 · A rose window over the Red Basilica's door
+## 151 · A rose window over the Red Basilica's door (`98aed5a`)
 
 - **Defect:** walk the nave of the Red Basilica, turn round at the
   altar, and the wall over the door was thirteen metres of bare dark
