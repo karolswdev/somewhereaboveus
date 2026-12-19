@@ -822,7 +822,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/39-terrace-resonance.jpg` (before, then 1.2 s,
   2.4 s and 5 s after)
 
-## 40 · The Disc, the Sanctum and the Spires answer Dream Resonance
+## 40 · The Disc, the Sanctum and the Spires answer Dream Resonance (`c2f755f`)
 
 - **Seen:** three more of the realms that did nothing on a resonance.
 - **Changed:** two small shared answers on `Resonance` — `swell()`
