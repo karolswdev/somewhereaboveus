@@ -2425,7 +2425,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 115 · A house lit from within: the Villa's roof
+## 115 · A house lit from within: the Villa's roof (`e9fdbb9`)
 
 - **Opportunity:** the goal asks for rare, wordless discoveries from
   a high vantage, and the shift had added none. From the top of
