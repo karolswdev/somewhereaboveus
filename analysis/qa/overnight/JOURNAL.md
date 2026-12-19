@@ -1887,7 +1887,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 91 · A backgrounded phone tab comes back whole
+## 91 · A backgrounded phone tab comes back whole (`8869d8d`)
 
 - **Question:** phones throw away a backgrounded tab's WebGL context.
   Nothing in `src/` listens for `webglcontextlost`; does the world come
