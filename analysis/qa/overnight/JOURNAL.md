@@ -18,7 +18,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 117 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 118 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 115; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -202,7 +202,8 @@ seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `from-gates.mjs`, `stocks.mjs`, `blank-audit.mjs`, `high-ground.mjs`,
 `ascents.mjs`; and `water-audit.mjs` (walkable water the wake system
 does not know) with `wade.mjs` (photograph a wake), and `movements.mjs`
-(meter each movement of the score alone).
+(meter each movement of the score alone), `organ-keys.mjs` (the Prism
+Organ played in every movement).
 
 ---
 
@@ -2507,5 +2508,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   there is 5 dB of headroom even with a resonance on top. No console
   errors. The one thing to hear for yourself is the spread: III is
   the quietest by a clear margin (item 21).
+- **Verified:** no source change since 115, whose gate run stands; the
+  gate was not re-run for this commit.
+
+## 118 · The Prism Organ, played hard in every movement
+
+- **Question:** the gate sounds four organ notes once, on Auto. What
+  happens when a visitor plays the whole keyboard at once, over each
+  movement?
+- **Checked:** `organ-keys.mjs` (new) finds a spot the organ accepts
+  (within 3.2 m, facing the keys), then in Auto and in I to VI plays
+  the scale 1 to 8, then keys 1-3-5-8 and 2-4-6-8 struck together,
+  and meters about five seconds. A first run stood in the wrong place
+  and metered only the score; its numbers are not used.
+- **Found:** with eight voices ringing over the score the peak is
+  0.57 to 0.63 in every setting (4 dB under full scale), RMS 0.137
+  to 0.204. No silent quantum, no non-finite sample, nothing at full
+  scale, no console errors. Under III, the quiet movement of 117, the
+  organ carries the room by itself (0.137 against 0.049 without it).
+- **Not judged:** whether the notes sit in tune with each movement;
+  that needs ears.
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
