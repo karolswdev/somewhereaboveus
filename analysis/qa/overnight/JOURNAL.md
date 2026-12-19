@@ -1910,7 +1910,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/91-context-loss.jpg` (before, after restore, after
   walking, next realm).
 
-## 92 · Stars over the Evaporated Park (`682017c`)
+## 92 · Stars over Evapopark (`682017c`)
 
 - **Looked:** `sweep.mjs` gained two views, `midup` and `endup`: straight
   overhead from the middle and from the end of every path (68 stills).
@@ -1924,9 +1924,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Judged:** from the gate the stars sit small and dim above the
   marquee arch and do not compete with the bulbs; overhead the rail and
   its lamps now hang against a sky. Kept. Atlas thumbnail refreshed.
-- **Also seen, left alone:** the Suite's ceiling is a bare warm plane.
-  It is a low private room and a bare ceiling suits it; noted in case
-  you want a rose or a pendant there.
+- **Also seen, left alone:** away from its pendant (08) the Solarium's
+  ceiling is a bare warm plane. It is a low private room and a plain
+  ceiling suits it.
 - **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
