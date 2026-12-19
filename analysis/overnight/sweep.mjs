@@ -51,6 +51,12 @@ try{
         const n=Math.hypot(a[0]-z[0],a[2]-z[2])||1,k=3/n
         pos=[z[0]+(a[0]-z[0])*k,w.floor(z[0],z[2])+1.67+(a[1]-z[1])*k,z[2]+(a[2]-z[2])*k];look=[z[0],z[1]+.9,z[2]]
       }
+      if(view.kind==='midup'||view.kind==='endup'){
+        // Straight overhead, a little forward: what is above you along the way.
+        const i=Math.floor((path.length-1)*(view.kind==='midup'?.5:.92)),a=path[i]||s,b=path[Math.max(0,i-1)]||s
+        const f=[a[0]-b[0],a[2]-b[2]],m=Math.hypot(...f)||1
+        pos=[a[0],w.floor(a[0],a[2])+1.67,a[2]];look=[a[0]+f[0]/m*2.2,pos[1]+6,a[2]+f[1]/m*2.2]
+      }
       if(view.kind==='high'){pos=[s[0],s[1]+(view.rise||7),s[2]];look=[s[0]+d[0]*12,s[1]-1,s[2]+d[2]*12]}
       if(view.pos){pos=view.pos;look=view.look}
       c.position.set(...pos)

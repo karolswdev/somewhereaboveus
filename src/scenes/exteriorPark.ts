@@ -105,7 +105,7 @@ function coaster(w:World){
 export function park(w:World){
   const l=new Landscape(w)
   w.light('#b4c6ff','#b88894',1.18,'#ffd4af',3.3,[17,16,3])
-  w.sky('#080e42','#335bd1')
+  w.sky('#080e42','#335bd1',null,true)
   w.fog('#545078',24,115); l.ridge('#683a35',19,50)
   l.route([0,1.67,28],[0,3,-8],52,[[0,1.65,19],[0,1.68,13],[0,1.69,6],[-.76,1.65,-2],[-.64,1.65,-9],[0,1.67,-19]],[-6,6,-20,32],'#efa13f','#f3a043')
   w.gate(w.links[0],5.63,0,-.8,'#da7251',3.6,4.2,-pi/2)

@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 91 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 87; commits that only
+**State:** 92 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 92; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -1909,3 +1909,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/91-context-loss.jpg` (before, after restore, after
   walking, next realm).
+
+## 92 · Stars over the Evaporated Park
+
+- **Looked:** `sweep.mjs` gained two views, `midup` and `endup`: straight
+  overhead from the middle and from the end of every path (68 stills).
+  Most realms reward the look: coffers and rose windows, the Maze's
+  candle dome, canopies, bubbles, ringed planets.
+- **Defect:** the Park is a night fairground, but its sky was the one
+  clear night sky in the world with no stars. Look up past the string
+  lights and there was a flat blue card.
+- **Change:** `exteriorPark.ts`: the Park's sky dome now carries the
+  same star field as the Canal, the Villa and the Gorge. One argument.
+- **Judged:** from the gate the stars sit small and dim above the
+  marquee arch and do not compete with the bulbs; overhead the rail and
+  its lamps now hang against a sky. Kept. Atlas thumbnail refreshed.
+- **Also seen, left alone:** the Suite's ceiling is a bare warm plane.
+  It is a low private room and a bare ceiling suits it; noted in case
+  you want a rose or a pendant there.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/92-park-stars.jpg` (top before, bottom after: from
+  the gate, and looking up).
