@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 73 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 69; commits that only
+**State:** 74 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 74; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -1457,3 +1457,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   journal has been checked to exist.
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 74 · The Atlas dialog has a name; panels and sound sources checked
+
+- **Seen:** probed the three panels in the real app for controls without
+  an accessible name, images without alt text, tab order and Escape.
+  All controls are named, there are no unlabelled images, focus stays
+  inside the open panel and Escape closes each one. One gap: the
+  Controls and Deck dialogs announce their titles, the Atlas dialog
+  announced nothing.
+- **Changed:** `index.html`: the Atlas dialog is labelled by its own
+  heading. Read back from the accessibility tree as
+  `dialog "Dimension Atlas"`. Nothing visible changes.
+- **Also checked, no change:** every scene that builds a waterfall,
+  spillway or fountain (Valley, Cascade Gardens, Citadel, Violet Rift,
+  Masks, Bathers, Silver Pools, Spires) places a `falls` or `pool`
+  sound source at it. (My first listing said three were missing; that
+  was a parsing mistake of mine, caught before touching anything.)
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
