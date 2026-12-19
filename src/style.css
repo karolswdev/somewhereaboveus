@@ -219,6 +219,10 @@ header,footer,#reticle,#destination{transition:opacity .55s}
 .ascending :is(header,footer) button{pointer-events:none}
 .hidden #whisper,.hidden .eyebrow em{display:none}
 .veiled :is(header,footer){opacity:0;visibility:hidden;transition:opacity 2.4s ease,visibility 0s 2.4s}
+/* The thumb-stick withdraws with the rest, but stays where it was: it still
+   answers a thumb, and shows itself for as long as it is held. */
+#stick{transition:opacity .25s ease}
+.veiled #stick:not(.held){opacity:0;transition:opacity 2.4s ease}
 #veil{position:absolute;left:50%;top:50%;translate:-50% -50%;width:92vw;text-align:center;text-wrap:balance;font:400 clamp(17px,1.9vw,27px) Italiana,serif;letter-spacing:.16em;color:#fff4db;text-shadow:0 0 16px #f7bcac,0 1px 5px #1a0b2f,0 0 26px #1a0b2f;pointer-events:none;opacity:0;filter:blur(9px);transition:opacity 3.2s ease,filter 3.2s ease}
 #veil i{font-style:normal;letter-spacing:.02em;margin:0 .5em;opacity:.6}
 #veil .touch{display:none}

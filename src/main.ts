@@ -361,9 +361,9 @@ function joystick(e:PointerEvent){
   stick.set((e.clientX-r.left-50)/40,(e.clientY-r.top-50)/40).clampLength(0,1)
   thumb.firstElementChild!.setAttribute('style','transform:translate('+stick.x*32+'px,'+stick.y*32+'px)')
 }
-thumb.onpointerdown=e=>{setDrift(false);thumb.setPointerCapture(e.pointerId);joystick(e)}
+thumb.onpointerdown=e=>{setDrift(false);thumb.classList.add('held');thumb.setPointerCapture(e.pointerId);joystick(e)}
 thumb.onpointermove=e=>{if(thumb.hasPointerCapture(e.pointerId))joystick(e)}
-thumb.onlostpointercapture=()=>{stick.set(0,0);thumb.firstElementChild!.removeAttribute('style')}
+thumb.onlostpointercapture=()=>{stick.set(0,0);thumb.classList.remove('held');thumb.firstElementChild!.removeAttribute('style')}
 const moves=['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']
 function levitate(){
   if(!entered||target||panel||engine.world.rides.active)return

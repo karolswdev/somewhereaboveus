@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 142 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 142; commits that only
+**State:** 143 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 143; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -215,7 +215,9 @@ check asserts it on a fresh load).
     (**H**; on touch, the top of the screen), line gone at 45 s. Mine
     to check: the wording *The instruments sleep · H wakes them*, that
     it withdraws again 30 s after each recall, and the touch path,
-    which has not been on a phone.
+    which now passes in touch emulation (143: the thumb-stick fades
+    with the rest and shows while held) but has not been on a real
+    phone.
 23. **Three things to find from the air (122, 125, 126).** A spiral
     drawn in the Ochre Basin's east plain; seven robed figures round a
     light in a dell behind the Cascade Gardens' east ridge; lit roof
@@ -3152,3 +3154,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/142-vesper-dusk-upland.jpg` (left before, right
   after: looking back over the arrival gate, and toward the sun over
   the city, both from the levitation ceiling).
+
+## 143 · On a phone the thumb-stick withdraws too
+
+- **Defect:** I had only read the touch path of the HUD withdrawal
+  (123), never run it. Run in a phone-sized touch browser it works as
+  written: header and footer gone at 30 s, the reminder reads "touch
+  the sky to wake them", a tap mid-screen does nothing and a tap at
+  the top brings everything back. But the thumb-stick's ring and
+  knob stayed on the picture throughout, which is not "the HUD must
+  absolutely disappear".
+- **Change:** `src/style.css`, `src/main.ts`: while the HUD is
+  withdrawn the thumb-stick fades out with it. It keeps its place
+  and still answers a thumb; it shows itself for as long as it is
+  held and fades again on release. Recalling the HUD brings it back
+  for good.
+- **Tested (touch emulation, 844 × 390):** stick opacity 1 at 27 s,
+  0 at 36 s with the reminder up, 1 while held (and the walker moved),
+  0 again 3 s after release; no errors. Still not tried on a real
+  phone.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/143-touch-stick-withdraws.jpg` (left: withdrawn
+  at 36 s; right: the stick showing while held).
