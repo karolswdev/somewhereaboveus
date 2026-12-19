@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 43 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 42; commits that only
+**State:** 44 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 44; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 35 files (+375 / −69 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -47,8 +47,10 @@ check asserts it on a fresh load).
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
-  the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it (39–41;
-  the Apex still answers only at the orb). Standing pilgrims are solid (35).
+  the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
+  (39–41); and the city skyline of the Apex, Spires and Masks lights more
+  of its windows (44). All 34 realms now answer from the arrival point.
+  Standing pilgrims are solid (35, 42).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11).
@@ -72,8 +74,8 @@ check asserts it on a fresh load).
 5. **Pilgrims are solid (35).** Standing figures now stop you half a
    metre away instead of letting you walk through them. One block in
    `World.blocked()` to undo.
-6. **Resonance answers (38–41).** Press the resonance key in the
-   Rotunda, Terrace, Sanctum, Spires, Disc and Masks. I judged them from stills
+6. **Resonance answers (38–41, 44).** Press the resonance key in the
+   Rotunda, Terrace, Sanctum, Spires, Disc, Masks and Apex. I judged them from stills
    only.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
@@ -890,3 +892,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   blocks or hides a door, so nothing was changed.
 - **Verified:** no source change since 42, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 44 · The city wakes to Dream Resonance
+
+- **Seen:** the Apex was the last realm with no answer from the arrival
+  point, and a glow swell there was too faint (41).
+- **Changed:** the skyline shader shared by the Apex, the Spires and the
+  Masks lights more of its windows while the note sounds — they come on
+  a few at a time as the note swells and go dark again as it fades. One
+  uniform and one threshold in `skyline()`; nothing changes at rest.
+- **Judged:** the clearest of the resonance answers in stills: the dark
+  tower behind the Apex dais and the towers either side of the Masks'
+  hall fill with lit windows. It adds light only for the few seconds of
+  the note, so the rooms are no busier at rest.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Apex 0.0 → 1.2%, Spires 3.2 → 4.1%, Masks 2.6 → 3.8% of the frame.
+  With this every one of the 34 realms answers from where you arrive.
+- **Shots:** `shots/44-city-windows-resonance.jpg` (left before, right
+  1.2 s after: Apex, Spires, Masks)
