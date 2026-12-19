@@ -65,12 +65,12 @@ crown branches are untouched. Worn VHS is still the default.
    columns). Two are taste: the Disc's eight toy groves and six basins
    are now obstacles on a small meadow, and the Curtain's velvet beside
    the way back is a wall. Each is one `w.round`/`w.solid` line to undo.
-6. **Resonance answers (38–40).** Press the resonance key in the
-   Rotunda, Terrace, Sanctum, Spires and Disc. I judged them from stills
-   only.
 5. **Pilgrims are solid (35).** Standing figures now stop you half a
    metre away instead of letting you walk through them. One block in
    `World.blocked()` to undo.
+6. **Resonance answers (38–40).** Press the resonance key in the
+   Rotunda, Terrace, Sanctum, Spires and Disc. I judged them from stills
+   only.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
