@@ -683,6 +683,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   reach (it first reported the Rotunda's corners, which lie outside its
   drum and cannot be reached) and runs on every realm. From walking
   height, all 34 are sealed: no view shows the void through terrain,
-  walls, floors or sky. No change needed.
+  walls, floors or sky. The 21 open-air realms are also sealed from
+  5 m and 12 m up (`RISE=5,12`). No change needed.
 - **Verified:** no source change since 32, whose gate run stands; the gate
   was not re-run for this commit.

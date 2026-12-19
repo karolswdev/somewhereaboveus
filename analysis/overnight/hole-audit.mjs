@@ -47,7 +47,7 @@ try{
         // as a levitating visitor would, up to 0.6 m under the roof.
         for(const rise of rises){
         const y=ground+rise
-        if(rise&&(y>(w.ceiling?.(x,z)??roofs[id]??0)-.6||w.blocked(x,y,z,true)))continue
+        if(rise&&(y>(w.ceiling?.(x,z)??roofs[id]??1e9)-.6||w.blocked(x,y,z,true)))continue
         for(const d of dirs){
           cam.position.set(x,y,z);cam.lookAt(x+d[0],y+d[1],z+d[2]);cam.updateMatrixWorld(true)
           R.setRenderTarget(target);R.clear();R.render(w.scene,cam);R.readRenderTargetPixels(target,0,0,res,res,px)
