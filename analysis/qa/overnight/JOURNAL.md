@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 77 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 78 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 75; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -116,6 +116,10 @@ check asserts it on a fresh load).
 13. **The lone pilgrim in the Ochre Basin (75).** The only thing this
     shift added to a realm's cast. One line to remove if the basin was
     meant to be empty; see `shots/75-ochre-basin-lone-pilgrim.jpg`.
+14. **The lens on a phone held upright (78).** Same vertical lens as a
+    desktop, so a narrow horizontal view. `wideLens()` in
+    `src/engine.ts` is where a portrait rule would go (it already has
+    one for the Disc). See `shots/78-portrait-lens-58-vs-74.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1540,5 +1544,31 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   mistakes of my own. Found none. One thing confirmed on the way: the
   levitation ceilings added in 57–65 cannot stop anyone on foot;
   `canGlide` returns early for a walker.
+- **Verified:** no source change since 75, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 78 · Arrivals and landings after the solidity work; resizing; the portrait lens
+
+- **Arrivals and landings:** cycles 25–35 made many things solid. Checked
+  that none of them took an arrival point or a slide landing: all 34
+  arrival points and the four slide landings are outside every solid
+  with at least 1.2 m to walk in some direction.
+- **Gate graph:** all 114 gates name a real realm, none leads to its own
+  realm, no realm has two gates to the same place, and every realm is
+  the target of at least one gate.
+- **Resizing mid-session:** the running app taken through 390 × 844,
+  2560 × 1080, 844 × 390, 320 × 568 and back. The canvas, its buffer and
+  the camera's aspect follow each time, nothing overflows (also with
+  the Atlas open through a resize) and there are no errors.
+- **For your eye, not changed:** held upright, a phone gets the same
+  vertical lens as a desktop (46–63° by realm), which leaves about 25–30°
+  of horizontal view. The engine widens the lens in portrait for the
+  Disc only, so this is a choice. I rendered four realms at the current
+  lens and at 74°: the current one is tighter and more monumental, the
+  wide one shows more room and a smaller subject. Neither is plainly
+  better; it is item 14 below.
+- **Shots:** `analysis/qa/overnight/shots/78-portrait-lens-58-vs-74.jpg`
+  (pairs, current lens left, 74° right: Skymall, Bathers, Luminous
+  Grove, Red Basilica).
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
