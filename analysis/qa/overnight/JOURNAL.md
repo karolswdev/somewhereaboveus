@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 139 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 139; commits that only
+**State:** 140 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 140; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -3078,3 +3078,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/139-rotunda-landing-moon-phases.jpg` (left
   before, right after: arriving at the stairhead, and looking back
   from the gate).
+
+## 140 · Turf over the Bubble Causeway's arch
+
+- **Defect:** noted at cycle 127 and left: levitate over the Bubble
+  Causeway and the great arch is a flat maroon slab with a bare dark
+  dome at either end, three crude shapes sitting on green hills.
+- **Change:** `src/scenes/exteriorMist.ts`: a saddle of turf lies
+  along the crown of the arch, narrowing and fraying where it gives
+  out on the flanks, and each rock shoulder has a green cap, so from
+  above the two hills are joined by a land bridge.
+- **Judged, three passes:** the first saddle was wound face-down and
+  did not show; the second dipped into the stone and came out striped
+  like a melon; lifted clear it is one green back. From the path the
+  arch is the same dark frame as before; only the tops of the two
+  shoulders now show green at the corners of the arrival frame. Kept.
+- **Thumbnail:** those corners changed (peak 46), so
+  `public/atlas/bubbles.webp` was refreshed from the new still, which
+  I looked at.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/140-bubbles-turfed-arch.jpg` (left before, right
+  after: from 24 m over the path, and from above the arch).

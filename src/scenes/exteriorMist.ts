@@ -30,6 +30,26 @@ export function bubbles(w:World){
     w.ball(rock,s*22,2,-13,10,12,18)
   }
   w.arch('#21162e',0,-2,-12,29,18,3,7)
+  // Seen from above the arch and its two shoulders were bare dark slabs.
+  // Turf has crept over them: a saddle of grass along the crown of the arch,
+  // ragged where it gives out on the flanks, and a green cap on each rock.
+  const turf=w.mat('#4a885c','grass')
+  const saddle=new T.BufferGeometry(),sod:number[]=[],seam:number[]=[]
+  for(let i=0;i<=96;i++){
+    const a=pi*(.2+.6*i/96),reach=min(1,6*min(i,96-i)/96)
+    for(let j=0;j<=6;j++){
+      const v=j/6-.5,r=17.58+.14*(.5+.5*sin(a*9+j*1.7))*reach
+      const fray=reach<1?.5*sin(j*2.4+(i<48?0:1.3))*(1-reach):0
+      sod.push(r*cos(a+.05*fray),1.5+r*sin(a+.05*fray),-12+7.16*v*(.55+.45*reach))
+    }
+    if(i)for(let j=0;j<6;j++){const k=(i-1)*7+j;seam.push(k,k+7,k+1,k+1,k+7,k+8)}
+  }
+  saddle.setAttribute('position',new T.Float32BufferAttribute(sod,3));saddle.setIndex(seam);saddle.computeVertexNormals()
+  w.mesh(saddle,turf).castShadow=false
+  for(const s of signs){
+    const cap=w.mesh(new T.SphereGeometry(1,32,10,0,2*pi,0,.82),turf,s*22,2,-13)
+    cap.scale.set(10.08,12.08,18.08);cap.castShadow=false
+  }
   const path=new T.PlaneGeometry(8,51,2,170).rotateX(-pi/2).translate(0,0,1.5)
   const pos=path.attributes.position
   for(let i=0;i<pos.count;i++){
