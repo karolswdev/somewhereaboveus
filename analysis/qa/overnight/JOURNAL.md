@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 89 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 90 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 87; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -1869,5 +1869,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   the Maze trees, the Terrace planters, the fairground Bather, Ochre
   Basin sagebrush, Valley and Rift rocks). All stand on what is under
   them.
+- **Verified:** no source change since 87, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 90 · A second round at arm's length, from off the path: nothing to fix
+
+- **Checked:** `closeup.mjs` now takes `WANDER=seed`: instead of the
+  drift path it starts from sixty reachable spots chosen at random and
+  skips gate arches and mirage panes. 136 more close-ups, four per
+  realm. Robes, drapery, marbled and fluted columns, the Spore caps,
+  rock, fir boughs, the Maze's topiary and the Spires' neon all hold at
+  0.9 m. Flat painted walls are flat, as they are meant to be.
+- **One thing I chased and cleared:** behind the far Cloud rotunda a
+  column seemed to end in mid-air. Rays and six more photographs show
+  it is the cloud bank closing over the column's foot: the rotunda
+  stands half in cumulus on its seaward side. Left alone.
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
