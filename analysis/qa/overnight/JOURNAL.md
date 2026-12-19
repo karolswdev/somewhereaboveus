@@ -7,7 +7,7 @@ chunk over 500 kB, `node analysis/crown-check.mjs`: 35 assertions, the
 AudioWorklet meter, frame times in all 34 realms). Before/after sheets are in
 `analysis/qa/overnight/shots/` (top row before, bottom row after).
 
-**Before merging:** the 131 evidence stills in `shots/` weigh 37 MB. If you
+**Before merging:** the 140 evidence stills in `shots/` weigh 40 MB. If you
 do not want them in `main`'s history, squash-merge and leave `shots/` out;
 nothing in the game reads them.
 
@@ -27,7 +27,7 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 **State:** 145 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 145; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -75,7 +75,7 @@ check asserts it on a fresh load).
   Violet Rift's gate (64) or above the Hall of Emergence's globes (65).
   On the Terrace the gate under the landing can be walked to along the
   stair instead of only through a slot between two beds (69).
-- *Since you woke (119 to 137), in one place:* the Terrace's flanks
+- *Since you woke (119 to 145), in one place:* the Terrace's flanks
   are a pool and its apron carries two coral rings (119, 129); the
   Prism Chapel's ring of windows is closed (120); the Solarium's lamps
   light its ceiling (121); the Arcade's stair is lit to the walls and
@@ -87,8 +87,13 @@ check asserts it on a fresh load).
   sun at Vesper Falls (128, 131); the Skymall's rear gallery stands
   on piers (133); the Spore Metropolis's canopy is a mushroom, stalks
   and gills (134, 135); the Penthouse Observatory's ceiling is an
-  astrolabe (136); and the HUD withdraws after 30 s as you asked
-  (123, 132).
+  astrolabe (136); the Villa has a crescent of moonflowers and the
+  Rotunda's stair landing a moon-phase dial, and both answer Dream
+  Resonance (138, 139, 144); the Bubble Causeway's arch is turfed and
+  the Violet Rift and Vesper Falls stand in land that runs to a
+  horizon (140 to 142); the Skymall's upper level has night windows
+  (145); and the HUD withdraws after 30 s as you asked, thumb-stick
+  included (123, 132, 143).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
