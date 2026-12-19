@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 75 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 76 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 75; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -1513,3 +1513,17 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms (run
   again after the thumbnail was replaced). Reach and drift audits clean.
+
+## 76 · Keys the Crown check does not press; the exposure of every arrival
+
+- **Checked in the real app:** `H` hides and restores the header and
+  footer; `V` takes the master to silence and back to 0.75; `]` and `[`
+  step to the next realm and back. No page errors.
+- **Exposure:** measured the 34 Atlas thumbnails (which match the
+  arrival views; 75). Mean luminance runs from 30 (the Disc, which is
+  open space) to 104 (the Spectrum Arcade) of 255; every other realm
+  sits between 47 and 95. Nothing is clipped to white in any of them
+  and none is crushed (5th percentile 2–40). The realms are one family
+  of exposures; nothing to change.
+- **Verified:** no source change since 75, whose gate run stands; the gate
+  was not re-run for this commit.
