@@ -758,7 +758,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   reached; there is no "after" because the place can no longer be
   stood in)
 
-## 37 · Fern fronds stood in a Sanctum doorway
+## 37 · Fern fronds stood in a Sanctum doorway (`fc213b7`)
 
 - **Seen:** the Sanctum's east gate had fern fronds growing inside its
   passage (the forest floor scatter did not know about the side gates).
