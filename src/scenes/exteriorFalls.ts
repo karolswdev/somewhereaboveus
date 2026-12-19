@@ -255,6 +255,15 @@ export function reservoir(w:World){
     w.figure(x,-1.34,z,j%2?'#be5647':'#80658a',-.7,[x+.31,-1.32,z+1.12],.89)
   }
   w.sound('falls',0,1,-6);w.sound('pool',-5,0,2)
+  // Seen only from the air: in a dell behind the eastern ridge, seven robed
+  // figures stand in a ring round a small light.
+  const dell:[number,number]=[35,-15]
+  ;['#f3a7d8','#e04fb4','#f2cf5a','#ee8a4c','#8f6ad8','#f4ecf7','#d9504c'].forEach((c,i)=>{
+    const a=2*pi*i/7,x=dell[0]+2.5*sin(a),z=dell[1]+2.5*cos(a)
+    w.figure(x,w.floor(x,z),z,c,a+pi)
+  })
+  w.ball(w.mat('#fff1c9','flat',1.5),dell[0],w.floor(...dell)+.55,dell[1],.16).castShadow=false
+  w.glow('#ffd28a',dell[0],w.floor(...dell)+.6,dell[1],4.2,.55)
 }
 
 export function citadel(w:World){

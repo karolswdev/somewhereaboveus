@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 124 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 124; commits that only
+**State:** 125 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 125; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2696,3 +2696,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/124-arcade-stair-flanks.jpg` (left before, right
   after: at the foot of the west flank, and from the east aisle).
+
+## 125 · Seven in a dell
+
+- **Opportunity:** pillar 3 again. From the top of levitation the
+  Cascade Gardens' hills roll away empty in every direction.
+- **Change:** `src/scenes/exteriorFalls.ts`: in a dell 25 m east of
+  the gardens, behind a ridge 6 m high, seven robed figures in the
+  Anointing's seven colours stand in a ring round one small light.
+  They sway as every pilgrim does and do nothing else. Seven
+  pilgrims, one ball, one glow, added last in the scene so nothing
+  already placed by the realm's random sequence moves.
+- **Judged:** invisible from anywhere a walker can stand (checked
+  from the east edge of the ground, looking straight at the ridge);
+  from the air a small coloured ring and a spark in the fold of the
+  hills. It is small on purpose: something to find, not something
+  shown. Arrival frame unchanged (thumbnail peak 7). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/125-cascade-gardens-ring.jpg` (left before, right
+  after: from 20 m up, and from the ground at the east edge).
