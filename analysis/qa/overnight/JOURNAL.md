@@ -767,7 +767,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   and tree stays exactly where it was.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. The
-  atlas drift check reported no drift.
+  Sanctum's Atlas thumbnail was not re-compared: the drift check covers
+  29 realms and the Sanctum is not one of them. The only fronds removed
+  are at doorways, the nearest of which is behind the arrival view.
 - **Shots:** `shots/37-sanctum-thresholds.jpg` (top before, bottom
   after; the five gates head-on — only the first had fronds in it; the
   mist differs between takes because it moves)
