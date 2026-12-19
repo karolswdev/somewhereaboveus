@@ -2511,7 +2511,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 118 · The Prism Organ, played hard in every movement
+## 118 · The Prism Organ, played hard in every movement (`6a25daa`)
 
 - **Question:** the gate sounds four organ notes once, on Auto. What
   happens when a visitor plays the whole keyboard at once, over each
