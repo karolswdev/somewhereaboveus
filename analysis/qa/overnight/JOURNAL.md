@@ -1458,7 +1458,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 74 · The Atlas dialog has a name; panels and sound sources checked
+## 74 · The Atlas dialog has a name; panels and sound sources checked (`c463dcf`)
 
 - **Seen:** probed the three panels in the real app for controls without
   an accessible name, images without alt text, tab order and Escape.
