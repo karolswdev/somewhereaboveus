@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 52 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 53 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 52; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+397 / −84 lines). `main` and
@@ -1048,3 +1048,17 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   realms in `analysis/qa/overnight/driftsheet/sheet0–3.jpg`.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 53 · Dream Drift on a phone held upright
+
+- **Checked:** the same five frames of every drift at 360 × 640
+  (`VIEW=360x640` on `drift-sheet.mjs`). In all 34 realms the thing the
+  drift is looking at stays inside the narrow frame; no drift spends a
+  sampled frame on a blank wall. Also looked again at two stretches that
+  read dark or close in the wide sheets: the Sanctum's tunnel (pilgrims
+  walking toward light at the far end) and the Terrace's sunken walk
+  between planters. Both are as authored and read well. Peak turn over
+  all drifts is 64°/s (Sanctum, looking up into the caps).
+- **Shots:** `analysis/qa/overnight/driftphone/sheet0–2.jpg`.
+- **Verified:** no source change since 52, whose gate run stands; the gate
+  was not re-run for this commit.
