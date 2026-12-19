@@ -253,6 +253,15 @@ export function lobby(w:World){
     return t>0 && t<=1 && Math.abs(x-spine(t))<1.53+.68*(1-t)**4?t*4:0
   }
   w.figure(-5,0,5,'#d78445',1.4)
+  // The arch under the landing led to a bare wall. The undercroft now keeps
+  // a small moon window, low in the wall, and one figure who has found it.
+  const moonlight=w.mesh(new T.CircleGeometry(.7,56),frostedLens(w,'#f1e4bb',1.9,.82),3.65,1.9,-12.87)
+  moonlight.castShadow=false
+  w.mesh(new T.TorusGeometry(.75,.04,8,64),w.mat('#c99657','metal',.24),3.65,1.9,-12.86).castShadow=false
+  w.mesh(new T.TorusGeometry(.93,.014,6,64),w.mat('#c99657','metal',.24),3.65,1.9,-12.865).castShadow=false
+  w.glow('#f1e4bb',3.65,1.9,-12.55,3.4,.2)
+  pool(w,'#f1e4bb',3.65,.03,-11.5,1.7,1.5,.2)
+  w.figure(3.65,0,-11.05,'#b9a8dc',pi)
 }
 
 function lattice(w:World,x:number,y:number,z:number,r:number,h:number,c:string){

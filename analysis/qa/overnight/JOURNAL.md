@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 146 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 146; commits that only
+**State:** 147 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 147; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -248,8 +248,9 @@ check asserts it on a fresh load).
     small fixed stars; its Atlas thumbnail was refreshed.
 28. **Moonflowers (138).** A crescent of pale flowers on the Moonrise
     Villa's east lawn; levitate (`L`) to see what shape it is.
-29. **The Rotunda's landing (139).** Climb the grand stair in the
-    Lunar Rotunda: the landing has a moon-phase medallion.
+29. **The Rotunda's landing and undercroft (139, 147).** Climb the
+    grand stair in the Lunar Rotunda: the landing has a moon-phase
+    medallion. Then go under it: someone is there.
 30. **Three realms grounded from above (140 to 142).** The Bubble
     Causeway's arch is turfed; the Violet Rift and Vesper Falls sit
     in land that runs to a horizon instead of empty sky. Levitate
@@ -3255,3 +3256,28 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/146-basilica-window-tracery.jpg` (left before,
   right after: under a window in the south aisle, and down the nave
   from beside a column).
+
+## 147 · A moon window in the Rotunda's undercroft
+
+- **Defect:** under the landing of the Lunar Rotunda's stair an arch
+  invites you in, and inside was a bare violet wall five metres wide
+  and the underside of a slab: a dead end with nothing at the end
+  of it.
+- **Change:** `src/scenes/interiorPrivate.ts`: low in that wall is a
+  small round moon window, frosted and pale gold in two brass rings,
+  with a faint pool of its light on the floor, and one robed figure
+  stands before it. The lens is the same frosted glass as the three
+  oculi beside it, so it answers Dream Resonance as they do.
+- **Judged:** first pass the lens sat inside the wall and only its
+  ring showed; brought forward it glows. Seen through the arch from
+  the floor the figure's head is haloed by the window, which is the
+  picture I would have composed on purpose; from the arrival spot it
+  is a small light under the stair that asks to be walked to. Kept.
+- **Thumbnail:** that small light is in the arrival frame (peak 136
+  over a very small area), so `public/atlas/lobby.webp` was refreshed
+  from the new still, which I looked at.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/147-rotunda-undercroft-moon.jpg` (left before,
+  right after: through the arch, and from inside the undercroft).
