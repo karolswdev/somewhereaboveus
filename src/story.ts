@@ -1,4 +1,8 @@
 import {Progress,prologue,route} from './story/save'
+import {makeRound,roundsName} from './story/rounds'
+import {business} from './story/business'
+import {stage} from './story/stage'
+import {cast} from './story/cast'
 import {book} from './story/book'
 import {direction,instrument,makeLamp,station,tasks} from './story/field'
 import type {Engine} from './engine'
@@ -34,9 +38,17 @@ const chapters={
 export class Story extends Progress {
   active=false
   private held=0
+  private stagedStep=-1
+  private saveOnce(){if(this.stagedStep!==this.data.step){this.stagedStep=this.data.step;this.save()}}
   private notes=''
   private marker?:ReturnType<typeof makeLamp>
   private atWorld?:World
+  private path?:ReturnType<typeof business>
+  use(){return this.path?.use()}
+  private production?:ReturnType<typeof stage>
+  private round?:ReturnType<typeof makeRound>
+  get onDuty(){return this.active&&this.data.job>=0}
+  work(){return this.onDuty?this.round?.interact():''}
   private close=false
   private bearing=''
   private ready=false
@@ -46,16 +58,18 @@ export class Story extends Progress {
     if(this.chapter)return chapters[this.chapter]
     const {relay,legs}=this.data
     const room=this.nextRoom
+    if(this.data.job>=0)return {room,line:roundsName(this.data.job),hint:'The journal has the address.'}
     if(relay>=0)return {room,line:'Night relay · '+(legs[relay]+1)+' of 5',hint:'Walk through the arch to '+zones.find(z=>z.id===route(relay)[legs[relay]+1])!.title}
-    if(this.done)return {room,line:this.percent===100?'Morning shift':'Last Call · The end',hint:'Open the journal to read your ending and trace the night shifts.'}
+    if(this.done)return {room,line:this.percent===100?'Morning shift':'Last Call · The end',hint:this.percent===100?'The cleaning crew left something at the lost property desk. Read the morning entry in your journal.':'Return to the lost property desk in Skymall or open the journal for night shifts.'}
     const line=(this.index+1)+' · '+book[this.index].title
-    const hint=this.data.step===prologue.length?'Follow the brass lamp. The journal keeps your claim ticket.'
-      :this.page===1?tasks[room]:this.page===0?'Find the brass lamp.':'Mend the last lamp.'
+    const person=cast[room]
+    const hint=this.page===1?tasks[room]:this.page===0?'Find '+person.name+' and take the '+person.item+'.'
+      :'Follow the light to '+person.finish+'.'
     return {room,line,hint}
   }
   get label(){return this.started?'Continue story':'Story Mode'}
   get destination(){return this.chapter==='cross'?'emerge':this.scene.room}
-  get reading(){return this.active&&!this.chapter&&!this.done&&this.data.relay===-1}
+  get reading(){return this.active&&!this.chapter&&!this.done&&this.data.relay===-1&&!this.onDuty}
   get tool(){
     return this.reading&&this.page===1&&!this.ready&&this.close?instrument(this.nextRoom):undefined
   }
@@ -63,11 +77,14 @@ export class Story extends Progress {
   start(){this.active=true;this.save()}
   leave(){this.active=false;this.resetField()}
   resetField(){
-    this.lampStep=-1;this.held=0;this.notes='';this.bearing='';this.ready=this.close=false
+    this.stagedStep=-1;this.lampStep=-1;this.held=0;this.notes='';this.bearing='';this.ready=this.close=false
     if(this.marker)this.marker.visible=false
   }
   unloaded(){
     this.resetField()
+    this.round=undefined
+    this.path=undefined
+    this.production=undefined
     this.marker=undefined
     this.atWorld=undefined
   }
@@ -78,8 +95,13 @@ export class Story extends Progress {
     return true
   }
   completePage(){
-    if(this.page===2)delete this.data.moves[this.index+'/2']
+    if(this.page===2){
+      delete this.data.moves[this.index+'/2']
+      this.data.load=Math.max(0,this.data.load-1)
+      if(this.index===book.length-1)this.data.load=0
+    }
     this.data.step++
+    this.data.stroke=0
     this.data.ready=false
     this.resetField()
     this.save()
@@ -102,6 +124,13 @@ export class Story extends Progress {
   // Returns an updated instruction only when it has changed.
   field(e:Engine,dt:number,act:string,update:(s:string)=>void){
     const w=e.world,p=e.camera.position
+    if(this.onDuty){
+      if(this.round?.id!==this.data.job)this.round=makeRound(e,this)
+      const hint=this.round.instruction(act)
+      if(hint!==this.bearing){update(hint);this.bearing=hint}
+      return
+    }
+    if(!this.production&&(w.id==='mall'||this.index>=book.findIndex(b=>b.room===w.id)))this.production=stage(e,this)
     if(this.chapter==='home'&&w.id==='mall'){
       this.held=e.pitch>.85?this.held+dt:0
       const hint=this.held?'Hold your gaze · '+Math.max(1,Math.ceil(1.5-this.held))+' s':chapters.home.hint
@@ -114,6 +143,7 @@ export class Story extends Progress {
     }
     if(!this.reading||this.nextRoom!==w.id)return
     if(this.atWorld!==w){
+      this.path=business(e,this)
       this.marker=makeLamp(w,this.data.answers)
       this.atWorld=w
       this.lampStep=-1
@@ -135,7 +165,17 @@ export class Story extends Progress {
     const a=marker.position,id=w.id
     this.close=Math.hypot(p.x-a.x,p.z-a.z)<2.65&&Math.abs(p.y-a.y)<3.2
     const task=this.page===1
-    marker.visible=!task||!['spires','bubbles'].includes(id)
+    marker.visible=task&&!['spires','bubbles'].includes(id)
+    if(this.path?.active()){
+      const hint=this.path.instruction(act)
+      if(hint){
+        marker.visible=false
+        this.ready=this.close=false
+        if(hint!==this.bearing){update(hint);this.bearing=hint}
+        return
+      }
+    }
+    marker.scale.setScalar(.66)
     let hint=this.scene.hint.replace('{act}',act)
     if(task&&!this.data.ready){
       const lookUp=['emerge','curtain','citadel','apex','maze'].includes(id)
@@ -155,19 +195,33 @@ export class Story extends Progress {
         const [x,,z]=w.start
         if(Math.cos(Math.atan2(x-p.x,p.z-z)+e.yaw)>.86)this.data.ready=true
       }
-      if(id==='wardrobe'&&this.close||id==='gallery'&&Math.hypot(p.x-5.49,p.z+7.91)<2||
+      if(id==='gallery'&&p.x>3.32&&p.x<5.85&&p.z< -7.76&&p.z> -10.38||
         id==='mall'&&p.y>6.36&&p.z< -26||
         (id==='park'||id==='spires')&&!w.rides.active&&w.rides.progress>=1)this.data.ready=true
       if(id==='organ'&&this.notes)hint+=' · '+this.notes
     }
-    const ready=task?this.data.ready:this.close
+    const scene=task?this.production?.performance:undefined
+    const ready=task?this.data.ready&&!scene?.remaining:this.close
+    if(task&&this.data.ready&&scene){
+      marker.visible=false
+      if(scene.remaining){
+        this.saveOnce()
+        const cue:Record<string,string>={lobby:'the little staircase',curtain:'the paper moons',valley:'the miniature street',forest:'the blue door',villa:'the tape machine',apex:'the glass'}
+        hint=scene.watching()?'Keep watching · '+scene.remaining+' s':'Turn to face '+cue[id]+'. '+direction(e,scene.target)
+        if(scene.target.distanceTo(p)<1.1&&!scene.watching())hint='Step back to see '+cue[id]+'.'
+      }
+    }
+    if(id==='gallery'&&this.page===2)hint='Step inside the waterfall chamber to thread the projector.'
+    if(id==='spires'&&this.page===2&&p.y<30)hint='Ride the glowing sky lift back to the top.'
+
     if(ready&&!this.ready&&task){
       this.save()
       w.play('shimmer',p,1)
     }
     this.ready=ready
-    if(ready)hint=(act==='double-tap'?'Double-tap':'Press '+act)+' to '+(this.page===2?'mend the lamp.':'read.')
-    else if(!this.close&&marker.visible)hint+=' '+direction(e,a)
+    const person=cast[id]
+    if(ready)hint=(act==='double-tap'?'Double-tap':'Press '+act)+' to '+(this.page===2?person.finish:task?'listen':'take the '+person.item)+'.'
+    else if(!this.close&&(!task||marker.visible)&&!(id==='spires'&&p.y<30))hint+=' '+direction(e,a)
     if(hint!==this.bearing){update(hint);this.bearing=hint}
     return false
   }

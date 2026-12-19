@@ -64,15 +64,21 @@ await p.click('#pages .primary')
 await station(1);await read()
 await p.click('#pages .primary')
 await station(2);await read()
+await p.click('#pages .primary');await step(8)
+await p.getByRole('button',{name:'Night shifts'}).click()
+const postcard=()=>p.getByRole('button',{name:/^Postcard/}).click()
+await postcard()
 await shot('puzzle')
 await p.click('#pages .lampGrid button')
 await key('Escape')
-await read()
+await key('j')
+await p.locator('.register').first().click()
+await postcard()
 await p.evaluate(async()=>{
  const {lamp,move}=await import('/src/story/lamps.ts')
- const b=lamp(0,2)
+ const b=lamp(0,3)
  const s=audit.story
- const before=s.data.moves['0/2']?.slice()
+ const before=s.data.moves['0/3']?.slice()
  if(!before)throw Error('missing saved moves')
  for(const [j,v] of b.solution.entries()){
    while(before[j]!==v){
@@ -81,7 +87,8 @@ await p.evaluate(async()=>{
    }
  }
 })
-await p.click('#pages .primary');await step(8)
+await p.click('#pages .primary')
+await p.getByText('Back to journal').click()
 await p.click('#pages .primary');await arrived('emerge')
 await key('j')
 await shot('journal')

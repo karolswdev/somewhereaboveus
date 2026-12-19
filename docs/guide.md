@@ -6,7 +6,11 @@
 
 Choose **Free Explore** for an open visit. A link to a particular room brings you straight there. Pressing **Enter** on the title screen also chooses Free Explore. Choose **Story Mode** for *Last Call*. It begins in Skymall and resumes at the entrance to your current chapter. Open the **Dimension Atlas** to switch modes at any time.
 
-In the prologue, walk a few steps to either side and stand on an orange floor disc until it lights up. Follow the gold instruction. When a brass lamp appears, walk close and press **E** or double-tap the scene. The first lamp opens a page, the middle of the chapter asks you to do something in the room, and the last lamp needs a repair. In the chapel, face the console to play the numbered notes. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
+In the prologue, walk a few steps to either side and stand on an orange floor disc until it lights up. Follow the gold instruction. After your first trip back to the atrium, check the lost property desk. Come close to the object and press **E**, double-tap the scene or press **X** on a controller. You can still look around and walk while carrying it. Do the work in the room, then follow the light to the return fitting. If a little theatre starts moving, face it and watch. You can move closer or step back until the countdown begins. Four electrical chapters also ask for a repair.
+
+A crossing borrows power. Use **E** near an arch before walking through to return current. The six small windows on a fitting show the supply. A chapter gives back one light. Running out of light leaves your story safe.
+
+In the chapel, face the console to play the numbered notes. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
 
 **J** opens the journal. Read past scenes, check each room’s doors or return to your current chapter. If you wander off, use the Atlas shortcut to come back. Story Mode leaves Dream Drift off. Visiting rooms freely still leaves stars in Skymall, but only Story Mode can advance your story.
 
@@ -17,7 +21,7 @@ Your browser remembers the current story step, choices, crossings and unfinished
 The main story spans six movements and 34 chapters. Each movement has one conversation with a choice. You can reach 100% with either answer. To see the extra ending, finish all three parts of the night register.
 
 - Complete the story and make the last announcement.
-- Finish seven optional shifts per chapter. The first restores a postcard from Ada. The next five include harder repairs with rules that change after the third shift. The last sends you on a relay through five physical doorways. Each crossing saves, and you can pause a relay in the journal.
+- Finish seven optional shifts per chapter. The first restores a postcard from Ada. **Lost property** gives you a clue to a worker’s address. Read it again in the journal or reveal the address for a direct trip. **Close the line** involves three physical contacts. **Mirror**, **Moon** and **Afterimage** change the rules of the repairs. The last job sends you on a relay through five physical doorways. Each crossing saves. Pause a delivery, repair route or relay in the journal to return to the story.
 - Walk through each of the 114 directed doors. The 46 shortcuts have messages you can reread in the journal. Atlas travel and bracket keys leave those entries untouched.
 
 Use **Hint** on a repair for one suggested move. **Reset board** resets that puzzle alone. There’s no clock running on the story or the night shifts.
@@ -34,7 +38,7 @@ Use **Hint** on a repair for one suggested move. **Reset board** resets that puz
 | H | Hide or restore the entire interface |
 | F | Analog Deck. Choose Worn VHS (default), 1970s Print or Clean. Adjust grain, bloom, halation, chroma and scanlines. Mix master, music and environment independently. |
 | L or double-tap Space | Toggle levitation. Hold Space to rise. Hold Q or Ctrl to descend, or glide forward while looking down. Switch off to settle gently. |
-| E | Sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
+| E | Take or return an item, operate a fitting, sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
 | T | Ease into Dream Time at 35% speed. Press again to resume. |
 | Hold Z or right-click | Zoom to a 24° field of view. Release to return to the wide lens. |
 | [ and ] | Cross directly to the previous or next realm |

@@ -1,4 +1,6 @@
 import type {Story} from '../story'
+import {address} from './rounds'
+import {cast} from './cast'
 import {book,morning,movement} from './book'
 import {exchanges,shifts} from './choices'
 import {lamp,kinds,clues,move,view,solved} from './lamps'
@@ -27,6 +29,7 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
   const add=(...nodes:HTMLElement[])=>body.append(...nodes)
   const p=(text:string,cls='')=>el('p',text,cls)
   function page(name:string){
+    dialog.classList.remove('encounter')
     head.textContent=name
     body.replaceChildren()
     if(s.warning)add(p(s.warning,'warning'))
@@ -42,10 +45,22 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
       const choice=exchanges[5],answer=d.answers[5]
       add(el('h3',choice.replies[answer]),p(choice.later[answer],'prose'))
     }else{
-      add(p(s.scene.line,'prose'),p('Find the brass lamps to read Ada’s story. Follow the gold instruction in the world. The Atlas lets you return to your chapter or switch to Free Explore.'))
+      add(p(s.scene.line,'prose'),p('Meet the night crew and carry their belongings. The gold instruction gives the route. The Atlas lets you return to your chapter or switch to Free Explore.'))
+    }
+    if(d.load>0)add(p(d.load+' of 6 windows are dark. Sound an arch before you cross it to return power. Each finished chapter also gives a light back.','folio'))
+    if(d.job>=0){
+      if(d.job<book.length)add(p(address(d.job).clue,'prose'))
+      add(button('Pause shift',()=>{d.job=-1;s.resetField();s.save();refresh();home()}))
     }
     if(d.relay>=0)add(button('Pause relay and return to the story',()=>{d.relay=-1;s.save();refresh();home()}))
-    add(button('Travel to '+title(s.destination),()=>go(s.destination),'primary'))
+    if(d.job>=0&&d.job<book.length){
+      const reveal=button('Reveal the address',()=>{
+        const travel=button('Travel to '+title(s.destination),()=>go(s.destination),'primary')
+        reveal.replaceWith(travel)
+        travel.focus()
+      })
+      add(reveal)
+    }else add(button('Travel to '+title(s.destination),()=>go(s.destination),'primary'))
     if(s.canRead)add(button('Read here',read))
     add(el('h3','Your claim ticket'),p('This browser saves your place. Download a copy to keep it or move to another device.'))
     const status=p('','warning')
@@ -117,10 +132,19 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     if(cleared(i,0))add(el('h3','In Ada’s hand'),p(b.postcard,'prose'))
     add(el('h3','Night shifts'),p('The first repair reveals a postcard. Finish the same shift in all 34 rooms to recover a page of the night register. Each relay follows five arches on foot.'))
     nightNames.forEach((name,k)=>{
-      const label=name+' · '+(k===6?d.legs[i]+'/5 crossings':kinds[(i+3+k)%3])
+      const field=(k===1||k===2)&&!d.moves[i+'/'+(3+k)]
+      const label=name+' · '+(k===6?d.legs[i]+'/5 crossings':field?k===1?address(i).name:d.contacts[i]+'/3 contacts':kinds[(i+3+k)%3])
       if(cleared(i,k))add(p(label+' · done','folio'))
+      else if(field)add(button(label,()=>{
+        const job=k===1?i:i+book.length
+        page(name)
+        add(p(k===1?'Return the '+cast[b.room].item+' to '+address(i).name+'. '+address(i).clue:'Close three contacts in '+title(b.room)+'. Each one brings two windows back to life.','prose'),
+          button('Start shift',()=>{
+            d.job=job;d.relay=-1;s.resetField();s.save();refresh();go(b.room)
+          },'primary'),button('Back',()=>entry(i)))
+      }))
       else if(k===6)add(button(label,()=>{
-        d.relay=i;s.resetField();s.save();refresh();go(route(i)[d.legs[i]])
+        d.relay=i;d.job=-1;s.resetField();s.save();refresh();go(route(i)[d.legs[i]])
       }))
       else add(button(label,()=>puzzle(i,3+k)))
     })
@@ -128,12 +152,15 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
   function read(){
     if(!s.canRead){home();return}
     const i=s.index
-    if(s.page===2){puzzle(i,2);return}
+    if(s.page===2&&(['cathedral','temple','cloud','disc'].includes(s.nextRoom)||s.data.moves[i+'/2'])){
+      puzzle(i,2);return
+    }
     passage(i)
   }
   function passage(i:number){
     const b=book[i],d=s.data
     page(b.title)
+    dialog.classList.add('encounter')
     add(p(movement(i)+' · '+number(i)+' / 34','folio'),p(b.pages[s.page],'prose'))
     if(i===0&&s.page===0)add(p('Your journal saves each scene. Open it to reread the story or download your claim ticket.','folio'))
     if(s.page===0)exchanges.forEach((e,k)=>{
@@ -163,7 +190,11 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
         page(choice.speaker)
         add(p(choice.replies[k],'prose'),button('Continue',next,'primary'))
       },'reply')))
-    }else add(button('Continue',()=>{s.completePage();refresh();next()},'primary'))
+    }else{
+      const role=cast[b.room]
+      const text=s.page===0?'Take the '+role.item:s.page===1?'Continue':'Finish chapter'
+      add(button(text,()=>{s.completePage();refresh();next()},'primary'))
+    }
   }
   function puzzle(i:number,slot:number){
     const board=lamp(i,slot),{n,kind,solution,initial,altered}=board

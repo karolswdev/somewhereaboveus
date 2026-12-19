@@ -1,0 +1,65 @@
+# Last Call review and decision log
+
+[Production book](story-production.md) · [Player guide](guide.md) · [Playthrough branch](https://github.com/karolswdev/somewhereaboveus/tree/playthrough/last-call)
+
+This is the change record for the production book. The four source reports are attached in full, with repository links made relative. They describe the version each reviewer saw. In particular, 340 boards was a proposal under review, never the number in the public build. A pitch in a source report is an alternative considered by the team. The production book sets the agreed direction where proposals conflict.
+
+## What the player asked for
+
+| Request | Action and acceptance test |
+| --- | --- |
+| Make a real choice between wandering and story | Two named entries. Check a deep link in Free Explore. Start Last Call and switch back during an assignment. The story must stop advancing and its sets disappear. |
+| A long original story that belongs to Skymall | Leave the architecture and geography intact. Write around its floor discs, procession, instruments, rides and dream logic. Track 107 story steps, 238 optional jobs and 114 physical crossings. Time a complete human run separately. Counting jobs cannot prove weeks of play. |
+| Ask agy to invent as well as critique and consider the first minutes | Use Gemini Neon XHigh for structure, troubleshooting, staging and animated set construction. Check the first five steps on a fresh save and explain the journal before the first handoff. |
+| Keep a limited number of dialogues with choices | Six two-answer conversations. Each has a later test in the [continuity table](story-production.md#decisions-and-continuity-checks). A single ticket can reach morning through either ending. |
+| Plan actors, props and the entire production before expanding the game | The first implementation jumped to markers too quickly. Break the second production down by address, costume, object, staging and response. Test the real scene as well as the state machine. |
+| Bring Claude Fable 5.2 into creative production | Ask it to challenge the story, propose stage business and build a prop library. Give the circuit a visible and audible cost. |
+| Preserve the plan, feedback and dispositions in Markdown | Archive the reviews, record changes and alternatives here, and keep the release evidence in the production book. |
+| Leave a branch for a full playthrough | Target `playthrough/last-call`. Keep the prior public build on main. Push the tested branch without merging or deploying it. |
+
+## [Neon’s first design review](story-reviews/01-neon-design.md)
+
+| Feedback | Decision and reason | Where to check |
+| --- | --- | --- |
+| The prologue closes too early | Reopen the question at the ceiling. The child disappears, the ticket names Ada and the villa brings back the recording. Keep the existing ceiling and put the paper at the desk so a visitor can approach at their own pace. | Skymall → villa → observatory |
+| Give the flood, blueprints, carrier signal and change of shift one cause | Adapted as a neighbourhood preserved by borrowed power. Build to a choice about keeping watch or going home. Morning changes the atrium and adds a coda. Keep the Deck stocks, moving stairs and open doors available throughout for free visitors. | [Script](../src/story/book.ts), final choice and register |
+| A few quiet decisions with delayed physical echoes | Two guests or three, a personal call or a release, a blanket, a door, the supply and the last announcement. Use lights, cloth and music. Avoid a hidden third answer based on silence, a VHS penalty, or chairs as a second counting puzzle. | [Choices](../src/story/choices.ts) |
+| Use the instruments and room geometry | The organ, cascade, complete coaster and chute rides, lifting, slowing time, disc crossing, a sky test and staged scenes translate the six initial pitches into actions. Keep timed sprinting with an expiring sound, inversion timing, an under-island bench, required Deck presets and camera exports out of the critical path. They would make input hardware, hearing or display preferences affect access. | [Field tasks](../src/story/field.ts), [performances](../src/story/theatres.ts) |
+| Replace repeated mandatory grids and give the first repair a reward | Four compulsory repairs in the electrical chapters. A postcard for each first optional board. A delivery, a contact route, three advanced boards and a relay fill the remaining shifts. End-of-shift writing is reserved for a whole circuit. | Journal → chapter → Night shifts |
+| Multi-week saves, route map, discoveries | Download and re-import a claim ticket. Per-room counts and 46 individual overheard lines record actual crossings. The desk displays chapter lights. The existing ceiling retains its separate history for both modes. Keep the arch colours as destination cues. | [Save](../src/story/save.ts), [door fragments](../src/story/overhears.ts) |
+| Explain modes, restrict skips and support quiet play | Subtitles, guided action text, visual note keys, repair hints and a return button. Let visitors preview any room. Advance tasks only at the right address and give door credit only at the threshold. | Title, Atlas, controls and chapter one |
+
+## [Neon’s verification review](story-reviews/02-neon-verification.md)
+
+| Concern | Disposition | Regression check |
+| --- | --- | --- |
+| Rejection sampling and accumulated solved boards | Preserve the fixed ticket seeds, run the finite catalogue, delete completed mandatory cells after reading. Keep optional large boards for the later shifts. | Generate and solve each seeded layout. Reload partial and completed repairs. |
+| Large Chimes and D-pad traversal | Generate from a small set of reversible strikes. Vertical pad movement uses the grid width. | Compare [lamps](../src/story/lamps.ts) with the controller handler in [main](../src/main.ts). |
+| Duplicate doors or impossible relays | Test every graph entry against a reachable gate and run all five legs per origin. Give the last leg a message and a chord. Preserve the 114 distinct directed keys. | [Circuit test](../analysis/story-circuit.mjs) |
+| Chute lift race | Check for landing credit before reloading at the lift. Remind the player how to get back up. | Leave the ride, use the lift and check the ticket step. |
+| Revealing a register page too soon | Gate the whole-shift passage on all 34 locations. Deliver the personal postcard on the first repair. | Compare the first and final room of a shift. |
+| Organ auto-play and pointer lock | Individual notes for each input method. A played note supplies one digit. Keep the controls available for touch. | Try an incorrect pitch, then 1, 3, 5, 8. |
+| Awkward instructions and an invisible finish | Give the current movement method, Journal key, count the final gaze and introduce the ticket. Reserve a page for the ending. | [Desktop](../analysis/story.mjs) and [touch](../analysis/story-touch.mjs) |
+| Missing visual echoes and too much looking up | Add the blanket, grass, loaf, star, warm or cool supply and ending light. Use the existing flight and time tools, physical props and staged performances. Zoom and photography stay optional. | Inspect both sides of the continuity table. |
+
+## [Neon’s second production pitch](story-reviews/03-neon-staging.md)
+
+* **Cast and gestures.** Reuse the garment mesh, cloth response, breathing, blinking, attention and head turns. Add small profiles, insignia, a crown, keys, patches and pale sleeves. Keep Ada inside the visual language of the robes. The print on glass breaks the rule about hands. This approach preserves existing crowd animation and avoids a second skeleton.
+* **Transfer.** Move a visible object by an arc into the lower field of view, then into a fitting. Restore the last position on a return visit. Give paper, glass, cloth and metal a different attack. Keep the postcard in the journal so its text can scale on a phone.
+* **Four ways of working.** Walking, tuning, making a connection and lining things up recur. Keep the most complex circuits in the Basilica, Chromatic Spires, cloud city and Disc. Use the established action inputs. Allow a pause in any room.
+* **Six performances.** Neon supplied the moving staircase and boots, moon curtain and radio, folded houses, letterbox door, tape-powered skyline and two palms in steam. Play these as local mechanical scenes. This keeps the rooms recognisable and leaves the camera with the player. Multiple off-screen reflections, crowds with separate audio loops and continuous spoken announcements would obscure the quiet moments.
+* **After closing.** Deliver objects to workers, repair contacts and leave signs of restoration in the rooms. Keep the established 34 addresses and music system. A secret 35th room, an additional ambient sequencer and rewriting past answers in place would conflict with the map, the score and the continuity of a saved ticket. Export before a choice to explore another branch.
+
+## [Fable 5.2’s production review](story-reviews/04-fable-production.md)
+
+| Proposal | Treatment |
+| --- | --- |
+| Pay for open doors with light, pitch and names | Carry a six-window load on the existing mix. A physical crossing takes a light. Sound an arch to ground it. Chapters and contact repairs return current. The losing of names belongs to the switch holders. Retain every earned postcard and accept either last answer at any load so progress is safe. |
+| Sky screws, basket, bird, queue and Tuesday | Keep those details in the script and room responses. Put the key, glass and crate into the player’s possession. Use the desk for the count so the same information survives leaving the arcade. |
+| Silent white squares, relit moons and octave | The floor, hanging moons and playable organ form one sequence. Keep the note order explicit and avoid a forced trek backwards or a repeated announcement on failure. |
+| Six catches at the falls and a bubble salvage game | Use a passing bowl, a rising window, popping an actual bubble and a recovered kitchen chair. The room remains open to a visitor who needs to pause or take the long way around. |
+| The town becomes a fist during the loop | Carry the punched ticket round the circuit, show the drawing folding and let the compass lead to Kit’s door. Preserve the existing train controls. |
+| A timed charge and missing mask voices | Carry the ticket on the existing chute, print faces at the landing and make the masks answer the earlier decision. Keep every voice available after a successful ride. A missed corner cannot erase an earlier choice. |
+| Say the names, raise the cypresses, climb past 34 rooms and draw the door | Use the desk drawing, lights, final announcement and a door that opens at completion. Retain the walk through the maze and the original camera. The existing daylight landscapes make a global night-only rule incompatible with the world. |
+| Vary length and let the workers change | Short handoffs alternate with mechanisms and rides. Keep familiar people recognisable. Restore rooms and the desk as work finishes. Keep the seven jobs for existing tickets, move two into the world, reward repairs immediately and reunite the paper halves at the glass. |
+| Begin beneath the desk, fog a message, delay Mum and add a seventh choice | Introduce the desk in the opening atrium, make the first cost recoverable, keep the handwriting and glove clues, and put fog on the observatory glass. Keep the five-step call and six choices so existing saves still mean the same thing. |

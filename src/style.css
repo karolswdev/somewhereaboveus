@@ -328,3 +328,11 @@ body:not(.entered) #playMode{display:none}
 #playNotes{display:flex;justify-content:center;gap:3px}
 #playNotes button{flex:0 1 36px;padding:8px 0;border-radius:4px}
 #playNotes .selected{background:#ffbc5f}
+/* Keep the speaker and the landscape in view while a passage is open. */
+@media(min-width:960px) and (min-height:570px){
+  #journal.encounter{width:min(418px,38vw);margin:auto var(--pad) 7vh auto;padding-inline:26px;max-height:85dvh}
+  #journal.encounter .panelHead{padding:20px 26px 13px;margin:0 -26px 15px}
+  #journal.encounter h2{font-size:30px}
+  #journal.encounter .prose{font-size:21px}
+  #journal.encounter::backdrop{background:linear-gradient(90deg,transparent 25%,#110f1a55);backdrop-filter:none}
+}

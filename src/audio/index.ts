@@ -13,7 +13,7 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament'
+export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament' | 'handoff'
 type Levels = { music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
@@ -273,6 +273,17 @@ class Room {
         s.tone('vowel', p, t, root, .012, 1.1, .8, 3.4),
         s.tone('sine', p, t + .2, root * 3, .004, .9, .6, 3.)
       )
+    } else if (kind === 'handoff') {
+      // Paper clicks twice, metal rattles and glass keeps a clear high tail.
+      if(value===1||value===2){
+        const glass=value===2, hz=this.score.pitch(glass?5:1)*4
+        for(const [j,ratio] of (glass?[1,2.01,3.98]:[1,1.31,2.68,1.09]).entries())
+          sources.push(s.tone('sine',p,t+j*(glass?.009:.061),hz*ratio,.039/(1+j),.002,.02,glass?1.62:.26))
+      }else{
+        const cloth=value===3
+        for(let i=0;i<(cloth?5:2);i++)
+          sources.push(s.burst(p,t+i*(cloth?.058:.109),cloth?760+i*115:2400-i*860,.043,cloth?.63:.085))
+      }
     } else if (kind === 'filament') {
       const root = this.score.pitch(Math.round(clamp(value/7)*7)) * 4
       p.connect(gain(s.c, 1.1, this.reverb))
@@ -459,9 +470,29 @@ export class Soundtrack {
   private resuming?: AudioContext
   private zone = 'mall'
   private gates: Gate[] = []
+  private line?:{hum:OscillatorNode,level:GainNode,load:number}
   private mode: Movement = 'Auto'
   private emitters: Emitter[] = []
   private levels: Levels = { master: .75, music: 1, ambience: .75, muted: false }
+
+  // Shared transformer on the environment bus. No extra oscillator for
+  // a visitor in Free Explore. Leave headroom for the room's own instruments.
+  current(load:number){
+    const c=this.ctx
+    if(!c||!this.ambience||(!load&&!this.line))return
+    if(!this.line){
+      const hum=c.createOscillator(),level=gain(c,0,this.ambience)
+      hum.type='triangle'
+      hum.connect(level)
+      hum.start()
+      this.line={hum,level,load:0}
+    }
+    const line=this.line
+    if(line.load===load)return
+    line.load=load
+    line.hum.frequency.setTargetAtTime(82.407*2**(load/12),c.currentTime,.25)
+    line.level.gain.setTargetAtTime(load*.0023,c.currentTime,.23)
+  }
 
   get movement() { return this.mode }
   get activeMovement() { return this.score?.activeMovement ?? (this.mode === 'Auto' ? 'I' : this.mode) }

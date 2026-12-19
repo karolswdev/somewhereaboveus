@@ -38,8 +38,9 @@ for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
   window.addEventListener(name,activity,{capture:true,passive:true})
 const pad=(i:number)=>String(i).padStart(2,'0')
 const zone=(id:string)=>zones.find(z=>z.id===id)!
-let doorMessage='',doorUntil=0
+let doorMessage='',doorUntil=0,grounded=''
 function load(id:string){
+  grounded=''
   story.unloaded()
   engine.load(id)
   engine.world.timeScale=scale
@@ -488,7 +489,26 @@ function levitate(){
 function resonate(){
   if(!entered||target||panel||drift||arc.active)return
   const w=engine.world
+  if(story.onDuty&&!w.rides.active){
+    const reply=story.work()
+    if(reply){
+      renderStory()
+      doorMessage=reply;doorUntil=performance.now()+4900
+      return
+    }
+  }
+  if(story.active&&!w.rides.active&&story.use())return
   if(story.canRead&&!w.rides.active){openJournal(true);return}
+  const arch=engine.nearby(3.2)
+  if(arch&&story.active&&!story.chapter&&!w.rides.active&&grounded!==arch.target){
+    grounded=arch.target
+    story.data.load=Math.max(0,story.data.load-1)
+    story.save()
+    w.play('filament',camera.position,1)
+    doorMessage='Current returned · '+(6-story.data.load)+' windows lit'
+    doorUntil=performance.now()+4600
+    return
+  }
   const chute=w.rides.chute
   if(chute&&!w.rides.active&&chute.crest){
     engine.flight.reset(w)
@@ -666,6 +686,9 @@ function animate(now:number){
         arc.invite(engine,'torrent')
       const gate=engine.nearby(3.2),chute=w.rides.chute
       $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
+      if(story.active&&!story.chapter&&gate&&!w.rides.active&&!story.canRead){
+        $('destination').textContent+=' · '+(grounded===gate.target?'Grounded':action()+' to return current')
+      }
       if(story.active&&story.field(engine,dt,action(),s=>$('objective').textContent=s)){
         renderStory()
         unveil()
@@ -674,7 +697,7 @@ function animate(now:number){
       if(threshold){
         if(story.active){
           const relay=story.data.relay
-          story.crossing(w.id,threshold.target)
+          story.crossing(w.id,threshold.target,grounded===threshold.target)
           const finished=relay!==-1&&story.data.relay===-1
           doorMessage=finished?'Relay complete · '+zones[relay].title:overhears[w.id+'/'+threshold.target]??''
           if(finished)w.play('convergence',camera.position,1)
@@ -687,6 +710,7 @@ function animate(now:number){
   }
   if(story.active&&!panel&&!target&&!arc.active){
     $('playNotes').hidden=!(story.reading&&story.page===1&&w.organ?.near()&&!story.canRead)
+    if(story.reading&&story.page===1&&story.data.ready&&['suite','reservoir','villa'].includes(w.id))slow=false
     const tool=story.tool
     $('tool').hidden=!touch||!tool
     if(tool&&$('tool').textContent!==tool)$('tool').textContent=tool
@@ -712,6 +736,7 @@ function animate(now:number){
     if(transition>=1){target='';film.u.crossing.value=0}
   }
   if(entered){
+    audio.current(story.active?story.data.load:0)
     const {rides,presence}=engine.world
     audio.update(dt,camera.position,camera.getWorldDirection(forward),speed,presence.active&&presence.wet,
       rides.active&&!rides.onCoaster&&!panel&&!target ? .1+.9*rides.progress:0,engine.world)

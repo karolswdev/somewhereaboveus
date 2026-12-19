@@ -42,10 +42,15 @@ export const tasks:Record<string,string>={
 
 export function station(e:Engine,page:number){
   const w=e.world
+  if(w.id==='gallery'&&page===2)return new T.Vector3(4.53,w.floor(4.53,-9.6)+1.55,-9.6)
+  if(w.id==='desert'&&page===2)return new T.Vector3(-1.6,w.floor(-1.6,-9)+1.55,-9)
+  if(w.id==='mall'&&page===0)return new T.Vector3(4.5,1.55,11.9)
+  if(w.id==='mall'&&page===2)return new T.Vector3(1.05,6.75,-29.65)
+  if(w.id==='spires'&&page===0)return new T.Vector3(-3.1,41.55,19.5)
   if(w.id==='spires')return page===2?new T.Vector3(5,41.5,20.86):new T.Vector3(0,41.5,17.4)
   if(page===1){
     const fixed:Record<string,number[]>={
-      mall:[6.37,6.87,-28],organ:[-5.7,1.67,9.7],gallery:[5.49,1.72,-7.91],
+      mall:[6.37,6.87,-28],organ:[-5.7,1.67,9.7],gallery:[4.53,1.67,-7.91],
       park:[-10.5,2.7,3.3],masks:[0,1.67,6],disc:[0,1.67,11]
     }
     const p=fixed[w.id]

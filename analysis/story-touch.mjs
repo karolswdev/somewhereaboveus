@@ -31,7 +31,7 @@ try{
   const {choiceStep}=await import('/src/story/save.ts')
   const {lamp}=await import('/src/story/lamps.ts')
   const s=audit.story
-  s.data.step=choiceStep('maze');s.data.answers=[1,0,1,0,1]
+  s.data.step=choiceStep('maze');s.data.stroke=3;s.data.answers=[1,0,1,0,1]
   s.data.moves['33/2']=lamp(33,2).solution
   audit.load('maze')
   const {station}=await import('/src/story/field.ts')
