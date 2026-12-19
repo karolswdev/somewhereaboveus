@@ -3079,7 +3079,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   before, right after: arriving at the stairhead, and looking back
   from the gate).
 
-## 140 · Turf over the Bubble Causeway's arch
+## 140 · Turf over the Bubble Causeway's arch (`c8decd5`)
 
 - **Defect:** noted at cycle 127 and left: levitate over the Bubble
   Causeway and the great arch is a flat maroon slab with a bare dark
