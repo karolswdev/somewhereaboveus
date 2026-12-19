@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 120 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 120; commits that only
+**State:** 121 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 121; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -43,7 +43,8 @@ check asserts it on a fresh load).
   walls (99). From above, the Villa's bare roof has a lit roof light
   over each wing (115). The Terrace's bare marble flanks are a starlit
   pool to the platform's edge (119). The Prism Chapel's ring of star
-  windows now runs unbroken to its entrance (120).
+  windows now runs unbroken to its entrance (120). The Solarium's lamps
+  light its ceiling (121).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   Vesper Falls' exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -2592,3 +2593,28 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   is sealed from all 108 audited views.
 - **Shots:** `shots/120-chapel-entrance-windows.jpg` (top before,
   bottom after: each side of the entrance porch).
+
+## 121 · The Solarium's lamps reach its ceiling
+
+- **Defect:** look up in the Solarium and the ceiling was one flat
+  dark brown from wall to wall. A lit alabaster globe hung 70 cm
+  below it and four wall lamps glowed under the cornice, and none of
+  them put any light on it; the plaster rose read as an outline.
+- **Change:** `src/scenes/interiorPrivate.ts`: one soft warm wash on
+  the ceiling round the pendant, thinning toward the cornice, and a
+  half-pool against the wall above each wall lamp. Five additive
+  planes on the existing `pool` material.
+- **Judged, twice:** the first pass set the four small pools 75 cm
+  out from the walls, where from below they read as floating blobs.
+  Moved against the walls they read as spill. The rose now has a lit
+  field to sit on and shows its depth; the room keeps its dusk. The
+  arrival frame is unchanged (thumbnail peak 6).
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Also:** a new `edges.mjs` photographs the outward view from the
+  rim of the walkable ground (eight spots a realm). Run on 18
+  open-air realms it found no place where the set visibly ends; the
+  blank frames it gave were all a gate's own frame at arm's length.
+- **Shots:** `shots/121-solarium-lit-ceiling.jpg` (left before, right
+  after: from the couch side, and from the far corner).
