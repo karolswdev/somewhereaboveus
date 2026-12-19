@@ -1243,7 +1243,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 63 · The highest view over every path
+## 63 · The highest view over every path (`3b1f2c9`)
 
 - **Checked:** `top-sheet.mjs` (new) rises as far as levitation allows
   at 20, 50 and 80% of each realm's path and looks along it. After
