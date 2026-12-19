@@ -858,3 +858,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Masks 0.0 → 2.6% of the frame.
 - **Shots:** `shots/41-masks-resonance.jpg` (left before, right 1.2 s
   after)
+
+## 42 · A pilgrim that walks a loop can never close on the visitor
+
+- **Seen (by reading my own change in 35):** a moving pilgrim was
+  passable only while away from its starting mark. One that walks a loop
+  (the Procession) would turn solid again each time it crossed that
+  mark — around a visitor who happened to be standing there, which
+  would pin them.
+- **Changed:** the first time a figure moves from its mark it gives up
+  its body for good.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Over 90
+  simulated seconds in every realm, no pilgrim that moved was still
+  solid (127 standing ones are; 14 that moved are not). Every gate can
+  still be walked to.

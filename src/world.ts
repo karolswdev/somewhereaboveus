@@ -241,6 +241,10 @@ export class World extends Surfaces {
     // A standing pilgrim is a body (see blocked): remember where it stood.
     if(!walking)group.userData.home=[x,y,z,.3*scale+.25,y+3.7*scale]
     this.tick(t=>{
+      // A figure a scene moves gives up its body for good, so one that
+      // walks a loop can never close on a visitor standing in its place.
+      const home=group.userData.home as number[]|undefined
+      if(home&&Math.abs(group.position.x-home[0])+Math.abs(group.position.z-home[2])>.05)group.userData.home=undefined
       if(to){
         const u=(1-Math.cos(t*.124+phase))*.5
         group.position.set(x+(to[0]-x)*u,y+(to[1]-y)*u,z+(to[2]-z)*u)
