@@ -43,15 +43,16 @@ check asserts it on a fresh load).
   skirting. Closed (31, 32). Every realm is now sealed from every
   reachable point, and no z-fighting was found anywhere (33, 34).
 - *Feel:* joining Dream Drift from far off glides instead of being flung
-  (17 → 7.8 m/s peak from 13.6 m; 49). Dream Drift no longer whips in the Apex (399 → 61°/s) or the
-  Valley (18); Lucid Levitation can no longer rise out through the Arcade's
+  (17 → 7.8 m/s peak from 13.6 m; 49). Dream Drift no longer whips in
+  the Apex (399 → 61°/s) or the Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
   (39–41); and the city skyline of the Apex, Spires and Masks lights more
-  of its windows (44). All 34 realms now answer from the arrival point.
-  Standing pilgrims are solid (35, 42).
+  of its windows (44). The Disc's planets glow (46) and the opening hall
+  hints at its centre (45). All 34 realms now answer from the arrival
+  point. Standing pilgrims are solid (35, 42).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11).
