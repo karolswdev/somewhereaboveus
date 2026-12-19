@@ -1604,7 +1604,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 80 · The interface on an emulated phone, and two fingers at once
+## 80 · The interface on an emulated phone, and two fingers at once (`8a9d113`)
 
 - **Checked with touch emulation:** the in-world interface at 390 × 844
   and 844 × 390: the stick, header and footer sit clear of each other
