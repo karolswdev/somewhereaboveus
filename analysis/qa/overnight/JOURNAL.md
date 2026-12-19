@@ -1528,7 +1528,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 77 · The first changes of the shift, looked at again; my own diff re-read
+## 77 · The first changes of the shift, looked at again; my own diff re-read (`5d1985a`)
 
 - **Checked by eye:** the look-back and look-up views in the eight
   realms changed in cycles 01–15 (Arcade beacon and rear bays, Lobby
