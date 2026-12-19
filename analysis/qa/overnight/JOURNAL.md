@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 106 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 107 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 105; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2235,3 +2235,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/106-production-flow.jpg` (entered, drift, levitate;
   Deck, Evapopark).
+
+## 107 · Regression read: the standard sweep again, after 106 cycles
+
+- **Question:** the look-back, two sideways and look-down views of
+  every realm were last read as a set near the start of the shift.
+  Has anything since (solids, gate cuts, packing, shared materials,
+  z-fight fixes, new dressing) quietly damaged one of them?
+- **Checked:** re-shot all 136 views on the current branch and read
+  them on nine sheets. Also looked from the Hall of Emergence's
+  levitation-only gallery, behind the witnesses.
+- **Found:** nothing regressed and nothing new to fix. Every gate
+  seen from behind still carries its vista; floors, reflections and
+  runners are intact; the Evapopark's stars show in its side views.
+  One odd shape in the Bubble Causeway's side view (a dark slab on a dark
+  oval) is the leg of the great arch the river climbs through, with
+  its rock, seen edge-on: as built, left alone.
+- **Verified:** no source change since 105, whose gate run stands; the
+  gate was not re-run for this commit.
