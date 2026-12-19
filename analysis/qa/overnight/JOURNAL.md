@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 66 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 67 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 65; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
@@ -61,7 +61,8 @@ check asserts it on a fresh load).
   point. Standing pilgrims are solid (35, 42).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
-- *Sound:* parquet, carpet and sand footsteps (11).
+- *Sound:* parquet, carpet and sand footsteps (11). Measured: all 34
+  realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
   Silver Pools and Solarium (28).
@@ -110,7 +111,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1310,5 +1311,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   paths clear. Also compared the Prism Chapel from its 17 m cap and from
   12 m: both read well (the top is level with the organ's crown under
   the star dome), so its cap stays.
+- **Verified:** no source change since 65, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 67 · Loudness, realm by realm
+
+- **Checked:** `loudness.mjs` (new) enters the real app, stands at each
+  realm's arrival point and meters the master output with an
+  AudioWorklet: RMS and peak over 10 s after 6 s of settling. Across the
+  34 realms the median is −19.4 dB RMS; 31 sit within 4 dB of it, and
+  no realm peaks above −4.6 dBFS. The three that read quiet (Vestments
+  −27, Evapopark −25, Chromatic Spires −24) were re-measured over 20 s
+  in a different order and came back at −19 to −22 dB: the first
+  reading had caught the score in a quiet bar, not a quiet room. The
+  highest peak seen in either run was −4.4 dBFS.
+- **Conclusion:** no realm is markedly louder or quieter than the rest
+  and there is headroom everywhere. Nothing changed. This says nothing
+  about how it sounds; that is still yours to hear.
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
