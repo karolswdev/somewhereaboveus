@@ -1728,7 +1728,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 83, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 85 · All twelve models arrive together, starting with the page
+## 85 · All twelve models arrive together, starting with the page (`c07f0fa`)
 
 - **Measured (new `analysis/overnight/first-load.mjs`, production build,
   throttled link):** the models downloaded one after another, and the
