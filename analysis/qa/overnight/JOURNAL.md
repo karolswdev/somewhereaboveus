@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 88 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 89 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 87; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -150,7 +150,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `plane-audit.mjs` (any two meshes sharing a plane), `feet-audit.mjs` (pilgrims' feet against the ground), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `plane-audit.mjs` (any two meshes sharing a plane), `feet-audit.mjs` (pilgrims' feet against the ground), `hover-audit.mjs` (props hovering over what is under them), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1852,5 +1852,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   20–40 m: clean. Two Cloud pairs (5.8 m² each near z −21) I failed to
   frame and did not pursue; the Spires pair is 30 m below the deck,
   black on dark. Nothing changed.
+- **Verified:** no source change since 87, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 89 · Looked for props that hover: none
+
+- **Checked:** new `analysis/overnight/hover-audit.mjs` measures, for
+  every mesh and every instance of a casting, the gap between its
+  underside and whatever is drawn beneath its centre, and lists gaps of
+  2.5–45 cm (a lamp on a chain hangs far higher; a pot set slightly too
+  high would be caught). 1,693 reports, almost all by construction:
+  collars above their piers, foliage above its pot, ferns and moss, a
+  lantern head above its post. I photographed twelve that could have
+  been real from ankle height (firs in the Grove, the Masks planters
+  and statues, the Cloud topiary and terrace walls, the Temple columns,
+  the Maze trees, the Terrace planters, the fairground Bather, Ochre
+  Basin sagebrush, Valley and Rift rocks). All stand on what is under
+  them.
 - **Verified:** no source change since 87, whose gate run stands; the gate
   was not re-run for this commit.
