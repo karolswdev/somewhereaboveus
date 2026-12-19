@@ -1390,7 +1390,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 71 · The world at 2560 × 1080
+## 71 · The world at 2560 × 1080 (`fced0aa`)
 
 - **Checked:** cycle 7 looked at the panels at ultrawide; this looks at
   the world. Two drift views of each of the 34 realms rendered at
