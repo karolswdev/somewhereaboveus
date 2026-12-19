@@ -139,6 +139,8 @@ export function park(w:World){
   l.route([0,1.67,28],[0,3,-8],52,[[0,1.65,19],[0,1.68,13],[0,1.69,6],[-.76,1.65,-2],[-.64,1.65,-9],[0,1.67,-19]],[-6,6,-20,32],'#efa13f','#f3a043')
   w.gate(w.links[0],5.63,0,-.8,'#da7251',3.6,4.2,-pi/2)
   w.box(w.mat('#3a3448','plaster'),0,-.45,0,80,.8,80)
+  const stalks:number[]=[],petals:number[]=[],hues:number[]=[]
+  const hash=(n:number)=>{const v=sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
   for(const s of signs){
     const x=s*5
     w.box('#ffb454',s*.34,.01,21,.049,.03,22)
@@ -166,6 +168,26 @@ export function park(w:World){
         const a=j*pi/6
         w.mesh(new T.IcosahedronGeometry(.13,1),windows,s*x+r*sin(a),.171,z+r*cos(a))
       }
+      // The beds were bare lawn. Each is a parterre now: a clipped hedge
+      // ring, a band of night-blooming flowers inside it and a topiary cone.
+      const hedge=w.mesh(new T.TorusGeometry(r*.66,.3,8,72),w.mat('#2c5a3c','grass'),s*x,.12,z)
+      hedge.rotation.x=pi*.5;hedge.scale.z=.8
+      l.lathe('#2c5a3c',s*x,0,z,r*.14,r*.42,[[1,0],[.94,.1],[.5,.62],[.12,.96],[0,1]])
+      w.ball(w.mat('#ffb776','flat',.5),s*x,r*.42+.1,z,.13)
+      for(let k=0;k<Math.round(r*r*5.4);k++){
+        const u=hash(k+x*7.3+s),v=hash(k*1.7+z*3.1+s*.5),d=r*(.24+.34*Math.sqrt(u)),a=v*2*pi
+        const fx=s*x+d*sin(a),fz=z+d*cos(a),h=.14+.2*hash(k+.41),q=.07+.05*hash(k+.77),turn=hash(k+.13)*pi
+        const tone=k%3?[.98,.52,.4]:[1,.8,.46]
+        stalks.push(fx-.009,.03,fz,fx+.009,.03,fz,fx,h,fz)
+        for(let j=0;j<4;j++){
+          const p=turn+j*pi/2
+          for(const e of [-1,1]){
+            const o=p+e*.5
+            petals.push(fx,h,fz,fx+q*cos(p),h+q*.5,fz+q*sin(p),fx+q*.6*cos(o),h+q*.25,fz+q*.6*sin(o))
+            hues.push(tone[0]*.5,tone[1]*.4,tone[2]*.5,...tone,tone[0]*.8,tone[1]*.7,tone[2]*.7)
+          }
+        }
+      }
     }
     l.pine(s*7,0,16,5.73,.6)
     for(let i=0;i<11;i++){const x=s*(6.4+w.rand()*2);w.ball(w.mat('#4a522b','grass'),x,.04,17+w.rand()*5,.22+w.rand()*.47,.45,.56)}
@@ -177,6 +199,14 @@ export function park(w:World){
       w.solid(s*5.36,z,3.69,3.48)
       if(i%2===0)l.lathe(s>0?'#eea1b5':'#e57c31',s*5.36,.656,z,1.46,7,[[1,0],[.62,.06],[.35,.17],[.24,.45],[.22,.93],[.14,.99],[0,1]])
     }
+  }
+  const bloom=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  for(const [list,m] of [[stalks,new T.MeshStandardMaterial({color:'#3f6b46',side:T.DoubleSide})],[petals,bloom]] as const){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    if(m===bloom)g.setAttribute('color',new T.Float32BufferAttribute(hues,3))
+    g.computeVertexNormals()
+    w.mesh(g,m).castShadow=false
   }
   sign(w,0,4.71,10.12,5.45)
   w.box('#ec7954',0,.02,-6,5,.04,31)

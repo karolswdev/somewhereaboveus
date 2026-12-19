@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 147 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 147; commits that only
+**State:** 148 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 148; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -3281,3 +3281,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/147-rotunda-undercroft-moon.jpg` (left before,
   right after: through the arch, and from inside the undercroft).
+
+## 148 · Evapopark's beds are planted
+
+- **Defect:** the code calls them "broad geometric planting beds",
+  and that is all they were: six flat discs of dark lawn inside a
+  brass kerb and a ring of bulbs, up to 14 m across. The coaster
+  circles the largest one and the west walk runs along it, so a rider
+  spends half the ride looking down at a blank green plate.
+- **Change:** `src/scenes/exteriorPark.ts`: each bed is a parterre:
+  a clipped hedge ring, a band of night-blooming flowers inside it
+  (coral, one in three gold) and a topiary cone at the centre with a
+  small lamp at its tip. Hedge, cone and lamp are scaled to the bed;
+  the flowers of all six are two merged meshes, placed by a hash so
+  the scene's random layout is untouched.
+- **Judged:** from the walk it is a garden bed; from the coaster and
+  from above the rings read as design, which is what the kerb and
+  bulbs were already promising. The arrival frame is unchanged
+  (thumbnail peak 8). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/148-evapopark-parterres.jpg` (left before, right
+  after: from the west walk, and from coaster height).
