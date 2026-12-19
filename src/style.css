@@ -25,9 +25,12 @@ h1{font-size:min(23.6vw,21vh,224px);letter-spacing:-.032em;line-height:.96;paddi
 .eyebrow{margin:clamp(21px,4.6vh,45px) 0 clamp(38px,7.5vh,90px);padding-left:.34em}
 #enter{min-width:170px;height:56px;gap:35px;font-size:16px;font-weight:500;background:var(--cream);border-radius:8rem;color:#211b2c;box-shadow:0 6px 36px #160e2f24}
 #enter svg{transition:transform .28s;width:23px}
-#enter:hover{background:#fff;transform:translateY(-2px)}
-#enter:hover svg{transform:translateX(5px)}
-#enter:disabled{opacity:.42}
+#enter:enabled:hover{background:#fff;transform:translateY(-2px)}
+#enter:enabled:hover svg{transform:translateX(5px)}
+/* While the world is still arriving the door breathes rather than sits dead. */
+#enter:disabled{opacity:.42;cursor:default;animation:waiting 2.8s ease-in-out infinite alternate}
+@keyframes waiting{from{opacity:.24}to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){#enter:disabled{animation:none}}
 #phones{display:flex;align-items:center;gap:9px;position:absolute;bottom:max(28px,5.3vh);font-size:13px;letter-spacing:.02em;opacity:.88}
 #phones svg{width:17px}
 #creator{position:absolute;right:max(var(--pad),env(safe-area-inset-right));bottom:max(15px,calc(5.3vh - 13px),env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;min-height:44px;pointer-events:auto;font-size:13px;letter-spacing:.02em;color:var(--cream);text-decoration:none;text-shadow:0 1px 5px #130e22}

@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 80 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 79; commits that only
+**State:** 81 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 81; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -124,6 +124,10 @@ check asserts it on a fresh load).
     desktop, so a narrow horizontal view. `wideLens()` in
     `src/engine.ts` is where a portrait rule would go (it already has
     one for the Disc). See `shots/78-portrait-lens-58-vs-74.jpg`.
+15. **First load is 16.9 MB before Enter (81).** All twelve GLBs load up
+    front (the Spires alone are 5 MB). The waiting button now breathes,
+    but the real fix is loading each realm's models when it is first
+    visited; that restructures the material modules and wants you awake.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1615,3 +1619,32 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/shots/80-phone-interface.jpg`.
 - **Verified:** no source change since 79, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 81 · The door breathes while the world arrives
+
+- **Measured on the production build:** before Enter is ready the page
+  fetches 36 files, 16.9 MB: twelve GLBs are 15.4 MB of it (the Spires
+  5.0, the planets 3.7, the Hall of Emergence 1.7), scripts 1.2 MB.
+  All models load before the first frame because the material modules
+  await them at the top level. At 20 Mbit/s that is 7.3 s on the title
+  card; on a 4 Mbit/s phone link it would be about half a minute.
+- **Seen:** through that wait the Enter button sat dimmed and perfectly
+  still, and still lifted on hover although it could not be pressed. On
+  a slow line that reads as a page that has hung.
+- **Changed:** `src/style.css` only. While disabled the button breathes
+  slowly between 24 % and 50 % opacity (2.8 s each way; off under
+  reduced-motion) and no longer lifts on hover. No spinner, no text, no
+  percentage. When the world is ready it stands at full strength as
+  before.
+- **Tested on the build over a throttled link:** opacity sampled every
+  0.7 s reads 0.27 0.36 0.46 0.50 0.46 0.37 0.27 0.24 …; hovering while
+  disabled leaves the transform at none; ready gives opacity 1 and the
+  2 px lift.
+- **For you (not changed):** loading the models per realm instead of
+  all at once would cut the wait to a second or two for most visitors.
+  That is a change to how the material modules are structured and I
+  would not make it unattended; it is item 15 below.
+- **Shots:** `analysis/qa/overnight/shots/81-enter-breathing.jpg` (the
+  button at two moments of the wait).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
