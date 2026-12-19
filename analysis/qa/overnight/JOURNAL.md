@@ -843,7 +843,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/40-disc-sanctum-spires-resonance.jpg` (left before,
   right 1.2 s after)
 
-## 41 · The Masks answer Dream Resonance from the arrival point
+## 41 · The Masks answer Dream Resonance from the arrival point (`eba0ffc`)
 
 - **Seen:** the Masks' only answer was at the pools, far down the hall.
 - **Changed:** the ember ceiling glass and the pool rims swell with the
