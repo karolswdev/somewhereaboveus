@@ -28,11 +28,12 @@ for(const id of want.length?want:ids){
       if(wet){on++;deepest=Math.max(deepest,sheet.point.y-f)}
       if(wet&&sub)known++
       if(wet&&!sub){missed++;miss.push([x,z,+f.toFixed(2),+sheet.point.y.toFixed(2)])}
-      if(!wet&&sub){phantom++;ph.push([x,z])}
+      if(!wet&&sub){phantom++;ph.push([x,z,+f.toFixed(2)])}
     }
     const box=a=>a.length?`x ${Math.min(...a.map(q=>q[0]))}..${Math.max(...a.map(q=>q[0]))} z ${Math.min(...a.map(q=>q[1]))}..${Math.max(...a.map(q=>q[1]))}`:''
-    return {on,known,missed,phantom,deepest,miss:box(miss),ph:box(ph),cells:miss}
+    return {on,known,missed,phantom,deepest,miss:box(miss),ph:box(ph),cells:miss,dry:ph}
   },id)
+  if(process.env.DRY&&r.dry.length)console.log(r.dry.map(c=>c.join(',')).join('  '))
   if(process.env.CELLS&&r.cells.length)console.log(r.cells.map(c=>c.join(',')).join('  '))
   if(r.on||r.phantom)console.log(id.padEnd(11),`on water ${String(r.on).padStart(4)}  deepest ${r.deepest.toFixed(2)} m  wakes ${String(r.known).padStart(4)}  silent ${String(r.missed).padStart(4)} ${r.miss?'('+r.miss+')':''}  wakes on dry ${r.phantom} ${r.ph?'('+r.ph+')':''}`)
 }
