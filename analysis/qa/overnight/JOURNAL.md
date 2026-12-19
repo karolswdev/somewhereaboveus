@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 95 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 93; commits that only
+**State:** 96 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 96; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -28,7 +28,8 @@ check asserts it on a fresh load).
   (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
   stairhead (09, 10, 15), pool planter and drums (14, glaze corrected in
   28), Rotunda cypresses (16), stars over Evapopark (92), a moonlit blind
-  window on the back of each Skymall escalator (93).
+  window on the back of each Skymall escalator (93), carpet runners round
+  the Skymall's two upper end decks (96).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -1995,3 +1996,29 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   they are corners with a vitrine wall and a gate either side.
 - **Verified:** no source change since 93, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 96 · The Skymall's upper decks join the carpet circuit
+
+- **Looked:** new `high-ground.mjs` finds the highest places a walker
+  can reach in each realm (13 realms have any: galleries, stairheads,
+  slide towers, hilltops) and looks back across the realm: 34 views.
+- **Defect:** the two end decks of the Skymall's upper floor, where
+  both escalators arrive and the Forest gate stands, were bare orange
+  slabs 33 m by 9 m. The wine runner of the side galleries stopped
+  dead at their edge.
+- **Change:** `interiorMall.ts`: the runner now turns each corner and
+  crosses both decks with the same brass edging, so the upper floor is
+  one circuit; on the rear deck a spur leads to the gate. Fourteen
+  boxes, laid clear of the escalator comb plates.
+- **Judged:** the decks read as part of the hall and the floor now
+  points at the gate. The end walls above are still plain; I left them,
+  since a second motif there would compete with the gate. Not visible
+  from the opening view (thumbnail unchanged).
+- **Also seen, left alone:** the other 28 high views (Arcade stairhead,
+  Rotunda stair, the slide towers, hilltops, the Apex dais, the
+  Terrace landings) hold up.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/96-skymall-deck-runners.jpg` (top before, bottom
+  after: rear deck twice, front deck).

@@ -189,6 +189,24 @@ export function mall(w:World){
     w.beam('#8996ff',0,5.87,z,1.35,1.58,11.77,.12)
     pool(w,'#accaff',0,.055,z,6,6,.45)
   }
+  // The gallery runners turn the corners and cross both end decks, so the
+  // upper floor reads as one circuit instead of two bare slabs; on the rear
+  // deck a spur leads from the escalator heads to the gate.
+  const runner=w.mat('#7b2f45','cloth'),edging=w.mat('#c49a5c','metal',.3)
+  const strip=(x:number,z:number,width:number,depth:number)=>{w.box(edging,x,5.222,z,width,.02,depth).castShadow=false}
+  for(const e of sides){
+    w.box(runner,0,5.215,e*30.35,26.9,.026,2.5)
+    for(const s of sides){
+      w.box(runner,s*12.2,5.215,e*28.05,2.5,.026,2.1)
+      strip(s*13.49,e*29.32,.05,4.69)
+      strip(s*10.91,e*28.03,.05,2.11)
+      if(e<0)strip(s*7.39,-31.64,12.25,.05)
+    }
+    strip(0,e*29.06,21.87,.05)
+    if(e>0)strip(0,31.64,27.03,.05)
+  }
+  w.box(runner,0,5.215,-32.75,2.5,.026,2.3)
+  for(const s of sides)strip(s*1.29,-32.77,.05,2.31)
   for(const z of [-27,-13,1,15,29]){
     // Shallow ribs spring from the upper arcade across the nave.
     const rib=w.arch(w.mat('#262337','metal',.093),0,10.72,z,17.63,9.01,.22,.31)
