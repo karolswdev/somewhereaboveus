@@ -7,7 +7,7 @@ chunk over 500 kB, `node analysis/crown-check.mjs`: 35 assertions, the
 AudioWorklet meter, frame times in all 34 realms). Before/after sheets are in
 `analysis/qa/overnight/shots/` (top row before, bottom row after).
 
-**Before merging:** the 113 evidence stills in `shots/` weigh 34 MB. If you
+**Before merging:** the 113 evidence stills in `shots/` weigh 36 MB. If you
 do not want them in `main`'s history, squash-merge and leave `shots/` out;
 nothing in the game reads them.
 
@@ -27,7 +27,7 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 **State:** 134 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 134; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 55 files (+818 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -1784,7 +1784,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 ## 83 · Foliage and geology packed too: all models now 10.5 MB (`6aa015d`)
 
 - **Changed:** the same `pack()` on `foliage.glb` (0.72 → 0.42 MB) and
-  `geology.glb` (0.52 → 0.34 MB), and the pack call added to their two
+  `geology.glb` (0.52 → 0.36 MB), and the pack call added to their two
   export scripts (edited, not re-run). `vestments.glb` is left as it
   is: it carries shape keys, which `pack()` would drop. The twelve
   models now total 10.5 MB (15.4 at the start of 82), so the first load
