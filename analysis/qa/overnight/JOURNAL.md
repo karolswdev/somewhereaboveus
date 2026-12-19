@@ -2397,7 +2397,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/113-footprint-trial-not-kept.jpg` (Skymall as it
   is, then the seven trial realms).
 
-## 114 · All 34 Atlas thumbnails against the realms as they are now
+## 114 · All 34 Atlas thumbnails against the realms as they are now (`72741a1`)
 
 - **Question:** after 113 cycles, does every Atlas thumbnail still
   show its realm's opening view?
