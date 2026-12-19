@@ -2056,8 +2056,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   and the Gallery pool. Then forced the echo to full strength in four
   realms: a soft colour-shifted ghost at the frame's edge, nothing in
   the centre, nothing harsh.
-- **Found:** nothing to change. The plane fixes of 86 and 87 (Masks
-  floor, Gallery discs) did not disturb either effect.
+- **Found:** nothing to change. The Gallery still wakes after its
+  floor discs were re-laid in 87. The Masks' reflecting pool was not
+  waded in this check.
 - **Verified:** no source change since 96, whose gate run stands; the
   gate was not re-run for this commit.
 - **Shots:** `shots/98-traces-and-wakes.jpg`,
