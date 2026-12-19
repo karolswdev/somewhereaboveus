@@ -2067,7 +2067,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/98-traces-and-wakes.jpg`,
   `shots/98-attunement-echo.jpg` (top without, bottom with).
 
-## 99 · The Skymall's end walls take up the galleries' arches
+## 99 · The Skymall's end walls take up the galleries' arches (`635ba26`)
 
 - **Defect:** left over from 96. Above the two end decks the walls were
   flat brown from floor to coffers, 33 m wide, while the side walls
