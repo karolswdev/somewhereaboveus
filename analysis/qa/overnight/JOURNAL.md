@@ -1031,7 +1031,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 49, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 52 · The Silver Pools drift no longer stares at a wall
+## 52 · The Silver Pools drift no longer stares at a wall (`fa7e199`)
 
 - **Seen:** `drift-sheet.mjs` (new) lays five frames of every realm's
   Dream Drift side by side. 33 drifts read well throughout. In the
