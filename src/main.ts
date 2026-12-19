@@ -92,9 +92,21 @@ for(const modal of document.querySelectorAll('dialog')){
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()
   }
 }
+// Thirty seconds after entering, the instruments withdraw. The first time,
+// one line says how to call them back, and dissolves fifteen seconds later.
+let veilAt=Infinity,hintUntil=Infinity,hinted=false
+function unveil(){
+  document.body.classList.remove('veiled','hidden','hint')
+  hintUntil=Infinity
+  veilAt=performance.now()+30_000
+}
+window.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'&&e.clientY<innerHeight*.14&&document.body.classList.contains('veiled'))unveil()
+},{capture:true,passive:true})
 function enter(){
   if(entered)return
   activity()
+  veilAt=performance.now()+30_000
   entered=true
   journey.visit(engine.world.id)
   const w=engine.world
@@ -377,6 +389,7 @@ function resonate(){
 }
 document.addEventListener('pointerlockchange',()=>{
   if(!document.pointerLockElement&&arc.active)arc.cancel(engine)
+  if(!document.pointerLockElement&&entered)unveil()
   if(!document.pointerLockElement&&engine.world?.rides.onCoaster&&!panel&&!target)resonate()
 })
 window.onkeydown=e=>{
@@ -414,7 +427,10 @@ window.onkeydown=e=>{
     const organ=engine.world.organ
     if(!target&&!drift&&/^Digit[1-8]$/.test(key)&&organ?.near())organ.note(Number(key.slice(-1))-1)
     if(key==='KeyC')setDrift(!drift)
-    if(key==='KeyH')document.body.classList.toggle('hidden')
+    if(key==='KeyH'){
+      if(document.body.matches('.veiled,.hidden'))unveil()
+      else document.body.classList.add('hidden')
+    }
     if(moves.includes(key)){
       e.preventDefault()
       if(drift)setDrift(false)
@@ -456,6 +472,12 @@ function animate(now:number){
   const w=engine.world
   if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
   $('whisper').style.opacity=String(arc.whisper)
+  if(now>=veilAt&&!panel){
+    veilAt=Infinity
+    document.body.classList.add('veiled')
+    if(!hinted){hinted=true;hintUntil=now+15_000;document.body.classList.add('hint')}
+  }
+  if(now>=hintUntil){hintUntil=Infinity;document.body.classList.remove('hint')}
   w.timeScale=scale
   const padActive=controller.poll(padPress)
   engine.zoom(dt,!arc.active&&!target&&!panel&&!!held('KeyZ','RightClick'))

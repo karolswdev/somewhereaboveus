@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 122 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 122; commits that only
+**State:** 123 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 123; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2642,3 +2642,33 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/122-ochre-basin-spiral.jpg` (left before, right
   after: from 27 m up, and from the route at eye height).
+
+## 123 · The instruments sleep
+
+- **Asked for (in person, mid-shift):** thirty seconds after
+  entering, the HUD must disappear, with a brief dissolving line in
+  the centre of the screen saying how to bring it back, itself gone
+  fifteen seconds later.
+- **Change:** `src/main.ts`, `src/style.css`, `index.html`. At 30 s
+  the header and footer fade out over 2.4 s. The first time only, a
+  line in the title face resolves out of blur in the centre: *The
+  instruments sleep · H wakes them* (on touch screens: *touch the sky
+  to wake them*, and a touch in the top seventh of the screen does
+  it). At 45 s it dissolves. **H** brings the HUD back; so does
+  leaving pointer lock with Esc, so the buttons are there whenever
+  there is a cursor to press them. Each time it is called back it
+  withdraws again after 30 s, without the line. The reticle, the
+  touch stick and the Ascend whisper are untouched; M, F, ? and every
+  other key work while it sleeps. H with the HUD showing still hides
+  everything, as before.
+- **Decisions of mine to check:** the wording; that the HUD
+  re-withdraws after each recall; that the line shows once a visit,
+  not once ever.
+- **Verified:** a timed run in the real app (`veil.mjs`): HUD
+  visible at 28 s, hidden with the line up at 37 s and 44 s, line
+  gone at 51 s, H restores, H hides, H restores, withdrawn again 30 s
+  on; no errors. tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms. The touch
+  path is by reading only; it has not been on a phone.
+- **Shots:** `shots/123-hud-withdraws.jpg` (left 37 s, right 51 s).
