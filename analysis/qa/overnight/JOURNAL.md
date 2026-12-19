@@ -160,6 +160,12 @@ check asserts it on a fresh load).
     night sky without stars; if that was deliberate, it is one argument
     in `src/scenes/exteriorPark.ts`.
 
+18. **Wading in the Violet Rift (109).** The realm's whole path is its
+    river, so every step there is now a wade with rings instead of a
+    footstep. That matches the Bubble Causeway, but it changes how the
+    Rift sounds end to end. If the river was meant as a glass floor,
+    remove the `gorge` case in `src/presence.ts`.
+
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
 `reach-audit.mjs` (every gate reachable on foot), `leak-audit.mjs` (GPU
