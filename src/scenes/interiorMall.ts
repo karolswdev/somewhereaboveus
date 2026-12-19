@@ -346,6 +346,11 @@ export function arcade(w:World){
     const z=-11.25-i*.5
     w.box('#67465f',0,i*.1+.1,z,22,.2*(i+1),.501)
     w.box(flat(w,'#efdaff',1.22),0,i*.2+.18,z+.25,8-i*.28,.055,.061)
+    // Under the galleries the same nosing runs on in ember, out to the walls.
+    for(const s of sides){
+      const inner=4.55-i*.14
+      w.box(flat(w,'#ff9858',.62),s*(inner+10.5)/2,i*.2+.18,z+.25,10.5-inner,.03,.045).castShadow=false
+    }
   }
   // The stairhead: tiled landing, the nave's runner carried up to the
   // far arch, and a jewel-lit blind arch closing each flank.

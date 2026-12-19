@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 123 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 123; commits that only
+**State:** 124 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 124; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2672,3 +2672,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms. The touch
   path is by reading only; it has not been on a phone.
 - **Shots:** `shots/123-hud-withdraws.jpg` (left 37 s, right 51 s).
+
+## 124 · The Arcade's stair is lit to the walls
+
+- **Defect:** the Arcade's great stair is 22 m wide, and only its
+  middle 8 m carried the glowing nosings. Under the galleries on
+  either side the flight was fifteen unlit dark steps between grey
+  arch legs: from the side aisles, where a walker actually meets it,
+  it read as a ramp of shadow.
+- **Change:** `src/scenes/interiorMall.ts`: each nosing runs on from
+  the white centre out to the side wall as a finer ember line, the
+  colour of the wash already at the foot of those walls. Thirty thin
+  boxes.
+- **Judged:** from the aisles the flanks now read as stairs and lead
+  the eye up to the jewel-lit blind arch at the stairhead; from the
+  nave the white centre still carries the picture and the ember
+  lines only widen its base. Kept.
+- **Thumbnail:** the lines show at the edges of the arrival frame
+  (peak difference 17), so `public/atlas/arcade.webp` was refreshed
+  from the new arrival still.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/124-arcade-stair-flanks.jpg` (left before, right
+  after: at the foot of the west flank, and from the east aisle).
