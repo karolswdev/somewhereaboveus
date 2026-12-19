@@ -1757,7 +1757,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 86 · At arm's length: seven places where two surfaces shared a plane
+## 86 · At arm's length: seven places where two surfaces shared a plane (`d2f4e01`)
 
 - **How it was found:** the close-up pillar had been done by angle, not
   by distance. New `analysis/overnight/closeup.mjs` stands 0.9 m from
