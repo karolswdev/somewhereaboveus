@@ -688,7 +688,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 32, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 34 · Looked for z-fighting: none
+## 34 · Looked for z-fighting: none (`a4da3c6`)
 
 - **Checked:** `analysis/overnight/zfight-audit.mjs` draws about 11,000
   views from reachable points twice, with only the near plane moved by
