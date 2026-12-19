@@ -1106,7 +1106,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 54, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 57 · Spectrum Arcade: levitation could rise above the roof in the end halls
+## 57 · Spectrum Arcade: levitation could rise above the roof in the end halls (`6a9e134`)
 
 - **Seen:** `wander.mjs` now takes `RISE=<metres>` and lifts each stray
   spot as far as levitation really allows. In the Arcade's two end halls
