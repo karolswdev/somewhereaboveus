@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 82 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 82; commits that only
+**State:** 83 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 83; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -74,7 +74,8 @@ check asserts it on a fresh load).
   screen a double tap is `E`, so resonance and the rides are reachable
   on a phone (79).
 - *Load:* the waiting Enter button breathes (81); the three heaviest
-  models are packed like the Crown kits, 4.5 MB off the first load (82).
+  models, then foliage and geology, are packed like the Crown kits:
+  4.9 MB off the first load (82, 83).
 - *Checked and left alone (64–75):* a day-old clock, the world at
   2560 × 1080, invisible walls, stairs underfoot, loudness per realm,
   twenty minutes of every actor, frame cost at the top of levitation.
@@ -126,8 +127,8 @@ check asserts it on a fresh load).
     desktop, so a narrow horizontal view. `wideLens()` in
     `src/engine.ts` is where a portrait rule would go (it already has
     one for the Disc). See `shots/78-portrait-lens-58-vs-74.jpg`.
-15. **First load (81, 82).** It was 16.9 MB before Enter; packing the
-    three heaviest models with your own `pack()` brings it to 12.5 MB.
+15. **First load (81–83).** It was 16.9 MB before Enter; packing five
+    of the older models with your own `pack()` brings it to about 12 MB.
     All twelve GLBs still load up front. Loading each realm's models
     when it is first visited would cut the wait much further, but that
     restructures the material modules and wants you awake. Please also
@@ -1684,3 +1685,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Atlas
   thumbnails still match (peak 9). Leak audit over five tours: no
   growth, 73 MB heap after collection.
+
+## 83 · Foliage and geology packed too: all models now 10.5 MB
+
+- **Changed:** the same `pack()` on `foliage.glb` (0.72 → 0.42 MB) and
+  `geology.glb` (0.52 → 0.34 MB), and the pack call added to their two
+  export scripts (edited, not re-run). `vestments.glb` is left as it
+  is: it carries shape keys, which `pack()` would drop. The twelve
+  models now total 10.5 MB (15.4 at the start of 82), so the first load
+  before Enter is about 12 MB instead of 16.9.
+- **Judged by:** trees and rocks are in most realms, so 102 stills
+  (look-back, mid-path and high views in all 34 realms) before and
+  after. 61 pairs are identical to the last bit; the other 41 differ by
+  at most 7 of 255 after a 2 px blur. Indistinguishable by eye.
+- **Shots:** `analysis/qa/overnight/shots/83-packed-foliage-geology.jpg`
+  (before, after, difference ×12: the Lunar Pyramids from above, the
+  Luminous Grove's boughs).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
