@@ -3282,7 +3282,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/147-rotunda-undercroft-moon.jpg` (left before,
   right after: through the arch, and from inside the undercroft).
 
-## 148 · Evapopark's beds are planted
+## 148 · Evapopark's beds are planted (`015f49f`)
 
 - **Defect:** the code calls them "broad geometric planting beds",
   and that is all they were: six flat discs of dark lawn inside a
