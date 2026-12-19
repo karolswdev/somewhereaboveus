@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 79 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 80 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 79; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -1603,3 +1603,15 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/shots/79-controls-on-a-phone.jpg`.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 80 · The interface on an emulated phone, and two fingers at once
+
+- **Checked with touch emulation:** the in-world interface at 390 × 844
+  and 844 × 390: the stick, header and footer sit clear of each other
+  and of the screen edges in both. With one finger holding the stick
+  forward, a second finger dragging on the scene turns the view while
+  the walk continues (2.7 m walked, then 0.42 rad turned over the next
+  3.4 m). No errors.
+- **Shots:** `analysis/qa/overnight/shots/80-phone-interface.jpg`.
+- **Verified:** no source change since 79, whose gate run stands; the gate
+  was not re-run for this commit.
