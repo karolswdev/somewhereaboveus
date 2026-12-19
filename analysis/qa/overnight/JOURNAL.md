@@ -859,7 +859,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/41-masks-resonance.jpg` (left before, right 1.2 s
   after)
 
-## 42 · A pilgrim that walks a loop can never close on the visitor
+## 42 · A pilgrim that walks a loop can never close on the visitor (`17f90f9`)
 
 - **Seen (by reading my own change in 35):** a moving pilgrim was
   passable only while away from its starting mark. One that walks a loop
