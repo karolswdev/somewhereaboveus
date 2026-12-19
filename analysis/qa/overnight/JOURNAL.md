@@ -3373,7 +3373,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/151-basilica-rose-window.jpg` (left before, right
   after: from the nave floor, and levitating level with it).
 
-## 152 · The Bathers' entry wall joins the hall
+## 152 · The Bathers' entry wall joins the hall (`9e38a4e`)
 
 - **Defect:** the same fault as the Silver Pools, one realm earlier:
   the wall behind you in the Bathers was a bare plum slab with a
