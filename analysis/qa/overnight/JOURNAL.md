@@ -2178,7 +2178,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 
-## 104 · Masonry underfoot in the Lantern Forest and the Prism Temple
+## 104 · Masonry underfoot in the Lantern Forest and the Prism Temple (`89e7329`)
 
 - **Defect:** every outdoor realm that is not on a short list of paved
   ones gives a soft earth footstep everywhere. Two of them are walked
