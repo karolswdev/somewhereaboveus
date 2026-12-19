@@ -947,7 +947,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/46-disc-worlds-resonance.jpg` (left at rest, right
   1.2 s after)
 
-## 47 · The five Atlas thumbnails the drift check does not cover
+## 47 · The five Atlas thumbnails the drift check does not cover (`e4a642b`)
 
 - **Checked:** `atlas-drift.py` compares 29 thumbnails; the Sanctum,
   Masks, Spires, Disc and Rotunda are not in its still set. I rendered
