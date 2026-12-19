@@ -414,6 +414,12 @@ export function villa(w:World){
     w.box(pale,cx,9.34,-10,1.01,.17,2.9)
     for(const k of signs)w.box(pale,cx+k*.285,8.8,-8.615,.035,8.24+s*.88,.05)
     w.box('#ffb45e',cx,crest-2.4,-8.61,.3,.05,.03)
+    // Seen only from above: a roof light over each wing, lit from the rooms below.
+    const skyX=2+s*5.4
+    w.box('#61374b',skyX,9.35,-14.2,3.7,.2,4.5)
+    w.box(w.mat('#ffc98a','flat',.78),skyX,9.46,-14.2,3.34,.03,4.14).castShadow=false
+    w.box('#61374b',skyX,9.48,-14.2,.07,.04,4.14).castShadow=false
+    for(const k of signs)w.box('#61374b',skyX,9.48,-14.2+k*.69,3.34,.04,.07).castShadow=false
     // Mouldings: a dentil bed under each eave and beneath the cantilevered slab.
     for(let j=0;j<8;j++){
       const a=x-3.8+(j+.5)*.95

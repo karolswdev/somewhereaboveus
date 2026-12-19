@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 114 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 110; commits that only
+**State:** 115 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 115; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -30,7 +30,8 @@ check asserts it on a fresh load).
   28), Rotunda cypresses (16), stars over Evapopark (92), a moonlit blind
   window on the back of each Skymall escalator (93), carpet runners round
   the Skymall's two upper end decks (96) and blind arches on their end
-  walls (99).
+  walls (99). From above, the Villa's bare roof has a lit roof light
+  over each wing (115).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -171,6 +172,11 @@ check asserts it on a fresh load).
     in the Maze, on the Masks' runner, in the Prism Chapel and the
     Anointing: add the ids to the list in `src/presence.ts`. See
     `shots/113-footprint-trial-not-kept.jpg`.
+
+20. **The Villa's roof lights (115).** The only thing added tonight
+    that exists purely to be found from the air. Levitate over the
+    garden and look down. Six lines in `src/scenes/exteriorGrove.ts`
+    to remove; see `shots/115-villa-roof-lights.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2418,3 +2424,28 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   nine times on both servers without a reload or an error.
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 115 · A house lit from within: the Villa's roof
+
+- **Opportunity:** the goal asks for rare, wordless discoveries from
+  a high vantage, and the shift had added none. From the top of
+  levitation over eight open-air realms, the Villa was the one with
+  nothing to find: two bare lavender slabs and a pair of chimneys.
+- **Change:** `src/scenes/exteriorGrove.ts`: a roof light on each
+  wing, behind the chimneys: a dark kerb, a warm pane in the colour of
+  the windows below, one mullion and two glazing bars. Ten small
+  boxes in all, no lights, no shadows cast, no new materials. From
+  above, the house is plainly lived in; nothing announces it.
+- **Judged:** first pass at full window brightness bloomed and lost
+  its bars; lowered by a third, the glow sits with the windows and
+  the bars read. Kept. It cannot be seen from the ground: the
+  arrival view matches its Atlas thumbnail as before (peak 6).
+- **A slip, for the record:** the first save reused a variable name
+  from further down the function and broke the dev server's page for
+  about a minute while you were in it. Fixed before anything was
+  committed.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/115-villa-roof-lights.jpg` (top row before, bottom
+  row after; from the top of levitation and from over the west lawn).
