@@ -1957,7 +1957,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/93-skymall-escalator-window.jpg` (top before,
   bottom after), `shots/93-skymall-escalator-window-near.jpg`.
 
-## 94 · Every realm with the tape wear switched off
+## 94 · Every realm with the tape wear switched off (`ea3dfcd`)
 
 - **Question:** Worn VHS is the default and forgives a lot. A visitor
   who picks Clean Digital on the Analog Deck sees the world with no
