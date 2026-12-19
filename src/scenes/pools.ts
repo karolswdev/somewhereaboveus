@@ -390,7 +390,18 @@ function gallery(w:World){
   w.floor=(x,z)=>wade(x,z)+T.MathUtils.clamp((-z-17)*.28,0,1.4)
   const terra=w.mat('#e27a46','plaster',.16),mint=w.mat('#86c2a4','tile',.07)
   const kits=spa(w),ripple=waterLight(w,'#a9baff',.8,2.4),soffit=waterLight(w,'#9fd0ff',.3,1.7,.8)
-  w.box('#a67078',0,3,16,30,6,1)
+  // The wall you came in by was a bare plane once you turned round. It now
+  // holds four of the spa's shell niches between and beside the doors.
+  const entry=new T.Shape()
+  entry.moveTo(-15,0);entry.lineTo(15,0);entry.lineTo(15,6);entry.lineTo(-15,6);entry.closePath()
+  for(const x of [-10.6,4.6,7.6,10.6]){
+    const r=.6*1.3,sill=.92*1.3,spring=2.5*1.3,hole=new T.Path()
+    hole.moveTo(x-r,sill);hole.lineTo(x-r,spring);hole.absarc(x,spring,r,pi,0,true);hole.lineTo(x+r,sill);hole.closePath()
+    entry.holes.push(hole)
+    kits.niche(x,0,15.5,'#ffffff',pi,1.3)
+  }
+  w.mesh(new T.ExtrudeGeometry(entry,{depth:.4,bevelEnabled:false,curveSegments:20}),w.mat('#a67078','plaster'),0,0,15.5)
+  w.box('#a67078',0,3,16.2,30,6,.6)
   // The cut-out runs through the whole wall. Notice the slipping asymmetry
   // of the lip against the glassy blue runnel and its recessed dark cove.
   const gate=new T.Shape()

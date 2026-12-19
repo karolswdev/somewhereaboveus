@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 149 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 149; commits that only
+**State:** 150 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 150; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -3326,3 +3326,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/149-apex-astrolabe-turns.jpg` (left: two minutes
   in, the sun at lower left of the plate; right: the stars under
   resonance).
+
+## 150 · Shell niches in the Silver Pools' entry wall
+
+- **Defect:** turn round in the Silver Pools and the wall you came in
+  by was thirty metres of bare maroon under its mosaic frieze, with
+  only the door arches to break it. Every other wall of the room is
+  worked.
+- **Change:** `src/scenes/pools.ts`: the wall is now cut for four of
+  the spa's own shell niches (the kit already used beside the silver
+  curtain), three to the right of the doors and one at the far left,
+  each with its urn, their heads just under the frieze.
+- **Judged:** the look-back now has a rhythm that matches the rest
+  of the hall and the niches mirror in the wet floor. The arrival
+  frame is unchanged (thumbnail peak 6). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/150-silver-pools-entry-niches.jpg` (left before,
+  right after: close to the wall, and looking back across the pool).
