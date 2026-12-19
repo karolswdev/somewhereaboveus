@@ -2697,7 +2697,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/124-arcade-stair-flanks.jpg` (left before, right
   after: at the foot of the west flank, and from the east aisle).
 
-## 125 · Seven in a dell
+## 125 · Seven in a dell (`0c3c027`)
 
 - **Opportunity:** pillar 3 again. From the top of levitation the
   Cascade Gardens' hills roll away empty in every direction.
