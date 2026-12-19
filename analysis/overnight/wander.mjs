@@ -1,6 +1,6 @@
 // Stills from where a visitor might actually stray: four reachable points
 // per realm, far from the drift path, each looking back across the realm.
-//   [TILT=up|down] node analysis/overnight/wander.mjs <folder> [id ...]   → analysis/qa/overnight/<folder>/<id>.jpg (2×2)
+//   [TILT=up|down] [RISE=metres] node analysis/overnight/wander.mjs <folder> [id ...]   → analysis/qa/overnight/<folder>/<id>.jpg (2×2)
 import {chromium} from 'playwright'
 import fs from 'node:fs'
 const [folder,...rest]=process.argv.slice(2)
@@ -12,7 +12,7 @@ try{
   await p.goto('http://localhost:'+(process.env.PORT||5193)+'/analysis/check.html')
   await p.waitForFunction(()=>window.shot)
   for(const id of ids){
-    const views=await p.evaluate(({id,tilt})=>{
+    const views=await p.evaluate(({id,tilt,lift})=>{
       shot(id);const w=e.world,g=.4,key=(i,j,y)=>i+','+j+','+Math.round(y/2)
       e.camera.position.set(...w.start)
       const first=[Math.round(w.start[0]/g),Math.round(w.start[2]/g),w.floor(w.start[0],w.start[2])+1.67]
@@ -31,8 +31,10 @@ try{
       // look back into the realm: at the far end of the path from here
       return picks.map(c=>{const t=path.reduce((a,b)=>Math.hypot(b[0]-c[0],b[2]-c[2])>Math.hypot(a[0]-c[0],a[2]-c[2])?b:a)
         const d=Math.hypot(t[0]-c[0],t[2]-c[2])||1,rise=tilt==='up'?d*1.4:tilt==='down'?-d*.7:1.2
-        return {pos:c,look:[t[0],c[1]+rise,t[2]]}})
-    },{id,tilt:process.env.TILT||''})
+        // RISE: levitate straight up from the spot, as far as the realm allows
+        let y=c[1];if(lift){e.flight.active=true;for(let k=0;k<lift*4;k++){if(w.blocked(c[0],y+.25,c[2],true)||!e.flight.canGlide(w,c[0],y+.25+.9,c[2]))break;y+=.25}e.flight.reset(w)}
+        return {pos:[c[0],y,c[2]],look:[t[0],c[1]+rise,t[2]]}})
+    },{id,tilt:process.env.TILT||'',lift:+(process.env.RISE||0)})
     const shots=[]
     for(const v of views){
       await p.evaluate(v=>{const c=e.camera;c.position.set(...v.pos);c.fov=70;c.updateProjectionMatrix();c.lookAt(...v.look);e.draw(6.5,.016);e.draw(6.6,.016)},v)

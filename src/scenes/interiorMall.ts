@@ -220,7 +220,10 @@ export function arcade(w:World){
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
   stainedVault(w,glass,xy,13,-13)
   // Levitation stays inside the glass: the barrel is lower than the hall's slab.
-  w.ceiling=(x,z)=>Math.abs(z)<13.6?6.55+3.83*Math.sqrt(Math.max(0,1-(x/6)**2))-.45:12.5
+  // The end halls keep the nave's headroom, and stay under their lanterns:
+  // any higher and a levitating visitor looks down on the gallery slab and
+  // the outside of the glass.
+  w.ceiling=(x,z)=>Math.min(Math.abs(z)<13.6?99:8.4,6.55+3.83*Math.sqrt(Math.max(0,1-(x/6)**2))-.45)
   choirSweep(w,xy)
   const brass=gilt(w),stone=travertine(w)
   const ribs=kit(w,'VaultRib',brass,14,false)

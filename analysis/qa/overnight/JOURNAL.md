@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 56 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 54; commits that only
+**State:** 57 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 57; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -46,7 +46,8 @@ check asserts it on a fresh load).
   (17 → 7.8 m/s peak from 13.6 m; 49). The Silver Pools drift looks
   ahead instead of into a wall (52). Dream Drift no longer whips in
   the Apex (399 → 61°/s) or the Valley (18); Lucid Levitation can no longer rise out through the Arcade's
-  glass, over the Procession's arches, or through the new vaults (12, 13).
+  glass, over the Procession's arches, or through the new vaults (12, 13),
+  nor above the roof in the Arcade's end halls (57).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
@@ -1104,3 +1105,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   it and no interface is.
 - **Verified:** no source change since 54, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 57 · Spectrum Arcade: levitation could rise above the roof in the end halls
+
+- **Seen:** `wander.mjs` now takes `RISE=<metres>` and lifts each stray
+  spot as far as levitation really allows. In the Arcade's two end halls
+  (beyond the glass vault) the cap was 11.4 m at eye level: above the
+  gallery slab and the springing of the vault. A visitor could float up
+  among the lanterns, into one of them, and look at the flat top of the
+  slab and the outside of the glass against black.
+- **Changed:** `w.ceiling` in `src/scenes/interiorMall.ts`. The end
+  halls use the nave's headroom profile and stay under their lanterns:
+  eye height tops out at 7.3 m on the centre line (lantern bottoms are at
+  7.9–9.0 m) and 5.0 m at the sides, as in the nave.
+- **Judged:** kept. The highest views are now from beneath the lanterns
+  looking down the vault. On the raised rear landing at the far sides
+  levitation now lifts only 0.3 m (eye 4.7 → 5.0 m); say if that feels
+  pinned.
+- **Shots:** `analysis/qa/overnight/c57/arcade-before-after.jpg` (top
+  six before at up to 11.2 m, bottom four the highest views after);
+  levitated stray corners of every realm in
+  `analysis/qa/overnight/levitated/sheet0–5.jpg` (the Arcade tile there
+  is from before the change).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
