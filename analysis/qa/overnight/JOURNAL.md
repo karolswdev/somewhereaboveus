@@ -1997,7 +1997,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 93, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 96 · The Skymall's upper decks join the carpet circuit
+## 96 · The Skymall's upper decks join the carpet circuit (`cd7c14d`)
 
 - **Looked:** new `high-ground.mjs` finds the highest places a walker
   can reach in each realm (13 realms have any: galleries, stairheads,
