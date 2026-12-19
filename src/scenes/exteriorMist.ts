@@ -225,8 +225,12 @@ export function spores(w:World){
   w.ceiling=(x,z)=>Math.hypot(x,z-18)<11.3?8.5:Infinity
   w.mesh(new T.CylinderGeometry(5,5,.8,64,1,true),new T.MeshStandardMaterial({color:'#f88762',emissive:'#ff3c18',emissiveIntensity:.31,side:T.DoubleSide}),0,8.9,18)
   for(const s of signs)for(const d of signs){
-    w.cyl('#ad969f',s*6,4.2,18+d*4,.64,.76,8.61)
-    w.round(s*6,18+d*4,.77)
+    // Each post is a stalk: a swollen foot, a slender waist, and a trumpet
+    // that opens into the canopy, with one ember collar where it flares.
+    l.lathe('#ad969f',s*6,-.1,18+d*4,1,8.62,[[1.2,0],[1.1,.025],[.86,.07],[.66,.17],[.52,.42],[.5,.62],[.58,.78],[.84,.9],[1.3,.965],[1.75,.995],[1.75,1]])
+    const collar=w.mesh(new T.TorusGeometry(.6,.03,8,48),w.mat('#ff8a62','flat',1.25),s*6,6.72,18+d*4)
+    collar.rotation.x=pi/2;collar.castShadow=false
+    w.round(s*6,18+d*4,.92)
   }
   town(w,l,false)
   for(let i=0;i<36;i++){

@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 133 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 133; commits that only
+**State:** 134 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 134; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -217,6 +217,10 @@ check asserts it on a fresh load).
     gold one passes the sun at Vesper Falls; the Bubble
     Causeway's banks have grass and pale flowers (thumbnail
     refreshed). Both are one block each.
+26. **Two first impressions (133, 134).** The Skymall's rear gallery
+    stood on four bare grey drums, the first thing seen on turning
+    round at the start; they are piers now. The Spore Metropolis's
+    arrival canopy stood on four plain tubes; they are stalks now.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2912,3 +2916,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   audited views.
 - **Shots:** `shots/133-skymall-rear-piers.jpg` (left before, right
   after: close to the rear gates, and turning round at the start).
+
+## 134 · The Spore Metropolis's canopy stands on stalks
+
+- **Defect:** found by searching every scene for tall bare cylinders
+  after 133. The Spore Metropolis's arrival canopy, the ring with the
+  ember oculus that a visitor steps out under, stood on four plain
+  tapered tubes 8.6 m tall.
+- **Change:** `src/scenes/exteriorMist.ts`: each post is turned on
+  the lathe as a stalk: a swollen foot, a slender waist, and a
+  trumpet that opens into the canopy, with one thin ember collar
+  where it flares, the colour of the oculus rim. Collision widened to
+  the new foot.
+- **Judged:** they now belong to a city of spores, and the collar
+  ties post to oculus. Kept. The only other such cylinders in the
+  game are the Bathers' tiered trees, which are a designed form.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 6).
+- **Shots:** `shots/134-spore-canopy-stalks.jpg` (left before, right
+  after: from beside the path, and looking back at the gate).
