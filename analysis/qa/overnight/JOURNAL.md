@@ -2939,7 +2939,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/134-spore-canopy-stalks.jpg` (left before, right
   after: from beside the path, and looking back at the gate).
 
-## 135 · Gills under the cap
+## 135 · Gills under the cap (`e891d64`)
 
 - **Defect:** with the posts turned into stalks (134), the canopy
   they carry was still a flat dark washer with an ember hole: look
