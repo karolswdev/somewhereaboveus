@@ -2023,7 +2023,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/96-skymall-deck-runners.jpg` (top before, bottom
   after: rear deck twice, front deck).
 
-## 97 · The four ascents, filmed
+## 97 · The four ascents, filmed (`468dd58`)
 
 - **Question:** the world's rarest moments are its four ascents: `E`
   at the centre of the Hall of Emergence, levitating into the
