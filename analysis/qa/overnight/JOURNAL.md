@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 68 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 65; commits that only
+**State:** 69 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -111,7 +111,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1348,3 +1348,30 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   not show from there.
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 69 · Terrace: a walk along the stair to the gate under the landing
+
+- **Seen:** `squeeze-audit.mjs` (new) repeats the reach audit for a
+  walker who needs 0.45 m free on every side, and names the gates that
+  can then no longer be reached, with where the narrow stretch lies.
+  Five gates were flagged. Four are only snug (they pass with 0.3 m
+  free each side: the Silver Pools' far exit, both side gates of the
+  Luminous Grove, one in the Masks) and I left them. The fifth was
+  real, and is the same on `main`: on the Terrace the gate to the Cloud
+  realm stands in a court under the arrival landing, in plain view from
+  above, but the bed at the foot of the stair closed the way along the
+  stair's flank (a half-metre gap to the eye, none to the walker). The
+  only way in was a slot between two beds at the far west wall with
+  less than 0.2 m to spare.
+- **Changed:** that one bed is smaller and stands off from the stair
+  (radius 2.39 → 1.9 m, centre 0.66 m further out;
+  `src/scenes/terrace.ts`). The walk along the stair is 1 m clear at
+  its narrowest and opens straight into the gate's court.
+- **Shots:** `analysis/qa/overnight/c69/terrace-stair-walk-before-after.jpg`
+  (top row before, bottom after: from the stair foot toward the court,
+  the arrival view, from the stair, from above, from the court looking
+  back, and from the lower plaza). The arrival view is all but
+  unchanged; the Atlas thumbnail still matches.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Reach
+  audit and drift audit clean for the Terrace.

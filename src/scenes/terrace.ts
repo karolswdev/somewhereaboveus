@@ -98,9 +98,12 @@ function terraces(w:World,plant:Plant){
   }
   for(const s of sides){
     for(let i=0;i<5;i++){
-      const x=s*[5.34,3.18,3.08,3.19,3.63][i]
+      // The bed at the foot of the stair on the gate's side stands off from
+      // the stair, leaving a walk along its flank to the gate under the landing.
+      const near=s<0&&!i
+      const x=near?-6:s*[5.34,3.18,3.08,3.19,3.63][i]
       const z=24.6-i*5.79+s*1.15
-      planter(x,z,[2.39,1.96,1.96,2.0,2.16][i],[2.43,2.95,3.41,2.94,3.17][i]+s*.11,3.37+w.rand()*2.04,i%2?2:1)
+      planter(x,z,near?1.9:[2.39,1.96,1.96,2.0,2.16][i],[2.43,2.95,3.41,2.94,3.17][i]+s*.11,3.37+w.rand()*2.04,i%2?2:1)
       const r=2.17+.54*w.rand()
       if(i!==1)planter(s*(10.1+sin(i)),z-.31,r,2.1+w.rand()*.67,3.9+w.rand()*3.8,(i+2)%5)
     }
