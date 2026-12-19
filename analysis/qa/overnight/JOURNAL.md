@@ -2872,7 +2872,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/131-vesper-falls-skein.jpg` (39 s and 43 s after
   arriving).
 
-## 132 · A free cursor finds the instruments again
+## 132 · A free cursor finds the instruments again (`ab5c843`)
 
 - **Defect (mine, from 123):** with the pointer unlocked (after Esc,
   or in a browser that refuses pointer lock) the HUD still withdrew
