@@ -2891,7 +2891,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   check 35/35, 0 silent quanta, 0 non-finite samples, 0 console, page
   or HTTP errors.
 
-## 133 · The Skymall's rear gallery stands on piers
+## 133 · The Skymall's rear gallery stands on piers (`66ca399`)
 
 - **Defect:** turn round at the very first spot in the game and the
   rear gallery, over the three gates behind you, stood on four bare
