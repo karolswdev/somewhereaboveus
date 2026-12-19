@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 130 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 130; commits that only
+**State:** 131 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 131; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -212,8 +212,9 @@ check asserts it on a fresh load).
     pool; the Prism Chapel has its two missing windows; the Solarium's
     lamps light its ceiling; the Arcade's stair is lit to the walls
     (its Atlas thumbnail was refreshed).
-25. **Birds (128) and a meadow (127).** A V of white birds crosses
-    the Valley of Spires' sky for 35 s in every 96; the Bubble
+25. **Birds (128, 131) and a meadow (127).** A V of white birds
+    crosses the Valley of Spires' sky for 35 s in every 96, and a
+    gold one passes the sun at Vesper Falls; the Bubble
     Causeway's banks have grass and pale flowers (thumbnail
     refreshed). Both are one block each.
 
@@ -2847,3 +2848,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   thumbnail unchanged (peak 7).
 - **Shots:** `shots/130-spiral-pilgrim.jpg` (from 27 m up, from the
   route at eye height, and from 6 m up beside it).
+
+## 131 · Birds going home past the sun at Vesper Falls
+
+- **Opportunity:** Vesper Falls is the world's one sunset, a great
+  low sun behind the citadel. Birds going home across it is the
+  picture that sky was missing. (In 128 I said one realm was enough;
+  this is the one other sky that asks for it, and I stop at two.)
+- **Change:** `src/scenes/exteriorFalls.ts`: `skein` takes a tint,
+  and Vesper Falls has its own, east to west past the sun, 21 s in
+  every 112, first at 30 s.
+- **Judged, three passes:** too far away they were behind nothing
+  but invisible; as dark silhouettes they vanished on the disc
+  itself (the glare swallows small dark shapes) and against the dark
+  red sky either side. Lit gold by the sun they show the whole way:
+  in the rays to its right, beside it, and over the black crags to
+  its left. Kept that. They are drawn after the glare so the rays do
+  not wash them out.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; both
+  realms' arrival thumbnails unchanged (peaks 7 and 6).
+- **Shots:** `shots/131-vesper-falls-skein.jpg` (39 s and 43 s after
+  arriving).

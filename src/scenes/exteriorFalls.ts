@@ -22,7 +22,7 @@ function hillside(x:number,y:number,z:number,up:number){
 
 // A V of pale birds that crosses the sky from one point to another, then is
 // gone until the next pass. Silent, small and far: something to look up for.
-function skein(w:World,from:Pt,to:Pt,first:number,every:number,count=9,speed=7.5){
+function skein(w:World,from:Pt,to:Pt,first:number,every:number,tint='#f2f2ff',count=9,speed=7.5){
   const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],span=Math.hypot(dx,dy,dz),crossing=span/speed
   const at:number[]=[],wing:number[]=[],beat:number[]=[]
   for(let i=0;i<count;i++){
@@ -38,11 +38,11 @@ function skein(w:World,from:Pt,to:Pt,first:number,every:number,count=9,speed=7.5
   geo.setAttribute('wing',new Float32BufferAttribute(wing,1))
   geo.setAttribute('beat',new Float32BufferAttribute(beat,1))
   const fade={value:0}
-  const birds=new Mesh(geo,new ShaderMaterial({uniforms:{tm:w.u.tm,fade},transparent:true,depthWrite:false,side:DoubleSide,
+  const birds=new Mesh(geo,new ShaderMaterial({uniforms:{tm:w.u.tm,fade,tint:{value:new Color(tint)}},transparent:true,depthWrite:false,side:DoubleSide,
     vertexShader:`attribute float wing,beat;uniform float tm;
       void main(){vec3 p=position;p.y+=wing*.4*sin(tm*4.6+beat)+.5*wing*(1.-wing);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader:`uniform float fade;void main(){gl_FragColor=vec4(.95,.95,1.,fade);}`}))
-  birds.frustumCulled=false;birds.rotation.y=Math.atan2(dx,dz);birds.scale.setScalar(2);birds.visible=false
+    fragmentShader:`uniform float fade;uniform vec3 tint;void main(){gl_FragColor=vec4(tint,fade);}`}))
+  birds.frustumCulled=false;birds.rotation.y=Math.atan2(dx,dz);birds.scale.setScalar(2);birds.renderOrder=40;birds.visible=false
   w.scene.add(birds)
   w.tick(t=>{
     const phase=((t-first)%every+every)%every,k=phase/crossing
@@ -449,4 +449,6 @@ export function citadel(w:World){
   }
   w.tick(t=>{rays.value=.74+.14*sin(t*.21)+1.1*w.resonance.bloom.value})
   w.sound('falls',-2,2,-4);w.sound('wind',0,6,10,.4)
+  // At long intervals a skein of birds goes home across the face of the sun.
+  skein(w,[80,28,-45],[-80,35,-45],30,112,'#ffc79a')
 }
