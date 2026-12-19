@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {World,Pt} from '../world'
 import {emergeGeometry} from '../materials/emergeAssets'
 import {assemblyFloor,incandescent,lunette,clerestory,risingDust,shaft} from '../materials/hallLight'
+import {gateCut} from '../materials/surfaces'
 import {pane,pi,sides,ring,pool} from './interiorForms'
 
 const {sin,cos}=Math
@@ -28,6 +29,8 @@ function hangings(w:World){
       outgoingLight+=vec3(.118,.08,.157)*edge*(.51+diffuseColor.rgb);
       #include <opaque_fragment>`)
   }
+  // Velvet hung beside a gate never shows inside its passage.
+  gateCut(w,cloth)
   const bolts=new T.InstancedMesh(emergeGeometry('Velour'),cloth,96)
   bolts.count=0;bolts.name='Gathered velvet'
   w.scene.add(bolts)
@@ -237,7 +240,10 @@ export function emerge(w:World){
   w.floor=(x,z)=>z< -9.83&&Math.abs(x)<5.96&&w.camera.position.y>5.85?ledge-.011:0
   w.ceiling=(x,z)=>{
     if(z< -9.73&&Math.abs(x)<6.13&&w.camera.position.y<5.85)return 5.42
-    return 16.7+6.02*Math.sqrt(Math.max(0,1-(x*x+z*z)/123.4))
+    // At the rim the cornice is the roof. Elsewhere levitation stops just
+    // under the pendant globes: from above them their glare and the bare
+    // dome take the frame; from beneath, the hall is a wheel around the sun.
+    return x*x+z*z>104?16.5:17.5
   }
   w.fog('#1d0a22',17.2,43)
   w.light('#dfd4ff','#de6b5b',.647,'#b1beff',1.83,[-6,16,-7])
@@ -281,7 +287,9 @@ export function emerge(w:World){
     // The camera turns toward the bulbs midway up. Let the individual
     // amber cores read before the final three haloes overlap.
     const u=w.ascendancy
-    const invitation=energy*(.89-.45*u+extra*(1-u)**3)
+    // A resonance from anywhere in the hall half-wakes the vault: a hint
+    // of what standing at the centre does.
+    const invitation=energy*(.89-.45*u)+extra*(1-u)**3*Math.max(energy,.55)
     light.value=T.MathUtils.damp(light.value,invitation+1.79*u**6,2.52,dt)
   })
   w.start=[0,1.67,10.61]

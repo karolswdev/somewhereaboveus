@@ -21,6 +21,8 @@ function arcade(w:World,plant:Bed){
   const braid=w.mat('#faba70','metal',.26)
   const shadow=w.mat('#100b14','plaster')
   const glass=flat(w,'#ff5b26',1.061)
+  // Dream Resonance: the ember glass and the pool rims glow fuller.
+  w.resonance.swell(1.1,glass,flat(w,'#ff985e',.81))
   const n=14,pitch=3.78,entry=12.74
   const screen=new T.Shape()
   screen.moveTo(-3.64,-.14);screen.lineTo(-2.51,-.14)
@@ -121,12 +123,14 @@ function crescent(w:World,x:number,z:number,yaw:number,companion=false){
 function plaza(w:World,plant:Bed){
   const plum=w.mat('#492635','plaster',.06),stone=w.mat('#2f2435','metal',.118)
   const rose=w.mat('#694144','plaster',.078)
-  w.box(w.mat('#342639','terrazzo'),0,-.23,-5.75,36.4,.46,36.36)
+  // The terrazzo stops at the foot of the polished nave (z 11.81) instead of running under it.
+  w.box(w.mat('#342639','terrazzo'),0,-.23,-6.06,36.4,.46,35.74)
   const bed=(x:number,z:number,r:number,h:number,big=false)=>{
     w.cyl(plum,x,h*.5,z,r,r-.133,h,44)
     ring(w,rose,x,h-.019,z,r,.067)
     w.cyl('#161222',x,h-.019,z,r-.058,r-.058,.03,32)
-    w.round(x,z,r-.06,-1,h+1.16)
+    // Reaches past eye height, so the beds stop a walker but not a floater.
+    w.round(x,z,r-.06,-1,h+1.75)
     plant(5,x,h,z,r,1.37)
     if(big)plant(3,x,h,z,4.69+w.rand(),3.83+3*w.rand())
     else urn(w,x,h-.07,z,r*.84)

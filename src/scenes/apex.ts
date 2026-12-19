@@ -39,6 +39,41 @@ function observatory(w:World){
     const ceiling=w.mesh(new T.RingGeometry(a,b,108).rotateX(PI/2),m,0,y,4)
     ceiling.castShadow=false
   }
+  // The dark of the ceiling is the plate of an astrolabe: twenty-four hour
+  // lines, the ecliptic as an off-centre circle touching both brass wheels,
+  // and a scatter of small fixed stars.
+  const hours=new T.BufferGeometry(),astrolabe:number[]=[],plate:number[]=[]
+  for(let i=0;i<24;i++){
+    const t=i*PI/12,c=cos(t),n=sin(t),from=i%2?8.6:7.45,k=.016
+    const corners=[[from,-k],[13.68,-k],[13.68,k],[from,k]].map(([r,o])=>[r*c-o*n,r*n+o*c])
+    const base=astrolabe.length/3
+    for(const [x,z] of corners)astrolabe.push(x,10.705,4+z)
+    plate.push(base,base+1,base+2,base,base+2,base+3)
+  }
+  hours.setAttribute('position',new T.Float32BufferAttribute(astrolabe,3));hours.setIndex(plate);hours.computeVertexNormals()
+  w.mesh(hours,brass).castShadow=false
+  const ecliptic=w.mesh(new T.TorusGeometry(10.56,.022,6,144).rotateX(-PI/2),border,-3.25*sin(.6),10.7,4-3.25*cos(.6))
+  ecliptic.castShadow=false
+  const fixed=new T.InstancedMesh(new T.SphereGeometry(.045,8,6),w.mat('#ffe2c4','flat',1.5),46)
+  const place=new T.Matrix4()
+  for(let i=0;i<46;i++){
+    const r=7.9+5.4*((i*.618034)%1),t=i*2.39996+.7*sin(i*1.7),size=.6+1.1*((i*.381966)%1)**3
+    fixed.setMatrixAt(i,place.makeScale(size,size*.5,size).setPosition(r*cos(t),10.7,4+r*sin(t)))
+  }
+  fixed.frustumCulled=false;w.scene.add(fixed)
+  // The plate is not still. The ecliptic wheels about the pole once in four
+  // minutes, a sun and a quicker moon ride it, and the fixed stars answer
+  // Dream Resonance.
+  const sun=w.mesh(new T.SphereGeometry(.24,24,14),w.mat('#ffc27a','flat',1.6),0,10.66,4)
+  const moon=w.mesh(new T.SphereGeometry(.15,20,12),w.mat('#dfe6ff','flat',1.3),0,10.66,4)
+  sun.castShadow=moon.castShadow=false
+  w.resonance.swell(1.4,fixed.material as T.MeshStandardMaterial)
+  w.tick(t=>{
+    const a=.6+t*.026
+    ecliptic.position.set(-3.25*sin(a),10.7,4-3.25*cos(a))
+    for(const [body,b] of [[sun,2.2+t*.017],[moon,5+t*.071]] as const)
+      body.position.set(ecliptic.position.x+10.56*cos(b),10.66,ecliptic.position.z+10.56*sin(b))
+  })
   wheel(14.42,10.51,.262,copper)
   wheel(14.1,10.41,.054,border)
   wheel(13.81,10.69,.13,brass)
@@ -267,8 +302,8 @@ export function apex(w:World){
   w.gate(w.next,-8.71,0,-4.83,'#ffb775',3.52,5.44,.78)
   w.path=[w.start,[.3,5.96,12.8],[5.39,4.71,9.52],[7.19,2.55,6.56],[7.61,1.57,3.92],
     [7.03,1.68,.09],[3.58,2.11,-3.76],[.21,1.75,-9.6],[0,1.51,-16.3],[0,1.67,-22.61],
-    [.09,1.77,-28.76],[-1.79,1.72,-25.72],[-3.61,1.81,-18.54],[-4.31,1.96,-9.25],[-5.28,1.75,-4.16],[-6.85,1.67,-3.04],[-8.75,1.67,-4.87]]
-  w.gaze=[w.look,[0,4.09,3],[0,4.22,3],[10.5,1.86,4],[10.5,1.61,4],[10.5,1.78,4],
-    [0,5.14,-29.5],[0,5.48,-29.5],[0,5.27,-29.5],[0,4.92,-29.5],[0,5.32,-30.01],[-.62,3.54,-28.8],
-    [-1.24,2.97,-6],[0,3.83,3],[-1.22,3.36,3],[-8.71,2.62,-4.83],[-10.6,1.57,-6.8]]
+    [.09,1.77,-27.5],[-1.79,1.72,-25.2],[-2.8,1.77,-22],[-3.61,1.81,-18.54],[-4.31,1.96,-9.25],[-5.28,1.75,-4.16],[-6.85,1.67,-3.04],[-8.75,1.67,-4.87]]
+  w.gaze=[w.look,[0,4.09,3],[0,4.22,3],[10.5,1.86,4],[10.5,1.61,4],[10.8,2.2,-3],
+    [0,5.14,-29.5],[0,5.48,-29.5],[0,5.27,-29.5],[0,4.92,-29.5],[0,5.32,-30.01],[-6,3.6,-28.5],[-10,3,-20],
+    [-1.24,2.97,-6],[-3,3.6,2],[-9.5,3,-2.5],[-10.6,2.3,-5.6],[-12.5,1.75,-8.5]]
 }

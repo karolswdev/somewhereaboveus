@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 
-const {scene}=await new GLTFLoader().loadAsync('/models/spires.glb')
+const {scene}=await casting('spires')
 const castings=new Map<string,T.BufferGeometry>()
 scene.traverse(o=>{
   if(!(o instanceof T.Mesh))return
@@ -31,7 +31,7 @@ export function skyline(w:World,radius:number,base:number,height:number,count:nu
   // trim mask. Address windows in local metres before per-instance scaling.
   const fog=w.scene.fog as T.Fog
   const m=new T.ShaderMaterial({vertexColors:true,uniforms:{haze:{value:fog?.color??new T.Color('#43345d')},
-    extent:{value:new T.Vector2(fog?.near??45,fog?.far??180)}},
+    extent:{value:new T.Vector2(fog?.near??45,fog?.far??180)},bloom:w.resonance.bloom},
     vertexShader:`
       varying vec3 local,inlay,N,ink;varying float range,variant;
       void main(){
@@ -43,6 +43,7 @@ export function skyline(w:World,radius:number,base:number,height:number,count:nu
         gl_Position=projectionMatrix*q;
       }`,
     fragmentShader:`
+      uniform float bloom; // Dream Resonance: more windows come on while the note sounds
       varying vec3 local,inlay,N,ink;varying float range,variant;
       uniform vec3 haze;uniform vec2 extent;
       void main(){
@@ -55,7 +56,7 @@ export function skyline(w:World,radius:number,base:number,height:number,count:nu
         vec2 cell=floor(uv);
         float lit=fract(sin(dot(cell,vec2(23.432,71.35))+variant*23.4)*5263.);
         vec2 edge=abs(fract(uv)-.5);
-        float windows=(1.-smoothstep(.21,.275,edge.x))*(1.-smoothstep(.185,.24,edge.y))*step(.58,lit);
+        float windows=(1.-smoothstep(.21,.275,edge.x))*(1.-smoothstep(.185,.24,edge.y))*step(.58-.3*bloom,lit);
         float strips=mix(.055,1.,smoothstep(.29,.42,variant));
         col+=mix(vec3(.69,.75,1.),vec3(1.,.61,.24),step(.18,variant))*windows*lit*1.47*(1.13-strips*.93);
         col+=ink*(inlay.r*1.78+.026*inlay.g)*strips*(.79+.44*face);

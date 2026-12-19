@@ -6,6 +6,7 @@ import {pigmentMap} from '../materials/pigment'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {type World,type Pt} from '../world'
 import {Landscape,step,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
+import {barrow} from './fallsCrown'
 import {crownBubbles,crownSpores,crownPyramids,crownCloud} from './mistCrown'
 
 export function bubbles(w:World){
@@ -22,12 +23,33 @@ export function bubbles(w:World){
   }
   const eye=(z:number)=>w.floor(0,z)+1.67
   l.route([0,1.67,16],[0,2.1,-3],51,[[0,1.4,11],[.35,1.56,5],[0,1.67,-3],[0,eye(-9),-9],[0,eye(-14),-14],[0,eye(-19),-19]],[-10,10,-20,23],'#ee9dce','#df7199')
+  barrow(w,0,21.8,w.mat('#4a885c','grass'),'',null,6.8)
   l.land(w.mat('#4a885c','grass'),(x,z)=>min(16,w.floor(x,z)*Math.exp(-abs(x)*.04))+max(0,abs(x)-5)**1.39*(.27+.11*sin(z*.24))-.1,70,80)
   for(const s of signs){
     const rock=w.mat('#192439','rock')
     w.ball(rock,s*22,2,-13,10,12,18)
   }
   w.arch('#21162e',0,-2,-12,29,18,3,7)
+  // Seen from above the arch and its two shoulders were bare dark slabs.
+  // Turf has crept over them: a saddle of grass along the crown of the arch,
+  // ragged where it gives out on the flanks, and a green cap on each rock.
+  const turf=w.mat('#4a885c','grass')
+  const saddle=new T.BufferGeometry(),sod:number[]=[],seam:number[]=[]
+  for(let i=0;i<=96;i++){
+    const a=pi*(.2+.6*i/96),reach=min(1,6*min(i,96-i)/96)
+    for(let j=0;j<=6;j++){
+      const v=j/6-.5,r=17.58+.14*(.5+.5*sin(a*9+j*1.7))*reach
+      const fray=reach<1?.5*sin(j*2.4+(i<48?0:1.3))*(1-reach):0
+      sod.push(r*cos(a+.05*fray),1.5+r*sin(a+.05*fray),-12+7.16*v*(.55+.45*reach))
+    }
+    if(i)for(let j=0;j<6;j++){const k=(i-1)*7+j;seam.push(k,k+7,k+1,k+1,k+7,k+8)}
+  }
+  saddle.setAttribute('position',new T.Float32BufferAttribute(sod,3));saddle.setIndex(seam);saddle.computeVertexNormals()
+  w.mesh(saddle,turf).castShadow=false
+  for(const s of signs){
+    const cap=w.mesh(new T.SphereGeometry(1,32,10,0,2*pi,0,.82),turf,s*22,2,-13)
+    cap.scale.set(10.08,12.08,18.08);cap.castShadow=false
+  }
   const path=new T.PlaneGeometry(8,51,2,170).rotateX(-pi/2).translate(0,0,1.5)
   const pos=path.attributes.position
   for(let i=0;i<pos.count;i++){
@@ -157,6 +179,30 @@ export function bubbles(w:World){
   })
   crownBubbles(w)
   w.sound('pool',1,0,5,.65);w.sound('hum',0,4,-18,.47)
+  // The banks were bare from the path to the skyline: meadow grass in tufts,
+  // and here and there a pale flower the colour of the river.
+  const bank=(x:number,z:number)=>min(16,w.floor(x,z)*Math.exp(-abs(x)*.04))+max(0,abs(x)-5)**1.39*(.27+.11*sin(z*.24))-.1
+  const blades:number[]=[],petals:number[]=[]
+  for(let i=0;i<2600;i++){
+    const x=(w.rand()>.5?1:-1)*(4.25+13*w.rand()**1.5),z=-21+w.rand()*45
+    const y=bank(x,z)-.02,h=.07+w.rand()*.11
+    for(let j=0;j<7;j++){
+      const a=x+w.rand()*.3-.15,b=z+w.rand()*.22-.11
+      blades.push(a-.013,y,b,a+.013,y,b,a-.05+w.rand()*.07,y+h*(.68+w.rand()*.52),b+.045)
+    }
+    if(i%6===0){
+      const a=x+.1,t=y+h+.07,r=.034
+      petals.push(a-r,t,z,a+r,t,z,a,t+r*1.5,z, a-r,t,z,a,t-r*1.5,z,a+r,t,z)
+      blades.push(a-.006,y,z,a+.006,y,z,a,t,z)
+    }
+  }
+  for(const [list,m] of [[blades,new T.MeshStandardMaterial({color:'#5f9a5c',side:T.DoubleSide})],
+    [petals,new T.MeshBasicMaterial({color:'#f6c1ea',side:T.DoubleSide})]] as const){
+    const tufts=new T.BufferGeometry()
+    tufts.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    tufts.computeVertexNormals()
+    w.mesh(tufts,m).castShadow=false
+  }
 }
 
 function town(w:World,l:Landscape,pale:boolean){
@@ -188,16 +234,36 @@ export function spores(w:World){
   w.sky('#100731','#635aa6','#915780')
   w.fog('#bc8fb2',20,97);l.ridge('#502d40',20,55)
   l.route([0,1.67,17],[0,3.8,-3],53,[[0,1.6,12],[0,1.59,6],[-.5,1.73,1],[.3,1.68,-7],[0,1.67,-15],[0,1.67,-21]],[-6,6,-22,27],'#df7273','#bd8093')
+  barrow(w,0,25.8,w.mat('#416044','grass'),'#a58aa6',{flare:'#ffb0c8'},5.9)
   const moss=w.mat('#416044','grass')
   const ebony=w.mat('#312335','rock')
   w.box(ebony,0,-1.67,1,16,3.2,54)
   w.box(w.mat('#855e83','rock'),0,-.17,0,4.3,.34,56)
   w.box(moss,0,-.36,20,20,.65,13)
   w.mesh(new T.RingGeometry(5,11,64),new T.MeshStandardMaterial({color:'#3e2238',side:T.DoubleSide}),0,8.5,18).rotation.x=pi/2
+  // Under the cap, gills: fine ribs running from the oculus to the rim, every
+  // other one stopping short, lit a little by the ember ring.
+  const gills:T.BufferGeometry[]=[]
+  for(let i=0;i<72;i++){
+    const a=2*pi*i/72,from=i%2?6.6:5.25
+    // Where a stalk's trumpet meets the cap the gills stop short of it.
+    const stalk=[.983,2.159,4.124,5.3].some(b=>abs(Math.atan2(sin(a-b),cos(a-b)))<.29)
+    if(stalk&&i%2)continue
+    const len=(stalk?5.35:10.85)-from
+    gills.push(new T.BoxGeometry(.05,.16,len).translate(0,0,from+len/2).rotateY(a).translate(0,8.42,18))
+  }
+  const underside=new T.MeshStandardMaterial({color:'#6b3a55',emissive:'#ff4a22',emissiveIntensity:.042,roughness:.9})
+  w.mesh(mergeGeometries(gills),underside).castShadow=false
+  // The canopy is a roof to a levitating visitor, oculus included.
+  w.ceiling=(x,z)=>Math.hypot(x,z-18)<11.3?8.5:Infinity
   w.mesh(new T.CylinderGeometry(5,5,.8,64,1,true),new T.MeshStandardMaterial({color:'#f88762',emissive:'#ff3c18',emissiveIntensity:.31,side:T.DoubleSide}),0,8.9,18)
   for(const s of signs)for(const d of signs){
-    w.cyl('#ad969f',s*6,4.2,18+d*4,.64,.76,8.61)
-    w.round(s*6,18+d*4,.77)
+    // Each post is a stalk: a swollen foot, a slender waist, and a trumpet
+    // that opens into the canopy, with one ember collar where it flares.
+    l.lathe('#ad969f',s*6,-.1,18+d*4,1,8.62,[[1.2,0],[1.1,.025],[.86,.07],[.66,.17],[.52,.42],[.5,.62],[.58,.78],[.84,.9],[1.3,.965],[1.75,.995],[1.75,1]])
+    const collar=w.mesh(new T.TorusGeometry(.6,.03,8,48),w.mat('#ff8a62','flat',1.25),s*6,6.72,18+d*4)
+    collar.rotation.x=pi/2;collar.castShadow=false
+    w.round(s*6,18+d*4,.92)
   }
   town(w,l,false)
   for(let i=0;i<36;i++){

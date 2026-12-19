@@ -145,6 +145,10 @@ export class Landscape {
     // The plane's V axis becomes outward depth here.
     g.computeVertexNormals()
     this.w.mesh(g,material,x,y,z).rotation.y=yaw
+    // The rock flares sideways as it runs back from the arch: a volume
+    // each side keeps a walker out of it and leaves the opening free.
+    const back=-cos(yaw)
+    for(const side of signs)this.w.solid(x+side*(r+.3+spread*.45),z+back*1.85,spread*.9,3)
   }
   // An unbroken, ridged mountain silhouette behind the nearer landforms.
   skyline(material:M,base:number,elevation:number,radius:number,phase=0){
@@ -205,7 +209,8 @@ export class Landscape {
   }
 
   /** A continuous scarp and three unequal, partially split discharges. */
-  spillway(x:number,y:number,z:number,width:number,bottom:number,moss=true){
+  /** `tight` (-1 or 1) keeps that end's shoulder stone slim, for a spillway that meets a gate. */
+  spillway(x:number,y:number,z:number,width:number,bottom:number,moss=true,tight=0){
     const w=this.w,h=y-bottom
     const breaks=moss?[-.5,-.227,.112,.5]:[-.5,-.103,.216,.5]
     const g=new T.PlaneGeometry(1,1,96,34),p=g.attributes.position
@@ -229,7 +234,8 @@ export class Landscape {
       const r=edge?.94:.26+.13*sin(y+i)
       this.spillstone(a,y-.15,z-.05,r,.23+r*.42,.61+r*.49,moss)
       if(edge){
-        this.spillstone(a+Math.sign(t)*.67,y-h*.51,z-.48,1.36,h*.67,1.69,moss)
+        if(Math.sign(t)===tight)this.spillstone(a+tight*.1,y-h*.51,z-1.3,.74,h*.67,1.1,moss)
+        else this.spillstone(a+Math.sign(t)*.67,y-h*.51,z-.48,1.36,h*.67,1.69,moss)
         this.spillstone(a+Math.sign(t)*.38,bottom+.08,z+1.23,.84,.71,1.12,moss)
       }else if(i===1){
         this.spillstone(a-.12,bottom+.09,z+.68,.72,.69,.78,moss)

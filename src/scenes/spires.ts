@@ -25,7 +25,8 @@ function facade(w:World,s:number){
       const ux=x+a*(3.28+i*.38),uy=h+1.35-i*1.35
       w.box(stone,ux,uy/2-5,z+.13-i*.31,.468,uy+10,3.8)
       w.box(i===2?rose:silver,ux,uy/2-5,z+2.07-i*.31,.089,uy+10,.11)
-      w.box(brass,ux,uy+.03,z+.13-i*.31,.47,.12,3.8)
+      // The cap oversails the pier on its ends as it does on its sides.
+      w.box(brass,ux,uy+.03,z+.13-i*.31,.47,.12,3.81)
     }
   }
   w.box(brass,x,h-2.95,z+1.07,4.16,.22,1.21)
@@ -146,6 +147,8 @@ function overlook(w:World){
 
 function promenade(w:World){
   const trim=w.mat('#ffb561','flat',1.1)
+  // Dream Resonance: the twin suns and the city's warm trim glow fuller.
+  w.resonance.swell(.9,trim,w.mat('#ff7133','flat',1.64),w.mat('#ffb163','flat',.5))
   w.cyl(w.mat('#784d74','metal',.2),0,.017,-23.2,1.68,1.7,.095,60)
   for(const r of [1.32,1.7]){
     const tor=w.mesh(new T.TorusGeometry(r,.052,12,72),trim,0,.102,-23.2)

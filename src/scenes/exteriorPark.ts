@@ -85,7 +85,39 @@ export function desert(w:World){
       outcrop.add('Shingle',a,dunes(a,z)-.027,z,h*1.22,h*.78,h,w.rand()*pi,'#9d5736')
     }
   }
+  // Seen whole only from the air: one unbroken line drawn in the east plain,
+  // a spiral whose tail runs out over the ridge toward the sun.
+  const course:[number,number][]=[]
+  for(let i=0;i<=260;i++){
+    const t=i/260,a=t*8*pi,r=.9+6.3*t
+    course.push([24+r*cos(a),13.5-r*sin(a)])
+  }
+  for(let i=1;i<=60;i++)course.push([31.2+.09*i*.42,13.5-i*.42])
+  const furrow:number[]=[],lip:number[]=[]
+  course.forEach(([x,z],i)=>{
+    const [ax,az]=course[max(0,i-1)],[bx,bz]=course[min(course.length-1,i+1)]
+    const n=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/n,nz=(bx-ax)/n
+    for(const [list,from,to] of [[furrow,-.24,.24],[lip,.24,.36]] as const)for(const k of [from,to]){
+      const px=x+nx*k,pz=z+nz*k
+      list.push(px,dunes(px,pz)+.05,pz)
+    }
+  })
+  const strip:number[]=[]
+  for(let i=0;i<course.length-1;i++)strip.push(2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3)
+  for(const [list,tone] of [[furrow,'#864850'],[lip,'#f4b490']] as const){
+    const geoglyph=new T.BufferGeometry()
+    geoglyph.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    geoglyph.setIndex(strip);geoglyph.computeVertexNormals()
+    const paint=w.mat(tone,'plaster');paint.side=T.DoubleSide
+    paint.polygonOffset=true;paint.polygonOffsetFactor=-2;paint.polygonOffsetUnits=-2
+    w.mesh(geoglyph,paint,0,0,0).castShadow=false
+  }
   crownDesert(w,dunes)
+  // One pilgrim stands on the crest under the sun, off the route: the only
+  // figure in the basin, and the measure of the dune.
+  w.figure(7.4,dunes(7.4,-11.2),-11.2,'#f1d7c2',pi)
+  // And one more, far off the route, stands at the heart of the line it drew.
+  w.figure(24,dunes(24,13.5),13.5,'#f6e4d2',-.4)
   w.sound('wind',-8,3,7)
 }
 
@@ -102,11 +134,13 @@ function coaster(w:World){
 export function park(w:World){
   const l=new Landscape(w)
   w.light('#b4c6ff','#b88894',1.18,'#ffd4af',3.3,[17,16,3])
-  w.sky('#080e42','#335bd1')
+  w.sky('#080e42','#335bd1',null,true)
   w.fog('#545078',24,115); l.ridge('#683a35',19,50)
   l.route([0,1.67,28],[0,3,-8],52,[[0,1.65,19],[0,1.68,13],[0,1.69,6],[-.76,1.65,-2],[-.64,1.65,-9],[0,1.67,-19]],[-6,6,-20,32],'#efa13f','#f3a043')
   w.gate(w.links[0],5.63,0,-.8,'#da7251',3.6,4.2,-pi/2)
   w.box(w.mat('#3a3448','plaster'),0,-.45,0,80,.8,80)
+  const stalks:number[]=[],petals:number[]=[],hues:number[]=[]
+  const hash=(n:number)=>{const v=sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
   for(const s of signs){
     const x=s*5
     w.box('#ffb454',s*.34,.01,21,.049,.03,22)
@@ -134,6 +168,26 @@ export function park(w:World){
         const a=j*pi/6
         w.mesh(new T.IcosahedronGeometry(.13,1),windows,s*x+r*sin(a),.171,z+r*cos(a))
       }
+      // The beds were bare lawn. Each is a parterre now: a clipped hedge
+      // ring, a band of night-blooming flowers inside it and a topiary cone.
+      const hedge=w.mesh(new T.TorusGeometry(r*.66,.3,8,72),w.mat('#2c5a3c','grass'),s*x,.12,z)
+      hedge.rotation.x=pi*.5;hedge.scale.z=.8
+      l.lathe('#2c5a3c',s*x,0,z,r*.14,r*.42,[[1,0],[.94,.1],[.5,.62],[.12,.96],[0,1]])
+      w.ball(w.mat('#ffb776','flat',.5),s*x,r*.42+.1,z,.13)
+      for(let k=0;k<Math.round(r*r*5.4);k++){
+        const u=hash(k+x*7.3+s),v=hash(k*1.7+z*3.1+s*.5),d=r*(.24+.34*Math.sqrt(u)),a=v*2*pi
+        const fx=s*x+d*sin(a),fz=z+d*cos(a),h=.14+.2*hash(k+.41),q=.07+.05*hash(k+.77),turn=hash(k+.13)*pi
+        const tone=k%3?[.98,.52,.4]:[1,.8,.46]
+        stalks.push(fx-.009,.03,fz,fx+.009,.03,fz,fx,h,fz)
+        for(let j=0;j<4;j++){
+          const p=turn+j*pi/2
+          for(const e of [-1,1]){
+            const o=p+e*.5
+            petals.push(fx,h,fz,fx+q*cos(p),h+q*.5,fz+q*sin(p),fx+q*.6*cos(o),h+q*.25,fz+q*.6*sin(o))
+            hues.push(tone[0]*.5,tone[1]*.4,tone[2]*.5,...tone,tone[0]*.8,tone[1]*.7,tone[2]*.7)
+          }
+        }
+      }
     }
     l.pine(s*7,0,16,5.73,.6)
     for(let i=0;i<11;i++){const x=s*(6.4+w.rand()*2);w.ball(w.mat('#4a522b','grass'),x,.04,17+w.rand()*5,.22+w.rand()*.47,.45,.56)}
@@ -145,6 +199,14 @@ export function park(w:World){
       w.solid(s*5.36,z,3.69,3.48)
       if(i%2===0)l.lathe(s>0?'#eea1b5':'#e57c31',s*5.36,.656,z,1.46,7,[[1,0],[.62,.06],[.35,.17],[.24,.45],[.22,.93],[.14,.99],[0,1]])
     }
+  }
+  const bloom=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  for(const [list,m] of [[stalks,new T.MeshStandardMaterial({color:'#3f6b46',side:T.DoubleSide})],[petals,bloom]] as const){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    if(m===bloom)g.setAttribute('color',new T.Float32BufferAttribute(hues,3))
+    g.computeVertexNormals()
+    w.mesh(g,m).castShadow=false
   }
   sign(w,0,4.71,10.12,5.45)
   w.box('#ec7954',0,.02,-6,5,.04,31)
@@ -167,6 +229,9 @@ export function gorge(w:World){
   w.sky('#03062b','#2638ad',null,true)
   w.celestial('moon',[.18,.44,-1],.025,'#e7d7fd')
   l.route([0,1.67,16],[0,4.1,-3],49,[[.1,1.66,10],[-.31,1.67,4],[.88,1.7,-3],[0,1.67,-9],[0,1.67,-13]],[-5.7,5.7,-14,23],'#86402f','#b37aea',7.9,9)
+  // Inside the great gate its arch is the roof, or levitation would lift
+  // the eye into the stone.
+  w.ceiling=(x,z)=>z< -12.6?9-.19*x*x:Infinity
   const gorge=new Geology(w)
   const channel=(x:number,z:number)=>{
     const shelf=x<0?2.54+.117*sin(z*1.3):3.16+.423*cos(z*.76)+.19*sin(z*1.71)
@@ -174,6 +239,13 @@ export function gorge(w:World){
     return -.62+.698*inset+.053*folds(x,z)+step(3.21,6.2,abs(x))*(.53+.31*folds(x*.72,z*.51))
   }
   l.terrain(channel,36,55,1,(_,y)=>new T.Color('#403846').lerp(new T.Color('#615266'),step(-.24,.61,y)),'rock',130,210)
+  // From above, the Rift used to hang in empty sky: its walls stood on
+  // nothing. It is a cleft in a high moor now, which runs off into the haze.
+  const moor=(x:number,z:number)=>{
+    const lip=step(11.2,16.5,abs(x)+.9*sin(z*.21)+.5*sin(z*.57))
+    return -1.6+lip*(10.4+1.5*folds(x*.31,z*.27)+.9*sin(x*.09+z*.05))+step(30,90,abs(x))*5
+  }
+  l.terrain(moor,230,230,0,(_,y,__,up)=>new T.Color('#2f2a3c').lerp(new T.Color('#5a4d66'),step(2,11,y)*step(.55,.95,up)),'rock',170,170)
   w.floorReflection(.01);w.water(0,.01,4,9.14,36,'#883cbd')
   for(const side of signs){
     for(let i=0;i<37;i++){

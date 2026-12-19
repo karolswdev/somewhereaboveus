@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {World,Pt} from '../world'
 import {crown,gilt,brassTone,cast} from '../materials/crown'
+import {gateCut} from '../materials/surfaces'
 import {pigmentMap} from '../materials/pigment'
 
 // Crown pieces shared by the four ceremonial rooms: living velvet, veined
@@ -35,6 +36,7 @@ export function velvet(w:World,capacity:number,billow=.06){
       #include <opaque_fragment>`)
   }
   cloth.customProgramCacheKey=()=>'crown-velvet'+billow
+  gateCut(w,cloth)
   const bolts=new T.InstancedMesh(crown('Drape'),cloth,capacity)
   bolts.count=0;bolts.name='Billowing velvet'
   bolts.castShadow=bolts.receiveShadow=true;bolts.frustumCulled=false

@@ -1,10 +1,11 @@
 import {Geology} from '../materials/geology'
-import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry} from 'three'
-import type {World} from '../world'
+import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry,
+  BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,DoubleSide} from 'three'
+import type {World,Pt} from '../world'
 import {Landscape,step,bell,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
 import {kit,motes} from '../materials/crown'
 import {shaft} from '../materials/hallLight'
-import {masonry,lamp,veil,ripples} from './fallsCrown'
+import {masonry,lamp,veil,ripples,barrow} from './fallsCrown'
 
 function noon(w:World){
   w.light('#e4e6ff','#9583a5',1.45,'#fff2e9',3.3,[20,15,-9])
@@ -17,6 +18,39 @@ function hillside(x:number,y:number,z:number,up:number){
   const green=new Color('#346039').lerp(new Color('#9cbd51'),.18+dry*.55+.21*folds(.6*x,.8*z))
   const stone=new Color('#302a34').lerp(new Color('#66575e'),.48+.21*sin(y*5+folds(x,z)*3))
   return stone.lerp(green,step(.49,.86,up)).multiplyScalar(.89+.11*folds(x*1.7,z*1.7))
+}
+
+// A V of pale birds that crosses the sky from one point to another, then is
+// gone until the next pass. Silent, small and far: something to look up for.
+function skein(w:World,from:Pt,to:Pt,first:number,every:number,tint='#f2f2ff',count=9,speed=7.5){
+  const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],span=Math.hypot(dx,dy,dz),crossing=span/speed
+  const at:number[]=[],wing:number[]=[],beat:number[]=[]
+  for(let i=0;i<count;i++){
+    const rank=Math.ceil(i/2),side=i%2?1:-1
+    const ox=side*rank*1.5+.3*sin(i*7.1),oy=.35*sin(i*3.3),oz=-rank*1.25+.3*cos(i*5.3)
+    // Each wing is two slender panels, shoulder to elbow and elbow to tip.
+    for(const tip of [-1,1])for(const [x,z,k] of [[0,.13,0],[0,-.12,0],[.55,.02,.5],[.55,.13,.5],[.55,-.07,.5],[1.2,-.24,1]]){
+      at.push(ox+tip*x,oy,oz+z);wing.push(k);beat.push(i*1.7)
+    }
+  }
+  const geo=new BufferGeometry()
+  geo.setAttribute('position',new Float32BufferAttribute(at,3))
+  geo.setAttribute('wing',new Float32BufferAttribute(wing,1))
+  geo.setAttribute('beat',new Float32BufferAttribute(beat,1))
+  const fade={value:0}
+  const birds=new Mesh(geo,new ShaderMaterial({uniforms:{tm:w.u.tm,fade,tint:{value:new Color(tint)}},transparent:true,depthWrite:false,side:DoubleSide,
+    vertexShader:`attribute float wing,beat;uniform float tm;
+      void main(){vec3 p=position;p.y+=wing*.4*sin(tm*4.6+beat)+.5*wing*(1.-wing);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader:`uniform float fade;uniform vec3 tint;void main(){gl_FragColor=vec4(tint,fade);}`}))
+  birds.frustumCulled=false;birds.rotation.y=Math.atan2(dx,dz);birds.scale.setScalar(2);birds.renderOrder=40;birds.visible=false
+  w.scene.add(birds)
+  w.tick(t=>{
+    const phase=((t-first)%every+every)%every,k=phase/crossing
+    birds.visible=t>=first&&k<1
+    if(!birds.visible)return
+    birds.position.set(from[0]+dx*k,from[1]+dy*k+.6*sin(t*.7),from[2]+dz*k)
+    fade.value=.9*step(0,.08,k)*step(1,.92,k)
+  })
 }
 
 export function valley(w:World){
@@ -48,9 +82,12 @@ export function valley(w:World){
   }
   w.floor=height
   l.terrain(height,110,111,-21,hillside,'grass',288,288)
+  // The hills run on behind the arrival to the foot of the mountains, so a
+  // levitating visitor never sees them end against open sky.
+  l.terrain(height,110,30,49.5,hillside,'grass',288,78)
   l.meadow(1.6,8,-3,21,1400,(x,z)=>Math.hypot(x-5.8,z-3.15)<3.25||abs(x-track(z))<1.38&&z>=3)
   l.route([0,1.67,14],[.83,2.4,0],51,[[.75,2.17,11],[2,2.99,8],[2.5,3.15,5],[-2.8,2.31,7.3],[-5.9,height(-5.9,17.4)+1.67,17.4]],[-7,8,-5.7,22],'#ad6658','#be8581',2.92,3.8,pi)
-  w.gaze=[w.look,[2,2,2],[5,2,3],[-1,3,-12],[-6,1.84,17],[-6,1.65,20]]
+  w.gaze=[w.look,[2,2,2],[4,2,1],[-7,3,-4],[-6,1.84,17],[-6,1.65,20]]
   const path=w.mat('#c7bedf','plaster')
   const ribbon=new PlaneGeometry(1,1,16,130).rotateX(-pi/2),p=ribbon.attributes.position
   for(let i=0;i<p.count;i++){
@@ -75,6 +112,7 @@ export function valley(w:World){
   outcrop(9.25,height(9.25,4.6)-.1,4.6,'#fff2e2',3.3,[1.7,1.5,1.5])
   outcrop(8.2,height(8.2,-2.6)-.2,-2.6,'#f2e8e2',.7,[2.6,2.2,2.2])
   outcrop(1.2,height(1.2,-3.4)-.3,-3.4,'#efe8e6',5.1,[1.9,1.2,1.6])
+  w.round(7.8,-2.5,1.25);w.round(1.2,-3.4,.7)
   // Warm motes drift out of the mirage held in the arch.
   veil(w,5.75,sill+.15,3.25,2.7,4.5,'#ffcf9a',.3,.8,2)
   motes(w,{count:80,centre:[5.6,sill+2.3,3.5],size:[2.8,4.3,3.2],tint:'#ffd9a0',tint2:'#ffb6de',rise:.1,sway:.3,pixels:24,energy:.9,answer:2.6})
@@ -142,6 +180,8 @@ export function valley(w:World){
     const x=4.5+cos(i*pi/6)*1.6,z=17+sin(i*pi/6)*1.55
     w.figure(x,height(x,z),z,i%2?'#ff8b49':'#ffb2b1',-pi/2-i*pi/6,undefined,.8)
   }
+  // Now and then, high over the valley, a skein of white birds crosses.
+  skein(w,[-130,31,-66],[130,39,-42],24,96)
 }
 
 export function reservoir(w:World){
@@ -157,8 +197,11 @@ export function reservoir(w:World){
     return -.53+deck*.62+rolling*(4.4+4.4*folds(x,z))+rolling*step(19,40,-z)*3
   }
   l.terrain(w.floor,102,108,-20,hillside,'grass',252,252)
+  // As in the Valley: the hills run on behind the arrival to the mountains.
+  l.terrain(w.floor,102,30,49,hillside,'grass',252,70)
   l.meadow(7.5,11,-11,19,800)
   l.route([0,1.67,16],[0,3.8,-7],48,[[.1,1.6,11],[3.6,1.19,7],[7.8,1.69,3],[8.95,1.69,-5],[9,1.67,-13]],[-10,11,-14,24],'#db775a','#e48664')
+  barrow(w,0,22.8,w.mat('#557a3e','grass'),'#e9dfe6',{flare:'#ffc890'})
   w.gaze=[w.look,[0,3,-8],[0,2,-9],[3,3,-7],[9,2,-13],[9,2,-18]]
   const clay=w.mat('#f88968','ceramic'),stone=w.mat('#a68291','tile')
   // The dam is dressed as a monument: battered ashlar buttresses, corbelled
@@ -199,6 +242,7 @@ export function reservoir(w:World){
     for(const cast of [tower,roof,panes])cast(s*7.35,-.4,-9.3,cast===roof?'#f08460':cast===tower?'#cfb2bc':'#ffffff',s*1.1,[.98,.94,.98])
     prop(s*6.5,-.3,-6.5,'#c9a9b4',0,[1.15,1.02,1.2])
     prop(s*6.75,-.3,-9.6,'#c9a9b4',s*pi/2,[1.15,.96,1.1])
+    w.solid(s*7.7,-9.3,1.3,2)
   }
   w.mist('#eaf5ff',0,.55,-5.1,13.5,2.3,.4)
   ripples(w,0,-.066,-1.5,17,26,'#6ff0e6',.5,[[-4.25,-5.5,.8],[0,-5.5,1],[4.25,-5.5,.8]])
@@ -247,6 +291,15 @@ export function reservoir(w:World){
     w.figure(x,-1.34,z,j%2?'#be5647':'#80658a',-.7,[x+.31,-1.32,z+1.12],.89)
   }
   w.sound('falls',0,1,-6);w.sound('pool',-5,0,2)
+  // Seen only from the air: in a dell behind the eastern ridge, seven robed
+  // figures stand in a ring round a small light.
+  const dell:[number,number]=[35,-15]
+  ;['#f3a7d8','#e04fb4','#f2cf5a','#ee8a4c','#8f6ad8','#f4ecf7','#d9504c'].forEach((c,i)=>{
+    const a=2*pi*i/7,x=dell[0]+2.5*sin(a),z=dell[1]+2.5*cos(a)
+    w.figure(x,w.floor(x,z),z,c,a+pi)
+  })
+  w.ball(w.mat('#fff1c9','flat',1.5),dell[0],w.floor(...dell)+.55,dell[1],.16).castShadow=false
+  w.glow('#ffd28a',dell[0],w.floor(...dell)+.6,dell[1],4.2,.55)
 }
 
 export function citadel(w:World){
@@ -256,6 +309,14 @@ export function citadel(w:World){
   w.fog('#763f50',19,102); w.celestial('sun',[-1.95,41,-85],.109,'#ff6327')
   l.route([0,1.67,17],[0,5.1,0],52,[[1,1.8,12],[2.3,1.67,7],[2.43,1.67,1],[3.86,1.67,-5]],[-6,7,-6,25],'#d994aa','#a96b99')
   const stone=w.mat('#443440','rock'),crags=new Geology(w)
+  // From above the citadel's cliffs stood on nothing, an island in flat
+  // orange. Dusk upland now runs away behind them on either side, and the
+  // valley floor carries on, dark, before and beyond the city.
+  const upland=(x:number,z:number)=>{
+    const shoulder=step(15.5,23,abs(x)+1.2*sin(z*.17)+.6*sin(z*.43))
+    return -3.2+shoulder*(8.2+2.2*folds(x*.21,z*.19)+1.2*sin(x*.07-z*.05))+step(45,130,abs(x))*7
+  }
+  l.terrain(upland,280,280,0,(_,y,__,up)=>new Color('#2c1d2b').lerp(new Color('#6b4352'),step(1,8,y)*step(.5,.95,up)),'rock',170,170)
   // The citadel in its last light: lit towers, ribbed domes, fluted deco
   // shafts and needle clusters, each in its own dusk colour.
   const dusk=masonry(w,{rough:.6,glow:.15,rim:.34,flare:'#ffcf8a',gain:.36,speed:10})
@@ -290,7 +351,8 @@ export function citadel(w:World){
       }else{
         const h=y+lift
         flute(x,-.3,z,hue,0,[h*.66,h,h*.66]);fluteGlass(x,-.3,z,'#ffffff',0,[h*.66,h,h*.66])
-        cluster(x-s*1.9,y*.22,z+1.7,'#ffe0ea',i,[8.5,11.5,8.5])
+        // The cluster beside the gate stands clear of its passage wall.
+        cluster(x-s*(s>0&&i===1?.1:1.9),y*.22,z+1.7,'#ffe0ea',i,[8.5,11.5,8.5])
       }
     }
     for(let i=0;i<5;i++){
@@ -338,7 +400,8 @@ export function citadel(w:World){
       w.box(stone,7.41,y*.5,z-4,2.21,y,8)
       w.box(stone,3.9,y*.5,z-5.73,5,y,4.54)
     }else w.box(stone,0,y*.5,z-4,17,y,8)
-    l.spillway(-2,y+.088,z+.22,6,i===0?waterline:y-3.45+.088,false)
+    // The lowest fall ends against the gate: keep its shoulder out of the arch.
+    l.spillway(-2,y+.088,z+.22,6,i===0?waterline:y-3.45+.088,false,i===0?1:0)
     l.headwater(-2,y+.088,z+.22,6,7.37,-2,'#5b67aa')
     for(const side of signs)for(let k=0;k<4;k++){
       l.spillstone(-2+side*(3.46+.28*sin(k)),y-.13,z-1-k*1.67,.88,.48+.17*sin(y+k),1.48,false)
@@ -347,10 +410,13 @@ export function citadel(w:World){
     veil(w,-2,i===0?waterline:y-3.45,z+1.5,7.6,3.3,'#ffd2b4',.34,1.5)
     const x=i%2?-6.5:3.1
     const h=7.6+5.1*w.rand()
-    cluster(x,y-.2,z-2,'#ffd3e2',i*1.3,[h*.85,h*1.3,h*.85])
-    w.cyl('#de4f29',x+2.67,y+1,z-1.28,.94,1.06,2)
-    dome(x+2.67,y+2,z-1.28,'#f2a69c',i,.99);domeGlass(x+2.67,y+2,z-1.28,'#ffffff',i,.99)
-    w.cyl('#dbb24b',x+2.67,y+.12,z-1.28,1.96,2.1,.4)
+    // The first terrace's spires and dome stand behind the gate's passage,
+    // which runs 2.6 m into the rock.
+    const back=i===0?z-3.2:z
+    cluster(x,y-.2,back-2,'#ffd3e2',i*1.3,[h*.85,h*1.3,h*.85])
+    w.cyl('#de4f29',x+2.67,y+1,back-1.28,.94,1.06,2)
+    dome(x+2.67,y+2,back-1.28,'#f2a69c',i,.99);domeGlass(x+2.67,y+2,back-1.28,'#ffffff',i,.99)
+    w.cyl('#dbb24b',x+2.67,y+.12,back-1.28,1.96,2.1,.4)
     // Each tier front is buttressed and carries a crenellated walk.
     for(const bx of i===0?[-7.3,-5.75,7.4]:[-7.6,-5.75,1.75,4.4,7.3])prop(bx,y-3.45,z,'#a98398',0,[1,3.45/6.3,1])
     for(const bx of i===0?[-7.2,7.4]:[-7.2,2.9,4.9,6.9])walk(bx,y-.2,z,'#dba2b6',0,1)
@@ -391,4 +457,6 @@ export function citadel(w:World){
   }
   w.tick(t=>{rays.value=.74+.14*sin(t*.21)+1.1*w.resonance.bloom.value})
   w.sound('falls',-2,2,-4);w.sound('wind',0,6,10,.4)
+  // At long intervals a skein of birds goes home across the face of the sun.
+  skein(w,[80,28,-45],[-80,35,-45],30,112,'#ffc79a')
 }

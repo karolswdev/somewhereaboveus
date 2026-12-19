@@ -1,6 +1,8 @@
 import * as T from 'three'
 import type {World} from '../world'
 import {pigmentMap} from '../materials/pigment'
+import {kit,gateCut} from '../materials/crown'
+import {vault} from '../materials/surfaces'
 
 // Light, vapour and stone shared by the Crown pass over the bathhouses
 // and the three waterfall landscapes. Every piece listens for Dream
@@ -51,7 +53,7 @@ export function masonry(w:World,o:Stone={}){
       #include <opaque_fragment>`)
   }
   m.customProgramCacheKey=()=>'crown-stone'+key
-  cache.set(key,m)
+  cache.set(key,gateCut(w,m))
   return m
 }
 
@@ -141,11 +143,12 @@ export function ripples(w:World,x:number,y:number,z:number,width:number,depth:nu
  * any plane or sleeve; the net lives in world space and swells with a note. */
 export function waterLight(w:World,tint:string,strength=.4,scale=.5,speed=1){
   return new T.ShaderMaterial({...additive,side:T.DoubleSide,
-    uniforms:{tm:w.u.tm,tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom},
+    uniforms:{tm:w.u.tm,tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom,openings:w.openings,axes:w.axes},
     vertexShader:`varying vec3 wp;varying vec2 v;varying vec3 N;
       void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=abs(normalize(mat3(modelMatrix)*normal));
         gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp,N;varying vec2 v;uniform float tm,strength,bloom;uniform vec3 tint;
+      ${vault}
       float net(vec2 uv,float time){
         vec2 p=mod(uv*6.2831853,6.2831853)-250.,i=p;
         float c=1.;
@@ -158,6 +161,7 @@ export function waterLight(w:World,tint:string,strength=.4,scale=.5,speed=1){
         return pow(abs(c),8.);
       }
       void main(){
+        if(inVault(wp))discard;
         vec2 p=(N.y>.7?wp.xz:N.x>.7?wp.zy:wp.xy)*${scale.toFixed(3)};
         float t=tm*${(speed*.42).toFixed(3)};
         float a=net(p*.21,t)+.45*net(p*.37+3.1,t*1.3+2.);
@@ -214,4 +218,34 @@ export function floorPulse(w:World,y:number,size:number,petals:number,halo=0){
   const mesh=w.mesh(new T.PlaneGeometry(size,size).rotateX(-Math.PI/2),m,0,y,0)
   mesh.userData.live=true;mesh.castShadow=false
   return u
+}
+
+/** A turfed barrow rises behind a rear arch that would otherwise stand
+ *  alone on open ground, with splintered crags for its jambs, so the way
+ *  back reads as a door cut into the land. The arch faces -z. */
+export function barrow(w:World,x:number,z:number,turf:T.Material,tone:string,o:Stone|null={},height=6.3){
+  const g=new T.SphereGeometry(1,48,18,0,Math.PI*2,0,Math.PI/2),p=g.attributes.position
+  const base=w.floor(x,Math.min(z,w.bounds[3]))-.4
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i),l=p.getZ(i)
+    // Steep where the door is cut, long and low where it runs back into the hill.
+    const swell=1+.07*Math.sin(5.3*u+2.1*l)+.05*Math.sin(9.1*l-3.3*u)
+    p.setXYZ(i,9.2*u*swell,height*Math.pow(v,.82)*(1+.06*Math.sin(4.2*u+1.3)),(l<0?2.3:7.5)*l*swell)
+  }
+  g.computeVertexNormals()
+  const mound=w.mesh(g,turf,x,base,z+2.72)
+  mound.castShadow=false
+  if(o){
+    const m=masonry(w,{rough:.92,glow:.07,rim:.3,gain:.12,...o})
+    const tall=kit(w,'CragTall',m,2),broad=kit(w,'CragBroad',m,3)
+    const y=(dx:number,dz:number)=>w.floor(x+dx,Math.min(z+dz,w.bounds[3]))-.35
+    tall(x-3.5,y(-3.5,.75),z+.75,tone,.5,[1.05,1.08,1.5])
+    tall(x+3.6,y(3.6,.8),z+.8,tone,3.4,[1.15,.94,1.6])
+    broad(x-5.6,y(-5.6,.5),z+.5,tone,2.2,[1.7,.9,1.5])
+    broad(x+6.1,y(6.1,.7),z+.7,tone,4.6,[1.9,.75,1.6])
+    broad(x+.6,base+height*.93,z+3.2,tone,1.1,[1.5,.6,1.3])
+  }
+  // Nobody walks into the hill: the turf begins just behind the frame.
+  w.solid(x,z+1.25,19,1.1)
+  w.round(x-3.5,z+.6,1.2);w.round(x+3.6,z+.6,1.25)
 }

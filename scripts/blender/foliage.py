@@ -228,3 +228,8 @@ for ob in bpy.context.scene.objects:
 out=Path(__file__).resolve().parents[2]/'public/models/foliage.glb'
 bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_materials='NONE',
     export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True,export_animations=False)
+# Byte normals and pigment, short UVs, triangle strips: the same packing as the Crown kits.
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from crown_clay import pack
+pack(out)

@@ -20,7 +20,8 @@ export const inVoid=(x:number,z:number)=>hypot(x,z)>16.74&&!bridge(x,z)
 // the ocean planets retain small islands even when viewed from behind.
 function sphereMaterial(w:World,style:number){
   return new T.ShaderMaterial({
-    uniforms:{tex:{value:pigmentMap},style:{value:style},tm:w.u.tm},
+    // Dream Resonance: each world's rim of air glows with the note.
+    uniforms:{tex:{value:pigmentMap},style:{value:style},tm:w.u.tm,bloom:w.resonance.bloom},
     vertexShader:`varying vec3 q,n,v;void main(){
       q=position;
       n=normalMatrix*normal;
@@ -29,7 +30,7 @@ function sphereMaterial(w:World,style:number){
       gl_Position=projectionMatrix*p;
     }`,
     fragmentShader:`varying vec3 q,n,v;
-      uniform sampler2D tex;uniform float style,tm;
+      uniform sampler2D tex;uniform float style,tm,bloom;
       vec3 field(vec3 p){
         vec3 a=abs(normalize(q));a*=a;a*=a;a/=dot(a,vec3(1));
         return a.x*texture2D(tex,p.yz).rag+a.y*texture2D(tex,p.xz).rag+a.z*texture2D(tex,p.xy).rag;
@@ -51,7 +52,7 @@ function sphereMaterial(w:World,style:number){
         float edge=pow(1.-clamp(dot(N,V),0.,1.),2.9);
         vec3 L=normalize(mat3(viewMatrix)*vec3(-.72,.47,.45));
         float illumination=.11+1.23*max(.0,dot(N,L));
-        gl_FragColor=vec4(col*illumination+aura*edge*.93+.17*pow(max(0.,dot(N,normalize(L+V))),42.),1.);
+        gl_FragColor=vec4(col*illumination+aura*edge*(.93+1.7*bloom)+.17*pow(max(0.,dot(N,normalize(L+V))),42.),1.);
       }`
   })
 }
@@ -157,21 +158,23 @@ function miniatures(w:World){
       }
     }
     w.glow('#ff639f',x,y+h*.63,z,h*.97,.32)
-    w.round(x,z,s*.88,-10,y+h+.13)
+    // Collision tests the eye (1.67 m above the feet), so each volume here
+    // reaches that far above the thing it guards; a floater still clears it.
+    w.round(x,z,s*.88,-10,y+h+1.8)
   }
   for(const [x,z,r] of [[-8,-3,1.61],[4,6,1.85],[-3,12,1.1],[10,-5,1.4],[-11,5,1.11],[3,-7,1.29]]){
     const y=meadows(x,z)+.37
     w.cyl(cream,x,y-.5,z,r,r*.75,.94,48)
     ring(w,rose,x,y,z,r,.082)
     w.water(x,y,z,r*2,r*2,'#4457dc',true)
-    w.round(x,z,r,-5,y+.21)
+    w.round(x,z,r,-5,y+1.9)
   }
   for(let i=0;i<36;i++){
     const a=2.4*i,r=5+10*w.rand(),x=sin(a)*r,z=cos(a)*r,y=meadows(x,z)
     if(abs(x)<2||abs(z)<1.86||w.walls.some(([u,v,d])=>hypot(u-x,v-z)<d+1.11))continue
     const h=1.27+w.rand()*1.65
     l.pine(x,y-.16,z,h,.92)
-    w.round(x,z,.15,-4,y+h)
+    w.round(x,z,.15,-4,y+h+1.7)
   }
   // Low groves shelter the spires. Break up the scale with crowns, tiny
   // colonnaded villages and deep shadow under the canopy.
@@ -183,7 +186,8 @@ function miniatures(w:World){
       const g=new T.IcosahedronGeometry(r*(.28+.28*w.rand()),1)
       w.mesh(g,['#305331','#54863b','#355936','#43602d'][i%4],x+cos(a)*r*u,base+r*(2.61-v*1.14+w.rand()*.49),z+sin(a)*r*u)
     }
-    w.round(x,z,.22,-4,base+3.1)
+    // The crown hangs from knee to well overhead: the whole grove is solid.
+    w.round(x,z,r*1.05,-4,base+3.6*r+1.7)
   }
   for(const [x,z] of [[-8.3,4.6],[6.4,-5.7],[9.1,7.3],[-4.5,-6.1],[-5,12]]){
     const y=meadows(x,z)
@@ -193,11 +197,13 @@ function miniatures(w:World){
       w.ball(i%2?gold:rose,dx,y+.64,dz,.38,.22,.38)
       for(let j=0;j<6;j++)w.cyl(gold,dx+.37*cos(j*1.047),y+.38,dz+.37*sin(j*1.047),.048,.053,.5,6)
     }
-    w.round(x,z,1.04,-4,y+1.02)
+    w.round(x,z,1.04,-4,y+2.7)
   }
 }
 function crossing(w:World){
   const stepStone=w.mat('#433762','metal',.14),thread=w.mat('#dfb2ff','flat',.92)
+  // Dream Resonance: the rim, the gems and the stair's thread glow fuller.
+  w.resonance.swell(1.2,thread,w.mat('#83ffbe','flat',.35),...['#ff497e','#ff9965','#ff669e','#a18bff'].map(c=>w.mat(c,'flat',.98)))
   const tile=w.mat('#242243','ceramic',.2)
   w.cyl(tile,0,12.94,47.78,3.13,2.6,.52,72)
   ring(w,thread,0,13.21,47.78,3.11,.018)

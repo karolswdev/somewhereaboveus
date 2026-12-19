@@ -27,3 +27,5 @@ README.local.md
 # The Crown proof sheets are part of the record.
 !/analysis/qa/crown/README.md
 !/analysis/qa/crown/[0-9][0-9]-*.webp
+# The overnight refinement journal is part of the record.
+!/analysis/qa/overnight/JOURNAL.md

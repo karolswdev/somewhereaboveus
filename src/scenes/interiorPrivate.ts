@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {vestment} from '../materials/drapery'
 import {vert,noise} from '../materials/surfaces'
 import {aperture} from './interiorSky'
@@ -10,7 +11,7 @@ import {spectralCaustic,alabaster,frostedLens,velvet,parquet,wash,graze,grazePla
 
 // Treat the arches as windows onto one horizon. Every ridge and forest layer
 // is sampled at a different distance, so closer treetops move on the stairs.
-function twilight(w:World,veil=false){
+function twilight(w:World,veil=false,across=veil){
   return new T.ShaderMaterial({transparent:veil,depthWrite:!veil,
     uniforms:{tm:w.u.tm,bloom:w.resonance.bloom},
     vertexShader:vert,fragmentShader:/* glsl */`
@@ -40,7 +41,7 @@ function twilight(w:World,veil=false){
     }
     void main(){
       vec3 ray=normalize(wp-cameraPosition);
-      vec2 p=vec2(${veil?'atan(ray.x,abs(ray.z))':'atan(ray.z,abs(ray.x))'},asin(ray.y));
+      vec2 p=vec2(${across?'atan(ray.x,abs(ray.z))':'atan(ray.z,abs(ray.x))'},asin(ray.y));
       float cover=0.;
       float polar=smoothstep(.35,1.26,abs(p.x));
       vec3 horizon=mix(vec3(1.,.72,.56),vec3(1.53,.81,.39),polar);
@@ -51,7 +52,7 @@ function twilight(w:World,veil=false){
       vec2 star=p*71.;
       float pin=hash(floor(star));
       sky+=vec3(.8,.68,1.)*step(.986,pin)*(1.-smoothstep(.0,.18,length(fract(star)-.5)));
-      vec2 observer=vec2(cameraPosition.z,cameraPosition.y-1.67);
+      vec2 observer=vec2(cameraPosition.${across&&!veil?'x':'z'},cameraPosition.y-1.67);
       for(int i=0;i<3;i++){
         float k=float(i);
         vec2 q=p+observer/(184.-61.*k);
@@ -107,6 +108,12 @@ export function lobby(w:World){
   w.round(-1,.5,3.34)
   const horizon=twilight(w)
   w.box('#79679d',4.45,4.63,-12.94,12.95,9.55,.09)
+  // The wall you arrive through opens on the same dusk as the flanks.
+  const dusk=twilight(w,false,true)
+  for(const x of [-6.3,6.3]){
+    pane(w,dusk,x,0,12.99,4.13,6.46,pi)
+    w.arch('#b96152',x,0,12.99,4.13,6.46,.33,.72,pi)
+  }
   const stone=finish(w,'rotunda stone',{rough:.66,glow:.05}),brass=gilt(w)
   const reveals=kit(w,'RoundReveal',stone,11,false)
   // Ceiling oculi: bevelled drums with frosted lenses that breathe moonlight.
@@ -176,6 +183,26 @@ export function lobby(w:World){
   w.solid(3.7,-8,3,.12,-1,3.97)
   w.box('#b496b8',3.65,3.8,-10.5,5,.4,5)
   w.arch('#a188aa',3.65,0,-8.28,3.95,3.63,.43,.55)
+  // The landing at the head of the stair was a bare slab. Inlaid in it now:
+  // a dark stone disc ringed in brass, and round it the eight phases of the
+  // moon, new at the stair and full before the gate.
+  const medal=w.cyl(w.mat('#3d2a4e','terrazzo'),3.65,4.004,-10.35,1.9,1.9,.012,72)
+  medal.castShadow=false
+  for(const [r,t] of [[1.9,.022],[1.78,.01],[.62,.01]])ring(w,w.mat('#c99657','metal',.24),3.65,4.012,-10.35,r,t).castShadow=false
+  const lit=flat(w,'#cfc8ee',.92),phases:T.BufferGeometry[]=[]
+  for(let i=0;i<8;i++){
+    const a=i*pi/4,x=3.65+1.2*Math.sin(a),z=-10.35+1.2*Math.cos(a)
+    ring(w,w.mat('#c99657','metal',.24),x,4.012,z,.27,.008).castShadow=false
+    if(!i)continue
+    const full=1-Math.abs(i-4)/4,k=1-2*full,side=i<4?1:-1,moon=new T.Shape()
+    for(let j=0;j<=24;j++){const b=-pi/2+j*pi/24;moon[j?'lineTo':'moveTo'](side*.25*Math.cos(b),.25*Math.sin(b))}
+    for(let j=1;j<24;j++){const b=pi/2-j*pi/24;moon.lineTo(side*.25*k*Math.cos(b),.25*Math.sin(b))}
+    phases.push(new T.ShapeGeometry(moon,1).rotateX(-pi/2).translate(x,4.013,z))
+  }
+  w.mesh(mergeGeometries(phases),lit).castShadow=false
+  // The phases answer Dream Resonance: they fill with light while the note lasts.
+  w.resonance.swell(1.5,lit)
+  pool(w,'#aab4ff',3.65,4.016,-10.35,1.1,1.1,.3)
   for(const s of sides) w.solid(3.65+s*2.19,-8.28,.45,.57,-1,3.99)
   shade(w,3.65,.024,-8.63,4.35,5.25)
   shade(w,-1,.017,.5,4.75,4.51)
@@ -226,6 +253,15 @@ export function lobby(w:World){
     return t>0 && t<=1 && Math.abs(x-spine(t))<1.53+.68*(1-t)**4?t*4:0
   }
   w.figure(-5,0,5,'#d78445',1.4)
+  // The arch under the landing led to a bare wall. The undercroft now keeps
+  // a small moon window, low in the wall, and one figure who has found it.
+  const moonlight=w.mesh(new T.CircleGeometry(.7,56),frostedLens(w,'#f1e4bb',1.9,.82),3.65,1.9,-12.87)
+  moonlight.castShadow=false
+  w.mesh(new T.TorusGeometry(.75,.04,8,64),w.mat('#c99657','metal',.24),3.65,1.9,-12.86).castShadow=false
+  w.mesh(new T.TorusGeometry(.93,.014,6,64),w.mat('#c99657','metal',.24),3.65,1.9,-12.865).castShadow=false
+  w.glow('#f1e4bb',3.65,1.9,-12.55,3.4,.2)
+  pool(w,'#f1e4bb',3.65,.03,-11.5,1.7,1.5,.2)
+  w.figure(3.65,0,-11.05,'#b9a8dc',pi)
 }
 
 function lattice(w:World,x:number,y:number,z:number,r:number,h:number,c:string){
@@ -262,6 +298,23 @@ export function suite(w:World){
   const mould=kit(w,'CrownMoulding',plaster,4,false)
   mould(-7,6.3,0,'#c99a7c',0,[1.5,1.5,18]);mould(7,6.3,0,'#c99a7c',pi,[1.5,1.5,18])
   mould(0,6.3,-9,'#c99a7c',-pi/2,[1.5,1.5,14]);mould(0,6.3,9,'#c99a7c',pi/2,[1.5,1.5,14])
+  // A plaster rose and one alabaster pendant give the ceiling a centre.
+  const lampLevel={value:.8},centre:Pt=[0,6.26,1.4]
+  kit(w,'RoundReveal',plaster,1,false)(centre[0],centre[1],centre[2],'#c99a7c',0,[1.05,.55,1.05],pi)
+  kit(w,'PendantGlobe',alabaster(w,'#ffc98a',lampLevel),1,false)(centre[0],5.6,centre[2],'#ffffff',0,1.35)
+  kit(w,'PendantBrass',brass,1,false)(centre[0],5.6,centre[2],'#c08a4c',0,1.35)
+  w.cyl(w.mat('#6d4c33','metal',.1),centre[0],5.93,centre[2],.035,.035,.66,8).castShadow=false
+  w.glow('#ffb070',centre[0],4.6,centre[2],4.4,.3)
+  // The pendant's light lies on the ceiling round the rose and thins toward
+  // the cornice; each wall lamp throws a smaller pool above itself.
+  const lampWash=pool(w,'#ff9c5c',centre[0],6.285,centre[2],5.6,5.6,.42)
+  lampWash.rotation.x=pi/2
+  for(const s of sides)for(const z of [-.9,5]){
+    const spill=pool(w,'#ff9c5c',s*6.95,6.287,z,2.6,2.6,.3)
+    spill.rotation.x=pi/2
+  }
+  // Levitation passes under the lamp rather than through it.
+  w.ceiling=(x,z)=>Math.hypot(x-centre[0],z-centre[2])<1.05?3.55:6.3
   // A recessed cove behind the moulding washes the top of each wall.
   const cove=graze(w,'#ffb070',.3,1.5)
   for(const s of sides){
@@ -297,7 +350,8 @@ export function suite(w:World){
   // plinth bearing an alabaster orb that keeps a little of the sun.
   const seat=cast(w,'Banquette',finish(w,'banquette',{rough:.82,glow:.07,tint:'#a04e55'}),-6.55,0,-2.6,1.05)
   seat.rotation.y=pi/2;seat.castShadow=seat.receiveShadow=true
-  w.solid(-5.9,-2.6,1.5,4.3,-1,1.2)
+  // Tall enough to stop a walker (eye 1.67 m); a levitating visitor clears it.
+  w.solid(-5.9,-2.6,1.5,4.3,-1,2.3)
   shade(w,-5.6,.02,-2.6,1.6,2.4)
   const ember={value:1}
   cast(w,'FlutedPlinth',stone,4.7,0,-7.5).castShadow=true

@@ -230,7 +230,8 @@ export function boardingPlatform(w:World){
   for(let i=0;i<14;i++){
     const pitch=(start-end)/14,x=start-(i+.5)*pitch,h=rise*(i+1)/14
     w.box(wood,x,h*.5,z,pitch,h,1.93)
-    w.box(enamel,x,h-.035,z,pitch,.078,1.94)
+    // The enamel tread stands proud of the riser as it does of the sides.
+    w.box(enamel,x,h-.035,z,pitch+.008,.078,1.94)
     w.box(trim,x+pitch*.45,h+.009,z,.046,.023,1.94)
     if(!(i%3))w.box(lamp,x+pitch*.5,h-.068,z,.02,.032,1.77)
   }

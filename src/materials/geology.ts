@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 import {pigmentMap} from './pigment'
 import type {World} from '../world'
 
-const {scene}=await new GLTFLoader().loadAsync('/models/geology.glb')
+const {scene}=await casting('geology')
 const assets=new Map<string,T.BufferGeometry>()
 for(const child of scene.children){
   if(!(child instanceof T.Mesh))continue

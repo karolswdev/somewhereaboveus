@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {World,Pt} from '../world'
 import {emergeGeometry} from '../materials/emergeAssets'
+import {vault} from '../materials/surfaces'
 import {pigmentMap} from '../materials/pigment'
 
 // Crown-pass materials shared by the Arcade, Rotunda, Solarium and Vestments.
@@ -191,13 +192,15 @@ export function wash(w:World,tint:string,power:{value:number},shape:'disc'|'spot
  * place, so walking the nave moves you through the spectrum. */
 export function spectralCaustic(w:World,strength=.5,scale=.3,masked=true,tint?:string){
   return new T.ShaderMaterial({...additive,side:T.DoubleSide,
-    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},strength:{value:strength},bloom:w.resonance.bloom,wave:w.resonance.wave},
+    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},strength:{value:strength},bloom:w.resonance.bloom,wave:w.resonance.wave,openings:w.openings,axes:w.axes},
     vertexShader:`varying vec3 wp;varying vec2 v;varying vec3 N;
       void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=abs(normalize(mat3(modelMatrix)*normal));
         gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp,N;varying vec2 v;
       uniform float tm,strength,bloom;uniform vec4 wave;uniform sampler2D pigment;
+      ${vault}
       void main(){
+        if(inVault(wp))discard;
         vec2 p=(N.y>.7?wp.xz:vec2(wp.z+wp.x,wp.y))*${scale.toFixed(3)};
         float t=tm*.017;
         vec2 warp=texture2D(pigment,p*.6+vec2(t,-t*.7)).ra-.5;

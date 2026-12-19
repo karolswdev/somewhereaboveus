@@ -1,10 +1,11 @@
 import {pigmentMap} from './pigment'
+import {gateCut} from './surfaces'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 import type {World} from '../world'
 
 // Model coordinates are in metres, except for unit-height conifers.
-const {scene}=await new GLTFLoader().loadAsync('/models/foliage.glb')
+const {scene}=await casting('foliage')
 const castings=new Map<string,T.BufferGeometry>()
 for(const child of scene.children){
   if(!(child instanceof T.Mesh))continue
@@ -68,7 +69,7 @@ function cultivated(w:World,indoor:boolean){
         `}
         #include <opaque_fragment>`)
   }
-  return m
+  return gateCut(w,m)
 }
 
 function place(w:World,name:string,x:number,y:number,z:number,r:number,h:number,yaw:number,indoor=false){

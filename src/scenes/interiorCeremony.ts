@@ -1,4 +1,5 @@
 import {starlightFilaments} from './crownMoments'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import {aperture} from './interiorSky'
 import type {World} from '../world'
@@ -19,6 +20,8 @@ export function procession(w:World){
   const stone=travertine(w)
   const arch=kit(w,'CofferedArch',stone,17)
   const key=kit(w,'ArchKeystone',gilt(w),17)
+  // Levitation glides under the arcade's crowns, not over their backs.
+  w.ceiling=x=>Math.abs(x)<3.1?3.1+Math.sqrt(3.1*3.1-x*x)-.2:5.4
   const hooks:Pt[]=[]
   for(let i=0;i<17;i++){
     const z=24-3*i
@@ -99,6 +102,8 @@ export function procession(w:World){
 
 export function curtain(w:World){
   room(w,7.5,23,8.5,'#392c41',w.mat('#bbb9be','check'),'#070410')
+  // The nested arches step down toward the exit; levitation follows them.
+  w.ceiling=(_,z)=>z< -15?7.4+(z+15)*.385:8.5
   w.light('#c2caff','#b59079',.96,'#ffdcac',2,[-14,6,6])
   w.fog('#1d0f29',18,49)
   aisle(w,21.5,12,2.48,62)
@@ -121,7 +126,9 @@ export function curtain(w:World){
         w.ball(w.mat('#e9c58f','metal',.12),x,7.86,z,.11)
         w.solid(x,z,.57,2.26)
       }
-      if(i<9&&i!==4&&i!==5){
+      // No niche where a gate stands: two on each side at the crossing, and
+      // the pair that would cross the east gate at z=10.
+      if(i<9&&i!==4&&i!==5&&!(s===1&&(i===1||i===2))){
         const n=(i+(s===-1?1:0))%3,[c,deep]=planets[n],pz=z-2
         // A round niche in the wall, and a glass planet turning inside it.
         frame(s*7.22,3.2,pz,'#d9cdd6',0,[1.66,.62,1.66],0,s*pi/2)
@@ -135,6 +142,8 @@ export function curtain(w:World){
     }
     hang(s*2.95,0,19.6,2.9,8.4,'#a04947',0,1.2)
     hang(s*5.75,0,19.9,3.1,8.4,'#93403f',0,1.2)
+    // The velvet beside the way back is a wall, not a veil.
+    w.solid(s*4.6,19.75,5.4,.5)
     for(let i=0;i<4;i++){
       const px=s*(1.73+i*1.04),pz=17.1-i*.52
       w.figure(px,0,pz,robes[(i+s+2)%6],0)
@@ -167,7 +176,8 @@ function keyboard(w:World,ramp:string[]){
   const x=-5.7,z=8
   w.box('#834461',x,.63,z,1.53,1.23,.56)
   w.box('#442643',x,1.2,z,2.61,.3,1.13)
-  w.box('#9b5267',x,1.68,z-.47,2.61,1.25,.25)
+  // The backboard stands 5 mm proud of the desk at each end.
+  w.box('#9b5267',x,1.68,z-.47,2.62,1.25,.25)
   w.box('#151026',x,1.74,z-.328,2.42,.95,.08)
   // Eight registers share the keyboard. Leave the keys unbatched so each
   // register can dip into the felt and glow as its own resonator rings.
@@ -253,18 +263,45 @@ export function organ(w:World){
     for(const z of [-13.12,13.12])w.solid(2.78*s,z,.32,.54)
   }
   ring(w,'#a087a3',0,18.22,0,13,.28)
+  // Each threshold opens through a vaulted porch, a taller sibling of the
+  // star windows, where the drum used to show a bare slot and the dark
+  // behind the set. Three small stars hang under each vault.
+  const porch=w.mat('#6b5c78','plaster',.1);porch.side=T.DoubleSide
+  const vault=w.mat('#7c70a0','plaster',.17);vault.side=T.DoubleSide
+  const R=2.75,spring=4.85,top=18.28
+  const bay=new T.Shape()
+  bay.moveTo(-3.25,0);bay.lineTo(-R,0);bay.lineTo(-R,spring);bay.absarc(0,spring,R,pi,0,true)
+  bay.lineTo(R,0);bay.lineTo(3.25,0);bay.lineTo(3.25,top);bay.lineTo(-3.25,top)
+  for(const s of sides){
+    const z0=13.22*s,z1=19*s,mid=(z0+z1)/2,len=Math.abs(z1-z0)
+    w.mesh(new T.ShapeGeometry(bay,24),porch,0,0,z0).castShadow=false
+    w.arch('#78668f',0,0,13.14*s,2*R,spring+R,.37,.61,s>0?pi:0)
+    for(const x of sides)w.box(porch,x*(R+.1),spring/2,mid,.2,spring,len).castShadow=false
+    for(const x of sides)w.box(flat(w,'#cdb6d8',.5),x*(R-.03),spring,mid,.07,.09,len).castShadow=false
+    w.mesh(new T.CylinderGeometry(R,R,len,28,1,true,pi/2,pi).rotateX(pi/2),vault,0,spring,mid).castShadow=false
+    w.box(porch,0,3.9,z1-.04*s,2*R+.4,7.8,.08).castShadow=false
+    for(const f of [.26,.5,.74])w.ball(flat(w,'#ffe7ed',1.68),0,spring+R-.16,z0+(z1-z0)*f,.075)
+    for(const x of sides)w.solid(x*(R+.42),mid,.84,len)
+    // The porch's end wall, either side of the doorway: no way round the
+    // jamb into the dark behind the drum.
+    for(const x of sides)w.solid(x*3,19.4*s,1.5,.8)
+  }
+  // Levitation stops under the porch vaults, as it does under the dome.
+  w.ceiling=(x,z)=>Math.abs(z)>13.05?spring+Math.sqrt(Math.max(0,R*R-x*x))-.1:18.42
   const urn=kit(w,'FlutedUrn',travertine(w),13)
   const tree=kit(w,'Cypress',finish(w,'cypress',{rough:.86,glow:.07}),13)
   const arches:{mesh:T.Mesh,angle:number}[]=[]
   for(let i=0;i<16;i++){
-    if(i%8===0||i===1||i===15)continue
+    if(i%8===0)continue
     const a=pi*i/8,x=Math.sin(a)*13,z=Math.cos(a)*13
     const c=['#475d95','#a794be','#595288'][i%3]
     arches.push({mesh:pane(w,aperture(w,'galaxy',[0,1,0],.1,c),x,0,z,2.52,14,a+pi),angle:a})
     w.arch('#78668f',x,0,z,2.52,14,.37,.61,a+pi)
     w.ball(flat(w,'#ffe7ed',1.68),x*.96,10,z*.96,.17)
     w.round(x,z,1.77)
-    // A slender cypress in a fluted travertine urn before each window.
+    // A slender cypress in a fluted travertine urn before each window,
+    // except the two beside the entrance, which would stand in the arrival view.
+    if(i===1||i===15)continue
     const dx=x*.835,dz=z*.835,tall=1.18+.14*Math.sin(i*2.4)
     urn(dx,0,dz,i%2?'#e3d6cc':'#d6cad0',a,1.28)
     tree(dx,1.2,dz,['#2f6048','#356a4c','#2a5744'][i%3],a*3.1,[1.3,tall,1.3])
@@ -346,6 +383,9 @@ export function organ(w:World){
 
 export function cathedral(w:World){
   room(w,10,26,18,'#571128',w.mat('#b52b37','terrazzo'),'#190711')
+  // Levitation stays under the vault web in the nave, and in the aisles
+  // under the arcade arches: higher there shows the back of the vault.
+  w.ceiling=x=>Math.abs(x)<5.2?16.7:10.4
   w.light('#ffbaab','#d21a36',1.45,'#ffd1af',1.78,[15,16,-14])
   w.fog('#4a0b1c',21,77)
   aisle(w,24.7,13,4.51,63)
@@ -358,6 +398,22 @@ export function cathedral(w:World){
   const swag=kit(w,'Swag',finish(w,'burgundy',{rough:.82,glow:.16}),18)
   const web=kit(w,'VaultWeb',finish(w,'vault',{rough:.84,glow:.1}),9,false)
   const ribs=kit(w,'VaultRibs',finish(w,'rib',{rough:.5,glow:.16}),9,false)
+  // The aisle windows were blank slabs of light. Each has tracery now: two
+  // lancets, a rose over them and a transom, dark against the glass.
+  const leads:T.BufferGeometry[]=[]
+  const lancet=(width:number,height:number,b:number)=>{
+    const r=width/2,h=height-r,f=new T.Shape()
+    f.moveTo(-r-b,0);f.lineTo(-r-b,h);f.absarc(0,h,r+b,pi,0,true);f.lineTo(r+b,0);f.lineTo(r,0);f.lineTo(r,h)
+    f.absarc(0,h,r,0,pi,false);f.lineTo(-r,0)
+    return new T.ExtrudeGeometry(f,{depth:.08,bevelEnabled:false,curveSegments:20}).translate(0,0,-.04)
+  }
+  const tracery=(s:number,z:number)=>{
+    const parts=[lancet(3.56,10.6,.12),lancet(1.58,7.5,.07).translate(-.89,0,0),lancet(1.58,7.5,.07).translate(.89,0,0),
+      new T.TorusGeometry(.74,.06,6,40).translate(0,8.52,0),new T.TorusGeometry(.26,.04,6,24).translate(0,8.52,0),
+      new T.BoxGeometry(3.56,.09,.08).translate(0,3.3,0)]
+    for(let k=0;k<4;k++)parts.push(new T.BoxGeometry(.05,.48,.06).translate(0,.5,0).rotateZ(k*pi/2+pi/4).translate(0,8.52,0))
+    for(const g of parts)leads.push((g.index?g.toNonIndexed():g).rotateY(-s*pi/2).translate(s*9.86,2.18,z))
+  }
   // Ribbed vaults carry the nave from the capitals to the ridge.
   for(let i=0;i<9;i++){
     web(0,13.92,24-6*i,i%2?'#9a2238':'#a3263c')
@@ -378,6 +434,7 @@ export function cathedral(w:World){
       swag(s*4.74,12.86,z-3,i%2?'#8f1733':'#a01c38',-s*pi/2,[.93,1.15,1.2])
       if(z!==3||s===-1){
         pane(w,flat(w,'#fa6b58'),s*9.91,2.18,z-3,3.8,10.72,-s*pi/2)
+        tracery(s,z-3)
         pool(w,'#ff916a',s*6.4,.059,z-3,3.4,2.5,.36,.22*s)
       }
     }
@@ -397,6 +454,42 @@ export function cathedral(w:World){
     w.point('#fc4857',s*4,4,7,81,14)
     w.point('#ff6348',s*4,3,-9,64,14)
   }
+  // Turn round at the altar: the wall over the door was bare. It carries a
+  // rose window now, twelve petals in two rings round a violet eye.
+  const glass:number[]=[],stain:number[]=[],hue=new T.Color()
+  const band=(r0:number,r1:number,tones:string[],shift=0)=>{
+    const n=tones.length>1?72:36
+    for(let k=0;k<n;k++){
+      const a=k/n*2*pi,b=(k+1)/n*2*pi,sector=Math.floor((k+shift)/6)
+      hue.set(tones[sector%tones.length])
+      const dim=.62+.38*Math.sin(((k+shift)%6+.5)/6*pi)
+      const q=[[r0,a],[r1,a],[r1,b],[r0,a],[r1,b],[r0,b]]
+      for(const [r,t] of q){
+        glass.push(r*Math.sin(t),9.3+r*Math.cos(t),25.9)
+        const edge=tones.length>1?dim*(r===r0?1:.8):r===r0?1.25:.85
+        stain.push(hue.r*edge,hue.g*edge,hue.b*edge)
+      }
+    }
+  }
+  band(0,.6,['#7a63d8'])
+  band(.6,1.65,['#ff9a62','#e84a5c'])
+  band(1.65,2.8,['#d93454','#ffb970'])
+  const rose=new T.BufferGeometry()
+  rose.setAttribute('position',new T.Float32BufferAttribute(glass,3))
+  rose.setAttribute('color',new T.Float32BufferAttribute(stain,3))
+  const pigment=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  w.mesh(rose,pigment).castShadow=false
+  w.tick(()=>pigment.color.setScalar(1+.6*w.resonance.bloom.value))
+  const wheel:T.BufferGeometry[]=[new T.TorusGeometry(2.8,.13,8,96),new T.TorusGeometry(1.65,.07,6,72),new T.TorusGeometry(.6,.06,6,40)]
+  for(let k=0;k<12;k++){
+    wheel.push(new T.BoxGeometry(.07,2.2,.1).translate(0,1.7,0).rotateZ(k*pi/6))
+    wheel.push(new T.TorusGeometry(.4,.035,6,32).translate(0,2.22,0).rotateZ(k*pi/6+pi/12))
+  }
+  for(const g of wheel)leads.push((g.index?g.toNonIndexed():g).translate(0,9.3,25.85))
+  const surround=w.mesh(new T.TorusGeometry(3.02,.2,10,96),w.mat('#b6373d','plaster'),0,9.3,25.9)
+  surround.castShadow=false
+  pool(w,'#ff916a',0,.062,19.5,3.6,3.6,.3)
+  w.mesh(mergeGeometries(leads),w.mat('#4a0c1f','plaster')).castShadow=false
   swag(0,13.75,-20.75,'#8c1632',0,[1.42,1.05,1.6])
   swag(0,13.75,-21.6,'#6d0f2a',pi,[1.42,1.05,1.2])
   w.box(w.mat('#e2ad66','metal',.14),0,13.86,-21.15,8.9,.14,1.3).castShadow=false

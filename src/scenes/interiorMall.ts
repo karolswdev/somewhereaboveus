@@ -2,7 +2,7 @@ import * as T from 'three'
 import {beltSpeed} from '../rides'
 import type {World} from '../world'
 import {pi, sides, robes, room, pool, pane, ring, pot, rail, flat, shade} from './interiorForms'
-import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel} from '../materials/crown'
+import {kit,gilt,travertine,finish,brassTone,motes,lightCone,causticPanel,starGlass} from '../materials/crown'
 import {shaft} from '../materials/hallLight'
 import {stainedVault,alabaster,spectralCaustic,graze,grazePlane} from './privateCrown'
 import {atrium,architecture,skyCeiling,shaftOfLight,vitrines,pilgrims,harmonicDiscs,arrivalBreath} from './mallCrown'
@@ -68,12 +68,20 @@ function escalator(w:World,s:number){
   const triangle=new T.Shape()
   triangle.moveTo(0,0);triangle.lineTo(run,rise);triangle.lineTo(run,0);triangle.closePath()
   w.mesh(new T.ExtrudeGeometry(triangle,{depth:3,bevelEnabled:false}),side,x-1.5,0,base).rotation.y=pi/2
+  // Its back faces the three rear gates: a blind window with a sill and
+  // one small lamp, like the vitrines along the walls, instead of a slab.
+  w.arch('#d4b8aa',x,1.12,-27.06,1.7,2.75,.15,.2)
+  pane(w,flat(w,'#43356f',.9),x,1.12,-27.012,1.7,2.75,pi)
+  w.box(w.mat('#c49a5c','metal',.3),x,1.07,-27.1,2.2,.1,.3)
+  w.cyl(flat(w,'#fff4cb',1.7),x,2.95,-27.03,.1,.1,.05,16).rotation.x=pi/2
+  w.glow('#b9a8ff',x,2.95,-27.2,1.4,.18)
 }
 
 export function mall(w:World){
   // The Grand Nexus. The film's two-storey atrium, its orange mezzanine,
   // twin floor discs and stacked oculi, rebuilt around the Crown castings.
   room(w,16.5,36,12.4,'#573836',w.mat('#70677c','terrazzo'),'')
+  const nightX=starGlass(w,'#141a44','x'),nightZ=starGlass(w,'#141a44','z')
   const feel=atrium()
   const vault=skyCeiling(w,feel)
   constellations(w,feel,vault.lids,vault.y)
@@ -136,7 +144,7 @@ export function mall(w:World){
       w.box('#d4b8aa',x,4,z,.66,.27,6)
       w.box('#e2d2c2',x,11.98,z,.65,.84,6)
       w.arch('#a17870',s*16.27,5.2,z,3.8,5.85,.21,.23,pi/2)
-      pane(w,flat(w,i%2===0?'#40263a':'#362a3b',.48),16.3*s,5.2,z,3.8,5.85,-s*pi/2)
+      pane(w,nightX,16.3*s,5.2,z,3.8,5.85,-s*pi/2)
       for(const j of sides) w.cyl(flat(w,'#fff4cb',1.7),s*11.4,4.64,z+j*1.25,.148,.148,.06,16)
       if(i%3===0)pot(w,x-s*1.22,0,z,1.1)
     }
@@ -145,7 +153,6 @@ export function mall(w:World){
       shade(w,x,.028,-27+i*6,1.13,.77)
     }
     for(let i=0;i<2;i++){
-      w.cyl('#eed8bb',s*(4.5+7*i),2.13,31,.56,.58,4.26)
       w.round(s*(4.5+7*i),31,.59,0,4.3)
       pot(w,s*(4.5+6*i),0,-31,1.25)
     }
@@ -181,6 +188,31 @@ export function mall(w:World){
   for(const z of [-20,8,22]){
     w.beam('#8996ff',0,5.87,z,1.35,1.58,11.77,.12)
     pool(w,'#accaff',0,.055,z,6,6,.45)
+  }
+  // The gallery runners turn the corners and cross both end decks, so the
+  // upper floor reads as one circuit instead of two bare slabs; on the rear
+  // deck a spur leads from the escalator heads to the gate.
+  const runner=w.mat('#7b2f45','cloth'),edging=w.mat('#c49a5c','metal',.3)
+  const strip=(x:number,z:number,width:number,depth:number)=>{w.box(edging,x,5.222,z,width,.02,depth).castShadow=false}
+  for(const e of sides){
+    w.box(runner,0,5.215,e*30.35,26.9,.026,2.5)
+    for(const s of sides){
+      w.box(runner,s*12.2,5.215,e*28.05,2.5,.026,2.1)
+      strip(s*13.49,e*29.32,.05,4.69)
+      strip(s*10.91,e*28.03,.05,2.11)
+      if(e<0)strip(s*7.39,-31.64,12.25,.05)
+    }
+    strip(0,e*29.06,21.87,.05)
+    if(e>0)strip(0,31.64,27.03,.05)
+  }
+  w.box(runner,0,5.215,-32.75,2.5,.026,2.3)
+  for(const s of sides)strip(s*1.29,-32.77,.05,2.31)
+  // The end walls carry the galleries' blind arches round the corners.
+  for(const e of sides)for(const x of [-12,-6,0,6,12]){
+    if(e<0&&x===0)continue
+    w.arch('#a17870',x,5.2,e*35.77,3.8,5.85,.21,.23)
+    // The blind arches of the upper level are night windows: this mall is in the sky.
+    pane(w,nightZ,x,5.2,e*35.8,3.8,5.85,e>0?pi:0)
   }
   for(const z of [-27,-13,1,15,29]){
     // Shallow ribs spring from the upper arcade across the nave.
@@ -219,6 +251,11 @@ export function arcade(w:World){
   const glass=['#9070ed','#ceb3ef','#f35b71','#f79b39','#bde667','#82efb6','#76c5f6','#8c81ee']
   const xy=(u:number):[number,number]=>[6*Math.sin(u),6.55+3.83*Math.cos(u)]
   stainedVault(w,glass,xy,13,-13)
+  // Levitation stays inside the glass: the barrel is lower than the hall's slab.
+  // The end halls keep the nave's headroom, and stay under their lanterns:
+  // any higher and a levitating visitor looks down on the gallery slab and
+  // the outside of the glass.
+  w.ceiling=(x,z)=>Math.min(Math.abs(z)<13.6?99:8.4,6.55+3.83*Math.sqrt(Math.max(0,1-(x/6)**2))-.45)
   choirSweep(w,xy)
   const brass=gilt(w),stone=travertine(w)
   const ribs=kit(w,'VaultRib',brass,14,false)
@@ -227,19 +264,30 @@ export function arcade(w:World){
     const [x,y]=xy(pi*(i/18-.5))
     w.box(w.mat('#4a3428','metal',.12),x*.985,y-.03,0,.07,.07,26).castShadow=false
   }
-  const columns=kit(w,'ArcadeColumn',stone,12),collars=kit(w,'ArcadeColumnBrass',brass,12)
-  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),12,false)
+  const columns=kit(w,'ArcadeColumn',stone,16),collars=kit(w,'ArcadeColumnBrass',brass,16)
+  const bays=kit(w,'BlindArch',finish(w,'arcade wall',{rough:.8,glow:.07}),18,false)
   const ember=graze(w,'#ff9c58',.36),light=spectralCaustic(w,.5,.045,false)
   for(const s of sides){
     const x=s*6
     w.box('#b35c28',x,4.97,1,.29,1.02,26)
     rail(w,[x,5.48,-12],[x,5.48,14],.73,'#d7bf98')
     w.box('#bb7e6a',s*8.5,4.79,1,5,.43,26)
+    // The gallery soffit over each aisle: a beam from every column to the
+    // wall, and between the beams one small lamp let into the plaster.
+    for(let j=0;j<6;j++){
+      const z=11.5-4*j
+      w.box('#96502c',s*8.45,4.5,z,4.7,.15,.3).castShadow=false
+      w.box('#d7a56a',s*8.45,4.42,z,4.7,.02,.06).castShadow=false
+      w.cyl('#5a3322',s*8.3,4.565,z+2,.2,.2,.03,24).castShadow=false
+      w.cyl(flat(w,'#ffdcae',1.5),s*8.3,4.552,z+2,.12,.12,.02,20).castShadow=false
+    }
     w.box('#8a3820',6.9*s,.006,7.5,8.15,.011,37)
     w.box('#f3b594',2.92*s,.015,7.5,.04,.021,37)
     // The dark side walls step back into blind arches; a concealed strip
     // washes their feet in ember light.
-    w.box('#3a2437',s*10.78,2.3,-18.4,.44,4.6,15.8).castShadow=false
+    // This wall lines the stair only: carried on past z −18.5 it buried the
+    // lower half of the stairhead's blind arch and its jewel light.
+    w.box('#3a2437',s*10.78,2.3,-14.5,.44,4.6,8).castShadow=false
     grazePlane(w,ember,s*10.53,.22,1.5,24,1.15,-s*pi/2)
     pool(w,'#ff9858',s*9.9,.034,1.5,.95,12.5,.3)
     for(let j=0;j<6;j++){
@@ -264,12 +312,18 @@ export function arcade(w:World){
     pot(w,4.77*s,0,2.6,.93)
     w.figure(4*s,0,-8,robes[s+2],s*pi/2)
     for(const z of [16,21]){
-      w.cyl('#b3969d',s*5,2.61,z+2.5,.35,.37,5.22)
-      w.round(s*5,z+2.5,.36)
+      // The rear bays under the galleries carry the same order as the
+      // nave: fluted columns with brass collars, blind arches, a jewel light.
+      columns(s*5,0,z+2.5,'#e6d6cb',0,[.84,1.15,.84]);collars(s*5,0,z+2.5,brassTone,0,[.84,1.15,.84])
+      w.round(s*5,z+2.5,.42)
       w.box('#c2a3ae',s*8,5.34,z,6,.45,5)
       w.arch('#a88685',s*5,0,z,4.35,5.18,.32,.6,pi/2)
       for(const t of sides) w.solid(s*5,z+t*2.32,.7,.42)
-      pane(w,flat(w,'#624866',.33),s*10.91,0,z,3.6,4.35,-s*pi/2)
+      const c=glass[z===16?(s===1?0:7):(s===1?1:6)]
+      bays(s*10.56,0,z,'#8a5c78',-s*pi/2)
+      pane(w,flat(w,c,.95),s*10.965,.62,z,.62,3.1,-s*pi/2)
+      w.arch(w.mat('#5a4030','metal',.1),s*10.95,.62,z,.62,3.1,.05,.05,-s*pi/2).castShadow=false
+      w.glow(c,s*10.8,2.3,z,3.2,.16)
       pool(w,'#e0ab7c',s*6,.024,z,3.24,2.5,.25)
       rail(w,[s*5,5.57,z-2.5],[s*5,5.57,z+2.5])
     }
@@ -302,12 +356,33 @@ export function arcade(w:World){
     const z=-11.25-i*.5
     w.box('#67465f',0,i*.1+.1,z,22,.2*(i+1),.501)
     w.box(flat(w,'#efdaff',1.22),0,i*.2+.18,z+.25,8-i*.28,.055,.061)
+    // Under the galleries the same nosing runs on in ember, out to the walls.
+    for(const s of sides){
+      const inner=4.55-i*.14
+      w.box(flat(w,'#ff9858',.62),s*(inner+10.5)/2,i*.2+.18,z+.25,10.5-inner,.03,.045).castShadow=false
+    }
   }
-  w.box('#a78da2',0,1.5,-22.25,22,3,7.5)
+  // The stairhead: tiled landing, the nave's runner carried up to the
+  // far arch, and a jewel-lit blind arch closing each flank.
+  w.box(w.mat('#7d6a88','tile'),0,1.5,-22.25,22,3,7.5)
+  w.box('#8a3820',0,3.006,-22.2,3.5,.011,7.2).castShadow=false
+  for(const s of sides){
+    w.box('#f3b594',s*1.79,3.012,-22.2,.04,.02,7.2).castShadow=false
+    bays(s*10.56,3,-21.6,'#96627c',-s*pi/2)
+    const c=glass[s===1?5:3]
+    pane(w,flat(w,c,1.05),s*10.965,3.62,-21.6,.62,3.1,-s*pi/2)
+    w.arch(w.mat('#5a4030','metal',.1),s*10.95,3.62,-21.6,.62,3.1,.05,.05,-s*pi/2).castShadow=false
+    w.glow(c,s*10.8,5.3,-21.6,3.4,.2)
+  }
   for(const s of sides)w.cyl('#693c49',s*4.25,7.14,-14,0,1.7,2.58,8)
-  for(let i=0;i<4;i++)w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
+  for(let i=0;i<4;i++){
+    w.arch(['#5f4964','#443251','#383756','#7e7592'][i],0,0,-12-i*3.6,10.8-i*1.52,10.98-i*.69,1.15,.85)
+    // The legs of each great arch stand in the side aisles and are solid.
+    for(const s of sides)w.solid(s*(5.975-i*.76),-12-i*3.6,1.15,.85)
+  }
   for(const [x,z,c] of [[-4,-3,'#ff8681'],[2,3,'#a2bcff'],[0,-10,'#b3ff96'],[0,-20,'#bcffcc']] as const){
-    w.point(c,x,6.2,z,78,13);pool(w,c,x,.04,z,7,9,.33)
+    // The last lamp hangs low over the landing: keep the stairhead from bleaching.
+    w.point(c,x,6.2,z,z===-20?46:78,13);pool(w,c,x,.04,z,7,9,.33)
   }
   // Spectral shafts fall from the vault and wander; their colours pool as
   // moving caustics on the mirrored marble and climb the fluted piers.

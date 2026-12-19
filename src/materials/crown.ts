@@ -1,12 +1,13 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {casting} from './castings'
 import type {World,Pt} from '../world'
 import {pigmentMap} from './pigment'
+import {vault,gateCut} from './surfaces'
+export {gateCut}
 
 // The Crown kits: Blender castings shared by the original realms. Each
 // carries baked relief in its point colours and takes its hue per instance.
-const loader=new GLTFLoader()
-const kits=await Promise.all(['skymall_crown','crown_interiors','crown_ceremony','crown_exteriors','crown_gardens','crown_grove'].map(name=>loader.loadAsync('/models/'+name+'.glb')))
+const kits=await Promise.all((['skymall_crown','crown_interiors','crown_ceremony','crown_exteriors','crown_gardens','crown_grove'] as const).map(casting))
 const castings=new Map<string,T.BufferGeometry>()
 for(const {scene} of kits)scene.traverse(o=>{
   if(!(o instanceof T.Mesh))return
@@ -41,7 +42,7 @@ export function finish(w:World,name:string,{rough=.62,metal=0,glow=0,tint='#ffff
       }
       m.customProgramCacheKey=()=>'crown-glow'+glow
     }
-    cache.set(key,m)
+    cache.set(key,gateCut(w,m))
   }
   return m
 }
@@ -189,13 +190,15 @@ export function lightCone(w:World,x:number,z:number,top:number,bottom:number,rTo
  * Lay the returned material on any plane; the pattern lives in world space. */
 export function caustic(w:World,tint:string,strength=.5,scale=.34,speed=1){
   return new T.ShaderMaterial({...additive,side:T.DoubleSide,
-    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom},
+    uniforms:{tm:w.u.tm,pigment:{value:pigmentMap},tint:col(tint),strength:{value:strength},bloom:w.resonance.bloom,openings:w.openings,axes:w.axes},
     vertexShader:`varying vec3 wp;varying vec2 v;varying vec3 N;
       void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=abs(normalize(mat3(modelMatrix)*normal));
         gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp,N;varying vec2 v;
       uniform float tm,strength,bloom;uniform vec3 tint;uniform sampler2D pigment;
+      ${vault}
       void main(){
+        if(inVault(wp))discard;
         vec2 p=(N.y>.7?wp.xz:N.x>.7?wp.zy:wp.xy)*${scale.toFixed(3)};
         float t=tm*${(speed*.021).toFixed(4)};
         vec2 warp=texture2D(pigment,p*.6+vec2(t,-t*.7)).ra-.5;
@@ -243,7 +246,11 @@ export function lightCurtain(w:World,a:Pt,b:Pt,height:number,tint:string,tint2:s
 }
 
 /** Night glass: a sliver of the firmament seen through the ceiling. */
-export function starGlass(w:World,tint='#141a44'){
+export function starGlass(w:World,tint='#141a44',facing:'up'|'x'|'z'='up'){
+  // A pane in a wall looks out, not up: the stars lie behind it along the
+  // wall's own axis, and the sky pales a little toward the sill.
+  const sky=facing==='up'?'wp.xz+rd.xz/max(.2,rd.y)*9.':facing==='z'?'wp.xy+rd.xy/max(.2,abs(rd.z))*9.':'wp.zy+rd.zy/max(.2,abs(rd.x))*9.'
+  const dusk=facing==='up'?'':'c+=vec3(.05,.035,.11)*exp(-max(0.,p.y-4.)*.45);'
   return new T.ShaderMaterial({uniforms:{tm:w.u.tm,tint:col(tint)},
     vertexShader:`varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 wp;uniform float tm;uniform vec3 tint;
@@ -251,8 +258,9 @@ export function starGlass(w:World,tint='#141a44'){
       void main(){
         // Parallax: the stars sit far behind the pane.
         vec3 rd=normalize(wp-cameraPosition);
-        vec2 p=wp.xz+rd.xz/max(.2,rd.y)*9.;
+        vec2 p=${sky};
         vec3 c=tint*(.55+.45*sin(p.x*.21+p.y*.17));
+        ${dusk}
         for(int k=0;k<2;k++){
           vec2 g=p*(k==0?2.3:5.1),cell=floor(g),f=fract(g)-.5;
           float h=hash(cell+float(k)*17.);

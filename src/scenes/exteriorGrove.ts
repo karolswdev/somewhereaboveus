@@ -5,6 +5,7 @@ import {kit,finish,gilt,brassTone,motes,lightCurtain} from '../materials/crown'
 import {emergeGeometry} from '../materials/emergeAssets'
 import {interiors,fireflies,lampCones} from './groveCrown'
 import type {Pt} from '../world'
+import {barrow,masonry,lamp} from './fallsCrown'
 
 function night(w:World,near=8,far=64){
   w.light('#bdd4ff','#8564a7',1.25,'#ffc6ba',2.2,[-19,14,7])
@@ -29,6 +30,9 @@ export function forest(w:World){
   const l=night(w,4,50)
   w.floor=(x,z)=>abs(x)<2.35||z<-13||z>19?0:-.7
   l.route([0,1.67,18],[0,1.85,-3],51,[[0,1.67,12],[0,1.6,4],[.4,1.7,-6],[0,1.7,-16],[0,1.65,-22],[0,1.67,-28]],[-10,11,-29,26],'#b08898','#85527c')
+  barrow(w,0,24.8,w.mat('#36482d','grass'),'#8f88b4',{flare:'#b9c8ff'})
+  // The far bank rises a metre short of the boundary either side of the gate.
+  w.solid(-6.5,-28.8,6.6,.9);w.solid(7.3,-28.8,7.2,.9)
   w.gate('sanctum',-8.52,0,-18,'#c55870',3.33,4.4,pi/2)
   w.gate(w.links[0],9,0,-18,'#c4674c',3,4,-pi/2)
   const tile=w.mat('#e49072','tile'),dark=w.mat('#42394c','metal'),amber=w.mat('#ff8039','flat',1.72)
@@ -37,7 +41,8 @@ export function forest(w:World){
   w.box(grass,0,-.7,-24,26,1.4,22)
   w.box(grass,0,-.7,24,25,1.4,10)
   w.box(tile,0,-.22,3,4.2,.46,34)
-  w.box(w.mat('#75527b','plaster'),0,-.09,-21.5,4,.2,17)
+  // The plaster walk ends where the tiles begin (z −14): the two share a height.
+  w.box(w.mat('#75527b','plaster'),0,-.09,-22,4,.2,16)
   l.grove(10,30,-40,35,100)
   const lamps:Pt[]=[]
   const cage=kit(w,'LanternCage',finish(w,'grove-bronze',{rough:.42,metal:.55,glow:.2}),18,false)
@@ -122,6 +127,7 @@ export function temple(w:World){
   const grass=w.mat('#314a2e','grass'),stone=w.mat('#796886','tile')
   w.floor=(_,z)=>max(0,min(4,(-z-3)*.365))
   l.route([0,1.67,16],[0,5.9,-5],51,[[0,1.37,10],[0,1.44,1],[0,2.44,-5],[0,4.2,-10],[0,5.68,-15],[0,5.67,-19]],[-10,10,-20,24],'#ff6892','#c94d52')
+  barrow(w,0,22.8,w.mat('#314a2e','grass'),'#8f88b4',{flare:'#b9c8ff'})
   w.gate(w.links[0],8.4,4,-16,'#eb5658',3,4.8,-pi/2)
   l.grove(11,28,-34,29,100)
   l.meadow(2.4,9,-3,19,810)
@@ -132,7 +138,9 @@ export function temple(w:World){
   for(const s of signs){
     for(let i=0;i<20;i++){
       const x=s*(5+w.rand()*4.7),z=w.rand()*20-3
-      shrub(w,x,0,z,.68+w.rand()*1.38);w.round(x,z,.92)
+      // Each mound stops a walker at its own girth, not a fixed one.
+      const r=.68+w.rand()*1.38
+      shrub(w,x,0,z,r);w.round(x,z,max(.5,r-.35))
     }
     // Two pairs of orange lamps frame the approach. Leave clear sky
     // between them and the mint lights running up the flight (frame 55).
@@ -272,6 +280,14 @@ export function canal(w:World){
       bar(3.521,4.426,.36,.026,.478,.071,wood)
     }
   }
+  // Forest floor out to the mountains, so a levitating visitor never sees
+  // the banks end against open sky.
+  const apron=new T.Shape()
+  apron.moveTo(-60,-60);apron.lineTo(60,-60);apron.lineTo(60,60);apron.lineTo(-60,60);apron.closePath()
+  const basin=new T.Path()
+  basin.moveTo(-13.8,-27.8);basin.lineTo(-13.8,27.8);basin.lineTo(13.8,27.8);basin.lineTo(13.8,-27.8);basin.closePath()
+  apron.holes.push(basin)
+  w.mesh(new T.ShapeGeometry(apron).rotateX(-pi/2),w.mat('#2c4a2b','grass'),0,.16,0).receiveShadow=true
   for(const s of signs){
     w.box(grass,s*10,-.42,0,8,1.3,56)
     for(let i=0;i<7;i++){
@@ -280,10 +296,27 @@ export function canal(w:World){
       w.ball(grass,x,-.72,z+3.6,4.48,1.41,3.17)
       w.round(x,z+3.6,3.7)
       houseFront(s,x,z,c,i)
-      w.box('#382837',x,.04,z,5.19,.38,5.72)
+      // The plinth stands 4 mm above the lawn it is set into.
+      w.box('#382837',x,.044,z,5.19,.38,5.72)
       w.box(c,x-.62*s,3.83,z,5.5,2.75,5.95)
       w.box('#382837',x-.62*s,5.25,z,5.72,.14,6.12)
       w.box('#998ba9',x-.62*s,5.33,z,5.79,.08,6.18)
+      // Seen only from above: most houses have a roof light, round where the
+      // front has its oval window and square where it has casements.
+      if(i%3!==2){
+        const roofX=x-.62*s-.5*s,glazing=w.mat('#ffc98a','flat',.78)
+        if(i%2){
+          w.box('#382837',roofX,5.42,z,2.3,.14,3)
+          w.box(glazing,roofX,5.5,z,2.02,.03,2.72).castShadow=false
+          w.box('#382837',roofX,5.52,z,.06,.03,2.72).castShadow=false
+          for(const k of signs)w.box('#382837',roofX,5.52,z+k*.68,2.02,.03,.06).castShadow=false
+        }else{
+          w.cyl('#382837',roofX,5.42,z,1.5,1.5,.14,48).scale.x=.72
+          const eye=w.cyl(glazing,roofX,5.5,z,1.34,1.34,.03,48)
+          eye.scale.x=.7;eye.castShadow=false
+          w.box('#382837',roofX,5.52,z,.06,.03,2.66).castShadow=false
+        }
+      }
       w.solid(x-.25*s,z,5.49,5.98)
       w.box(c,x,3.4,z+3.06,4.9,.26,.7)
       litWindows(w,rooms,x,4.1,z+2.99,4)
@@ -324,6 +357,9 @@ export function canal(w:World){
 export function villa(w:World){
   const l=night(w,20,82)
   w.floor=(_,z)=>min(1.12,max(0,(-z-4)*.27))
+  // The porch soffit is a roof to a levitating visitor; above it is the
+  // inside of the house.
+  w.ceiling=(_,z)=>z< -7.2?4.6:Infinity
   l.route([-4.4,1.67,15],[.36,4.15,-3],46,[[1,1.7,9],[2,1.7,4],[2,1.7,-3],[2,2.26,-6],[2,2.79,-9.6]],[-12,12,-11,24],'#ffac40','#c56a3e',4,3.31)
   const lavender='#d8aace'
   const rooms=interiors(w)
@@ -335,6 +371,11 @@ export function villa(w:World){
   const chandelier=kit(w,'Chandelier',gilt(w),2,false)
   const fanlight=kit(w,'Fanlight',bronze,2,false)
   const caps=kit(w,'ChimneyCap',stonework,2)
+  const lodgeStone=masonry(w,{rough:.7,glow:.1,rim:.3,flare:'#ffcf8a',gain:.3,speed:10})
+  const lodge=kit(w,'SluiceTower',lodgeStone,2),lodgeRoof=kit(w,'SluiceRoof',lodgeStone,2)
+  const lodgeLights=kit(w,'SluiceLights',lamp(w,'#ffb85a',1.3,2.4),2,false)
+  const gardenWall=kit(w,'TerraceWall',stonework,8)
+  const gardenHedge=kit(w,'Hedge',finish(w,'leaf',{rough:.9,glow:.1}),8)
   const drapes=new T.InstancedMesh(emergeGeometry('Velour'),new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide}),4)
   drapes.count=0;drapes.frustumCulled=false;w.scene.add(drapes)
   const drape=(x:number,y:number,z:number,width:number,h:number,color:string)=>{
@@ -389,6 +430,12 @@ export function villa(w:World){
     w.box(pale,cx,9.34,-10,1.01,.17,2.9)
     for(const k of signs)w.box(pale,cx+k*.285,8.8,-8.615,.035,8.24+s*.88,.05)
     w.box('#ffb45e',cx,crest-2.4,-8.61,.3,.05,.03)
+    // Seen only from above: a roof light over each wing, lit from the rooms below.
+    const skyX=2+s*5.4
+    w.box('#61374b',skyX,9.35,-14.2,3.7,.2,4.5)
+    w.box(w.mat('#ffc98a','flat',.78),skyX,9.46,-14.2,3.34,.03,4.14).castShadow=false
+    w.box('#61374b',skyX,9.48,-14.2,.07,.04,4.14).castShadow=false
+    for(const k of signs)w.box('#61374b',skyX,9.48,-14.2+k*.69,3.34,.04,.07).castShadow=false
     // Mouldings: a dentil bed under each eave and beneath the cantilevered slab.
     for(let j=0;j<8;j++){
       const a=x-3.8+(j+.5)*.95
@@ -447,13 +494,22 @@ export function villa(w:World){
     for(let i=0;i<16;i++){
       const a=s*(6+w.rand()*4),b=-2.2+15*w.rand()
       if(s===-1&&abs(b-5)<2)continue
-      shrub(w,a,0,b,.37+w.rand(),.65+w.rand()*1.22)
-      w.round(a,b,.8)
+      const r=.37+w.rand()
+      shrub(w,a,0,b,r,.65+w.rand()*1.22)
+      w.round(a,b,max(.5,r-.2))
     }
     const a=s*6
-    w.cyl('#ec8560',a,4.1,21,1.66,1.73,8)
-    w.ball('#ec8560',a,8,21,1.66);w.round(a,21,1.74)
-    for(let i=0;i<3;i++)w.cyl('#ad5048',a,7-i*.58,21,1.75,1.75,.12)
+    // Two gate lodges keep the way back: slit windows lit like the house,
+    // tiled caps, and a garden wall running out to the pines.
+    const size:[number,number,number]=[1.2,.8,1.2]
+    lodge(a,-.2,21,'#e2b4d2',s*.6,size);lodgeRoof(a,-.2,21,'#ec8560',s*.6,size);lodgeLights(a,-.2,21,'#ffffff',s*.6,size)
+    w.round(a,21,1.74)
+    w.solid(s*7.25,23.4,9.5,1.3)
+    for(let i=0;i<4;i++){
+      const x=s*(2.5+1.19+i*2.38)
+      gardenWall(x,-.1,23.05,i%2?'#e9c3da':'#f0cde0',pi/2,[1.5,1.32,1.19])
+      gardenHedge(x,-.1,23.75,i%2?'#3f6a3c':'#467243',pi/2,[2.1,4.3,1.19])
+    }
   }
   l.meadow(5,10,-3,20,1110)
   w.box(pale,2,4.975,-7.925,16.8,.035,.05)
@@ -470,4 +526,35 @@ export function villa(w:World){
     for(const h of hearths)h.intensity=9*(1+.04*sin(t*3.1)+1.2*b)
     lawn.value=1+b
   })
+  // Moonflowers on the east lawn. From the path they are a drift of pale
+  // blooms; from above they are the crescent that hangs over the house.
+  const stems:number[]=[],blooms:number[]=[],shade:number[]=[]
+  const hash=(n:number)=>{const v=sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
+  for(let i=0,n=0;n<430&&i<9000;i++){
+    const x=3.8+7*hash(i),z=10.5+7*hash(i+.37)
+    if(Math.hypot(x-7.3,z-14)>3.5||Math.hypot(x-8.75,z-13.15)<3.15)continue
+    n++
+    const h=.12+.2*hash(i+.71),r=.05+.045*hash(i+.13),turn=hash(i+.53)*pi,lift=r*(.35+.5*hash(i+.29))
+    stems.push(x-.008,0,z,x+.008,0,z,x,h,z)
+    // Five pointed petals, cupped: violet at the throat, pale at the tips.
+    for(let j=0;j<5;j++){
+      const p=turn+j*2*pi/5
+      const tip=[x+r*cos(p),h+lift,z+r*sin(p)]
+      for(const k of [-1,1]){
+        const q=p+k*.46
+        blooms.push(x,h,z,...tip,x+r*.62*cos(q),h+lift*.5,z+r*.62*sin(q))
+        shade.push(.42,.36,.66, .8,.78,.98, .62,.58,.86)
+      }
+    }
+  }
+  const petal=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  // The crescent answers Dream Resonance with the rest of the lawn.
+  w.tick(()=>petal.color.setScalar(1+.75*w.resonance.bloom.value))
+  for(const [list,m] of [[stems,new T.MeshStandardMaterial({color:'#3c6e48',side:T.DoubleSide})],[blooms,petal]] as const){
+    const moonflower=new T.BufferGeometry()
+    moonflower.setAttribute('position',new T.Float32BufferAttribute(list,3))
+    if(m===petal)moonflower.setAttribute('color',new T.Float32BufferAttribute(shade,3))
+    moonflower.computeVertexNormals()
+    w.mesh(moonflower,m).castShadow=false
+  }
 }

@@ -28,8 +28,40 @@ function terraces(w:World,plant:Plant){
   const apricot=w.mat('#eeaa9d','plaster',.085)
   const loam=w.mat('#183123','grass')
   const warm=flat(w,'#ff694b',1.72)
+  // Dream Resonance: every coral line of the garden glows fuller, then settles.
+  w.resonance.swell(1.1,warm)
   const marble=w.mat('#93737b','terrazzo')
   w.box(marble,0,-.213,18,57,.41,52)
+  // The apron between the house and the tiled garden carries two fine coral
+  // inlays, concentric with the wall, like rings going out from it.
+  for(const d of [2.3,4.6]){
+    const a=20.3+d,b=22.5+d,reach=Math.asin(17.1/a),ripple:number[]=[],faces:number[]=[]
+    for(let i=0;i<=96;i++){
+      const f=reach*(i/48-1)
+      for(const k of [-.028,.028])ripple.push((a+k)*sin(f),0,20.5-(b+k)*cos(f))
+      if(i<96)faces.push(2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3)
+    }
+    const inlay=new T.BufferGeometry()
+    inlay.setAttribute('position',new T.Float32BufferAttribute(ripple,3))
+    inlay.setIndex(faces);inlay.computeVertexNormals()
+    const line=w.mesh(inlay,warm,0,.002,0)
+    line.castShadow=false
+  }
+  // Outside the garden wall the slab's two flanks are a still pool that runs
+  // to the edge of the platform, with one coral line where the marble ends.
+  for(const s of sides){
+    const outline=new T.Shape()
+    outline.moveTo(17.3*s,8);outline.lineTo(28.5*s,8);outline.lineTo(28.5*s,-44);outline.lineTo(17.3*s,-44)
+    for(let i=0;i<=24;i++){
+      const t=.551-1.102*i/24
+      outline.lineTo(20.3*cos(t)*s,-20.5-22.5*sin(t))
+    }
+    const flank=w.water(0,.03,0,1,1,'#3b3a78')
+    flank.geometry.dispose()
+    flank.geometry=new T.ShapeGeometry(outline,1).rotateX(-pi/2)
+    w.box(stone,s*17.3,.05,.36,.26,.16,16.72)
+    w.box(warm,s*17.16,.135,.36,.022,.03,16.72).castShadow=false
+  }
 
   // A stair descends from the high overlook to the intertwining lower courts.
   const ledge=4.2
@@ -96,9 +128,12 @@ function terraces(w:World,plant:Plant){
   }
   for(const s of sides){
     for(let i=0;i<5;i++){
-      const x=s*[5.34,3.18,3.08,3.19,3.63][i]
+      // The bed at the foot of the stair on the gate's side stands off from
+      // the stair, leaving a walk along its flank to the gate under the landing.
+      const near=s<0&&!i
+      const x=near?-6:s*[5.34,3.18,3.08,3.19,3.63][i]
       const z=24.6-i*5.79+s*1.15
-      planter(x,z,[2.39,1.96,1.96,2.0,2.16][i],[2.43,2.95,3.41,2.94,3.17][i]+s*.11,3.37+w.rand()*2.04,i%2?2:1)
+      planter(x,z,near?1.9:[2.39,1.96,1.96,2.0,2.16][i],[2.43,2.95,3.41,2.94,3.17][i]+s*.11,3.37+w.rand()*2.04,i%2?2:1)
       const r=2.17+.54*w.rand()
       if(i!==1)planter(s*(10.1+sin(i)),z-.31,r,2.1+w.rand()*.67,3.9+w.rand()*3.8,(i+2)%5)
     }
@@ -247,7 +282,8 @@ function arcade(w:World,plant:Plant){
   for(const s of sides){
     w.box(rose,s*7.54,-.27,-34,13.27,.54,52)
     w.box(rose,s*.929,-.127,-32.75,.12,.33,49.5)
-    w.solid(s*2.35,-32.73,2.77,45.21,-10,2.44)
+    // The channel walls run on to z=-58.5; so does their volume.
+    w.solid(s*2.35,-34.3,2.77,48.35,-10,2.44)
     w.solid(s*9.79,-34.86,8,54,-10,4.27)
     w.solid(s*14.19,-32.71,6.1,60.89)
   }
@@ -340,4 +376,15 @@ export function terrace(w:World){
     [-.31,3.68,-21.65],[.24,4.22,-31.32],[-.16,3.52,-45.5],[.22,3.39,-55.47]]
   guide(w,path)
   w.sound('wind',0,8,7,.34);w.sound('hum',-3.67,2,1.28,.6)
+  // Dream Resonance: the garden's lamps swell one after another, outward
+  // from the visitor, and settle again.
+  const lamps:{light:T.PointLight,base:number}[]=[]
+  w.scene.traverse(o=>{const light=o as T.PointLight;if(light.isPointLight)lamps.push({light,base:light.intensity})})
+  w.tick(t=>{
+    const r=w.resonance
+    for(const {light,base} of lamps){
+      const age=t-r.start-.07*light.position.distanceTo(r.origin)
+      light.intensity=base*(1+(age>0&&age<4.4?1.6*sin(pi*age/4.4)**2:0))
+    }
+  })
 }

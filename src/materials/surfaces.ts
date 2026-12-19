@@ -5,9 +5,9 @@ import { gradients,pigmentMap } from './pigment'
 export const noise=gradients
 
 const apertureCount=10
-const pattern=/* glsl */`
-varying vec3 surfaceP,surfaceN;
-uniform sampler2D pigment;
+/** The negative volume of every recessed gate: `inVault(worldPosition)`.
+ * Bind `openings` and `axes` from the World. */
+export const vault=/* glsl */`
 uniform vec4 openings[${apertureCount}],axes[${apertureCount}];
 bool inVault(vec3 p){
   for(int i=0;i<${apertureCount};i++){
@@ -22,6 +22,31 @@ bool inVault(vec3 p){
   }
   return false;
 }
+`
+/** Let the gates' passages cut through a lit material, as they cut the
+ * walls: nothing placed across a doorway shows inside it. */
+export function gateCut<M extends T.Material>(w:{openings:{value:T.Vector4[]},axes:{value:T.Vector4[]}},m:M){
+  const before=m.onBeforeCompile,key=m.customProgramCacheKey
+  m.onBeforeCompile=(shader,renderer)=>{
+    before.call(m,shader,renderer)
+    Object.assign(shader.uniforms,{openings:w.openings,axes:w.axes})
+    shader.vertexShader='varying vec3 gateP;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      vec4 gateW=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        gateW=instanceMatrix*gateW;
+      #endif
+      gateP=(modelMatrix*gateW).xyz;`)
+    shader.fragmentShader='varying vec3 gateP;\n'+vault+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\n  if(inVault(gateP))discard;')
+  }
+  m.customProgramCacheKey=()=>key.call(m)+'|gate'
+  return m
+}
+
+const pattern=/* glsl */`
+varying vec3 surfaceP,surfaceN;
+uniform sampler2D pigment;
+${vault}
 vec4 triplanar(vec3 p,vec3 weights){
   return weights.x*texture2D(pigment,p.zy)+weights.y*texture2D(pigment,p.xz)+weights.z*texture2D(pigment,p.xy);
 }

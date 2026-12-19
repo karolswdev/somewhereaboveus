@@ -18,7 +18,7 @@ type Levels = { music: number, ambience: number, master: number, muted: boolean 
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
 const night = ['pyramids','forest','temple','citadel','gorge']
-const paved = ['canal','villa','cloud','bubbles','spores','park','spires']
+const paved = ['canal','villa','cloud','bubbles','spores','park','spires','citadel','gorge']
 // Each original room answers Dream Resonance with its own overtone, voiced
 // on the current chord: [timbre, scale degrees, octave multiple, level, release].
 type Timbre = 'glass' | 'choir' | 'celesta' | 'vowel' | 'bowed' | 'tine' | 'keys' | 'sine'
@@ -341,6 +341,36 @@ class Room {
     s.after(sources, () => p.disconnect())
   }
 
+  /** What is underfoot here: a few realms have their own ground. */
+  private ground(pos: Point): Room['surface'] | 'wood' | 'carpet' | 'sand' {
+    switch (this.id) {
+      case 'suite': return 'wood'
+      case 'wardrobe': return 'carpet'
+      case 'cathedral': return Math.abs(pos.x) < 3 ? 'carpet' : this.surface
+      case 'desert': return 'sand'
+      case 'mall': {
+        // The wine runner of the upper floor: both galleries, the two end
+        // decks and the spur to the Forest gate.
+        const x = Math.abs(pos.x), z = Math.abs(pos.z)
+        const runner = (x > 10.95 && x < 13.45 && z < 31.6) || (z > 29.1 && z < 31.6 && x < 13.45) ||
+          (x < 1.25 && pos.z < -31.6 && pos.z > -33.9)
+        return pos.y > 5.5 && runner ? 'carpet' : this.surface
+      }
+      // Two woodland realms are walked mostly on masonry: the Forest's tiled
+      // promenade and plaster walk, the Temple's flagged path, stair and terrace.
+      case 'forest': return Math.abs(pos.x) < 2.1 && pos.z > -30 && pos.z < 20 ? 'stone' : this.surface
+      case 'temple': return pos.z < -3 || (Math.abs(pos.x) < .93 && pos.z < 23.5) ? 'stone' : this.surface
+      // The Spires' arrival runway is carpet laid on the stone deck.
+      case 'spires': return Math.abs(pos.x) < 1.4 && pos.z > 14 && pos.z < 24 ? 'carpet' : this.surface
+      case 'masks': {
+        // The colonnade's centre runner and the two beside it.
+        const x = Math.abs(pos.x)
+        return (x < .63 && pos.z > 9.3 && pos.z < 65.1) || (Math.abs(x - 3.57) < .89 && pos.z > 12 && pos.z < 65.4) ? 'carpet' : this.surface
+      }
+      default: return this.surface
+    }
+  }
+
   update(dt: number, speed: number, pos: Point, wet: boolean, ride: number, altitude = 0, rides?: Environment['rides']) {
     const s = this.synth, t = s.c.currentTime
     const wind = control(rides?.wind ?? 0)
@@ -367,12 +397,28 @@ class Room {
     else this.distance += dt * Math.min(speed, 6)
     if (speed > .35 && this.distance >= 1.48) {
       this.distance = 0
-      const soil = this.surface === 'soil', tile = this.surface === 'tile'
+      const ground = this.ground(pos)
+      const soil = ground === 'soil', tile = ground === 'tile'
       const p = s.c.createStereoPanner()
       p.pan.value = this.foot++ % 2 ? .14 : -.14
       p.connect(this.bus)
       const vel = contact * clamp(speed / 3.4) * (.8 + Math.random() * .2)
-      const footstep = [
+      const footstep = ground === 'wood' ? [
+        // Parquet: a dry knock with the board's own note, heel then toe.
+        s.burst(p, t, 330, .2 * vel, .14, 1.4),
+        s.burst(p, t + .012, 1900, .04 * vel, .07),
+        s.tone('sine', p, t, 172, .06 * vel, .002, .004, .16, 180),
+        s.tone('sine', p, t + .085, 214, .022 * vel, .002, .003, .1, 120)
+      ] : ground === 'carpet' ? [
+        // Pile swallows the click and leaves a soft low press.
+        s.burst(p, t, 170, .22 * vel, .2, .7, .008),
+        s.tone('sine', p, t, 82, .04 * vel, .004, .006, .2, 120)
+      ] : ground === 'sand' ? [
+        // Dry sand gives under the foot and runs a moment after it.
+        s.burst(p, t, 820, .11 * vel, .36, .6, .03),
+        s.burst(p, t + .05, 2300, .035 * vel, .3, .7, .04),
+        s.burst(p, t + .16, 1300, .03 * vel, .22, .6, .03)
+      ] : [
         s.burst(p, t, soil ? 470 : 225, .28 * vel, .32),
         s.burst(p, t + .028, soil ? 1360 : 2630, (soil ? .045 : .066) * vel, soil ? .48 : .19),
         s.tone('sine', p, t, tile ? 159 : 103, .052 * vel, .002, .004, .31, 240)

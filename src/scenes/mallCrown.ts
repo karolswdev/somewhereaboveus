@@ -39,7 +39,7 @@ export function atrium():Atrium{
  * smoked-glass balustrades, and the warm coves that graze them. */
 export function architecture(w:World){
   const stone=travertine(w),brass=gilt(w)
-  const pier=kit(w,'Pier',stone,20),capital=kit(w,'PierBrass',brass,20,false)
+  const pier=kit(w,'Pier',stone,24),capital=kit(w,'PierBrass',brass,24,false)
   const band=kit(w,'FasciaBand',finish(w,'terracotta',{rough:.8,glow:.34}),28)
   const trim=kit(w,'FasciaTrim',brass,28,false)
   const post=kit(w,'RailBrass',brass,112,false)
@@ -54,7 +54,7 @@ export function architecture(w:World){
       float across=1.-pow(abs(v.x*2.-1.),2.4);
       float rise=pow(1.-v.y,1.9)*smoothstep(0.,.05,v.y);
       gl_FragColor=vec4(1.,.66,.34,across*rise*.5);}`})
-  const washes=new T.InstancedMesh(new T.PlaneGeometry(.6,2.9),graze,60)
+  const washes=new T.InstancedMesh(new T.PlaneGeometry(.6,2.9),graze,64)
   washes.count=0;washes.frustumCulled=false;washes.name='Pier uplight'
   w.scene.add(washes)
   const wash=(x:number,z:number,yaw:number)=>{
@@ -69,6 +69,13 @@ export function architecture(w:World){
       wash(x-s*.352,z,-s*pi/2)
       for(const t of sides)wash(x,z+t*.382,t>0?0:pi)
       w.box(slot,x-s*.5,.012,z,.05,.02,.46).castShadow=false
+    }
+    // The rear gallery, behind the visitor on arrival, stands on the same
+    // piers as the long sides, not on bare drums.
+    for(const i of [0,1]){
+      const px=s*(4.5+7*i)
+      pier(px,0,31,cream,pi/2,[1,1.075,1]);capital(px,0,31,brassTone,pi/2,[1,1.075,1])
+      wash(px,30.62,pi)
     }
     for(let i=0;i<9;i++){
       const z=6*(i-4)
@@ -157,6 +164,8 @@ export function skyCeiling(w:World,a:Atrium){
     const b=w.box(m,x,y,z,sx,sy,sz);b.castShadow=false;return b
   }
   shell('#08070c',0,13.72,0,18.6,.2,72)
+  // Close the coffers at both ends, above the room's walls.
+  for(const s of sides)shell('#0b0910',0,13.2,s*36.1,33.4,1.5,.2)
   for(const s of sides){
     shell('#0b0910',s*12.9,soffit+.1,0,7.8,.2,72)
     shell('#15111c',s*9.12,13.05,0,.24,1.3,72)

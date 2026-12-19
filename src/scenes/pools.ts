@@ -3,7 +3,8 @@ import {immersion} from './immersion'
 import {anoint} from '../materials/ritualFx'
 import {type World,type Pt} from '../world'
 import {vert,noise} from '../materials/surfaces'
-import {pool as lightPool, shade} from './interiorForms'
+import {pool as lightPool, shade, ring} from './interiorForms'
+import {aperture} from './interiorSky'
 import {finish,kit,cast,motes,causticPanel,lightCurtain} from '../materials/crown'
 import {masonry,veil,ripples,skyWell,floorPulse,waterLight} from './fallsCrown'
 const pi=Math.PI, sides=[-1,1]
@@ -113,7 +114,8 @@ function chuteSteps(w:World,from:Pt,to:Pt,across=false){
     const u=(i+.5)/count,h=y0+rise*(i+1)/count
     const x=x0+(x1-x0)*u,z=z0+(z1-z0)*u
     block(clay,x,h/2-.063,z,half*2,h+.126,pitch)
-    block(porcelain,x,h-.024,z,half*2,.056,pitch)
+    // The tread stands 4 mm proud of the step on every side, so the two never share a face.
+    block(porcelain,x,h-.024,z,half*2+.008,.056,pitch+.008)
     block(brass,x+(across?.38*pitch:0),h+.009,z-(across?0:.38*pitch),half*2,.013,.028)
   }
   for(const s of sides){
@@ -252,7 +254,20 @@ function bathers(w:World){
     roof(w,'#100d16',10*s,8.6,0,10.8,36,.4)
   }
   w.box(w.mat('#4d3048','plaster',.06),0,2.2,-18,31,4.45,1)
-  w.box(w.mat('#4d3048','plaster',.06),0,3.6,18,31,7.2,1)
+  // The wall behind the bather was bare. It takes up the hall's order:
+  // pilasters, the frieze at the height of the side walls, two shell niches.
+  const entry=new T.Shape()
+  entry.moveTo(-15.5,0);entry.lineTo(15.5,0);entry.lineTo(15.5,7.2);entry.lineTo(-15.5,7.2);entry.closePath()
+  for(const x of [-7.2,7.2]){
+    const r=.9,sill=1.38,spring=3.75,hole=new T.Path()
+    hole.moveTo(x-r,sill);hole.lineTo(x-r,spring);hole.absarc(x,spring,r,pi,0,true);hole.lineTo(x+r,sill);hole.closePath()
+    entry.holes.push(hole)
+    kits.niche(x,0,17.5,'#ffffff',pi,1.5)
+  }
+  w.mesh(new T.ExtrudeGeometry(entry,{depth:.4,bevelEnabled:false,curveSegments:20}),w.mat('#4d3048','plaster',.06),0,0,17.5)
+  w.box(w.mat('#4d3048','plaster',.06),0,3.6,18.2,31,7.2,.6)
+  for(const x of [-13.2,-9.8,-4.6,4.6,9.8,13.2])kits.pilaster(x,0,17.5,'#f6e2c8',pi,[1.1,7.2/6,1.1])
+  frieze(w,[-14.6,17.47],[14.6,17.47],5.55,pi)
   for(const x of [-13.2,-9.4,1.4,9.4,13.2])kits.pilaster(x,0,-17.5,'#f6e2c8',0,[1.1,4.46/6,1.1])
   frieze(w,[-14.6,-17.47],[14.6,-17.47],3.72,0)
   // The raised nave closes over the pool; its far end stays open to the night.
@@ -276,7 +291,11 @@ function bathers(w:World){
     const profile=new T.Shape()
     profile.moveTo(-4.18,s<0?.36:-2);profile.bezierCurveTo(-4.3,1.6,-2.8,4.3,1.3,4)
     profile.bezierCurveTo(3.75,3.7,4.56,2,4.36,s<0?.36:-2);profile.closePath()
-    cut(w,profile,'#29132a',4.95,x,4.95,-14.21,.14).rotation.x=pi/2
+    // The balcony drums are tiled like the hall, with a pale course under the
+    // parapet. A satin glaze: a mirror one drew the lamps as bright slits.
+    const glaze=w.mat('#4a2c50','tile');glaze.roughness=.66
+    cut(w,profile,glaze,4.95,x,4.95,-14.21,.14).rotation.x=pi/2
+    cut(w,profile,w.mat('#e9c9a8','ceramic',.1),.09,x,4.7,-14.21,.02).rotation.x=pi/2
     cut(w,profile,melon,.68,x,5.63,-14.21,.18).rotation.x=pi/2
     if(s<0)w.solid(x,-11.99,8.97,3.71,-100,4.91)
     else w.solid(x,-13.1,8.97,5.92)
@@ -379,12 +398,23 @@ function gallery(w:World){
   w.bounds=[-12,12,-22,14.8]
   w.start=[3.42,2.11,7.52]; w.look=[-.38,2.26,-7.2];w.fov=47
   w.path=[w.start,[2.93,1.67,4.58],[.18,1.29,1.36],[-3.13,1.27,-1.23],[-5.48,1.67,-4],[-5.13,1.7,-9],[-3.46,1.68,-12.1],[0,1.8,-17],[0,3.04,-21.5]]
-  w.gaze=[w.look,[-.5,2,-6.5],[1.84,2.2,-6.5],[1.8,1.66,-6.5],[0,2.9,-8],[0,2.5,-12],[4.8,2.8,-16],[0,3,-21],[0,3,-24]]
+  w.gaze=[w.look,[-.5,2,-6.5],[1.84,2.2,-6.5],[1.8,1.66,-6.5],[-3.4,2.7,-11],[-2,2.6,-16],[3.6,2.8,-17],[0,3,-21],[0,3,-24]]
   const wade=basin(w,-1.26,2.68,3.61,6.53,1.61,'#b3b6a6','#362737','#5742d1')
   w.floor=(x,z)=>wade(x,z)+T.MathUtils.clamp((-z-17)*.28,0,1.4)
   const terra=w.mat('#e27a46','plaster',.16),mint=w.mat('#86c2a4','tile',.07)
   const kits=spa(w),ripple=waterLight(w,'#a9baff',.8,2.4),soffit=waterLight(w,'#9fd0ff',.3,1.7,.8)
-  w.box('#a67078',0,3,16,30,6,1)
+  // The wall you came in by was a bare plane once you turned round. It now
+  // holds four of the spa's shell niches between and beside the doors.
+  const entry=new T.Shape()
+  entry.moveTo(-15,0);entry.lineTo(15,0);entry.lineTo(15,6);entry.lineTo(-15,6);entry.closePath()
+  for(const x of [-10.6,4.6,7.6,10.6]){
+    const r=.6*1.3,sill=.92*1.3,spring=2.5*1.3,hole=new T.Path()
+    hole.moveTo(x-r,sill);hole.lineTo(x-r,spring);hole.absarc(x,spring,r,pi,0,true);hole.lineTo(x+r,sill);hole.closePath()
+    entry.holes.push(hole)
+    kits.niche(x,0,15.5,'#ffffff',pi,1.3)
+  }
+  w.mesh(new T.ExtrudeGeometry(entry,{depth:.4,bevelEnabled:false,curveSegments:20}),w.mat('#a67078','plaster'),0,0,15.5)
+  w.box('#a67078',0,3,16.2,30,6,.6)
   // The cut-out runs through the whole wall. Notice the slipping asymmetry
   // of the lip against the glassy blue runnel and its recessed dark cove.
   const gate=new T.Shape()
@@ -493,8 +523,10 @@ function gallery(w:World){
   lintel.moveTo(3.26,5.63);lintel.lineTo(3.26,5.95);lintel.lineTo(10.75,5.95);lintel.lineTo(10.75,5.63)
   lintel.bezierCurveTo(8.37,5.63,7.45,5.84,6.86,5.93);lintel.bezierCurveTo(6.23,5.8,5.84,5.64,3.26,5.63)
   cut(w,lintel,'#271a29',1,0,0,-8.89,.008)
-  w.box('#777555',-9.64,1.04,-7.86,4.72,2.08,.63)
-  w.box('#251927',-9.64,2.53,-9.16,4.72,5.06,.65)
+  // The planter is glazed like the niche wall and capped with a pale coping.
+  w.box(w.mat('#5c8f7d','tile',.04),-9.64,1.0,-7.86,4.72,2.0,.63)
+  w.box(w.mat('#efe3c8','ceramic',.06),-9.64,2.04,-7.86,4.86,.09,.77)
+  w.box(w.mat('#3c2342','tile'),-9.64,2.53,-9.16,4.72,5.06,.65)
   const relief=new T.Shape()
   relief.moveTo(-2.61,0);relief.lineTo(-2.61,.62)
   relief.bezierCurveTo(-.85,3.13,.42,1.56,2.58,.81)
@@ -503,7 +535,7 @@ function gallery(w:World){
   for(let i=0;i<11;i++){
     const heights=[.41,.84,.52,.76,.44,.49,.21,.38,.31,.28,.18]
     const x=-11.76+i*.41,h=heights[i]
-    w.ball('#243221',x,2.04,-8.25,.25,h,.25)
+    w.ball(w.mat(i%3?'#2f5a34':'#3f6c3a','grass'),x,2.08,-8.05,.27,h,.27)
   }
   w.arch('#61453b',-5.21,0,-10.59,3.74,4.27,.41,.81)
   for(const s of sides)w.solid(-5.21+2.08*s,-10.59,.43,.83)
@@ -547,7 +579,8 @@ function gallery(w:World){
     w.box(terra,10.9*s,1.87,-13.63,1.44,3.74,1.32)
     chuteSteps(w,[10.9*s,.938,-20.35],[10.9*s,3.78,-14.28])
     w.rides.add([10.9*s,3.78,-14.46],flight,[4.82*s,.075,-15.64],3.21)
-    for(let j=0;j<4;j++)w.cyl(j%2?'#fc8137':'#765389',s*(4.7+j*1.7),.018,-11,1.28,1.28,.03,32)
+    // The orange discs lie 4 mm over the violet ones they overlap.
+    for(let j=0;j<4;j++)w.cyl(j%2?'#fc8137':'#765389',s*(4.7+j*1.7),.018+(j%2)*.004,-11,1.28,1.28,.03,32)
   }
   for(let i=0;i<10;i++){
     const width=10-.45*i
@@ -593,6 +626,13 @@ function ritual(w:World){
   w.bounds=[-10.65,10.65,-13,14]
   w.box(w.mat('#ab96ba','tile'),0,-.11,0,38,.22,36)
   w.box('#10091c',0,11.75,0,38,.7,36).castShadow=false
+  // The column of light leaves through an oculus open on the night: a
+  // dark stepped collar, one amber line, and the stars beyond.
+  const night=w.mesh(new T.CircleGeometry(3.6,96),aperture(w,'galaxy',[0,1,0],.1,'#070418'),0,11.385,0)
+  night.rotation.x=-pi/2;night.castShadow=false
+  ring(w,'#2c1730',0,11.36,0,3.72,.2).castShadow=false
+  ring(w,'#3d2141',0,11.3,0,4.05,.13).castShadow=false
+  ring(w,w.mat('#ff982d','flat',1.4),0,11.31,0,3.5,.03).castShadow=false
   for(const s of sides){
     w.box(w.mat('#64465f','tile'),s*13,5,0,.8,12,32)
     w.box('#391829',0,5,s*15,27,12,1)
@@ -629,7 +669,10 @@ function ritual(w:World){
     if(Math.abs(x)>.31 && !(Math.abs(x)>.68 && Math.abs(x)<.87)){
       const o=w.box(['#724040','#cca080','#884c6e','#56539a','#ad7c65','#853625'][i%6],9*x,5,10*z,1.46,13,.75)
       o.rotation.order='YXZ';o.rotation.set(.22,a,0)
+      // The fins lean out as they rise, so their feet stand 0.9 m inside
+      // their centres: a second, low volume where a walker meets them.
       w.round(9*x,10*z,.9)
+      w.round(8.2*x,9.2*z,.68,-100,1.95)
     }
     if(i%2===0)w.figure(x*3,0,z*3,robes[(i/2)%7],pi+a,undefined,1.12)
   }

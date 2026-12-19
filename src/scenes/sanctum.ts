@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Landscape,step,folds} from './exteriorKit'
 import {casting,pilgrimage,shafts} from '../materials/sanctum'
 import type {World} from '../world'
+import {barrow} from './fallsCrown'
 
 const {PI,sin,cos,hypot,abs,min,max}=Math
 const TAU=2*PI
@@ -53,11 +54,15 @@ function understory(w:World,land:Landscape){
   const ferns=new T.InstancedMesh(geo,fernMat,5000),obj=new T.Object3D()
   ferns.count=0;ferns.receiveShadow=true
   w.scene.add(ferns)
+  const doors=[[1,39.9],[-15.7,-28],[-15.6,19],[15.8,7],[0,-41]]
   const rosette=(x:number,y:number,z:number,r:number)=>{
     for(let i=0;i<7&&ferns.count<5000;i++){
       obj.position.set(x,y,z)
       obj.rotation.set((w.rand()-.5)*.49,i*2.39+x,.138+w.rand()*.86,'YXZ')
       obj.scale.setScalar(r*(.75+w.rand()*.61))
+      // No fronds on a threshold (the dice are still rolled, so nothing
+      // else in the wood moves).
+      if(doors.some(([a,b])=>hypot(x-a,z-b)<2.7))continue
       obj.updateMatrix();ferns.setMatrixAt(ferns.count++,obj.matrix)
     }
   }
@@ -99,7 +104,11 @@ function understory(w:World,land:Landscape){
   const rockIndex=w.scene.children.length
   for(let i=0;i<46;i++){
     const x=(w.rand()-.5)*38,z=(w.rand()-.5)*74
-    if(allowed(x,z))land.spillstone(x,w.floor(x,z)-.13,z,.44+w.rand()*1.35,.27+w.rand()*.81,.45+w.rand())
+    if(!allowed(x,z))continue
+    const a=.44+w.rand()*1.35,b=.27+w.rand()*.81,c=.45+w.rand()
+    land.spillstone(x,w.floor(x,z)-.13,z,a,b,c)
+    // Stones that stand above the knee stop a walker.
+    if(b>.6)w.round(x,z,Math.min(a,c)*.7)
   }
   // Dark rock crown over an unbroken barrel vault, and banks falling
   // towards the procession on either side of the threshold.
@@ -109,7 +118,10 @@ function understory(w:World,land:Landscape){
     const talus=w.mat('#536d3c','rock');talus.side=T.DoubleSide
     land.escarpment(0,-.28,-2.14+s*5.87,5.51,4.632,s===1?0:PI,talus,3.8)
     w.arch(w.mat('#a6979c','plaster'),0,-.28,-2.14+s*5.417,5.398,4.58,.541,.426)
-    w.solid(5.366*s,-2,5.31,11.8)
+    // The volume covers the banks as far as they stand above the knee,
+    // including the talus that runs on behind the vault.
+    w.solid(5.9*s,-1.55,6.38,13.1)
+    w.solid(4.1*s,-10.5,2.78,4.6)
     for(let i=0;i<12;i++){
       const z=2.58-i*.888,x=s*(4.86+w.rand()*.47)
       land.spillstone(x,1.19,z,1.594,2.88+w.rand()*.9,2.13)
@@ -300,6 +312,10 @@ function assembly(w:World){
     w.glow(colors[j],x,.996,z,2.97,.081)
   }
   const orb=w.ball(w.mat('#ff7241','flat',3.2),0,4.45,-24,.153)
+  // Dream Resonance: every lamp in the wood, the gills, the lanterns and
+  // the orb glow fuller.
+  w.resonance.lamps(1.3)
+  w.resonance.swell(1.1,w.mat('#ff7241','flat',3.2),w.mat('#ff6830','flat',.65),w.mat('#ffd08c','flat',1.45),w.mat('#ff6d2d','flat',1.17))
   const halo=w.glow('#ff7543',0,4.45,-24,2.96,.52)
   w.tick(t=>{orb.position.y=halo.position.y=4.45+.127*sin(t*.83)})
   w.point('#ff8f54',0,3.48,-24,12,8)
@@ -336,6 +352,7 @@ export function sanctum(w:World){
     w.scene.fog!.color.lerpColors(before,after,nocturne)
   })
   w.gate(w.prev,1,0,39.86,'#da826b',3.18,4.85,PI)
+  barrow(w,1,39.86,w.mat('#465c40','grass'),'#8f88b4',{flare:'#b9c8ff'},6)
   w.gate(w.next,-15.72,0,-28,'#b67ad5',3.4,4.8,PI/2)
   w.gate('forest',-15.56,0,19,'#7fc5b2',3.21,4.68,PI/2)
   w.gate('pyramids',15.78,0,7,'#c38ce6',3.21,4.68,-PI/2)

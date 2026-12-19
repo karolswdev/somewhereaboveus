@@ -92,9 +92,29 @@ for(const modal of document.querySelectorAll('dialog')){
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()
   }
 }
+// Thirty seconds after entering, the instruments withdraw. The first time,
+// one line says how to call them back, and dissolves fifteen seconds later.
+let veilAt=Infinity,hintUntil=Infinity,hinted=false
+function unveil(){
+  document.body.classList.remove('veiled','hidden','hint')
+  hintUntil=Infinity
+  veilAt=performance.now()+30_000
+}
+window.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'&&e.clientY<innerHeight*.14&&document.body.classList.contains('veiled'))unveil()
+},{capture:true,passive:true})
+// A free cursor carried to the top or bottom edge, where the instruments
+// were, finds them again, and they stay while it rests there.
+window.addEventListener('pointermove',e=>{
+  if(!entered||e.pointerType!=='mouse'||e.buttons||document.pointerLockElement)return
+  if(e.clientY>innerHeight*.14&&e.clientY<innerHeight*.86)return
+  if(document.body.classList.contains('veiled'))unveil()
+  else if(veilAt<Infinity)veilAt=performance.now()+30_000
+},{capture:true,passive:true})
 function enter(){
   if(entered)return
   activity()
+  veilAt=performance.now()+30_000
   entered=true
   journey.visit(engine.world.id)
   const w=engine.world
@@ -275,6 +295,8 @@ function photograph(){
 $('still').onclick=photograph
 
 const ray=new T.Raycaster(),aim=new T.Vector2()
+// What the prompts call the E key on a screen without one.
+const touch=matchMedia('(pointer:coarse)').matches,useKey=touch?'double-tap':'E'
 function interact(event?:PointerEvent){
   const w=engine.world
   if(!entered||panel||target||w.rides.active||drift)return false
@@ -297,6 +319,7 @@ function look(dx:number,dy:number){
   engine.pitch=T.MathUtils.clamp(engine.pitch-dy*sensitivity,-1.55,1.55)
 }
 let pressedX=0,pressedY=0,moved=0
+let lastTap=0,tapX=0,tapY=0
 canvas.onpointerdown=e=>{
   if(!entered||panel)return
   if(drift)setDrift(false)
@@ -321,6 +344,13 @@ canvas.onpointerup=e=>{
   if(drag&&moved<4&&e.button===0&&!panel){
     const used=interact(e)
     if(!used&&e.pointerType==='mouse')lock()
+    // A finger has no E key: a double tap on the scene resonates, boards
+    // and ascends in its place.
+    if(e.pointerType!=='mouse'){
+      const now=performance.now()
+      if(!used&&now-lastTap<340&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<44){lastTap=0;resonate()}
+      else{lastTap=used?0:now;tapX=e.clientX;tapY=e.clientY}
+    }
   }
   drag=false
 }
@@ -331,9 +361,9 @@ function joystick(e:PointerEvent){
   stick.set((e.clientX-r.left-50)/40,(e.clientY-r.top-50)/40).clampLength(0,1)
   thumb.firstElementChild!.setAttribute('style','transform:translate('+stick.x*32+'px,'+stick.y*32+'px)')
 }
-thumb.onpointerdown=e=>{setDrift(false);thumb.setPointerCapture(e.pointerId);joystick(e)}
+thumb.onpointerdown=e=>{setDrift(false);thumb.classList.add('held');thumb.setPointerCapture(e.pointerId);joystick(e)}
 thumb.onpointermove=e=>{if(thumb.hasPointerCapture(e.pointerId))joystick(e)}
-thumb.onlostpointercapture=()=>{stick.set(0,0);thumb.firstElementChild!.removeAttribute('style')}
+thumb.onlostpointercapture=()=>{stick.set(0,0);thumb.classList.remove('held');thumb.firstElementChild!.removeAttribute('style')}
 const moves=['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']
 function levitate(){
   if(!entered||target||panel||engine.world.rides.active)return
@@ -367,6 +397,7 @@ function resonate(){
 }
 document.addEventListener('pointerlockchange',()=>{
   if(!document.pointerLockElement&&arc.active)arc.cancel(engine)
+  if(!document.pointerLockElement&&entered)unveil()
   if(!document.pointerLockElement&&engine.world?.rides.onCoaster&&!panel&&!target)resonate()
 })
 window.onkeydown=e=>{
@@ -404,7 +435,10 @@ window.onkeydown=e=>{
     const organ=engine.world.organ
     if(!target&&!drift&&/^Digit[1-8]$/.test(key)&&organ?.near())organ.note(Number(key.slice(-1))-1)
     if(key==='KeyC')setDrift(!drift)
-    if(key==='KeyH')document.body.classList.toggle('hidden')
+    if(key==='KeyH'){
+      if(document.body.matches('.veiled,.hidden'))unveil()
+      else document.body.classList.add('hidden')
+    }
     if(moves.includes(key)){
       e.preventDefault()
       if(drift)setDrift(false)
@@ -446,6 +480,12 @@ function animate(now:number){
   const w=engine.world
   if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
   $('whisper').style.opacity=String(arc.whisper)
+  if(now>=veilAt&&!panel){
+    veilAt=Infinity
+    document.body.classList.add('veiled')
+    if(!hinted){hinted=true;hintUntil=now+15_000;document.body.classList.add('hint')}
+  }
+  if(now>=hintUntil){hintUntil=Infinity;document.body.classList.remove('hint')}
   w.timeScale=scale
   const padActive=controller.poll(padPress)
   engine.zoom(dt,!arc.active&&!target&&!panel&&!!held('KeyZ','RightClick'))
@@ -483,7 +523,7 @@ function animate(now:number){
       if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
         arc.invite(engine,'torrent')
       const gate=engine.nearby(3.2),chute=w.rides.chute
-      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · E':chute&&chute.padDistance<4.8?'Sky lift · E':gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · E':w.organ?.near()?'Prism Organ · 1–8':''
+      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
       if(threshold)travel(threshold.target)
       else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)

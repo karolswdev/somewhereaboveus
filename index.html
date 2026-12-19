@@ -5,7 +5,31 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
   <title>Skymall — An interactive dream</title>
   <meta name="theme-color" content="#110f20"/>
+  <meta name="description" content="An interactive dream. Thirty-four rooms of a place somewhere above us, to walk through with headphones on."/>
+  <link rel="canonical" href="https://somewhereabove.us/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://somewhereabove.us/"/>
+  <meta property="og:title" content="Skymall — An interactive dream"/>
+  <meta property="og:description" content="Release the weight of the waking world. Headphones recommended."/>
+  <meta property="og:image" content="https://somewhereabove.us/share.jpg"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="A two-storey hall with a mirrored floor under a starlit ceiling, hooded figures gathered beneath a rose of light."/>
+  <meta name="twitter:card" content="summary_large_image"/>
   <link rel="icon" href="/mark.svg"/>
+  <!-- The castings start downloading with the page, behind the scripts, instead of one by one after them. -->
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/spires.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/second.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/emerge.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/vestments.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/foliage.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/geology.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/skymall_crown.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/crown_interiors.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/crown_ceremony.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/crown_exteriors.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/crown_gardens.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/crown_grove.glb"/>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,13 +71,14 @@
       <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
     </footer>
     <div id="whisper">Ascend</div>
+    <div id="veil" aria-live="polite">The instruments sleep<i>·</i><span class="keys">H wakes them</span><span class="touch">touch the sky to wake them</span></div>
     <div id="reticle"></div>
     <div id="destination"></div>
     <div id="stick"><i></i></div>
   </main>
   <div id="exposure" aria-hidden="true"></div>
-  <dialog id="atlas">
-    <div class="panelHead"><div><p class="tag">Skymall &nbsp; / &nbsp; <span data-count>34</span> locations</p><h2>Dimension Atlas</h2></div><button class="dismiss" aria-label="Close atlas"><svg><use href="#close"/></svg></button></div>
+  <dialog id="atlas" aria-labelledby="atlasTitle">
+    <div class="panelHead"><div><p class="tag">Skymall &nbsp; / &nbsp; <span data-count>34</span> locations</p><h2 id="atlasTitle">Dimension Atlas</h2></div><button class="dismiss" aria-label="Close atlas"><svg><use href="#close"/></svg></button></div>
     <div id="grid"></div>
   </dialog>
   <dialog id="controls" aria-labelledby="controlsTitle">
@@ -64,7 +89,7 @@
       <span>Sprint</span><kbd>Shift</kbd>
       <span>Levitate</span><span>L &nbsp; / &nbsp; Double-tap Space</span>
       <span>Rise · Descend</span><span>Space &nbsp; / &nbsp; Q or Ctrl</span>
-      <span>Resonate · Ride</span><kbd>E</kbd>
+      <span>Resonate · Ride</span><span><kbd>E</kbd> &nbsp; / &nbsp; Double-tap</span>
       <span>Prism organ</span><span>1–8 or tap a key</span>
       <span>Release cursor · Cancel</span><kbd>Esc</kbd>
       <span>Dream Time</span><kbd>T</kbd>

@@ -12,6 +12,19 @@ export class Resonance {
   readonly wave={value:new T.Vector4(0,0,0,-100)}
   private ready=0
   private listeners:((origin:T.Vector3)=>void)[]=[]
+  /** Lights that glow fuller while the last note sounds, then settle. */
+  swell(gain:number,...lights:T.Material[]){
+    const glows=(lights as T.MeshStandardMaterial[]).map(m=>({m,rest:m.emissiveIntensity}))
+    this.w.tick(()=>{for(const {m,rest} of glows)m.emissiveIntensity=rest*(1+gain*this.bloom.value)})
+  }
+  /** Every lamp in the realm swells with the note. Call once the scene is built or not: lamps are gathered on the first frame. */
+  lamps(gain:number){
+    let all:{l:T.PointLight,rest:number}[]|undefined
+    this.w.tick(()=>{
+      if(!all){all=[];this.w.scene.traverse(o=>{const l=o as T.PointLight;if(l.isPointLight)all!.push({l,rest:l.intensity})})}
+      for(const {l,rest} of all)l.intensity=rest*(1+gain*this.bloom.value)
+    })
+  }
   /** Let a room answer Dream Resonance in its own way. */
   heard(fn:(origin:T.Vector3)=>void){this.listeners.push(fn)}
   update(t:number){
