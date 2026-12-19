@@ -1063,7 +1063,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 52, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 54 · Atlas: the Forest Sanctum's thumbnail sat higher than its row
+## 54 · Atlas: the Forest Sanctum's thumbnail sat higher than its row (`e9440fb`)
 
 - **Seen:** re-running the viewport check (`ui.mjs`: no overflow at
   2560 × 1080, 1366 × 768 or 390 × 844). In the Dimension Atlas the one
