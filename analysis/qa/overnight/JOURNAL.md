@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 94 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 95 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 93; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -27,7 +27,8 @@ check asserts it on a fresh load).
   Villa gate lodges (02), Prism Chapel porches (03), Lobby dusk windows
   (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
   stairhead (09, 10, 15), pool planter and drums (14, glaze corrected in
-  28), Rotunda cypresses (16).
+  28), Rotunda cypresses (16), stars over Evapopark (92), a moonlit blind
+  window on the back of each Skymall escalator (93).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   The Citadel's exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -1974,3 +1975,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 93, whose gate run stands; the
   gate was not re-run for this commit.
 - **Shots:** `shots/94-clean-digital-sample.jpg` (nine of the 34).
+
+## 95 · Looking for blank walls: none worth dressing
+
+- **Question:** the Skymall slab (93) was found by luck. Is there
+  another big blank surface a walker ends up facing?
+- **Checked:** new `blank-audit.mjs` stands on 40 random reachable spots
+  per realm, looks in eight directions with the tape wear off, and keeps
+  the views whose middle is one flat tone on something 2.5–9 m away
+  (10,880 views). Twenty realms have none. The other fourteen have one
+  to nine each; I photographed the 24 flattest, eight of them again
+  with a wide lens.
+- **Found:** all are meant to be plain or are small. Dark returns in
+  the Arcade, Vestments, Star Drapes and Basilica between lit bays; the
+  inside of the Sanctum's barrow passage, which is black by design with
+  the forest framed in its arch; the Solarium's bare walls beside the
+  window; a boulder's back in the Citadel and the Bubble realm. The
+  Skymall's rear corners under the mezzanine are plain dark wall, but
+  they are corners with a vitrine wall and a gate either side.
+- **Verified:** no source change since 93, whose gate run stands; the
+  gate was not re-run for this commit.
