@@ -14,8 +14,12 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** every commit on the branch passed the full gate; `main` and the
-crown branches are untouched. Worn VHS is still the default.
+**State:** 42 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 42; commits that only
+add checks, tools or journal text say so and did not re-run it. Against
+`main` the game itself differs in 35 files (+375 / −69 lines). `main` and
+the crown branches are untouched. Worn VHS is still the default (the Crown
+check asserts it on a fresh load).
 
 **What changed, by pillar**
 
