@@ -1976,7 +1976,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   gate was not re-run for this commit.
 - **Shots:** `shots/94-clean-digital-sample.jpg` (nine of the 34).
 
-## 95 · Looking for blank walls: none worth dressing
+## 95 · Looking for blank walls: none worth dressing (`60d1203`)
 
 - **Question:** the Skymall slab (93) was found by luck. Is there
   another big blank surface a walker ends up facing?
