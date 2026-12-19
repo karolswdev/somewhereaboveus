@@ -1349,7 +1349,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 69 · Terrace: a walk along the stair to the gate under the landing
+## 69 · Terrace: a walk along the stair to the gate under the landing (`b816268`)
 
 - **Seen:** `squeeze-audit.mjs` (new) repeats the reach audit for a
   walker who needs 0.45 m free on every side, and names the gates that
