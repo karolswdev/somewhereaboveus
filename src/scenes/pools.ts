@@ -114,7 +114,8 @@ function chuteSteps(w:World,from:Pt,to:Pt,across=false){
     const u=(i+.5)/count,h=y0+rise*(i+1)/count
     const x=x0+(x1-x0)*u,z=z0+(z1-z0)*u
     block(clay,x,h/2-.063,z,half*2,h+.126,pitch)
-    block(porcelain,x,h-.024,z,half*2,.056,pitch)
+    // The tread stands 4 mm proud of the step on every side, so the two never share a face.
+    block(porcelain,x,h-.024,z,half*2+.008,.056,pitch+.008)
     block(brass,x+(across?.38*pitch:0),h+.009,z-(across?0:.38*pitch),half*2,.013,.028)
   }
   for(const s of sides){

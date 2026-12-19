@@ -14,10 +14,10 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 85 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 85; commits that only
+**State:** 86 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 86; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 50 files (+497 / −110 lines; nine of the files are repacked or refreshed binaries). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -41,7 +41,9 @@ check asserts it on a fresh load).
 - *Sealed sets:* the Skymall showed hairlines of void along its end
   walls and, when levitating, behind its coffers; the Vestments along its
   skirting. Closed (31, 32). Every realm is now sealed from every
-  reachable point, and no z-fighting was found anywhere (33, 34). From the
+  reachable point (33). Cycle 34 found no z-fighting; that was wrong, and
+  86 found and fixed seven places where two surfaces shared a plane (stair
+  treads, the Grove's paving, the Masks floor and others). From the
   top of levitation the Canal, the Valley and the Cascade Gardens showed
   sky under the mountains; their ground now runs out to them (60, 61).
 - *Feel:* joining Dream Drift from far off glides instead of being flung
@@ -147,7 +149,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -774,6 +776,8 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   was not re-run for this commit.
 
 ## 34 · Looked for z-fighting: none (`a4da3c6`)
+
+- **Superseded by 86:** this audit missed seven real cases; see there.
 
 - **Checked:** `analysis/overnight/zfight-audit.mjs` draws about 11,000
   views from reachable points twice, with only the near plane moved by
@@ -1752,3 +1756,48 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   tab.
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 86 · At arm's length: seven places where two surfaces shared a plane
+
+- **How it was found:** the close-up pillar had been done by angle, not
+  by distance. New `analysis/overnight/closeup.mjs` stands 0.9 m from
+  four different surfaces along each realm's path. Most frames are
+  simply a wall or a robe up close (the robes, marbled columns and urns
+  hold up well). Two showed hatched patches on stair risers: z-fighting.
+- **Correction to cycle 34:** I wrote "Looked for z-fighting: none".
+  That audit compared whole views and missed these. New
+  `analysis/overnight/coplanar-audit.mjs` finds them by geometry
+  instead: boxes of different materials whose faces lie in one plane,
+  face the same way and overlap. It reported 530 pairs. I photographed
+  every group that a visitor could see; seven were real and are fixed,
+  the rest are outside walls, under floors or not visible in the
+  photograph. 165 pairs remain, all in those categories.
+- **Fixed (each by a few millimetres, nothing restyled):**
+  1. *Silver Pools and Gallery stairs* (`pools.ts`): the cream tread
+     sat flush inside the clay step, 292 fighting faces. The tread now
+     stands 4 mm proud on every side.
+  2. *Fairground boarding stair* (`parkRail.ts`): the same on its
+     risers; the enamel tread is 8 mm longer.
+  3. *Luminous Grove* (`exteriorGrove.ts`): the plaster walk and the
+     tiled walk overlapped for a metre at the same height, a sawtooth
+     patch 4 m² in the middle of the path. The plaster now ends where
+     the tiles begin.
+  4. *Lantern Canal* (same file): the fourteen house plinths were level
+     with the lawn they sit in; raised 4 mm.
+  5. *Masks* (`masks.ts`): the plaza terrazzo ran 0.6 m under the
+     polished nave floor at the same height; it now stops at the nave.
+  6. *Spires* (`spires.ts`): the brass caps on the stair piers were
+     flush with the pier ends; 1 cm longer.
+  7. *Prism Chapel* (`interiorCeremony.ts`): the organ's backboard was
+     flush with the keydesk ends; 1 cm wider.
+- **Limits:** the audit sees only axis-aligned boxes made with
+  `w.box`. Planes, extrusions, rotated boxes and the Blender castings
+  are not covered, and I did not photograph the few-square-centimetre
+  pairs at the Skymall and Cloud ceilings.
+- **Shots:** `analysis/qa/overnight/shots/86-stair-treads-before-after.jpg`
+  (Pools above, Gallery below), `86-shared-planes-before-after.jpg`
+  (fairground stair, Grove paving, Canal plinth, Masks floor),
+  `86-spires-cap-before-after.jpg`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Atlas
+  thumbnails still match (peak 9).

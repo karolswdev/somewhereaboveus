@@ -41,7 +41,8 @@ export function forest(w:World){
   w.box(grass,0,-.7,-24,26,1.4,22)
   w.box(grass,0,-.7,24,25,1.4,10)
   w.box(tile,0,-.22,3,4.2,.46,34)
-  w.box(w.mat('#75527b','plaster'),0,-.09,-21.5,4,.2,17)
+  // The plaster walk ends where the tiles begin (z −14): the two share a height.
+  w.box(w.mat('#75527b','plaster'),0,-.09,-22,4,.2,16)
   l.grove(10,30,-40,35,100)
   const lamps:Pt[]=[]
   const cage=kit(w,'LanternCage',finish(w,'grove-bronze',{rough:.42,metal:.55,glow:.2}),18,false)
@@ -295,7 +296,8 @@ export function canal(w:World){
       w.ball(grass,x,-.72,z+3.6,4.48,1.41,3.17)
       w.round(x,z+3.6,3.7)
       houseFront(s,x,z,c,i)
-      w.box('#382837',x,.04,z,5.19,.38,5.72)
+      // The plinth stands 4 mm above the lawn it is set into.
+      w.box('#382837',x,.044,z,5.19,.38,5.72)
       w.box(c,x-.62*s,3.83,z,5.5,2.75,5.95)
       w.box('#382837',x-.62*s,5.25,z,5.72,.14,6.12)
       w.box('#998ba9',x-.62*s,5.33,z,5.79,.08,6.18)

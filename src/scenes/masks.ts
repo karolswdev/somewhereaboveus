@@ -123,7 +123,8 @@ function crescent(w:World,x:number,z:number,yaw:number,companion=false){
 function plaza(w:World,plant:Bed){
   const plum=w.mat('#492635','plaster',.06),stone=w.mat('#2f2435','metal',.118)
   const rose=w.mat('#694144','plaster',.078)
-  w.box(w.mat('#342639','terrazzo'),0,-.23,-5.75,36.4,.46,36.36)
+  // The terrazzo stops at the foot of the polished nave (z 11.81) instead of running under it.
+  w.box(w.mat('#342639','terrazzo'),0,-.23,-6.06,36.4,.46,35.74)
   const bed=(x:number,z:number,r:number,h:number,big=false)=>{
     w.cyl(plum,x,h*.5,z,r,r-.133,h,44)
     ring(w,rose,x,h-.019,z,r,.067)

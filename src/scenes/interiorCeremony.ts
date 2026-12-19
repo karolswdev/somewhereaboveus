@@ -175,7 +175,8 @@ function keyboard(w:World,ramp:string[]){
   const x=-5.7,z=8
   w.box('#834461',x,.63,z,1.53,1.23,.56)
   w.box('#442643',x,1.2,z,2.61,.3,1.13)
-  w.box('#9b5267',x,1.68,z-.47,2.61,1.25,.25)
+  // The backboard stands 5 mm proud of the desk at each end.
+  w.box('#9b5267',x,1.68,z-.47,2.62,1.25,.25)
   w.box('#151026',x,1.74,z-.328,2.42,.95,.08)
   // Eight registers share the keyboard. Leave the keys unbatched so each
   // register can dip into the felt and glow as its own resonator rings.
