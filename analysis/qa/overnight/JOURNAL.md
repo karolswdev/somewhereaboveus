@@ -2155,7 +2155,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 103 · Carpet sounds like carpet in the Skymall and the Masks
+## 103 · Carpet sounds like carpet in the Skymall and the Masks (`1ebd06d`)
 
 - **Defect:** cycle 11 gave the Vestments and the Basilica's runner a
   soft carpet footstep, but the two other carpets a walker crosses
