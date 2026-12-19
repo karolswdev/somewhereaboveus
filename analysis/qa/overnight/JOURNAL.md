@@ -2089,7 +2089,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   `shots/99-skymall-end-wall-arches-far.jpg` (down the nave, and along a
   gallery).
 
-## 100 · The other upper floors and platforms: nothing bare
+## 100 · The other upper floors and platforms: nothing bare (`ae81f2a`)
 
 - **Question:** the Skymall's decks (96, 99) were bare because nobody
   photographs a room from its own upper floor. Are the other raised
