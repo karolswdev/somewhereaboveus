@@ -32,7 +32,21 @@ export class Presence {
         if(((a-10.69)/1.49)**2+(Math.min(Math.abs(z+3),Math.abs(z-9))/2.225)**2<1)return true
         return w.floor(x,z)<-.147
       }
-      case 'pool':return w.floor(x,z)<-.147
+      case 'pool':{
+        // The trough under the lower weir lies across the floor at an angle.
+        const dx=x+6.44,dz=z+3.74
+        if(Math.abs(dx*.6137-dz*.7895)<6.81&&Math.abs(dx*.7895+dz*.6137)<1.24)return true
+        return w.floor(x,z)<-.147
+      }
+      // Three open-air waters a walker can enter: the Valley's pond, the
+      // Citadel's pool, and the Rift's river, which is walked on like the
+      // Causeway's.
+      case 'valley':return w.floor(x,z)<-1.36&&((x+8.3)/10)**2+((z+5.04)/7.5)**2<1
+      case 'citadel':return w.floor(x,z)<-.19&&x> -6.65&&x<2.65&&z> -8&&z<16
+      case 'gorge':{
+        const shelf=x<0?2.54+.117*Math.sin(z*1.3):3.16+.423*Math.cos(z*.76)+.19*Math.sin(z*1.71)
+        return Math.abs(x)<shelf+.12&&z<20.32&&z> -12.43
+      }
       default:return false
     }
   }

@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 108 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 105; commits that only
+**State:** 109 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 109; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -67,7 +67,10 @@ check asserts it on a fresh load).
   (39–41); and the city skyline of the Apex, Spires and Masks lights more
   of its windows (44). The Disc's planets glow (46) and the opening hall
   hints at its centre (45). All 34 realms now answer from the arrival
-  point. Standing pilgrims are solid (35, 42). One pilgrim now stands
+  point. Four waters a walker can enter made no wake and no sound
+  (the Violet Rift's river, Vesper Falls' pool, the Valley of Spires'
+  pond, the trough under the Bathers' weir); they do now (109).
+  Standing pilgrims are solid (35, 42). One pilgrim now stands
   in the Ochre Basin to give the dunes their size (75).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
@@ -170,7 +173,8 @@ seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback`, `KINDS=exit` or
 `KINDS=midup,endup`; and from 90–98: `closeup.mjs` (`WANDER=1`),
 `from-gates.mjs`, `stocks.mjs`, `blank-audit.mjs`, `high-ground.mjs`,
-`ascents.mjs`.
+`ascents.mjs`; and `water-audit.mjs` (walkable water the wake system
+does not know) with `wade.mjs` (photograph a wake).
 
 ---
 
@@ -2268,3 +2272,37 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 105, whose gate run stands; the
   gate was not re-run for this commit.
 - **Shots:** `shots/108-print-stock-sheet.jpg` (twelve of the 34).
+
+## 109 · Four waters that made no wake
+
+- **Defect:** cycle 98 waded the seven realms the wake system lists
+  and found them fine. It never asked whether the list was complete.
+  `water-audit.mjs` (new) drops a ray at every unblocked spot of all
+  34 realms and compares "a water sheet is at or above the floor
+  here, with no ground over it" against what `Presence` believes.
+  Three realms had walkable water it knew nothing about, and one had
+  a part missing:
+  - **Violet Rift** (`gorge`): the whole river, 746 spots. The path
+    of the realm *is* the river, walked on like the Bubble
+    Causeway's, yet it gave dry earth footsteps and no rings.
+  - **Vesper Falls** (`citadel`): the pool beside the path, 367 spots.
+  - **Valley of Spires** (`valley`): the pond under the falls, 79.
+  - **The Bathers** (`pool`): the trough under the lower weir, 52.
+- **Change:** `src/presence.ts`, `submerged()`: four cases, each from
+  the scene's own numbers (the Rift's channel shelves, the Falls'
+  waterline and sheet, the Valley pond's ellipse, the weir trough's
+  rotated rectangle). Walking there now leaves rings on the water
+  and plays the wading sound in place of a footstep, exactly as in
+  the other seven.
+- **Checked:** the audit again: 1,756 on-water spots in the four, 5
+  still silent (single cells on a shoreline); the seven older waters
+  unchanged. `wade.mjs` (new) walks 2.5 s through each and looks
+  back down: wet on 150 of 150 frames in all four, rings plain on
+  the Rift and the Falls. Under the meter both walk clean (Rift
+  0.073 RMS, Falls 0.115, no non-finite samples).
+- **Not judged:** the sound itself; it is the same wade as the Canal.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/109-wakes-rift-and-vesper-falls.jpg` (looking back
+  at the walker's rings; before, the same water was unmarked).
