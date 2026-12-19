@@ -65,7 +65,7 @@ h2{font-size:38px;letter-spacing:-.017em}
 #atlas .panelHead{position:sticky;top:0;padding:27px 0 22px;background:#15121efc;margin:0 -34px;padding-inline:34px;z-index:2}
 .tag{opacity:.72;font-size:10px;letter-spacing:.2em;margin-bottom:7px}
 #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,42%),1fr));gap:16px}
-#grid button{flex-direction:column;align-items:flex-start;text-align:left;gap:8px;font-size:14px;padding:0 0 5px;overflow:hidden}
+#grid button{flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;gap:8px;font-size:14px;padding:0 0 5px;overflow:hidden}
 #grid small{margin-right:8px;font-variant-numeric:tabular-nums;color:#c3b9c9}
 #grid img{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:9px;opacity:.79;transition:opacity .25s}
 #grid button:hover img,#grid [aria-current=true] img{opacity:1}

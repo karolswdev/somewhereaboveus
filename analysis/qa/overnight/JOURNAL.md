@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 53 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 52; commits that only
+**State:** 54 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 54; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+397 / −84 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -57,7 +57,7 @@ check asserts it on a fresh load).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11).
-- *Web:* tagline wrap (07), link-preview card and description (17), Atlas
+- *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
   Silver Pools and Solarium (28).
 
@@ -1062,3 +1062,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/driftphone/sheet0–2.jpg`.
 - **Verified:** no source change since 52, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 54 · Atlas: the Forest Sanctum's thumbnail sat higher than its row
+
+- **Seen:** re-running the viewport check (`ui.mjs`: no overflow at
+  2560 × 1080, 1366 × 768 or 390 × 844). In the Dimension Atlas the one
+  name that wraps to two lines, "Forest Sanctum of Crimson Beams",
+  pushed its picture 9 px above the other four in its row, because each
+  tile centred its contents vertically.
+- **Changed:** tiles align to the top (`justify-content:flex-start` on
+  `#grid button` in `src/style.css`). Pictures in a row share one top
+  edge; a long name wraps downward.
+- **Shots:** `analysis/qa/overnight/c54/atlas-row-before-after.jpg`
+  (top before, bottom after).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
