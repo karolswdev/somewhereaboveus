@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 128 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 128; commits that only
+**State:** 129 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 129; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2806,3 +2806,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   world times.
 - **Shots:** `shots/128-valley-skein.jpg` (38 s and 42 s after
   arriving).
+
+## 129 · Two rings on the Terrace's apron
+
+- **Defect:** the rest of item 12. Between the ovoid house and the
+  tiled arch garden the Terrace's apron was eight metres of plain
+  marble in the house's shadow, the one floor in the realm with
+  nothing drawn on it.
+- **Change:** `src/scenes/terrace.ts`: two fine coral inlays, 5 cm
+  wide, concentric with the house wall and 2.3 m and 4.6 m out from
+  it, sweep across the apron from kerb to kerb. They are the realm's
+  own coral line (the bands on the house, the kerb from 119) and
+  swell with Dream Resonance as those do.
+- **Judged:** the first build was laid face down and showed nothing.
+  Turned over, the lines give the dark floor a direction and tie
+  house, apron and pool together as rings going out from the wall;
+  from the air they complete the plan. Fine enough to stay quiet.
+  Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms. The
+  arrival view is inside the house and does not see the apron.
+- **Shots:** `shots/129-terrace-apron-inlay.jpg` (left before, right
+  after: looking east along the apron, and from its east end).

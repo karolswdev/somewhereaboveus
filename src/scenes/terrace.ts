@@ -32,6 +32,21 @@ function terraces(w:World,plant:Plant){
   w.resonance.swell(1.1,warm)
   const marble=w.mat('#93737b','terrazzo')
   w.box(marble,0,-.213,18,57,.41,52)
+  // The apron between the house and the tiled garden carries two fine coral
+  // inlays, concentric with the wall, like rings going out from it.
+  for(const d of [2.3,4.6]){
+    const a=20.3+d,b=22.5+d,reach=Math.asin(17.1/a),ripple:number[]=[],faces:number[]=[]
+    for(let i=0;i<=96;i++){
+      const f=reach*(i/48-1)
+      for(const k of [-.028,.028])ripple.push((a+k)*sin(f),0,20.5-(b+k)*cos(f))
+      if(i<96)faces.push(2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3)
+    }
+    const inlay=new T.BufferGeometry()
+    inlay.setAttribute('position',new T.Float32BufferAttribute(ripple,3))
+    inlay.setIndex(faces);inlay.computeVertexNormals()
+    const line=w.mesh(inlay,warm,0,.002,0)
+    line.castShadow=false
+  }
   // Outside the garden wall the slab's two flanks are a still pool that runs
   // to the edge of the platform, with one coral line where the marble ends.
   for(const s of sides){
