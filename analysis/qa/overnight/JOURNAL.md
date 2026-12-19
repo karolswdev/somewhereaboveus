@@ -3327,7 +3327,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   in, the sun at lower left of the plate; right: the stars under
   resonance).
 
-## 150 · Shell niches in the Silver Pools' entry wall
+## 150 · Shell niches in the Silver Pools' entry wall (`a0fa159`)
 
 - **Defect:** turn round in the Silver Pools and the wall you came in
   by was thirty metres of bare maroon under its mosaic frieze, with
