@@ -3233,7 +3233,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   right after: along the south end gallery, and up from the nave
   floor).
 
-## 146 · Tracery in the Red Basilica's windows
+## 146 · Tracery in the Red Basilica's windows (`7d7ae89`)
 
 - **Defect:** the Basilica's thirteen aisle windows were plain slabs
   of salmon light, 3.8 m wide and nearly 11 m tall. Between the
