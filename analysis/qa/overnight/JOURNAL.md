@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 55 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 56 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 54; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
@@ -1091,5 +1091,16 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   panel still lists keyboard keys only (W A S D, Shift, E …). The stick
   and the on-screen buttons are not described there. Writing a touch
   version means choosing words, so I left it.
+- **Verified:** no source change since 54, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 56 · Still capture in the real app
+
+- **Checked:** entered the app and pressed `P` at 1366 × 768,
+  2560 × 1080 and 390 × 844. Each saved a PNG named
+  `skymall-mall-<date>-<time>.png` with no page errors: 1366 × 768,
+  2150 × 907 (the ultrawide frame, same shape, at the renderer's pixel
+  cap) and 390 × 844. The laptop still, opened: the Worn VHS look is in
+  it and no interface is.
 - **Verified:** no source change since 54, whose gate run stands; the gate
   was not re-run for this commit.
