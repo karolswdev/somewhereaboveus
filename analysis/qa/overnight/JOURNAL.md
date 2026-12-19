@@ -1707,7 +1707,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 84 · The pause inside a threshold
+## 84 · The pause inside a threshold (`2eb1a23`)
 
 - **Measured:** stepping through a gate builds the next realm and draws
   its first frame in one go, under the dissolve. Timed for all 34
