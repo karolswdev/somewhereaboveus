@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 140 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 140; commits that only
+**State:** 141 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 141; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+862 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -243,6 +243,9 @@ check asserts it on a fresh load).
     Villa's east lawn; levitate (`L`) to see what shape it is.
 29. **The Rotunda's landing (139).** Climb the grand stair in the
     Lunar Rotunda: the landing has a moon-phase medallion.
+30. **Two realms grounded from above (140, 141).** The Bubble
+    Causeway's arch is turfed, and the Violet Rift sits in a moor
+    instead of empty sky. Levitate (`L`) in both.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3101,3 +3104,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/140-bubbles-turfed-arch.jpg` (left before, right
   after: from 24 m over the path, and from above the arch).
+
+## 141 · The Violet Rift is a cleft in a high moor
+
+- **Defect:** levitate in the Violet Rift and the canyon's walls
+  turned out to stand on nothing: past the outermost crags there was
+  only flat blue sky down to where the ground should be, so the whole
+  gorge read as a model floating in a void.
+- **Change:** `src/scenes/exteriorPark.ts`: a dark moor now lies
+  behind the walls on both sides, level with their shoulders and
+  rolling off into the violet haze, with a wavering lip where it
+  breaks into the cleft. One 230 m terrain sheet, low under the
+  canyon itself so nothing inside it changes.
+- **Judged:** the six ground views I compared are identical before
+  and after (the crags already hid everything below their tops). From
+  above the Rift is now what its name says: a split in the land, with
+  the lit river at the bottom of it. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 7).
+- **Shots:** `shots/141-rift-high-moor.jpg` (left before, right
+  after: from 18 m up over the river, and from the levitation
+  ceiling over the far gate).

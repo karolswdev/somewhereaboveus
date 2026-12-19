@@ -209,6 +209,13 @@ export function gorge(w:World){
     return -.62+.698*inset+.053*folds(x,z)+step(3.21,6.2,abs(x))*(.53+.31*folds(x*.72,z*.51))
   }
   l.terrain(channel,36,55,1,(_,y)=>new T.Color('#403846').lerp(new T.Color('#615266'),step(-.24,.61,y)),'rock',130,210)
+  // From above, the Rift used to hang in empty sky: its walls stood on
+  // nothing. It is a cleft in a high moor now, which runs off into the haze.
+  const moor=(x:number,z:number)=>{
+    const lip=step(11.2,16.5,abs(x)+.9*sin(z*.21)+.5*sin(z*.57))
+    return -1.6+lip*(10.4+1.5*folds(x*.31,z*.27)+.9*sin(x*.09+z*.05))+step(30,90,abs(x))*5
+  }
+  l.terrain(moor,230,230,0,(_,y,__,up)=>new T.Color('#2f2a3c').lerp(new T.Color('#5a4d66'),step(2,11,y)*step(.55,.95,up)),'rock',170,170)
   w.floorReflection(.01);w.water(0,.01,4,9.14,36,'#883cbd')
   for(const side of signs){
     for(let i=0;i<37;i++){
