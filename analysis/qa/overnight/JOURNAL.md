@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 118 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 115; commits that only
+**State:** 119 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 119; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -41,7 +41,8 @@ check asserts it on a fresh load).
   window on the back of each Skymall escalator (93), carpet runners round
   the Skymall's two upper end decks (96) and blind arches on their end
   walls (99). From above, the Villa's bare roof has a lit roof light
-  over each wing (115).
+  over each wing (115). The Terrace's bare marble flanks are a starlit
+  pool to the platform's edge (119).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
   Vesper Falls' exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
@@ -140,10 +141,11 @@ check asserts it on a fresh load).
     levitating visitor under a roof they used to pass through. The one
     that is taste rather than repair is the Hall of Emergence (65),
     capped under its globes.
-12. **The Terrace's bare apron (72).** Beside the plaza the marble slab
-    runs 17 m past where a walker is stopped and ends in the void, with
-    nothing on it. A plinth in space, or an unfinished flank? See
-    `shots/72-terrace-apron-east.jpg`.
+12. **The Terrace's flanks (72, 119).** The bare marble outside the
+    garden wall ran 8 to 17 m to the platform's edge with nothing on
+    it. It is now a still pool to the edge, with one coral kerb line.
+    If you meant a plinth in space, it is one block in
+    `src/scenes/terrace.ts`; see `shots/119-terrace-flank-pool.jpg`.
 13. **The lone pilgrim in the Ochre Basin (75).** The only thing this
     shift added to a realm's cast. One line to remove if the basin was
     meant to be empty; see `shots/75-ochre-basin-lone-pilgrim.jpg`.
@@ -2536,3 +2538,33 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   that needs ears.
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
+
+## 119 · The Terrace floats in water
+
+- **Defect:** item 12, open since cycle 72: outside the garden wall
+  the Terrace's slab ran on as bare marble for 8 to 17 m and stopped
+  at a hard edge against the stars. Seen from the south apron, and
+  between the columns and through the oval windows all the way
+  round, it read as the back of a set.
+- **Change:** `src/scenes/terrace.ts`: the two flanks beyond the wall
+  are a still pool that runs to the platform's edge on three sides,
+  cut to the wall's ellipse so no water shows inside the garden. One
+  low kerb with a coral line (the realm's own motif, and it swells
+  with Dream Resonance like the rest) marks where the south apron's
+  marble ends. Two sheets and four boxes; the water is the realm's
+  existing material, so the columns now stand in a mirror of
+  glints under the night sky.
+- **Judged:** from between the columns the frame goes from an empty
+  floor to a garden afloat; from the apron the long edge gains a
+  horizon line of water. Kept. A walker cannot reach it (it lies
+  outside the bounds), so no wake is needed.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; the
+  Terrace is still sealed from all 186 audited views.
+- **Also:** the idle-tour run of 118's aftermath was spoiled by this
+  edit's page reload after 11 realms (all 11 handed on unaided, no
+  errors). `idle-tour.mjs` is there to finish it.
+- **Shots:** `shots/119-terrace-flank-pool.jpg` (left before, right
+  after: from the apron, between the columns, and from above the
+  wall).

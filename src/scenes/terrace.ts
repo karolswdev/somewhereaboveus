@@ -32,6 +32,21 @@ function terraces(w:World,plant:Plant){
   w.resonance.swell(1.1,warm)
   const marble=w.mat('#93737b','terrazzo')
   w.box(marble,0,-.213,18,57,.41,52)
+  // Outside the garden wall the slab's two flanks are a still pool that runs
+  // to the edge of the platform, with one coral line where the marble ends.
+  for(const s of sides){
+    const outline=new T.Shape()
+    outline.moveTo(17.3*s,8);outline.lineTo(28.5*s,8);outline.lineTo(28.5*s,-44);outline.lineTo(17.3*s,-44)
+    for(let i=0;i<=24;i++){
+      const t=.551-1.102*i/24
+      outline.lineTo(20.3*cos(t)*s,-20.5-22.5*sin(t))
+    }
+    const flank=w.water(0,.03,0,1,1,'#3b3a78')
+    flank.geometry.dispose()
+    flank.geometry=new T.ShapeGeometry(outline,1).rotateX(-pi/2)
+    w.box(stone,s*17.3,.05,.36,.26,.16,16.72)
+    w.box(warm,s*17.16,.135,.36,.022,.03,16.72).castShadow=false
+  }
 
   // A stair descends from the high overlook to the intertwining lower courts.
   const ledge=4.2
