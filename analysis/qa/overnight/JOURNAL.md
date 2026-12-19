@@ -17,7 +17,7 @@ sideways from the path, levitated, look down — or any custom camera),
 **State:** 52 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 52; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself differs in 37 files (+396 / −83 lines). `main` and
+`main` the game itself differs in 37 files (+397 / −84 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -43,7 +43,8 @@ check asserts it on a fresh load).
   skirting. Closed (31, 32). Every realm is now sealed from every
   reachable point, and no z-fighting was found anywhere (33, 34).
 - *Feel:* joining Dream Drift from far off glides instead of being flung
-  (17 → 7.8 m/s peak from 13.6 m; 49). Dream Drift no longer whips in
+  (17 → 7.8 m/s peak from 13.6 m; 49). The Silver Pools drift looks
+  ahead instead of into a wall (52). Dream Drift no longer whips in
   the Apex (399 → 61°/s) or the Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
