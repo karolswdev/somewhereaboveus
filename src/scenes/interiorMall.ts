@@ -270,6 +270,15 @@ export function arcade(w:World){
     w.box('#b35c28',x,4.97,1,.29,1.02,26)
     rail(w,[x,5.48,-12],[x,5.48,14],.73,'#d7bf98')
     w.box('#bb7e6a',s*8.5,4.79,1,5,.43,26)
+    // The gallery soffit over each aisle: a beam from every column to the
+    // wall, and between the beams one small lamp let into the plaster.
+    for(let j=0;j<6;j++){
+      const z=11.5-4*j
+      w.box('#96502c',s*8.45,4.5,z,4.7,.15,.3).castShadow=false
+      w.box('#d7a56a',s*8.45,4.42,z,4.7,.02,.06).castShadow=false
+      w.cyl('#5a3322',s*8.3,4.565,z+2,.2,.2,.03,24).castShadow=false
+      w.cyl(flat(w,'#ffdcae',1.5),s*8.3,4.552,z+2,.12,.12,.02,20).castShadow=false
+    }
     w.box('#8a3820',6.9*s,.006,7.5,8.15,.011,37)
     w.box('#f3b594',2.92*s,.015,7.5,.04,.021,37)
     // The dark side walls step back into blind arches; a concealed strip

@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 136 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 136; commits that only
+**State:** 137 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 137; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 55 files (+818 / −132 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2990,3 +2990,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/136-apex-astrolabe-ceiling.jpg` (left before,
   right after: looking up from the arrival landing, and from the
   floor by the west glazing).
+
+## 137 · Lamps along the Arcade's aisle soffits
+
+- **Defect:** the upward audit's largest remaining count (32 flat
+  views): over each side aisle of the Arcade the gallery soffit was
+  one bare terracotta plane, 5 m wide and 26 m long, under the most
+  coloured vault in the game.
+- **Change:** `src/scenes/interiorMall.ts`: a shallow beam with a
+  brass fillet runs from every column to the wall, and between the
+  beams one small warm lamp is let into the plaster: six bays a side.
+- **Judged:** the beams are nearly lost in the dusk under the
+  gallery; the lamps are what shows, a line of small lights receding
+  down each aisle that gives the soffit depth and a rhythm with the
+  columns. A small gain, but a clear one from the aisles. Kept.
+- **Thumbnail:** two of the lamps show in the arrival frame (peak
+  32); `public/atlas/arcade.webp` refreshed again.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/137-arcade-soffit-lamps.jpg` (left before, right
+  after: down the east aisle, and looking up beside a plant).
