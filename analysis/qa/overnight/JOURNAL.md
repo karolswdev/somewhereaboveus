@@ -773,3 +773,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/37-sanctum-thresholds.jpg` (top before, bottom
   after; the five gates head-on — only the first had fronds in it; the
   mist differs between takes because it moves)
+
+## 38 · The Rotunda answers Dream Resonance
+
+- **Seen:** `resonance-audit.mjs` draws each realm's arrival view with
+  and without a resonance and measures the difference. 27 realms answer
+  visibly (the Ochre Basin's mirage sun, the Arcade's shaft). Seven
+  showed no change at all from where you arrive: Sanctum, Spires, Masks,
+  Apex, Terrace, Disc and the Rotunda. (Masks and the Apex have answers
+  in their code that need you to stand close to a pool or the dais; I
+  did not test those from close up.)
+- **Changed:** in the Rotunda the niche lamps now answer in a ring that
+  leaves the visitor, crosses to the wall and climbs the drum tier by
+  tier over about four seconds, then is gone. One shader, no new
+  objects; nothing changes until the key is pressed.
+- **Judged:** quiet. In stills it reads as a band of brighter lamps
+  moving up the wall; I have not seen it in motion at full frame rate,
+  so please press it once there.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Rotunda from 0.0% to 6.1% of the frame changing.
+- **Shots:** `shots/38-rotunda-resonance.jpg` (before, then 1.8 s,
+  2.8 s and 4.2 s after)

@@ -71,14 +71,19 @@ function galleries(w:World){
   }
   const amber=new T.ShaderMaterial({
     side:T.DoubleSide,
-    vertexShader:`varying vec2 v;varying float height;void main(){
-      v=uv;height=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    // Dream Resonance: the lamps answer in a ring that leaves the visitor,
+    // crosses the floor and climbs the drum tier by tier.
+    uniforms:{tm:w.u.tm,wave:w.resonance.wave},
+    vertexShader:`varying vec2 v;varying float height;varying vec3 at;void main(){
+      v=uv;height=position.y;at=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader:`varying vec2 v;varying float height;
+    fragmentShader:`uniform float tm;uniform vec4 wave;varying vec2 v;varying float height;varying vec3 at;
     void main(){
       vec2 p=vec2(v.x,v.y-.87);
-      float wash=exp(-2.2*dot(p,p))+.24*v.y;
-      float lamp=exp(-63.*dot(p,p));
+      float age=tm-wave.w,front=(distance(at,wave.xyz)-13.*age)/5.5;
+      float ring=age>0.&&age<7.?exp(-front*front)*(1.-smoothstep(3.5,7.,age)):0.;
+      float wash=(exp(-2.2*dot(p,p))+.24*v.y)*(1.+ring);
+      float lamp=exp(-63.*dot(p,p))*(1.+2.*ring);
       float tint=(height>16.4&&height<19.)||(height>25.9&&height<28.)||(height>29.3&&height<31.7)?.022:1.;
       gl_FragColor=vec4((vec3(.91,.18,.044)*wash+vec3(3.,1.02,.52)*lamp)*tint+vec3(.006,.003,.011),1.);
     }`
