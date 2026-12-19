@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 42 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 43 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 42; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 35 files (+375 / −69 lines). `main` and
@@ -85,7 +85,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -877,3 +877,16 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   simulated seconds in every realm, no pilgrim that moved was still
   solid (127 standing ones are; 14 that moved are not). Every gate can
   still be walked to.
+
+## 43 · Every doorway's approach checked: nothing to fix
+
+- **Checked:** after the fern fronds of 37, `doorway-audit.mjs` draws
+  the slab of air in front of each of the 114 gates on its own and
+  reports any scenery in it. 110 are empty. I photographed the other
+  four: the Lantern Forest's two side gates stand under mushroom caps
+  (the cap's underside is what is counted; the opening is clear), one
+  pine bough tip hangs at the top corner of the Temple's side gate, and
+  a fold of velvet touches the edge of the Curtain hall's way back. None
+  blocks or hides a door, so nothing was changed.
+- **Verified:** no source change since 42, whose gate run stands; the gate
+  was not re-run for this commit.
