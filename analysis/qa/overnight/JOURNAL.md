@@ -1577,7 +1577,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 79 · A finger can resonate and ride: double tap is `E`
+## 79 · A finger can resonate and ride: double tap is `E` (`817c2bf`)
 
 - **Seen:** on a touch screen the visitor can walk (the stick), look
   (drag), play the organ and pop bubbles (tap), and reach Drift, the
