@@ -687,3 +687,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   5 m and 12 m up (`RISE=5,12`). No change needed.
 - **Verified:** no source change since 32, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 34 · Looked for z-fighting: none
+
+- **Checked:** `analysis/overnight/zfight-audit.mjs` draws about 11,000
+  views from reachable points twice, with only the near plane moved by
+  1.3 mm, and looks for patches that swap colour — the signature of two
+  surfaces sharing a plane. 27 realms report nothing. The 23 views that
+  do report, in seven realms, were all opened with `zfight-view.mjs`:
+  every one is an outline where the near plane cuts something the camera
+  is standing against (a robe, a waterfall sheet, a column), not
+  flicker. (A first version that moved the camera instead was useless:
+  near objects shift by many pixels.)
+- **Verified:** no source change since 32, whose gate run stands; the gate
+  was not re-run for this commit.
+- **Shots:** `shots/34-flicker-reports.jpg` (frame A | frame B |
+  difference ×4, for the five strongest reports)
