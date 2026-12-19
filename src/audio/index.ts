@@ -356,6 +356,10 @@ class Room {
           (x < 1.25 && pos.z < -31.6 && pos.z > -33.9)
         return pos.y > 5.5 && runner ? 'carpet' : this.surface
       }
+      // Two woodland realms are walked mostly on masonry: the Forest's tiled
+      // promenade and plaster walk, the Temple's flagged path, stair and terrace.
+      case 'forest': return Math.abs(pos.x) < 2.1 && pos.z > -30 && pos.z < 20 ? 'stone' : this.surface
+      case 'temple': return pos.z < -3 || (Math.abs(pos.x) < .93 && pos.z < 23.5) ? 'stone' : this.surface
       case 'masks': {
         // The colonnade's centre runner and the two beside it.
         const x = Math.abs(pos.x)

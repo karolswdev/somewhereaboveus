@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 103 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 103; commits that only
+**State:** 104 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 104; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -72,7 +72,8 @@ check asserts it on a fresh load).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
-  Skymall's upper runner and the Masks' colonnade runners (103). Measured: all 34
+  Skymall's upper runner and the Masks' colonnade runners (103); stone
+  under the Forest's promenade and the Temple's path, stair and terrace (104). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -90,7 +91,7 @@ check asserts it on a fresh load).
 
 **Needs your ears or eyes — I could not judge these myself**
 
-1. **Footsteps (11, 103).** Checked by meter only. Walk the Solarium (wood),
+1. **Footsteps (11, 103, 104).** Checked by meter only. Walk the Solarium (wood),
    the Vestments and the Basilica's runner (carpet), the Ochre Basin (sand).
 2. **Link preview (17).** URLs assume `https://somewhereabove.us`; the
    description sentence is mine.
@@ -2173,6 +2174,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   non-finite samples, no errors.
 - **Not judged:** I cannot hear it. It is the same synthesis as the
   Basilica's runner, so if that one sounds right, these do.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+
+## 104 · Masonry underfoot in the Lantern Forest and the Prism Temple
+
+- **Defect:** every outdoor realm that is not on a short list of paved
+  ones gives a soft earth footstep everywhere. Two of them are walked
+  almost entirely on masonry: the Forest's tiled lantern promenade and
+  plaster walk, and the Temple's flagged path, its 21-step stair and
+  the terrace the pillars stand on. Both sounded like turf.
+- **Change:** `src/audio/index.ts`, `ground()`: stone inside those
+  footprints, earth outside them (the Forest's far lawns, the Temple's
+  grass either side of the path).
+- **Checked:** fourteen points asked of the running app, on and off
+  the masonry: all correct. Under the meter the Forest walks at 0.066
+  RMS and the Temple at 0.113, no non-finite samples.
+- **Not changed:** the realms with curved paths over lawn (Villa,
+  Cloud, Spores, Valley, Citadel) keep one surface each; their paths
+  cannot be described by a rectangle or two, and a wrong edge would
+  be worse than a uniform step.
 - **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
