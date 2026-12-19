@@ -278,6 +278,9 @@ export function organ(w:World){
     w.box(porch,0,3.9,z1-.04*s,2*R+.4,7.8,.08).castShadow=false
     for(const f of [.26,.5,.74])w.ball(flat(w,'#ffe7ed',1.68),0,spring+R-.16,z0+(z1-z0)*f,.075)
     for(const x of sides)w.solid(x*(R+.42),mid,.84,len)
+    // The porch's end wall, either side of the doorway: no way round the
+    // jamb into the dark behind the drum.
+    for(const x of sides)w.solid(x*3,19.4*s,1.5,.8)
   }
   // Levitation stops under the porch vaults, as it does under the dome.
   w.ceiling=(x,z)=>Math.abs(z)>13.05?spring+Math.sqrt(Math.max(0,R*R-x*x))-.1:18.42

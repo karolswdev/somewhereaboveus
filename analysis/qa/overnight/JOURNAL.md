@@ -736,3 +736,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   clear. Every arrival point free. Walking straight at a pilgrim in the
   Arcade, Lobby and Valley stops 0.56 m from its centre.
 - **Shots:** `shots/35-closest-to-a-pilgrim.jpg`
+
+## 36 · The Organ hall had a way backstage
+
+- **Seen:** a new tool, `wander.mjs`, photographs four reachable spots
+  per realm far from the drift path, looking back across the room. In
+  the Organ hall all four were bare, unlit wall: by squeezing past the
+  jamb of either doorway a walker could slip through the porch's end
+  wall and walk the dark gap between the drum and the outer box.
+- **Changed:** the porch end walls are solid either side of both
+  doorways. Walkable area in the hall is now the drum and its two
+  porches (367 m²).
+- **Also looked at, no change:** the other 33 realms' stray corners. The
+  Terrace's outer paving beyond its walls is reachable but finished.
+  Sound sources against visible water: every realm with open water
+  already has a water voice.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Both
+  Organ gates still walkable; drift path clear.
+- **Shots:** `shots/36-organ-backstage-before.jpg` (what could be
+  reached; there is no "after" because the place can no longer be
+  stood in)
