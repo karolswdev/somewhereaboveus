@@ -774,7 +774,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after; the five gates head-on — only the first had fronds in it; the
   mist differs between takes because it moves)
 
-## 38 · The Rotunda answers Dream Resonance
+## 38 · The Rotunda answers Dream Resonance (`a5413b1`)
 
 - **Seen:** `resonance-audit.mjs` draws each realm's arrival view with
   and without a resonance and measures the difference. 27 realms answer
