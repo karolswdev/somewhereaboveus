@@ -2216,7 +2216,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 
-## 106 · The whole visit, on the production build
+## 106 · The whole visit, on the production build (`20d6190`)
 
 - **Question:** every check since 85 ran on the dev server. Does the
   built site (`npm run build`, served by `vite preview`) carry the
