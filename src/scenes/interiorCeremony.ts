@@ -101,6 +101,8 @@ export function procession(w:World){
 
 export function curtain(w:World){
   room(w,7.5,23,8.5,'#392c41',w.mat('#bbb9be','check'),'#070410')
+  // The nested arches step down toward the exit; levitation follows them.
+  w.ceiling=(_,z)=>z< -15?7.4+(z+15)*.385:8.5
   w.light('#c2caff','#b59079',.96,'#ffdcac',2,[-14,6,6])
   w.fog('#1d0f29',18,49)
   aisle(w,21.5,12,2.48,62)

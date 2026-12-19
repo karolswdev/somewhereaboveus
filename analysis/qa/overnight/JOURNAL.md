@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 61 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 61; commits that only
+**State:** 62 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 62; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+422 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -1222,5 +1222,23 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   before, bottom after; Valley left, Cascade Gardens right);
   `analysis/qa/overnight/aerial/sheet0–1.jpg` (all 16, before this
   change).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 62 · Star Drapes and Hall of Emergence: the last two places levitation cleared a roof
+
+- **Seen:** the two cases I had called slight in 60, measured. In the
+  Star Drapes the nested arches step down toward the exit (7.0 m at
+  z = −16, 5.5 m at −20) but the cap stayed at 7.4 m, so near the exit
+  the eye stood over the arches and looked at the top of the gate. In
+  the Hall of Emergence the eye cleared the cornice at the wall by half
+  a metre and had its ledge across the bottom of the frame.
+- **Changed:** Star Drapes: the levitation ceiling follows the arches
+  down (`src/scenes/interiorCeremony.ts`). Emergence: within 0.9 m of
+  the wall the cornice is the roof (`src/scenes/emerge.ts`). I was wrong
+  to call the Drapes case slight.
+- **Shots:** `analysis/qa/overnight/c62/drapes-emergence-before-after.jpg`
+  (top before, bottom after: Drapes at z = −18 and −20, Emergence at the
+  wall twice).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

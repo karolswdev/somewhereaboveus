@@ -240,7 +240,9 @@ export function emerge(w:World){
   w.floor=(x,z)=>z< -9.83&&Math.abs(x)<5.96&&w.camera.position.y>5.85?ledge-.011:0
   w.ceiling=(x,z)=>{
     if(z< -9.73&&Math.abs(x)<6.13&&w.camera.position.y<5.85)return 5.42
-    return 16.7+6.02*Math.sqrt(Math.max(0,1-(x*x+z*z)/123.4))
+    // At the rim the cornice is the roof, not the dome above it.
+    const r2=x*x+z*z
+    return r2>104?16.5:16.7+6.02*Math.sqrt(Math.max(0,1-r2/123.4))
   }
   w.fog('#1d0a22',17.2,43)
   w.light('#dfd4ff','#de6b5b',.647,'#b1beff',1.83,[-6,16,-7])
