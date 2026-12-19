@@ -43,8 +43,8 @@ crown branches are untouched. Worn VHS is still the default.
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
-  the Terrace, Disc, Sanctum and Spires glow fuller with the note (39,
-  40). Standing pilgrims are solid (35).
+  the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it (39–41;
+  the Apex still answers only at the orb). Standing pilgrims are solid (35).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11).
@@ -68,8 +68,8 @@ crown branches are untouched. Worn VHS is still the default.
 5. **Pilgrims are solid (35).** Standing figures now stop you half a
    metre away instead of letting you walk through them. One block in
    `World.blocked()` to undo.
-6. **Resonance answers (38–40).** Press the resonance key in the
-   Rotunda, Terrace, Sanctum, Spires and Disc. I judged them from stills
+6. **Resonance answers (38–41).** Press the resonance key in the
+   Rotunda, Terrace, Sanctum, Spires, Disc and Masks. I judged them from stills
    only.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
@@ -842,3 +842,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Sanctum 0.0 → 3.8%, Spires 0.0 → 3.2%, Disc 0.0 → 0.5% of the frame.
 - **Shots:** `shots/40-disc-sanctum-spires-resonance.jpg` (left before,
   right 1.2 s after)
+
+## 41 · The Masks answer Dream Resonance from the arrival point
+
+- **Seen:** the Masks' only answer was at the pools, far down the hall.
+- **Changed:** the ember ceiling glass and the pool rims swell with the
+  note (the helper from 40).
+- **Tried and reverted:** the same for the Apex rotunda's warm edges. It
+  changed under 1% of the frame and I could not see it in the stills, so
+  it is not in the branch. The Apex still answers only beside the seer's
+  orb. (A lamp swell there would also have frozen the amber light's own
+  breathing, so it was never an option.)
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Masks 0.0 → 2.6% of the frame.
+- **Shots:** `shots/41-masks-resonance.jpg` (left before, right 1.2 s
+  after)

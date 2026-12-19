@@ -21,6 +21,8 @@ function arcade(w:World,plant:Bed){
   const braid=w.mat('#faba70','metal',.26)
   const shadow=w.mat('#100b14','plaster')
   const glass=flat(w,'#ff5b26',1.061)
+  // Dream Resonance: the ember glass and the pool rims glow fuller.
+  w.resonance.swell(1.1,glass,flat(w,'#ff985e',.81))
   const n=14,pitch=3.78,entry=12.74
   const screen=new T.Shape()
   screen.moveTo(-3.64,-.14);screen.lineTo(-2.51,-.14)
