@@ -1547,7 +1547,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 78 · Arrivals and landings after the solidity work; resizing; the portrait lens
+## 78 · Arrivals and landings after the solidity work; resizing; the portrait lens (`5a6ef76`)
 
 - **Arrivals and landings:** cycles 25–35 made many things solid. Checked
   that none of them took an arrival point or a slide landing: all 34
