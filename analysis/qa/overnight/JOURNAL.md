@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 111 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 112 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 110; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2346,5 +2346,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   and the Bubble Causeway are walked on the surface (0.01 and 0.00).
   After 109 the wake system misses 52 of 7,175 on-water spots, all
   single cells along a shoreline (38 of them on the Canal's banks).
+- **Verified:** no source change since 110, whose gate run stands; the
+  gate was not re-run for this commit.
+
+## 112 · The interface by keyboard alone
+
+- **Question:** can the page be used without a pointer, and can a
+  keyboard user always see where focus is?
+- **Checked:** on a fresh load, Tab reaches Enter and the Enter key
+  starts the visit. Inside, Tab opens the Dimension Atlas (it is
+  bound to it, like `M`); focus lands on its close button and walks
+  the 34 realms in order; Escape closes it. Every stop shows a 2 px
+  focus ring. The three panels are native dialogs, so nothing inside
+  a closed one can take focus.
+- **Found:** nothing to fix. Along the way the 68 spots where the
+  Vesper Falls rule makes a wake "on dry ground" turned out to be
+  pool water under the stones that line its edge: correct.
 - **Verified:** no source change since 110, whose gate run stands; the
   gate was not re-run for this commit.
