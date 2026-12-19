@@ -2042,7 +2042,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/97-ascent-anointing.jpg` (six stills, left to
   right, top row first).
 
-## 98 · The visitor's traces and the attunement echo
+## 98 · The visitor's traces and the attunement echo (`b31e806`)
 
 - **Question:** two quiet systems had not been looked at this shift.
   A walker leaves fading footprints on five polished floors and wakes
