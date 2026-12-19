@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 45 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 45; commits that only
+**State:** 46 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 46; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 36 files (+378 / −71 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -934,3 +934,15 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   check within grain).
 - **Shots:** `shots/45-emerge-resonance.jpg` (top before, bottom after;
   each row: at rest, 1.5 s and 2.5 s after the note)
+
+## 46 · The Disc's worlds glow with the note
+
+- **Seen:** the Disc's answer (40) was the smallest of all, because the
+  island is small in its arrival view while the four planets fill it.
+- **Changed:** each planet's rim of air glows with a resonance and
+  settles (one uniform in the planet shader).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Disc 0.5 → 1.9% of the frame.
+- **Shots:** `shots/46-disc-worlds-resonance.jpg` (left at rest, right
+  1.2 s after)

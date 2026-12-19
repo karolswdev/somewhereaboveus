@@ -20,7 +20,8 @@ export const inVoid=(x:number,z:number)=>hypot(x,z)>16.74&&!bridge(x,z)
 // the ocean planets retain small islands even when viewed from behind.
 function sphereMaterial(w:World,style:number){
   return new T.ShaderMaterial({
-    uniforms:{tex:{value:pigmentMap},style:{value:style},tm:w.u.tm},
+    // Dream Resonance: each world's rim of air glows with the note.
+    uniforms:{tex:{value:pigmentMap},style:{value:style},tm:w.u.tm,bloom:w.resonance.bloom},
     vertexShader:`varying vec3 q,n,v;void main(){
       q=position;
       n=normalMatrix*normal;
@@ -29,7 +30,7 @@ function sphereMaterial(w:World,style:number){
       gl_Position=projectionMatrix*p;
     }`,
     fragmentShader:`varying vec3 q,n,v;
-      uniform sampler2D tex;uniform float style,tm;
+      uniform sampler2D tex;uniform float style,tm,bloom;
       vec3 field(vec3 p){
         vec3 a=abs(normalize(q));a*=a;a*=a;a/=dot(a,vec3(1));
         return a.x*texture2D(tex,p.yz).rag+a.y*texture2D(tex,p.xz).rag+a.z*texture2D(tex,p.xy).rag;
@@ -51,7 +52,7 @@ function sphereMaterial(w:World,style:number){
         float edge=pow(1.-clamp(dot(N,V),0.,1.),2.9);
         vec3 L=normalize(mat3(viewMatrix)*vec3(-.72,.47,.45));
         float illumination=.11+1.23*max(.0,dot(N,L));
-        gl_FragColor=vec4(col*illumination+aura*edge*.93+.17*pow(max(0.,dot(N,normalize(L+V))),42.),1.);
+        gl_FragColor=vec4(col*illumination+aura*edge*(.93+1.7*bloom)+.17*pow(max(0.,dot(N,normalize(L+V))),42.),1.);
       }`
   })
 }
