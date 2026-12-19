@@ -2594,7 +2594,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/120-chapel-entrance-windows.jpg` (top before,
   bottom after: each side of the entrance porch).
 
-## 121 · The Solarium's lamps reach its ceiling
+## 121 · The Solarium's lamps reach its ceiling (`4a0de38`)
 
 - **Defect:** look up in the Solarium and the ceiling was one flat
   dark brown from wall to wall. A lit alabaster globe hung 70 cm
