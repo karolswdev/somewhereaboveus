@@ -2780,7 +2780,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/127-bubble-causeway-meadow.jpg` (left before,
   right after: the east bank, and the arrival view).
 
-## 128 · Birds over the Valley of Spires
+## 128 · Birds over the Valley of Spires (`32a44c2`)
 
 - **Opportunity:** pillar 3, a living world. Nothing in the 34
   realms flew. The Valley's wide blue sky above the spires was the
