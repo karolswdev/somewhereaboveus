@@ -893,7 +893,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 42, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 44 · The city wakes to Dream Resonance
+## 44 · The city wakes to Dream Resonance (`fbd58ec`)
 
 - **Seen:** the Apex was the last realm with no answer from the arrival
   point, and a glow swell there was too faint (41).
