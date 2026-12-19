@@ -244,7 +244,9 @@ export function arcade(w:World){
     w.box('#f3b594',2.92*s,.015,7.5,.04,.021,37)
     // The dark side walls step back into blind arches; a concealed strip
     // washes their feet in ember light.
-    w.box('#3a2437',s*10.78,2.3,-18.4,.44,4.6,15.8).castShadow=false
+    // This wall lines the stair only: carried on past z −18.5 it buried the
+    // lower half of the stairhead's blind arch and its jewel light.
+    w.box('#3a2437',s*10.78,2.3,-14.5,.44,4.6,8).castShadow=false
     grazePlane(w,ember,s*10.53,.22,1.5,24,1.15,-s*pi/2)
     pool(w,'#ff9858',s*9.9,.034,1.5,.95,12.5,.3)
     for(let j=0;j<6;j++){

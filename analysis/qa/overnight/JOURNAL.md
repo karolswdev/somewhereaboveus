@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 86 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 86; commits that only
+**State:** 87 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 87; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -42,8 +42,9 @@ check asserts it on a fresh load).
   walls and, when levitating, behind its coffers; the Vestments along its
   skirting. Closed (31, 32). Every realm is now sealed from every
   reachable point (33). Cycle 34 found no z-fighting; that was wrong, and
-  86 found and fixed seven places where two surfaces shared a plane (stair
-  treads, the Grove's paving, the Masks floor and others). From the
+  86 and 87 found and fixed nine places where two surfaces shared a plane
+  (stair treads, the Grove's paving, the Masks floor, the Gallery's floor
+  discs, a half-buried arch at the Arcade's stairhead and others). From the
   top of levitation the Canal, the Valley and the Cascade Gardens showed
   sky under the mountains; their ground now runs out to them (60, 61).
 - *Feel:* joining Dream Drift from far off glides instead of being flung
@@ -149,7 +150,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `long-run-actors.mjs` (twenty minutes of every actor), `first-load.mjs` (the wait before Enter on a throttled link), `closeup.mjs` (surfaces at arm's length), `coplanar-audit.mjs` (boxes sharing a plane), `plane-audit.mjs` (any two meshes sharing a plane), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1801,3 +1802,32 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Atlas
   thumbnails still match (peak 9).
+
+## 87 · A buried arch at the Arcade's stairhead, and the Gallery's floor discs
+
+- **How it was found:** 86's audit only saw boxes. New
+  `analysis/overnight/plane-audit.mjs` files every triangle of every
+  visible mesh under its plane and reports overlaps between different
+  meshes and materials: 137 groups in the 34 realms. Most are
+  undersides resting on floors, outward wall faces, or the pilgrims'
+  contact shadows overlapping each other (photographed: no artefact). I
+  photographed the ten a visitor could see. Two were real.
+- **Spectrum Arcade (`interiorMall.ts`):** the dark wall that lines the
+  great stair carried on behind the landing, flush with the face of
+  the blind arch on each flank. It blacked out the lower 1.6 m of the
+  arch and its jewel light, with a checkered seam either side. The
+  wall now ends where the landing begins; both arches stand whole.
+- **Gallery (`pools.ts`):** the row of orange and violet floor discs
+  overlap and all lay at one height, tearing into triangles where they
+  cross. The orange discs now lie 4 mm over the violet ones.
+- **Looked at and left:** Skymall fascia and vitrine undersides, the
+  Solarium and Pools ceilings, the Cloud lawn, the Terrace soffit, the
+  Disc's pedestals: clean in the photographs.
+- **Limits:** the audit does not know about geometry moved in a vertex
+  shader (water, cloth), and skips meshes over 400,000 triangles.
+- **Shots:** `analysis/qa/overnight/shots/87-arcade-stairhead-arch-before-after.jpg`,
+  `87-gallery-discs-before-after.jpg`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Hole
+  audit: Arcade and Gallery still sealed. Atlas thumbnails still match
+  (peak 9).

@@ -555,7 +555,8 @@ function gallery(w:World){
     w.box(terra,10.9*s,1.87,-13.63,1.44,3.74,1.32)
     chuteSteps(w,[10.9*s,.938,-20.35],[10.9*s,3.78,-14.28])
     w.rides.add([10.9*s,3.78,-14.46],flight,[4.82*s,.075,-15.64],3.21)
-    for(let j=0;j<4;j++)w.cyl(j%2?'#fc8137':'#765389',s*(4.7+j*1.7),.018,-11,1.28,1.28,.03,32)
+    // The orange discs lie 4 mm over the violet ones they overlap.
+    for(let j=0;j<4;j++)w.cyl(j%2?'#fc8137':'#765389',s*(4.7+j*1.7),.018+(j%2)*.004,-11,1.28,1.28,.03,32)
   }
   for(let i=0;i<10;i++){
     const width=10-.45*i
