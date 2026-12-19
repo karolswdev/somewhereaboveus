@@ -1325,6 +1325,10 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   in a different order and came back at −19 to −22 dB: the first
   reading had caught the score in a quiet bar, not a quiet room. The
   highest peak seen in either run was −4.4 dBFS.
+- **Under stress:** in the Rotunda, the Disc, the Prism Chapel, the
+  Skymall and the Bathers: six resonances in under three seconds, a run
+  of eighteen organ keys in the Chapel, then a sprint. Highest peak
+  −6.1 dBFS (the Chapel); no non-finite samples; no page errors.
 - **Conclusion:** no realm is markedly louder or quieter than the rest
   and there is headroom everywhere. Nothing changed. This says nothing
   about how it sounds; that is still yours to hear.
