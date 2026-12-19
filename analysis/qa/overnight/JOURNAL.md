@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 67 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 68 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 65; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
@@ -1332,5 +1332,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Conclusion:** no realm is markedly louder or quieter than the rest
   and there is headroom everywhere. Nothing changed. This says nothing
   about how it sounds; that is still yours to hear.
+- **Verified:** no source change since 65, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 68 · What the new ground and the high views cost
+
+- **Checked:** GPU time per frame (40 frames, forced to finish) at the
+  arrival view and at the top of levitation over the middle of the
+  path, in all 34 realms at 1280 × 720 on this machine. Worst arrival
+  3.6 ms (Hall of Emergence); worst top view 2.8 ms (the same hall);
+  the open-air realms from 25 m are at or under 2 ms. Seeing a whole
+  realm from above costs nothing extra.
+- **Also:** looked back from the arrival at eye level in the Valley,
+  the Cascade Gardens and the Canal: the ground added in 60 and 61 does
+  not show from there.
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
