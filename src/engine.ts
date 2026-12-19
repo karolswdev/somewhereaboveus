@@ -28,7 +28,9 @@ export function build(id:string,camera:T.PerspectiveCamera){
   return w
 }
 const spline=(pts:Pt[])=>new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)))
-const driftSpeed=1.38,joinSeconds=1.2
+// Joining the drift takes 1.2 s from close by and longer from far off, so
+// the glide averages about 5 m/s instead of crossing a hall in a blink.
+const driftSpeed=1.38,joinSeconds=1.2,joinPace=5,joinLongest=4.5
 export class Engine {
   renderer=new T.WebGLRenderer({powerPreference:'high-performance',antialias:false})
   camera=new T.PerspectiveCamera(60,1,.045,580)
@@ -42,7 +44,7 @@ export class Engine {
   flight=new Levitation()
   step=0
   distance=0
-  private join?:{origin:T.Vector3,elapsed:number}
+  private join?:{origin:T.Vector3,elapsed:number,seconds:number}
   private shadowTime=-1
   constructor(){
     const r=this.renderer
@@ -112,17 +114,18 @@ export class Engine {
     // obscures the closest point, try another visible section before dissolving.
     const p=new T.Vector3()
     for(const {d,error} of candidates){
-      const steps=Math.ceil((Math.sqrt(error)+joinSeconds*driftSpeed)/.1)
+      const seconds=T.MathUtils.clamp(Math.sqrt(error)/joinPace,joinSeconds,joinLongest)
+      const steps=Math.ceil((Math.sqrt(error)+seconds*driftSpeed)/.1)
       let clear=true
       for(let j=1;j<=steps;j++){
         const u=j/steps
-        this.track.getPointAt(Math.min(1,(d+u*joinSeconds*driftSpeed)/len),p)
+        this.track.getPointAt(Math.min(1,(d+u*seconds*driftSpeed)/len),p)
         p.lerp(origin,1-T.MathUtils.smoothstep(u,0,1))
         if(w.blocked(p.x,p.y,p.z)||p.y<w.floor(p.x,p.z)+.22){clear=false;break}
       }
       if(clear){
         this.distance=d
-        this.join={origin,elapsed:0}
+        this.join={origin,elapsed:0,seconds}
         return true
       }
     }
@@ -139,9 +142,9 @@ export class Engine {
     let follow=1-Math.exp(-dt*5.2)
     if(this.join){
       const j=this.join
-      const old=T.MathUtils.smoothstep(j.elapsed,0,joinSeconds)
+      const old=T.MathUtils.smoothstep(j.elapsed,0,j.seconds)
       j.elapsed+=dt
-      const eased=T.MathUtils.smoothstep(j.elapsed,0,joinSeconds)
+      const eased=T.MathUtils.smoothstep(j.elapsed,0,j.seconds)
       // Interpolate toward the moving gaze in small arcs, even across +/- pi.
       follow=(eased-old)/Math.max(.000001,1-old)
       if(eased>=1)this.join=undefined
@@ -151,7 +154,7 @@ export class Engine {
       c.lookAt(target)
       c.quaternion.slerp(initial,1-follow)
     }
-    if(this.join)c.position.lerp(this.join.origin,1-T.MathUtils.smoothstep(this.join.elapsed,0,joinSeconds))
+    if(this.join)c.position.lerp(this.join.origin,1-T.MathUtils.smoothstep(this.join.elapsed,0,this.join.seconds))
     return !this.join&&f>=.99
   }
   zoom(dt:number,held:boolean){

@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 48 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 46; commits that only
+**State:** 49 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 49; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 36 files (+378 / −71 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -42,7 +42,8 @@ check asserts it on a fresh load).
   walls and, when levitating, behind its coffers; the Vestments along its
   skirting. Closed (31, 32). Every realm is now sealed from every
   reachable point, and no z-fighting was found anywhere (33, 34).
-- *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
+- *Feel:* joining Dream Drift from far off glides instead of being flung
+  (17 → 7.8 m/s peak from 13.6 m; 49). Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
@@ -84,6 +85,8 @@ check asserts it on a fresh load).
    so on `main`: from 13% of reachable spots (all of the Mall's upper
    level, the Forest floor, half the Terrace) Dream Drift cannot find a
    clear line to the path and re-arrives instead. Measured, not changed.
+9. **The longer glide onto the drift path (49).** `C` from a far corner
+   now takes up to 4.5 s to reach the path instead of always 1.2 s.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -983,3 +986,25 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   the path, which is a design decision for you.
 - **Verified:** no source change since 46, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 49 · Joining Dream Drift from far away no longer flings the camera
+
+- **Seen:** while measuring 48: the glide onto the drift path always
+  took 1.2 s, however far away you were. Over 6,131 reachable spots the
+  median join is 5.7 m, but one in ten is over 13.7 m and the longest is
+  47 m (the Skymall). From 13.6 m that is a peak of about 17 m/s — sprint
+  is 6.3.
+- **Changed:** the join lasts 1.2 s from close by, as before, and
+  longer from farther off (distance ÷ 5 m/s, capped at 4.5 s). Three
+  constants at the top of `src/engine.ts`.
+- **Measured after:** from 13.6 m in the Skymall 2.7 s, peak 7.8 m/s;
+  from 11.3 m in the Sanctum and the Ochre Basin 2.3 s, peak 7.3–7.7 m/s;
+  from 2.3 m unchanged (1.2 s). Peak turn during those joins 1–45°/s.
+  Beyond 22 m the cap applies, so the very longest joins are still
+  fast (47 m in 4.5 s).
+- **Cost:** a longer glide covers more of the path while it blends, so
+  16 more spots (930 of 7,045 instead of 914) find no clear line and
+  dissolve instead.
+- **Please feel it:** press `C` from a far corner of the Skymall floor.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
