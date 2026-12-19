@@ -2849,7 +2849,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/130-spiral-pilgrim.jpg` (from 27 m up, from the
   route at eye height, and from 6 m up beside it).
 
-## 131 · Birds going home past the sun at Vesper Falls
+## 131 · Birds going home past the sun at Vesper Falls (`a3cc08d`)
 
 - **Opportunity:** Vesper Falls is the world's one sunset, a great
   low sun behind the citadel. Birds going home across it is the
