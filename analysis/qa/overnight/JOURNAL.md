@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 127 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 127; commits that only
+**State:** 128 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 128; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -212,6 +212,10 @@ check asserts it on a fresh load).
     pool; the Prism Chapel has its two missing windows; the Solarium's
     lamps light its ceiling; the Arcade's stair is lit to the walls
     (its Atlas thumbnail was refreshed).
+25. **Birds (128) and a meadow (127).** A V of white birds crosses
+    the Valley of Spires' sky for 35 s in every 96; the Bubble
+    Causeway's banks have grass and pale flowers (thumbnail
+    refreshed). Both are one block each.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -2775,3 +2779,30 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/127-bubble-causeway-meadow.jpg` (left before,
   right after: the east bank, and the arrival view).
+
+## 128 · Birds over the Valley of Spires
+
+- **Opportunity:** pillar 3, a living world. Nothing in the 34
+  realms flew. The Valley's wide blue sky above the spires was the
+  emptiest place for it.
+- **Change:** `src/scenes/exteriorFalls.ts`: a `skein` of nine white
+  birds in a loose V crosses high beyond the spires, west to east,
+  in about 35 s, then the sky is empty for a minute. The first pass
+  begins 24 s after arriving, so the opening picture is as it was.
+  Slender two-panel wings beat out of step in the vertex shader; the
+  V fades in and out at the ends of its path. Silent. One mesh, 108
+  triangles, one tick.
+- **Judged, three passes:** first the birds were fat darts overhead,
+  out of an ordinary view; then slender but lost against the pale
+  spires; last, higher and a little larger, in the blue just above
+  the spire tips, where a walker looking down the valley sees them
+  without looking up. They are small and far and gone again. Kept.
+  The function takes any two points, so another realm could have its
+  own; I left it at one.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 6). `at-time.mjs` takes stills at chosen
+  world times.
+- **Shots:** `shots/128-valley-skein.jpg` (38 s and 42 s after
+  arriving).

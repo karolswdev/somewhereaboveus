@@ -1,6 +1,7 @@
 import {Geology} from '../materials/geology'
-import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry} from 'three'
-import type {World} from '../world'
+import {Color,LatheGeometry,Vector2,CylinderGeometry,TorusGeometry, PlaneGeometry, IcosahedronGeometry,
+  BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,DoubleSide} from 'three'
+import type {World,Pt} from '../world'
 import {Landscape,step,bell,folds,signs,pi,sin,cos,min,max,abs} from './exteriorKit'
 import {kit,motes} from '../materials/crown'
 import {shaft} from '../materials/hallLight'
@@ -17,6 +18,39 @@ function hillside(x:number,y:number,z:number,up:number){
   const green=new Color('#346039').lerp(new Color('#9cbd51'),.18+dry*.55+.21*folds(.6*x,.8*z))
   const stone=new Color('#302a34').lerp(new Color('#66575e'),.48+.21*sin(y*5+folds(x,z)*3))
   return stone.lerp(green,step(.49,.86,up)).multiplyScalar(.89+.11*folds(x*1.7,z*1.7))
+}
+
+// A V of pale birds that crosses the sky from one point to another, then is
+// gone until the next pass. Silent, small and far: something to look up for.
+function skein(w:World,from:Pt,to:Pt,first:number,every:number,count=9,speed=7.5){
+  const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],span=Math.hypot(dx,dy,dz),crossing=span/speed
+  const at:number[]=[],wing:number[]=[],beat:number[]=[]
+  for(let i=0;i<count;i++){
+    const rank=Math.ceil(i/2),side=i%2?1:-1
+    const ox=side*rank*1.5+.3*sin(i*7.1),oy=.35*sin(i*3.3),oz=-rank*1.25+.3*cos(i*5.3)
+    // Each wing is two slender panels, shoulder to elbow and elbow to tip.
+    for(const tip of [-1,1])for(const [x,z,k] of [[0,.13,0],[0,-.12,0],[.55,.02,.5],[.55,.13,.5],[.55,-.07,.5],[1.2,-.24,1]]){
+      at.push(ox+tip*x,oy,oz+z);wing.push(k);beat.push(i*1.7)
+    }
+  }
+  const geo=new BufferGeometry()
+  geo.setAttribute('position',new Float32BufferAttribute(at,3))
+  geo.setAttribute('wing',new Float32BufferAttribute(wing,1))
+  geo.setAttribute('beat',new Float32BufferAttribute(beat,1))
+  const fade={value:0}
+  const birds=new Mesh(geo,new ShaderMaterial({uniforms:{tm:w.u.tm,fade},transparent:true,depthWrite:false,side:DoubleSide,
+    vertexShader:`attribute float wing,beat;uniform float tm;
+      void main(){vec3 p=position;p.y+=wing*.4*sin(tm*4.6+beat)+.5*wing*(1.-wing);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader:`uniform float fade;void main(){gl_FragColor=vec4(.95,.95,1.,fade);}`}))
+  birds.frustumCulled=false;birds.rotation.y=Math.atan2(dx,dz);birds.scale.setScalar(2);birds.visible=false
+  w.scene.add(birds)
+  w.tick(t=>{
+    const phase=((t-first)%every+every)%every,k=phase/crossing
+    birds.visible=t>=first&&k<1
+    if(!birds.visible)return
+    birds.position.set(from[0]+dx*k,from[1]+dy*k+.6*sin(t*.7),from[2]+dz*k)
+    fade.value=.9*step(0,.08,k)*step(1,.92,k)
+  })
 }
 
 export function valley(w:World){
@@ -146,6 +180,8 @@ export function valley(w:World){
     const x=4.5+cos(i*pi/6)*1.6,z=17+sin(i*pi/6)*1.55
     w.figure(x,height(x,z),z,i%2?'#ff8b49':'#ffb2b1',-pi/2-i*pi/6,undefined,.8)
   }
+  // Now and then, high over the valley, a skein of white birds crosses.
+  skein(w,[-130,31,-66],[130,39,-42],24,96)
 }
 
 export function reservoir(w:World){
