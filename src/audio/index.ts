@@ -18,7 +18,7 @@ type Levels = { music: number, ambience: number, master: number, muted: boolean 
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
 const night = ['pyramids','forest','temple','citadel','gorge']
-const paved = ['canal','villa','cloud','bubbles','spores','park','spires']
+const paved = ['canal','villa','cloud','bubbles','spores','park','spires','citadel','gorge']
 // Each original room answers Dream Resonance with its own overtone, voiced
 // on the current chord: [timbre, scale degrees, octave multiple, level, release].
 type Timbre = 'glass' | 'choir' | 'celesta' | 'vowel' | 'bowed' | 'tine' | 'keys' | 'sine'

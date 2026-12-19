@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 109 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 109; commits that only
+**State:** 110 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 110; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -77,7 +77,7 @@ check asserts it on a fresh load).
 - *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
   Skymall's upper runner and the Masks' colonnade runners (103); stone
   under the Luminous Grove's promenade and the Chromatic Spires' path,
-  stair and terrace (104); carpet on the `spires` arrival runway (105). Measured: all 34
+  stair and terrace (104); carpet on the `spires` arrival runway (105); stone on the bare rock of Vesper Falls and the Violet Rift's banks (110). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -95,7 +95,7 @@ check asserts it on a fresh load).
 
 **Needs your ears or eyes — I could not judge these myself**
 
-1. **Footsteps (11, 103–105).** Checked by meter only. Walk the Solarium (wood),
+1. **Footsteps (11, 103–105, 110).** Checked by meter only. Walk the Solarium (wood),
    the Vestments and the Basilica's runner (carpet), the Ochre Basin (sand).
 2. **Link preview (17).** URLs assume `https://somewhereabove.us`; the
    description sentence is mine.
@@ -2306,3 +2306,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/109-wakes-rift-and-vesper-falls.jpg` (looking back
   at the walker's rings; before, the same water was unmarked).
+
+## 110 · Rock sounds like rock in Vesper Falls and the Violet Rift
+
+- **Defect:** the same question as 109, asked of the footstep lists.
+  Open-air realms step on soft earth unless they are on a short
+  "paved" list. Two realms not on it have no earth at all: Vesper
+  Falls (`citadel`) is one sheet of bare rock with a road across it,
+  and the Violet Rift's banks (`gorge`) are rock and shingle beside
+  the river.
+- **Change:** `src/audio/index.ts`: both ids join the paved list, so
+  a step there is the stone step the Spore road and the Canal quay
+  already use. In the Rift it is heard only on the banks; the river
+  itself wades (109).
+- **Left as earth:** the Sanctum's forest floor, the Reservoir's and
+  Pyramids' lawns, the Disc's meadow, the Valley (lawn with a path).
+- **Checked:** Vesper Falls under the meter walks at 0.071 RMS, no
+  non-finite samples.
+- **Not judged:** I cannot hear it.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
