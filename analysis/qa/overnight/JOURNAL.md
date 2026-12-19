@@ -41,6 +41,12 @@ crown branches are untouched. Worn VHS is still the default.
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
+- *Living world:* Dream Resonance did nothing visible in seven realms.
+  The Rotunda's lamps now answer in a ring that climbs the drum (38);
+  the Terrace, Disc, Sanctum and Spires glow fuller with the note (39,
+  40). Standing pilgrims are solid (35).
+- *No way backstage:* the Organ hall let a walker slip behind its drum
+  (36).
 - *Sound:* parquet, carpet and sand footsteps (11).
 - *Web:* tagline wrap (07), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -59,6 +65,9 @@ crown branches are untouched. Worn VHS is still the default.
    columns). Two are taste: the Disc's eight toy groves and six basins
    are now obstacles on a small meadow, and the Curtain's velvet beside
    the way back is a wall. Each is one `w.round`/`w.solid` line to undo.
+6. **Resonance answers (38–40).** Press the resonance key in the
+   Rotunda, Terrace, Sanctum, Spires and Disc. I judged them from stills
+   only.
 5. **Pilgrims are solid (35).** Standing figures now stop you half a
    metre away instead of letting you walk through them. One block in
    `World.blocked()` to undo.
@@ -72,6 +81,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
+`wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -811,3 +821,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Terrace from 0.0% to 4.6% of the frame changing.
 - **Shots:** `shots/39-terrace-resonance.jpg` (before, then 1.2 s,
   2.4 s and 5 s after)
+
+## 40 · The Disc, the Sanctum and the Spires answer Dream Resonance
+
+- **Seen:** three more of the realms that did nothing on a resonance.
+- **Changed:** two small shared answers on `Resonance` — `swell()`
+  (glowing surfaces grow fuller with the note) and `lamps()` (every lamp
+  in the realm does). The Disc's rim, gems and stair thread swell; the
+  Sanctum's gills, lanterns, orb and lamps warm the undersides of the
+  mushrooms; the Spires' twin suns and warm trim glow. All return to
+  rest as the note fades. The Terrace's lines (39) now use the same
+  helper.
+- **Judged:** the Sanctum is the best of the three (the caps light from
+  below). The Disc's answer is small in the arrival view because the
+  island is small in it (0.5% of the frame).
+- **Still silent from the arrival point:** Masks and the Apex. Both have
+  close-range answers already; I left them.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Sanctum 0.0 → 3.8%, Spires 0.0 → 3.2%, Disc 0.0 → 0.5% of the frame.
+- **Shots:** `shots/40-disc-sanctum-spires-resonance.jpg` (left before,
+  right 1.2 s after)

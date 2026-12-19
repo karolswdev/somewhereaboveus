@@ -29,8 +29,7 @@ function terraces(w:World,plant:Plant){
   const loam=w.mat('#183123','grass')
   const warm=flat(w,'#ff694b',1.72)
   // Dream Resonance: every coral line of the garden glows fuller, then settles.
-  const ember=warm as T.MeshStandardMaterial,rest=ember.emissiveIntensity
-  w.tick(()=>{ember.emissiveIntensity=rest*(1+1.1*w.resonance.bloom.value)})
+  w.resonance.swell(1.1,warm)
   const marble=w.mat('#93737b','terrazzo')
   w.box(marble,0,-.213,18,57,.41,52)
 

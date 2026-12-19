@@ -146,6 +146,8 @@ function overlook(w:World){
 
 function promenade(w:World){
   const trim=w.mat('#ffb561','flat',1.1)
+  // Dream Resonance: the twin suns and the city's warm trim glow fuller.
+  w.resonance.swell(.9,trim,w.mat('#ff7133','flat',1.64),w.mat('#ffb163','flat',.5))
   w.cyl(w.mat('#784d74','metal',.2),0,.017,-23.2,1.68,1.7,.095,60)
   for(const r of [1.32,1.7]){
     const tor=w.mesh(new T.TorusGeometry(r,.052,12,72),trim,0,.102,-23.2)

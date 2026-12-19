@@ -201,6 +201,8 @@ function miniatures(w:World){
 }
 function crossing(w:World){
   const stepStone=w.mat('#433762','metal',.14),thread=w.mat('#dfb2ff','flat',.92)
+  // Dream Resonance: the rim, the gems and the stair's thread glow fuller.
+  w.resonance.swell(1.2,thread,w.mat('#83ffbe','flat',.35),...['#ff497e','#ff9965','#ff669e','#a18bff'].map(c=>w.mat(c,'flat',.98)))
   const tile=w.mat('#242243','ceramic',.2)
   w.cyl(tile,0,12.94,47.78,3.13,2.6,.52,72)
   ring(w,thread,0,13.21,47.78,3.11,.018)

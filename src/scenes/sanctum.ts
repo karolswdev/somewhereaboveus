@@ -312,6 +312,10 @@ function assembly(w:World){
     w.glow(colors[j],x,.996,z,2.97,.081)
   }
   const orb=w.ball(w.mat('#ff7241','flat',3.2),0,4.45,-24,.153)
+  // Dream Resonance: every lamp in the wood, the gills, the lanterns and
+  // the orb glow fuller.
+  w.resonance.lamps(1.3)
+  w.resonance.swell(1.1,w.mat('#ff7241','flat',3.2),w.mat('#ff6830','flat',.65),w.mat('#ffd08c','flat',1.45),w.mat('#ff6d2d','flat',1.17))
   const halo=w.glow('#ff7543',0,4.45,-24,2.96,.52)
   w.tick(t=>{orb.position.y=halo.position.y=4.45+.127*sin(t*.83)})
   w.point('#ff8f54',0,3.48,-24,12,8)
