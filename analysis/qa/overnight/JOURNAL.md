@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 101 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 102 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 99; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 53 files (+559 / −120 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
@@ -2132,5 +2132,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   −120 lines against `main`), items 16 and 17 added to the list of
   things to judge by eye, and the audit list now names the six tools
   written since cycle 90.
+- **Verified:** no source change since 99, whose gate run stands; the
+  gate was not re-run for this commit.
+
+## 102 · Bare soffits: one trial, reverted
+
+- **Looked:** `blank-audit.mjs` gained `UP=1`: the same 320 views per
+  realm, tilted steeply upward, to find flat ceilings within reach.
+  Five realms flag: the Skymall (60 views, all under its galleries),
+  the Solarium (36), the Arcade (20, under its galleries), the
+  Vestments (19, a black ceiling between its light slots) and the Apex
+  (2, between its rings).
+- **Tried:** a shallow beam under the Skymall's galleries at every
+  pier, to give the soffit a rhythm along the vitrine aisles.
+- **Judged:** in four before/after stills the beams can hardly be
+  told from the dim soffit they hang from; the row of downlights
+  already gives the aisle its rhythm. No clear gain, so **reverted**;
+  `src/` is as it was at 99.
+- **Left alone:** the others are plain ceilings in low, dim rooms,
+  lit by pendants, slots or rings that are the thing to look at.
 - **Verified:** no source change since 99, whose gate run stands; the
   gate was not re-run for this commit.
