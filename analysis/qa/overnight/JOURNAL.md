@@ -795,3 +795,19 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Rotunda from 0.0% to 6.1% of the frame changing.
 - **Shots:** `shots/38-rotunda-resonance.jpg` (before, then 1.8 s,
   2.8 s and 4.2 s after)
+
+## 39 · The Terrace answers Dream Resonance
+
+- **Seen:** the hanging garden was one of the seven realms that did not
+  react to a resonance (38).
+- **Changed:** the coral light lines along every tier glow fuller with
+  the note and settle with it, and the garden's lamps swell one after
+  another outward from the visitor. No new objects.
+- **Judged:** reads clearly in stills without changing the garden's
+  palette; the lamp swell on its own was too faint to see from the
+  arrival balcony, which is why the lines join in.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Audit:
+  Terrace from 0.0% to 4.6% of the frame changing.
+- **Shots:** `shots/39-terrace-resonance.jpg` (before, then 1.2 s,
+  2.4 s and 5 s after)

@@ -28,6 +28,9 @@ function terraces(w:World,plant:Plant){
   const apricot=w.mat('#eeaa9d','plaster',.085)
   const loam=w.mat('#183123','grass')
   const warm=flat(w,'#ff694b',1.72)
+  // Dream Resonance: every coral line of the garden glows fuller, then settles.
+  const ember=warm as T.MeshStandardMaterial,rest=ember.emissiveIntensity
+  w.tick(()=>{ember.emissiveIntensity=rest*(1+1.1*w.resonance.bloom.value)})
   const marble=w.mat('#93737b','terrazzo')
   w.box(marble,0,-.213,18,57,.41,52)
 
@@ -341,4 +344,15 @@ export function terrace(w:World){
     [-.31,3.68,-21.65],[.24,4.22,-31.32],[-.16,3.52,-45.5],[.22,3.39,-55.47]]
   guide(w,path)
   w.sound('wind',0,8,7,.34);w.sound('hum',-3.67,2,1.28,.6)
+  // Dream Resonance: the garden's lamps swell one after another, outward
+  // from the visitor, and settle again.
+  const lamps:{light:T.PointLight,base:number}[]=[]
+  w.scene.traverse(o=>{const light=o as T.PointLight;if(light.isPointLight)lamps.push({light,base:light.intensity})})
+  w.tick(t=>{
+    const r=w.resonance
+    for(const {light,base} of lamps){
+      const age=t-r.start-.07*light.position.distanceTo(r.origin)
+      light.intensity=base*(1+(age>0&&age<4.4?1.6*sin(pi*age/4.4)**2:0))
+    }
+  })
 }
