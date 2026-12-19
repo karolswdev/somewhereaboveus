@@ -2754,7 +2754,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/126-canal-roof-lights.jpg` (left before, right
   after: from 22 m and from 14 m).
 
-## 127 · A meadow for the Bubble Causeway
+## 127 · A meadow for the Bubble Causeway (`a429fc1`)
 
 - **Defect:** every other green realm has grass in tufts; the Bubble
   Causeway's banks were smooth bare green from the edge of the river
