@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 99 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 100 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 99; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -2088,3 +2088,20 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after: rear deck twice, front deck),
   `shots/99-skymall-end-wall-arches-far.jpg` (down the nave, and along a
   gallery).
+
+## 100 · The other upper floors and platforms: nothing bare
+
+- **Question:** the Skymall's decks (96, 99) were bare because nobody
+  photographs a room from its own upper floor. Are the other raised
+  places as thin?
+- **Checked:** nine wide stills of the Arcade's stairhead hall and the
+  Rotunda's upper landing, then `high-ground.mjs` again with the
+  threshold dropped to 0.8 m for the 21 realms that have no upper
+  floor (only the Evapopark boarding platform and the Villa's steps
+  qualify). The stairhead is the nested arcade of blind arches and
+  jewel lights built in 09, 10 and 15; the Rotunda's landing has its
+  balustrade, gate and skylights; the Park platform and the Villa
+  steps look back on finished views.
+- **Found:** nothing to change.
+- **Verified:** no source change since 99, whose gate run stands; the
+  gate was not re-run for this commit.
