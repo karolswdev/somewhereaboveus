@@ -59,6 +59,9 @@ crown branches are untouched. Worn VHS is still the default.
    columns). Two are taste: the Disc's eight toy groves and six basins
    are now obstacles on a small meadow, and the Curtain's velvet beside
    the way back is a wall. Each is one `w.round`/`w.solid` line to undo.
+5. **Pilgrims are solid (35).** Standing figures now stop you half a
+   metre away instead of letting you walk through them. One block in
+   `World.blocked()` to undo.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -710,3 +713,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   was not re-run for this commit.
 - **Shots:** `shots/34-flicker-reports.jpg` (frame A | frame B |
   difference ×4, for the five strongest reports)
+
+## 35 · Standing pilgrims have bodies
+
+- **Seen:** the flicker audit kept reporting views where a robe filled
+  the frame and was cut by the near plane. Pilgrims had no collision at
+  all (only the Emerge and Anointing rings had their own): you could
+  walk into a hooded figure and look out through it.
+- **Changed:** `World.blocked()` now treats a pilgrim as a body 0.3 m
+  across (scaled with the figure) from its feet to above its hood, so a
+  walker goes round and a levitating visitor passes over. Only pilgrims
+  still standing where they were placed count: the 23 the Procession
+  moves and the four Bathers who drift stay passable, as do all walking
+  pilgrims, so nothing in motion can ever pin the visitor.
+- **Judgment call — please feel it:** walking through the congregation
+  is no longer possible; you thread between them. I think meeting a hood
+  at half a metre is better than passing through one, but it changes how
+  crowded rooms (Arcade, Skymall, Sanctum) are crossed.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Reach
+  audit: every gate can still be walked to. Drift audit: all 34 paths
+  clear. Every arrival point free. Walking straight at a pilgrim in the
+  Arcade, Lobby and Valley stops 0.56 m from its centre.
+- **Shots:** `shots/35-closest-to-a-pilgrim.jpg`
