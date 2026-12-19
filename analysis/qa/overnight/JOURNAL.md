@@ -962,7 +962,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 46, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 48 · Where Dream Drift cannot be joined (measured, not changed)
+## 48 · Where Dream Drift cannot be joined (measured, not changed) (`4d68aad`)
 
 - **Checked:** pressing `C` away from the path looks for a clear line
   onto it; if there is none the realm dissolves and you re-arrive.
