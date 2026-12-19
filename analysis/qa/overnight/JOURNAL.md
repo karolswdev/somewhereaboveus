@@ -73,7 +73,8 @@ check asserts it on a fresh load).
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
   Skymall's upper runner and the Masks' colonnade runners (103); stone
-  under the Forest's promenade and the Temple's path, stair and terrace (104). Measured: all 34
+  under the Luminous Grove's promenade and the Chromatic Spires' path,
+  stair and terrace (104). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
@@ -2178,12 +2179,12 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 
-## 104 · Masonry underfoot in the Lantern Forest and the Prism Temple (`89e7329`)
+## 104 · Masonry underfoot in the Luminous Grove and the Chromatic Spires (`89e7329`)
 
 - **Defect:** every outdoor realm that is not on a short list of paved
   ones gives a soft earth footstep everywhere. Two of them are walked
-  almost entirely on masonry: the Forest's tiled lantern promenade and
-  plaster walk, and the Temple's flagged path, its 21-step stair and
+  almost entirely on masonry: the Luminous Grove's tiled lantern promenade and
+  plaster walk (`forest`), and the Chromatic Spires' flagged path (`temple`), its 21-step stair and
   the terrace the pillars stand on. Both sounded like turf.
 - **Change:** `src/audio/index.ts`, `ground()`: stone inside those
   footprints, earth outside them (the Forest's far lawns, the Temple's
