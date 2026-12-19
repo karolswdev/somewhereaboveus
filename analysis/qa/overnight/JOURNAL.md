@@ -2643,7 +2643,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/122-ochre-basin-spiral.jpg` (left before, right
   after: from 27 m up, and from the route at eye height).
 
-## 123 · The instruments sleep
+## 123 · The instruments sleep (`d1cbda5`)
 
 - **Asked for (in person, mid-shift):** thirty seconds after
   entering, the HUD must disappear, with a brief dissolving line in
