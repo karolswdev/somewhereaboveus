@@ -1049,7 +1049,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
 
-## 53 · Dream Drift on a phone held upright
+## 53 · Dream Drift on a phone held upright (`60eadf5`)
 
 - **Checked:** the same five frames of every drift at 360 × 640
   (`VIEW=360x640` on `drift-sheet.mjs`). In all 34 realms the thing the
