@@ -2482,7 +2482,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 117 · Each of the six movements under the meter
+## 117 · Each of the six movements under the meter (`0dcc09f`)
 
 - **Question:** the gate's meter and the loudness survey of 67 both
   listened with the score on Auto. The Analog Deck lets a visitor
