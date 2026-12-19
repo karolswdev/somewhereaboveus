@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 93 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 94 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 93; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 52 files (+522 / −117 lines; nine of the files are repacked or refreshed binaries). `main` and
@@ -1956,3 +1956,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/93-skymall-escalator-window.jpg` (top before,
   bottom after), `shots/93-skymall-escalator-window-near.jpg`.
+
+## 94 · Every realm with the tape wear switched off
+
+- **Question:** Worn VHS is the default and forgives a lot. A visitor
+  who picks Clean Digital on the Analog Deck sees the world with no
+  grain, scan lines, chroma bleed or halation. Does anything fall
+  apart: seams, banding in the skies, hard polygon edges, flat light?
+- **Checked:** new `stocks.mjs` photographs all 34 opening views in
+  any stock; run with Clean Digital and read sheet by sheet. Nothing
+  breaks. Skies grade smoothly, reflections and shafts hold, robes and
+  drapery keep their folds, and every realm keeps its palette.
+- **Also finished from 93:** the rest of the 114 turn-around views.
+  Nothing else like the Skymall slab. Three frames that looked wrong
+  (the Disc's Anointing gate, the Pyramids' lake gate, a dune in the
+  Ochre Basin) were my tool standing behind an arch or facing a slope.
+- **Verified:** no source change since 93, whose gate run stands; the
+  gate was not re-run for this commit.
+- **Shots:** `shots/94-clean-digital-sample.jpg` (nine of the 34).
