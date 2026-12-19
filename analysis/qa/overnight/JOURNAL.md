@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 78 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 75; commits that only
+**State:** 79 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 79; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -70,7 +70,9 @@ check asserts it on a fresh load).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
   Silver Pools and Solarium (28) and the Ochre Basin (75). The Atlas
-  dialog announces its name to assistive technology (74).
+  dialog announces its name to assistive technology (74). On a touch
+  screen a double tap is `E`, so resonance and the rides are reachable
+  on a phone (79).
 - *Checked and left alone (64–75):* a day-old clock, the world at
   2560 × 1080, invisible walls, stairs underfoot, loudness per realm,
   twenty minutes of every actor, frame cost at the top of levitation.
@@ -103,8 +105,10 @@ check asserts it on a fresh load).
    clear line to the path and re-arrives instead. Measured, not changed.
 9. **The longer glide onto the drift path (49).** `C` from a far corner
    now takes up to 4.5 s to reach the path instead of always 1.2 s.
-10. **Controls panel on a phone (55).** It lists keyboard keys only; a
-    touch version needs your wording.
+10. **Touch (55, 79).** A double tap now stands in for `E` (resonate,
+    board, ascend); please try it on a real phone. Levitation, sprint,
+    zoom, Dream Time and previous/next realm still have no touch
+    equivalent, and the Controls panel still lists mostly keys.
 11. **Levitation caps (57–59, 62, 64, 65).** Eight realms now stop a
     levitating visitor under a roof they used to pass through. The one
     that is taste rather than repair is the Hall of Emergence (65),
@@ -1572,3 +1576,30 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   Grove, Red Basilica).
 - **Verified:** no source change since 75, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 79 · A finger can resonate and ride: double tap is `E`
+
+- **Seen:** on a touch screen the visitor can walk (the stick), look
+  (drag), play the organ and pop bubbles (tap), and reach Drift, the
+  Atlas, the Deck and the still button. Nothing stood in for the `E`
+  key, so Dream Resonance, the coaster, the Sky-Chute's crest and lift
+  and the two ascents could not be reached on a phone at all.
+- **Changed:** a double tap on the scene (two taps within a third of a
+  second and a thumb's width) does what `E` does (`src/main.ts`). No
+  button is added to the screen. A tap that plays an organ key or pops
+  a bubble does not count toward it. On a coarse pointer the prompts
+  that end in "· E" (Vertigo Chute, Sky lift, Coaster) end in
+  "· double-tap", and the organ prompt says "tap a key". The Controls
+  panel's Resonate · Ride row reads "E / Double-tap". Mouse and keyboard
+  behaviour is untouched.
+- **Tested with touch emulation at 390 × 844 in the real app:** a single
+  tap starts nothing; a double tap starts a resonance (bloom reaches 1);
+  two quick taps far apart start nothing; two slow taps start nothing.
+  No errors. The page audit shows no overflow at the three viewports.
+  I could not test on a real phone: that is yours, with item 10.
+- **Still not reachable by touch:** Lucid Levitation (`L`), sprint,
+  zoom, Dream Time, previous/next realm. Those need a decision from you
+  about gestures or controls.
+- **Shots:** `analysis/qa/overnight/shots/79-controls-on-a-phone.jpg`.
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

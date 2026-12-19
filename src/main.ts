@@ -275,6 +275,8 @@ function photograph(){
 $('still').onclick=photograph
 
 const ray=new T.Raycaster(),aim=new T.Vector2()
+// What the prompts call the E key on a screen without one.
+const touch=matchMedia('(pointer:coarse)').matches,useKey=touch?'double-tap':'E'
 function interact(event?:PointerEvent){
   const w=engine.world
   if(!entered||panel||target||w.rides.active||drift)return false
@@ -297,6 +299,7 @@ function look(dx:number,dy:number){
   engine.pitch=T.MathUtils.clamp(engine.pitch-dy*sensitivity,-1.55,1.55)
 }
 let pressedX=0,pressedY=0,moved=0
+let lastTap=0,tapX=0,tapY=0
 canvas.onpointerdown=e=>{
   if(!entered||panel)return
   if(drift)setDrift(false)
@@ -321,6 +324,13 @@ canvas.onpointerup=e=>{
   if(drag&&moved<4&&e.button===0&&!panel){
     const used=interact(e)
     if(!used&&e.pointerType==='mouse')lock()
+    // A finger has no E key: a double tap on the scene resonates, boards
+    // and ascends in its place.
+    if(e.pointerType!=='mouse'){
+      const now=performance.now()
+      if(!used&&now-lastTap<340&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<44){lastTap=0;resonate()}
+      else{lastTap=used?0:now;tapX=e.clientX;tapY=e.clientY}
+    }
   }
   drag=false
 }
@@ -483,7 +493,7 @@ function animate(now:number){
       if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
         arc.invite(engine,'torrent')
       const gate=engine.nearby(3.2),chute=w.rides.chute
-      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · E':chute&&chute.padDistance<4.8?'Sky lift · E':gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · E':w.organ?.near()?'Prism Organ · 1–8':''
+      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
       if(threshold)travel(threshold.target)
       else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)
