@@ -17,7 +17,7 @@ sideways from the path, levitated, look down — or any custom camera),
 **State:** 80 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 79; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself differs in 38 files (+436 / −88 lines). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
