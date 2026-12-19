@@ -714,7 +714,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/34-flicker-reports.jpg` (frame A | frame B |
   difference ×4, for the five strongest reports)
 
-## 35 · Standing pilgrims have bodies
+## 35 · Standing pilgrims have bodies (`9bc0bd7`)
 
 - **Seen:** the flicker audit kept reporting views where a robe filled
   the frame and was cut by the near plane. Pilgrims had no collision at
