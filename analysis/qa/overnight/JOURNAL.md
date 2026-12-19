@@ -2807,7 +2807,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/128-valley-skein.jpg` (38 s and 42 s after
   arriving).
 
-## 129 · Two rings on the Terrace's apron
+## 129 · Two rings on the Terrace's apron (`50b0f4c`)
 
 - **Defect:** the rest of item 12. Between the ovoid house and the
   tiled arch garden the Terrace's apron was eight metres of plain
