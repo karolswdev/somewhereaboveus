@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 70 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 71 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
@@ -1387,5 +1387,24 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   a cloud bank that has drifted clear over the desert).
 - **Shots:** `analysis/qa/overnight/c70/day-old-clock.jpg` (top row at
   6 s, bottom row at 24 h).
+- **Verified:** no source change since 69, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 71 · The world at 2560 × 1080
+
+- **Checked:** cycle 7 looked at the panels at ultrawide; this looks at
+  the world. Two drift views of each of the 34 realms rendered at
+  2560 × 1080 (`VIEW=2560x1080 FRACS=0,.5 drift-sheet.mjs`). The wider
+  field shows no edge of terrain, skyline, floor or sky in any realm,
+  and every composition still holds its centre.
+- **Viewed and left:** halfway along the Solarium's drift the camera
+  passes through the three sun shafts and the picture hazes over for
+  about a tenth of the path. The shaft material already fades near the
+  eye and its own comment says the light is meant to stay visible from
+  inside, so this is the room's intent rather than a fault. If it reads
+  too bleached to you, the `energy` of the shafts in `suite()` (0.4) is
+  the dial.
+- **Shots:** `analysis/qa/overnight/c71/solarium-through-the-shaft.jpg`
+  (seven frames from 30 % to 70 % of the drift).
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
