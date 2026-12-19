@@ -1021,7 +1021,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 49, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 51 · The resonance answers and the drift, in the real app
+## 51 · The resonance answers and the drift, in the real app (`29fe445`)
 
 - **Checked:** the answers of 38–46 were built and judged on the check
   page. `live-resonance.mjs` opens the app itself, enters, travels to
