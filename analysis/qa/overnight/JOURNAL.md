@@ -2057,8 +2057,10 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   realms: a soft colour-shifted ghost at the frame's edge, nothing in
   the centre, nothing harsh.
 - **Found:** nothing to change. The Gallery still wakes after its
-  floor discs were re-laid in 87. The Masks' reflecting pool was not
-  waded in this check.
+  floor discs were re-laid in 87. A second pass waded the rest: the
+  Masks' fountain basin and long pool (floor re-laid in 86), the
+  Terrace rill, the Reservoir, the Silver Pools and the Bubble
+  causeway all ring and glint (`shots/98-wading.jpg`).
 - **Verified:** no source change since 96, whose gate run stands; the
   gate was not re-run for this commit.
 - **Shots:** `shots/98-traces-and-wakes.jpg`,
