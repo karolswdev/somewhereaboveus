@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 65 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 66 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 65; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+431 / −86 lines). `main` and
@@ -1299,3 +1299,16 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   (looking down and across from 21.5 m, then the same two from 16.4 m).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 66 · Regression pass after the levitation and ground work
+
+- **Checked, at `a77ea08`:** leak audit over five tours of all 34
+  realms — no growth in geometries or textures over the last two laps,
+  75 shader programs throughout, 74 MB heap after collection (the same
+  as before the new ground in 60 and 61). Hole audit — all 34 realms
+  sealed. Reach audit — every gate can be walked to. Drift audit — all
+  paths clear. Also compared the Prism Chapel from its 17 m cap and from
+  12 m: both read well (the top is level with the organ's crown under
+  the star dome), so its cap stays.
+- **Verified:** no source change since 65, whose gate run stands; the gate
+  was not re-run for this commit.
