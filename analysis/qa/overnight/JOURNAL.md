@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 71 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 72 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 69; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 38 files (+436 / −88 lines). `main` and
@@ -104,6 +104,10 @@ check asserts it on a fresh load).
     levitating visitor under a roof they used to pass through. The one
     that is taste rather than repair is the Hall of Emergence (65),
     capped under its globes.
+12. **The Terrace's bare apron (72).** Beside the plaza the marble slab
+    runs 17 m past where a walker is stopped and ends in the void, with
+    nothing on it. A plinth in space, or an unfinished flank? See
+    `c72/terrace-apron-east.jpg`.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -114,7 +118,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `loudness.mjs` (master level per realm), `squeeze-audit.mjs` (gates reached only through a narrow gap), `long-clock.mjs` (views after hours of clock time), `unseen-wall-audit.mjs` (stops with nothing visible to cause them), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1409,5 +1413,27 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   the dial.
 - **Shots:** `analysis/qa/overnight/c71/solarium-through-the-shaft.jpg`
   (seven frames from 30 % to 70 % of the drift).
+- **Verified:** no source change since 69, whose gate run stands; the gate
+  was not re-run for this commit.
+
+## 72 · Looked for invisible walls: one design question, no faults
+
+- **Checked:** `unseen-wall-audit.mjs` (new) is the converse of 25–27.
+  From every reachable spot that borders a blocked one, inside the
+  realm's bounds, it casts rays toward the blocked side at five heights
+  and reports stops with no mesh within 1.6 m. 142 clusters came back
+  across the 34 realms; I photographed the 24 largest. All but one are
+  stopped by something plainly there that the rays miss or that sits
+  below them: standing pilgrims and mannequins, urns, thin railings and
+  balustrades, pool and pond rims, platform kerbs, rocks, lamp posts.
+- **The one to look at (yours):** on the Terrace, either side of the
+  plaza where it meets the tiled garden (x = ±11, z from −7.5 to −2.3),
+  the walker stops on open marble: the floor slab runs on bare for
+  another 17 m and ends in the void. The same apron can be walked out
+  to the realm's bounds a few metres north of there. It reads as a
+  plinth in space, which may be exactly the intent, so I did not wall
+  it in; it is item 12 below.
+- **Shots:** `analysis/qa/overnight/c72/terrace-apron-east.jpg` (from
+  the plaza's east flank, looking out along the slab).
 - **Verified:** no source change since 69, whose gate run stands; the gate
   was not re-run for this commit.
