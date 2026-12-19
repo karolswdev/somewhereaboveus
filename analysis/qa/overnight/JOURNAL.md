@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 129 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 129; commits that only
+**State:** 130 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 130; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -2829,3 +2829,21 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   arrival view is inside the house and does not see the apron.
 - **Shots:** `shots/129-terrace-apron-inlay.jpg` (left before, right
   after: looking east along the apron, and from its east end).
+
+## 130 · Someone at the heart of the spiral
+
+- **Opportunity:** the spiral of 122 was a drawing with no one in
+  it, and nothing by which to tell its size.
+- **Change:** `src/scenes/exteriorPark.ts`: one pale pilgrim stands
+  at the centre of the spiral, at the end of the line it walked.
+- **Judged:** from the air the figure gives the spiral its scale and
+  a story without a word. From the route it is a small white shape
+  far out in the sand with a few faint lines round it: reason enough
+  to rise and look. The basin's other pilgrim, on the crest, still
+  measures the dune. Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms; arrival
+  thumbnail unchanged (peak 7).
+- **Shots:** `shots/130-spiral-pilgrim.jpg` (from 27 m up, from the
+  route at eye height, and from 6 m up beside it).

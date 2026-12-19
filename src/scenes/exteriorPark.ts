@@ -116,6 +116,8 @@ export function desert(w:World){
   // One pilgrim stands on the crest under the sun, off the route: the only
   // figure in the basin, and the measure of the dune.
   w.figure(7.4,dunes(7.4,-11.2),-11.2,'#f1d7c2',pi)
+  // And one more, far off the route, stands at the heart of the line it drew.
+  w.figure(24,dunes(24,13.5),13.5,'#f6e4d2',-.4)
   w.sound('wind',-8,3,7)
 }
 
