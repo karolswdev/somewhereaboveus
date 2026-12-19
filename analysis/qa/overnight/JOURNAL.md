@@ -1834,7 +1834,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 
 ## 88 · Do the pilgrims stand on the ground? Yes. And surfaces a hair apart (`fa8cfe1`)
 
-- **Feet (new `analysis/overnight/feet-audit.mjs`):** for all 196
+- **Feet (new `analysis/overnight/feet-audit.mjs`):** for all 206
   actors, the height of the feet over the walking floor through two
   simulated minutes, and (with `SEEN=1`) over the surface actually
   drawn beneath them. 46 and 21 reports; every one explained by a
