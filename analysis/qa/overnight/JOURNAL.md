@@ -61,14 +61,19 @@ check asserts it on a fresh load).
   (39–41); and the city skyline of the Apex, Spires and Masks lights more
   of its windows (44). The Disc's planets glow (46) and the opening hall
   hints at its centre (45). All 34 realms now answer from the arrival
-  point. Standing pilgrims are solid (35, 42).
+  point. Standing pilgrims are solid (35, 42). One pilgrim now stands
+  in the Ochre Basin to give the dunes their size (75).
 - *No way backstage:* the Organ hall let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
   thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
-  Silver Pools and Solarium (28).
+  Silver Pools and Solarium (28) and the Ochre Basin (75). The Atlas
+  dialog announces its name to assistive technology (74).
+- *Checked and left alone (64–75):* a day-old clock, the world at
+  2560 × 1080, invisible walls, stairs underfoot, loudness per realm,
+  twenty minutes of every actor, frame cost at the top of levitation.
 
 **Needs your ears or eyes — I could not judge these myself**
 
