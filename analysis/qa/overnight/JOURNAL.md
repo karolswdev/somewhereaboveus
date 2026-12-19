@@ -3179,7 +3179,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/143-touch-stick-withdraws.jpg` (left: withdrawn
   at 36 s; right: the stick showing while held).
 
-## 144 · The two moons answer Dream Resonance
+## 144 · The two moons answer Dream Resonance (`ec97632`)
 
 - **Opportunity:** the moon-phase dial (139) and the moonflower
   crescent (138) were still things: the rooms round them brighten to
