@@ -987,7 +987,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 46, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 49 · Joining Dream Drift from far away no longer flings the camera
+## 49 · Joining Dream Drift from far away no longer flings the camera (`b1f51de`)
 
 - **Seen:** while measuring 48: the glide onto the drift path always
   took 1.2 s, however far away you were. Over 6,131 reachable spots the
