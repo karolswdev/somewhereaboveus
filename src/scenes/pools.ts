@@ -254,7 +254,20 @@ function bathers(w:World){
     roof(w,'#100d16',10*s,8.6,0,10.8,36,.4)
   }
   w.box(w.mat('#4d3048','plaster',.06),0,2.2,-18,31,4.45,1)
-  w.box(w.mat('#4d3048','plaster',.06),0,3.6,18,31,7.2,1)
+  // The wall behind the bather was bare. It takes up the hall's order:
+  // pilasters, the frieze at the height of the side walls, two shell niches.
+  const entry=new T.Shape()
+  entry.moveTo(-15.5,0);entry.lineTo(15.5,0);entry.lineTo(15.5,7.2);entry.lineTo(-15.5,7.2);entry.closePath()
+  for(const x of [-7.2,7.2]){
+    const r=.9,sill=1.38,spring=3.75,hole=new T.Path()
+    hole.moveTo(x-r,sill);hole.lineTo(x-r,spring);hole.absarc(x,spring,r,pi,0,true);hole.lineTo(x+r,sill);hole.closePath()
+    entry.holes.push(hole)
+    kits.niche(x,0,17.5,'#ffffff',pi,1.5)
+  }
+  w.mesh(new T.ExtrudeGeometry(entry,{depth:.4,bevelEnabled:false,curveSegments:20}),w.mat('#4d3048','plaster',.06),0,0,17.5)
+  w.box(w.mat('#4d3048','plaster',.06),0,3.6,18.2,31,7.2,.6)
+  for(const x of [-13.2,-9.8,-4.6,4.6,9.8,13.2])kits.pilaster(x,0,17.5,'#f6e2c8',pi,[1.1,7.2/6,1.1])
+  frieze(w,[-14.6,17.47],[14.6,17.47],5.55,pi)
   for(const x of [-13.2,-9.4,1.4,9.4,13.2])kits.pilaster(x,0,-17.5,'#f6e2c8',0,[1.1,4.46/6,1.1])
   frieze(w,[-14.6,-17.47],[14.6,-17.47],3.72,0)
   // The raised nave closes over the pool; its far end stays open to the night.

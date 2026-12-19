@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 151 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 151; commits that only
+**State:** 152 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 152; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -259,9 +259,10 @@ check asserts it on a fresh load).
     blind arches round the upper level look out on the stars.
 32. **The Basilica's windows (146).** Tracery in all thirteen; its
     Atlas thumbnail was refreshed.
-33. **Three look-backs (147, 150, 151).** Under the Rotunda's stair
-    landing; the wall you entered the Silver Pools by; and, from the
-    altar of the Red Basilica, the wall over the door.
+33. **Four look-backs (147, 150, 151, 152).** Under the Rotunda's
+    stair landing; the walls you entered the Silver Pools and the
+    Bathers by; and, from the altar of the Red Basilica, the wall
+    over the door.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3371,3 +3372,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/151-basilica-rose-window.jpg` (left before, right
   after: from the nave floor, and levitating level with it).
+
+## 152 · The Bathers' entry wall joins the hall
+
+- **Defect:** the same fault as the Silver Pools, one realm earlier:
+  the wall behind you in the Bathers was a bare plum slab with a
+  door in it, while the side walls and the far wall carry pilasters,
+  shell niches and the turquoise-and-gold frieze.
+- **Change:** `src/scenes/pools.ts`: six travertine pilasters, the
+  frieze carried across at the height of the side walls so the band
+  now runs round three sides of the hall, and a shell niche with its
+  urn either side of the door.
+- **Judged:** looking back down the pool the door now sits in a
+  composed wall and the frieze meets at the corners. The arrival
+  frame is unchanged (thumbnail peak 7). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/152-bathers-entry-wall.jpg` (left before, right
+  after: down the pool, and from the poolside).
