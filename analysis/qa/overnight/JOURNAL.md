@@ -1933,7 +1933,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/92-park-stars.jpg` (top before, bottom after: from
   the gate, and looking up).
 
-## 93 · A moonlit window on the back of the Skymall's escalators
+## 93 · A moonlit window on the back of the Skymall's escalators (`09870c2`)
 
 - **Looked:** new `from-gates.mjs` stands in front of each of the 114
   gates with its back to the arch and looks into the realm: what you
