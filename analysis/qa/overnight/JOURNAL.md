@@ -14,7 +14,7 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 62 cycles. Every commit that touches `src/` or `public/` passed
+**State:** 63 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 62; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+422 / −85 lines). `main` and
@@ -51,7 +51,7 @@ check asserts it on a fresh load).
   glass, over the Procession's arches, or through the new vaults (12, 13),
   nor above the roof in the Arcade's end halls (57), through the
   Spore canopy (58), into the Villa's upper floor or over the Basilica's
-  vault (59).
+  vault (59), or over the Star Drapes' arches (62).
 - *Living world:* Dream Resonance did nothing visible in seven realms.
   The Rotunda's lamps now answer in a ring that climbs the drum (38);
   the Terrace, Disc, Sanctum, Spires and Masks glow fuller with it
@@ -106,7 +106,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1242,3 +1242,18 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   wall twice).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 63 · The highest view over every path
+
+- **Checked:** `top-sheet.mjs` (new) rises as far as levitation allows
+  at 20, 50 and 80% of each realm's path and looks along it. After
+  57–62 all 34 realms hold up from there: the Skymall from 9.5 m under
+  its coffers, the Basilica from under the web, the Arcade inside its
+  vault, the open-air realms out to their horizons. Nothing to fix.
+  Two I looked at twice: the Hall of Emergence at 19 m is among its
+  pendant globes, which fill the frame with glare (as built; say if you
+  want the cap under them), and the Rotunda's dark upper band is its
+  coffered dome.
+- **Shots:** `analysis/qa/overnight/top/sheet0–2.jpg`.
+- **Verified:** no source change since 62, whose gate run stands; the gate
+  was not re-run for this commit.
