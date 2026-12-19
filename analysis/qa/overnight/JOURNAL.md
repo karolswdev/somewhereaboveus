@@ -1686,7 +1686,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   thumbnails still match (peak 9). Leak audit over five tours: no
   growth, 73 MB heap after collection.
 
-## 83 · Foliage and geology packed too: all models now 10.5 MB
+## 83 · Foliage and geology packed too: all models now 10.5 MB (`6aa015d`)
 
 - **Changed:** the same `pack()` on `foliage.glb` (0.72 → 0.42 MB) and
   `geology.glb` (0.52 → 0.34 MB), and the pack call added to their two
