@@ -1314,7 +1314,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 65, whose gate run stands; the gate
   was not re-run for this commit.
 
-## 67 · Loudness, realm by realm
+## 67 · Loudness, realm by realm (`1f92caf`)
 
 - **Checked:** `loudness.mjs` (new) enters the real app, stands at each
   realm's arrival point and meters the master output with an
