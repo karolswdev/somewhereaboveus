@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 81 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 81; commits that only
+**State:** 82 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 82; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 41 files (+464 / −92 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -73,6 +73,8 @@ check asserts it on a fresh load).
   dialog announces its name to assistive technology (74). On a touch
   screen a double tap is `E`, so resonance and the rides are reachable
   on a phone (79).
+- *Load:* the waiting Enter button breathes (81); the three heaviest
+  models are packed like the Crown kits, 4.5 MB off the first load (82).
 - *Checked and left alone (64–75):* a day-old clock, the world at
   2560 × 1080, invisible walls, stairs underfoot, loudness per realm,
   twenty minutes of every actor, frame cost at the top of levitation.
@@ -124,10 +126,13 @@ check asserts it on a fresh load).
     desktop, so a narrow horizontal view. `wideLens()` in
     `src/engine.ts` is where a portrait rule would go (it already has
     one for the Disc). See `shots/78-portrait-lens-58-vs-74.jpg`.
-15. **First load is 16.9 MB before Enter (81).** All twelve GLBs load up
-    front (the Spires alone are 5 MB). The waiting button now breathes,
-    but the real fix is loading each realm's models when it is first
-    visited; that restructures the material modules and wants you awake.
+15. **First load (81, 82).** It was 16.9 MB before Enter; packing the
+    three heaviest models with your own `pack()` brings it to 12.5 MB.
+    All twelve GLBs still load up front. Loading each realm's models
+    when it is first visited would cut the wait much further, but that
+    restructures the material modules and wants you awake. Please also
+    glance at the Spires, the Disc's planets and the Hall of Emergence
+    once: I compared 74 stills and found no visible change.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -1648,3 +1653,34 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   button at two moments of the wait).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 82 · The three heaviest models through your own packer: 15.4 → 11.0 MB
+
+- **Seen:** following 81. `crown_clay.pack()` (byte normals, byte
+  pigment, triangle strips; `KHR_mesh_quantization`) is what took the
+  six Crown kits from 7.6 to 3.0 MB. The three heaviest models predate
+  it and still shipped float normals, 16-bit pigment and plain triangle
+  lists: `spires.glb` 5.0 MB, `second.glb` 3.7 MB, `emerge.glb` 1.7 MB.
+- **Changed:** ran the same `pack()` on those three files as they
+  stand (inside headless Blender 5.3.0, the function unmodified):
+  spires 5.01 → 2.86 MB, second 3.67 → 2.11 MB, emerge 1.68 → 0.94 MB.
+  All models together 15.4 → 11.0 MB, so the first load is 4.5 MB
+  lighter. Geometry is not regenerated; positions stay float. The three
+  export scripts (`scripts/blender/spires.py`, `second_assets.py`,
+  `emerge.py`) now call `pack()` after export so a re-export stays
+  lean; I edited them but did not re-run them.
+- **Judged by:** 74 stills in the eleven realms that use these models
+  (six off-angle views each, plus eight closer views), taken before and
+  after from identical cameras. Rendering is deterministic, so most
+  pairs differ by exactly 0; where the packed models are on screen the
+  largest difference after a 2 px blur is 12 of 255 in one view and 5
+  or less in the rest. By eye the pairs are indistinguishable. The loader
+  reads the format natively (the Crown kits already use it) and nothing
+  reads these normals or pigments on the CPU.
+- **Shots:** `analysis/qa/overnight/shots/82-packed-models-before-after-diff.jpg`
+  (before, after, difference ×12: the Spires' rider, the Masks' nave,
+  the Skymall's far gate).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms. Atlas
+  thumbnails still match (peak 9). Leak audit over five tours: no
+  growth, 73 MB heap after collection.
