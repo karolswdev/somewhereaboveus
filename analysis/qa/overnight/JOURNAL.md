@@ -7,7 +7,7 @@ chunk over 500 kB, `node analysis/crown-check.mjs`: 35 assertions, the
 AudioWorklet meter, frame times in all 34 realms). Before/after sheets are in
 `analysis/qa/overnight/shots/` (top row before, bottom row after).
 
-**Before merging:** the 113 evidence stills in `shots/` weigh 31 MB. If you
+**Before merging:** the 113 evidence stills in `shots/` weigh 34 MB. If you
 do not want them in `main`'s history, squash-merge and leave `shots/` out;
 nothing in the game reads them.
 
@@ -27,7 +27,7 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 **State:** 126 cycles. Every commit that touches `src/` or `public/` passed
 the full gate before it was made, the latest at cycle 126; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
-`main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+600 / −122 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
+`main` the game itself (`src/`, `public/`, `index.html`) differs in 54 files (+714 / −125 lines; fourteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
 check asserts it on a fresh load).
 
@@ -196,6 +196,22 @@ check asserts it on a fresh load).
     Skymall, Rhodes (III) sits about 10 dB under Spires (VI) and 6 dB
     under the others. Ten-second windows, so partly the music's own
     dynamics; if it is not meant, the balance is in `src/audio/score.ts`.
+22. **The HUD now withdraws (123).** You asked for it mid-shift:
+    gone 30 s after entering, one dissolving line on how to wake it
+    (**H**; on touch, the top of the screen), line gone at 45 s. Mine
+    to check: the wording *The instruments sleep · H wakes them*, that
+    it withdraws again 30 s after each recall, and the touch path,
+    which has not been on a phone.
+23. **Three things to find from the air (122, 125, 126).** A spiral
+    drawn in the Ochre Basin's east plain; seven robed figures round a
+    light in a dell behind the Cascade Gardens' east ridge; lit roof
+    lights on the Canal District's houses. None shows from the ground
+    except a hint of the spiral. The spiral is the boldest; each is
+    one block to remove.
+24. **Smaller finish (119 to 121, 124).** The Terrace's flanks are a
+    pool; the Prism Chapel has its two missing windows; the Solarium's
+    lamps light its ceiling; the Arcade's stair is lit to the walls
+    (its Atlas thumbnail was refreshed).
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
