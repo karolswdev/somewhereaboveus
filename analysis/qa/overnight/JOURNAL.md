@@ -2718,7 +2718,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `shots/125-cascade-gardens-ring.jpg` (left before, right
   after: from 20 m up, and from the ground at the east edge).
 
-## 126 · The Canal District glows from above
+## 126 · The Canal District glows from above (`89f33ae`)
 
 - **Defect:** rise over the Canal District and its fourteen houses,
   all lamplight from the water, turned into fourteen blank lilac
