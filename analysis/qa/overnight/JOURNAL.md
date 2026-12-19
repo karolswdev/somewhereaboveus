@@ -1698,6 +1698,9 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   (look-back, mid-path and high views in all 34 realms) before and
   after. 61 pairs are identical to the last bit; the other 41 differ by
   at most 7 of 255 after a 2 px blur. Indistinguishable by eye.
+- **As a host would serve it (gzip -9):** the models were 7.3 MB on
+  `main` and are 5.1 MB now; models, scripts, styles and page together
+  are 5.5 MB compressed before Enter.
 - **Shots:** `analysis/qa/overnight/shots/83-packed-foliage-geology.jpg`
   (before, after, difference ×12: the Lunar Pyramids from above, the
   Luminous Grove's boughs).
