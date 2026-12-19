@@ -454,6 +454,41 @@ export function cathedral(w:World){
     w.point('#fc4857',s*4,4,7,81,14)
     w.point('#ff6348',s*4,3,-9,64,14)
   }
+  // Turn round at the altar: the wall over the door was bare. It carries a
+  // rose window now, twelve petals in two rings round a violet eye.
+  const glass:number[]=[],stain:number[]=[],hue=new T.Color()
+  const band=(r0:number,r1:number,tones:string[],shift=0)=>{
+    const n=tones.length>1?72:36
+    for(let k=0;k<n;k++){
+      const a=k/n*2*pi,b=(k+1)/n*2*pi,sector=Math.floor((k+shift)/6)
+      hue.set(tones[sector%tones.length])
+      const dim=.62+.38*Math.sin(((k+shift)%6+.5)/6*pi)
+      const q=[[r0,a],[r1,a],[r1,b],[r0,a],[r1,b],[r0,b]]
+      for(const [r,t] of q){
+        glass.push(r*Math.sin(t),9.3+r*Math.cos(t),25.9)
+        const edge=tones.length>1?dim*(r===r0?1:.8):r===r0?1.25:.85
+        stain.push(hue.r*edge,hue.g*edge,hue.b*edge)
+      }
+    }
+  }
+  band(0,.6,['#7a63d8'])
+  band(.6,1.65,['#ff9a62','#e84a5c'])
+  band(1.65,2.8,['#d93454','#ffb970'])
+  const rose=new T.BufferGeometry()
+  rose.setAttribute('position',new T.Float32BufferAttribute(glass,3))
+  rose.setAttribute('color',new T.Float32BufferAttribute(stain,3))
+  const pigment=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  w.mesh(rose,pigment).castShadow=false
+  w.tick(()=>pigment.color.setScalar(1+.6*w.resonance.bloom.value))
+  const wheel:T.BufferGeometry[]=[new T.TorusGeometry(2.8,.13,8,96),new T.TorusGeometry(1.65,.07,6,72),new T.TorusGeometry(.6,.06,6,40)]
+  for(let k=0;k<12;k++){
+    wheel.push(new T.BoxGeometry(.07,2.2,.1).translate(0,1.7,0).rotateZ(k*pi/6))
+    wheel.push(new T.TorusGeometry(.4,.035,6,32).translate(0,2.22,0).rotateZ(k*pi/6+pi/12))
+  }
+  for(const g of wheel)leads.push((g.index?g.toNonIndexed():g).translate(0,9.3,25.85))
+  const surround=w.mesh(new T.TorusGeometry(3.02,.2,10,96),w.mat('#b6373d','plaster'),0,9.3,25.9)
+  surround.castShadow=false
+  pool(w,'#ff916a',0,.062,19.5,3.6,3.6,.3)
   w.mesh(mergeGeometries(leads),w.mat('#4a0c1f','plaster')).castShadow=false
   swag(0,13.75,-20.75,'#8c1632',0,[1.42,1.05,1.6])
   swag(0,13.75,-21.6,'#6d0f2a',pi,[1.42,1.05,1.2])

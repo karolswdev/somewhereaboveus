@@ -24,8 +24,8 @@ Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
 
 ## Read this first
 
-**State:** 150 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 150; commits that only
+**State:** 151 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 151; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself (`src/`, `public/`, `index.html`) differs in 56 files (+966 / −138 lines; sixteen of the files are repacked models or refreshed thumbnails). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -259,6 +259,9 @@ check asserts it on a fresh load).
     blind arches round the upper level look out on the stars.
 32. **The Basilica's windows (146).** Tracery in all thirteen; its
     Atlas thumbnail was refreshed.
+33. **Three look-backs (147, 150, 151).** Under the Rotunda's stair
+    landing; the wall you entered the Silver Pools by; and, from the
+    altar of the Red Basilica, the wall over the door.
 
 **Audits you can re-run** (dev server on 5193; all in `analysis/overnight/`):
 `drift-audit.mjs` (drift path vs collision), `drift-feel.mjs` (turn rates),
@@ -3345,3 +3348,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
 - **Shots:** `shots/150-silver-pools-entry-niches.jpg` (left before,
   right after: close to the wall, and looking back across the pool).
+
+## 151 · A rose window over the Red Basilica's door
+
+- **Defect:** walk the nave of the Red Basilica, turn round at the
+  altar, and the wall over the door was thirteen metres of bare dark
+  red between the columns. A basilica keeps its rose there.
+- **Change:** `src/scenes/interiorCeremony.ts`: a rose window 5.6 m
+  across, centred 9.3 m up: a violet eye, twelve petals of amber and
+  rose, an outer ring of crimson and gold, held in dark tracery of
+  three rings, twelve spokes and twelve foils (merged into the same
+  mesh as the aisle tracery of cycle 146), inside a stone surround.
+  A soft pool of its colour lies on the carpet below, and the glass
+  brightens with Dream Resonance.
+- **Judged:** it is the one cool note (the violet eye) on a wall of
+  reds, and it rhymes with the violet apse at the other end. From
+  the altar it is small and jewel-like through the haze; from under
+  it, and from levitation, it fills the view. The arrival frame
+  looks the other way and is unchanged (thumbnail peak 6). Kept.
+- **Verified:** tsc 0 errors, build clean with no chunk over 500 kB,
+  Crown check 35/35, 0 silent quanta, 0 non-finite samples, 0 console,
+  page or HTTP errors, worst median 16.7 ms, 95th 16.8 ms.
+- **Shots:** `shots/151-basilica-rose-window.jpg` (left before, right
+  after: from the nave floor, and levitating level with it).
