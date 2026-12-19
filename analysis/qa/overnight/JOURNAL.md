@@ -2539,7 +2539,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Verified:** no source change since 115, whose gate run stands; the
   gate was not re-run for this commit.
 
-## 119 · The Terrace floats in water
+## 119 · The Terrace floats in water (`4e3064e`)
 
 - **Defect:** item 12, open since cycle 72: outside the garden wall
   the Terrace's slab ran on as bare marble for 8 to 17 m and stopped
