@@ -3155,7 +3155,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   after: looking back over the arrival gate, and toward the sun over
   the city, both from the levitation ceiling).
 
-## 143 · On a phone the thumb-stick withdraws too
+## 143 · On a phone the thumb-stick withdraws too (`5921222`)
 
 - **Defect:** I had only read the touch path of the HUD withdrawal
   (123), never run it. Run in a phone-sized touch browser it works as
