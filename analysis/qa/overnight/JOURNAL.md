@@ -2991,7 +2991,7 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   right after: looking up from the arrival landing, and from the
   floor by the west glazing).
 
-## 137 · Lamps along the Arcade's aisle soffits
+## 137 · Lamps along the Arcade's aisle soffits (`e43da13`)
 
 - **Defect:** the upward audit's largest remaining count (32 flat
   views): over each side aisle of the Arcade the gallery soffit was
