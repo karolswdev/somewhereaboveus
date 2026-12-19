@@ -34,6 +34,10 @@ crown branches are untouched. Worn VHS is still the default.
   realms, then rock-cut gates, arch legs and drapes; all now stop you
   (25–27), as do the Sanctum's boulders (29). Slides, pilgrims, phone
   portrait frames and GPU memory were checked and needed nothing (23, 24).
+- *Sealed sets:* the Skymall showed hairlines of void along its end
+  walls and, when levitating, behind its coffers; the Vestments along its
+  skirting. Closed (31, 32). Every realm is now sealed from every
+  reachable point, and no z-fighting was found anywhere (33, 34).
 - *Feel:* Dream Drift no longer whips in the Apex (399 → 61°/s) or the
   Valley (18); Lucid Levitation can no longer rise out through the Arcade's
   glass, over the Procession's arches, or through the new vaults (12, 13).
@@ -63,6 +67,8 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 (three viewports), `gate-audit.mjs` (head-on viewpoints for every gate),
 `walkthrough-audit.mjs` and `phantom-audit.mjs` (collision against what is
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
+`hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
+`zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
