@@ -167,6 +167,9 @@ export function gorge(w:World){
   w.sky('#03062b','#2638ad',null,true)
   w.celestial('moon',[.18,.44,-1],.025,'#e7d7fd')
   l.route([0,1.67,16],[0,4.1,-3],49,[[.1,1.66,10],[-.31,1.67,4],[.88,1.7,-3],[0,1.67,-9],[0,1.67,-13]],[-5.7,5.7,-14,23],'#86402f','#b37aea',7.9,9)
+  // Inside the great gate its arch is the roof, or levitation would lift
+  // the eye into the stone.
+  w.ceiling=(x,z)=>z< -12.6?9-.19*x*x:Infinity
   const gorge=new Geology(w)
   const channel=(x:number,z:number)=>{
     const shelf=x<0?2.54+.117*sin(z*1.3):3.16+.423*cos(z*.76)+.19*sin(z*1.71)

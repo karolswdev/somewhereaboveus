@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 63 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 62; commits that only
+**State:** 64 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 64; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+422 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -106,7 +106,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `top-sheet.mjs` (highest view over each path), `inside-audit.mjs` (levitating into an object), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1257,3 +1257,22 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
 - **Shots:** `analysis/qa/overnight/top/sheet0–2.jpg`.
 - **Verified:** no source change since 62, whose gate run stands; the gate
   was not re-run for this commit.
+
+## 64 · Violet Rift: levitating inside the great gate put the eye in the stone
+
+- **Seen:** `inside-audit.mjs` (new) looks for places where a levitating
+  eye is inside a closed object: at every 1.25 m above each reachable
+  spot it casts six rays against each object around the point and
+  counts how many leave through back faces. Of 401 reports nearly all
+  are harmless or false (standing in a gate arch, a hall's own dome, the
+  Disc's orbiting planets, spore crystals, the Bubble arches seen from
+  inside). One was real: under the Rift's 9 m exit arch the eye could
+  rise into the arch itself, and the frame went dark.
+- **Changed:** inside the gate the arch is the levitation roof
+  (`gorge()` in `src/scenes/exteriorPark.ts`): eye height tops out at
+  7.9 m on the centre line and lower toward the legs.
+- **Shots:** `analysis/qa/overnight/c64/rift-before-after.jpg` (first
+  frame before, at 9.2 m; then after: the highest view back down the
+  Rift, into the gate, and the portal from 12 m in the open).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
