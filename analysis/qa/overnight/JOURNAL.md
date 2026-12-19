@@ -16,6 +16,12 @@ Tools added for the shift, in `analysis/overnight/`:
 sideways from the path, levitated, look down — or any custom camera),
 `sheet.py` / `grid.py` / `pair.py` (contact sheets), `verify.sh` (the gate).
 
+Realms are called by their Atlas titles in the summary below; older entries
+further down sometimes use the scene ids instead (`citadel` is Vesper Falls,
+`reservoir` Cascade Gardens, `forest` Luminous Grove, `temple` Chromatic
+Spires, `gorge` Violet Rift, `lobby` Lunar Rotunda, `curtain` Star Drapes,
+`organ` Prism Chapel, `ritual` the Anointing, `gallery` Silver Pools).
+
 ## Read this first
 
 **State:** 118 cycles. Every commit that touches `src/` or `public/` passed
@@ -28,8 +34,8 @@ check asserts it on a fresh load).
 **What changed, by pillar**
 
 - *Off-angle craft:* turf barrows behind the lone rear arches (01, 04),
-  Villa gate lodges (02), Prism Chapel porches (03), Lobby dusk windows
-  (05), Ritual oculus (06), Solarium pendant (08), Arcade rear bays and
+  Villa gate lodges (02), Prism Chapel porches (03), Lunar Rotunda dusk windows
+  (05), Anointing oculus (06), Solarium pendant (08), Arcade rear bays and
   stairhead (09, 10, 15), pool planter and drums (14, glaze corrected in
   28), Rotunda cypresses (16), stars over Evapopark (92), a moonlit blind
   window on the back of each Skymall escalator (93), carpet runners round
@@ -37,7 +43,7 @@ check asserts it on a fresh load).
   walls (99). From above, the Villa's bare roof has a lit roof light
   over each wing (115).
 - *Thresholds:* every one of the 114 gates was photographed head-on.
-  The Citadel's exit was half-buried in spires and a boulder (20); six
+  Vesper Falls' exit was half-buried in spires and a boulder (20); six
   more doorways had portholes, wall light, boughs, columns or velvet
   showing inside them. Gate passages now cut all Crown scenery (21, 22).
 - *Solidity:* a walker could pass through the Solarium banquette, the
@@ -51,7 +57,7 @@ check asserts it on a fresh load).
   skirting. Closed (31, 32). Every realm is now sealed from every
   reachable point (33). Cycle 34 found no z-fighting; that was wrong, and
   86 and 87 found and fixed nine places where two surfaces shared a plane
-  (stair treads, the Grove's paving, the Masks floor, the Gallery's floor
+  (stair treads, the Grove's paving, the Masks floor, the Silver Pools' floor
   discs, a half-buried arch at the Arcade's stairhead and others). From the
   top of levitation the Canal, the Valley and the Cascade Gardens showed
   sky under the mountains; their ground now runs out to them (60, 61).
@@ -59,7 +65,7 @@ check asserts it on a fresh load).
   (17 → 7.8 m/s peak from 13.6 m; 49). The Silver Pools drift looks
   ahead instead of into a wall (52). Dream Drift no longer whips in
   the Apex (399 → 61°/s) or the Valley (18); Lucid Levitation can no longer rise out through the Arcade's
-  glass, over the Procession's arches, or through the new vaults (12, 13),
+  glass, over the Processional Way's arches, or through the new vaults (12, 13),
   nor above the roof in the Arcade's end halls (57), through the
   Spore canopy (58), into the Villa's upper floor or over the Basilica's
   vault (59), over the Star Drapes' arches (62), into the stone of the
@@ -77,7 +83,7 @@ check asserts it on a fresh load).
   pond, the trough under the Bathers' weir); they do now (109).
   Standing pilgrims are solid (35, 42). One pilgrim now stands
   in the Ochre Basin to give the dunes their size (75).
-- *No way backstage:* the Organ hall let a walker slip behind its drum
+- *No way backstage:* the Prism Chapel let a walker slip behind its drum
   (36).
 - *Sound:* parquet, carpet and sand footsteps (11); carpet also on the
   Skymall's upper runner and the Masks' colonnade runners (103); stone
@@ -85,7 +91,7 @@ check asserts it on a fresh load).
   stair and terrace (104); carpet on the `spires` arrival runway (105); stone on the bare rock of Vesper Falls and the Violet Rift's banks (110). Measured: all 34
   realms sit in one loudness band with headroom (67).
 - *Web:* tagline wrap (07), Atlas tiles share a top edge (54), link-preview card and description (17), Atlas
-  thumbnails refreshed for the Arcade (15), Citadel (20), Bathers, Curtain,
+  thumbnails refreshed for the Arcade (15), Vesper Falls (20), Bathers, Star Drapes,
   Silver Pools and Solarium (28) and the Ochre Basin (75). The Atlas
   dialog announces its name to assistive technology (74). On a touch
   screen a double tap is `E`, so resonance and the rides are reachable
@@ -109,7 +115,7 @@ check asserts it on a fresh load).
 4. **Solidity (25–27, 29).** Dozens of things that looked solid and
    were not now stop a walker. Most are plainly right (walls, rock,
    columns). Two are taste: the Disc's eight toy groves and six basins
-   are now obstacles on a small meadow, and the Curtain's velvet beside
+   are now obstacles on a small meadow, and the Star Drapes' velvet beside
    the way back is a wall. Each is one `w.round`/`w.solid` line to undo.
 5. **Pilgrims are solid (35).** Standing figures now stop you half a
    metre away instead of letting you walk through them. One block in
@@ -122,7 +128,7 @@ check asserts it on a fresh load).
    `src/scenes/emerge.ts` to undo.
 8. **`C` from the Skymall's gallery dissolves the room (48).** Already
    so on `main`: from 13% of reachable spots (all of the Mall's upper
-   level, the Forest floor, half the Terrace) Dream Drift cannot find a
+   level, the Luminous Grove's floor, half the Terrace) Dream Drift cannot find a
    clear line to the path and re-arrives instead. Measured, not changed.
 9. **The longer glide onto the drift path (49).** `C` from a far corner
    now takes up to 4.5 s to reach the path instead of always 1.2 s.
