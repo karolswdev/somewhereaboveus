@@ -14,8 +14,8 @@ sideways from the path, levitated, look down — or any custom camera),
 
 ## Read this first
 
-**State:** 60 cycles. Every commit that touches `src/` or `public/` passed
-the full gate before it was made, the latest at cycle 60; commits that only
+**State:** 61 cycles. Every commit that touches `src/` or `public/` passed
+the full gate before it was made, the latest at cycle 61; commits that only
 add checks, tools or journal text say so and did not re-run it. Against
 `main` the game itself differs in 37 files (+398 / −85 lines). `main` and
 the crown branches are untouched. Worn VHS is still the default (the Crown
@@ -41,7 +41,9 @@ check asserts it on a fresh load).
 - *Sealed sets:* the Skymall showed hairlines of void along its end
   walls and, when levitating, behind its coffers; the Vestments along its
   skirting. Closed (31, 32). Every realm is now sealed from every
-  reachable point, and no z-fighting was found anywhere (33, 34).
+  reachable point, and no z-fighting was found anywhere (33, 34). From the
+  top of levitation the Canal, the Valley and the Cascade Gardens showed
+  sky under the mountains; their ground now runs out to them (60, 61).
 - *Feel:* joining Dream Drift from far off glides instead of being flung
   (17 → 7.8 m/s peak from 13.6 m; 49). The Silver Pools drift looks
   ahead instead of into a wall (52). Dream Drift no longer whips in
@@ -104,7 +106,7 @@ memory over repeated tours), `steps.mjs` (walking audio meter), `ui.mjs`
 seen), `slice.mjs` (ASCII plan of a patch), `actor-audit.mjs`, `portrait.mjs`,
 `hole-audit.mjs` (void seen through gaps; `RISE=2,4,7` for levitation),
 `zfight-audit.mjs` + `zfight-view.mjs`, `context-loss.mjs`, `atlas-drift.py`,
-`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
+`doorway-audit.mjs` (scenery in a gate's approach), `join-audit.mjs` (where `C` dissolves), `drift-sheet.mjs` (what each drift shows), `rise-audit.mjs` (levitating through what is overhead), `aerial.mjs` (open-air realms from the top of levitation), `wander.mjs` (stray corners), `resonance-audit.mjs` + `resonance-film.mjs`, `live-resonance.mjs`,
 `sweep.mjs` with `KINDS=end,side`, `KINDS=top,topback` or `KINDS=exit`.
 
 ---
@@ -1199,5 +1201,26 @@ Baseline before any change: build clean, largest chunk 324 kB, Crown check
   are slight and I left them.
 - **Shots:** `analysis/qa/overnight/c60/canal-before-after.jpg` (top
   before, bottom after: from 14 m and 26 m looking back).
+- **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
+  errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.
+
+## 61 · Valley of Spires and Cascade Gardens: the hills stopped short behind the arrival
+
+- **Seen:** `aerial.mjs` (new) photographs the 16 open-air realms from
+  22 m up, looking outward and down from over both ends of the path.
+  Fourteen run to the horizon (the Canal since 60; the Terrace floats in
+  space by design). In these two the terrain ended 34 m behind the
+  arrival, 20 m short of the foot of the mountain backdrop, and a
+  scalloped band of pale sky showed under the mountains.
+- **Changed:** each realm gets a second strip of the same terrain
+  (same height function, same tint, same vertex spacing) from z = 34 to
+  64 (`src/scenes/exteriorFalls.ts`, two lines).
+- **Judged:** kept. The hills carry on into the mountains from the air;
+  no seam shows at the join from 8 m or from 26 m; ground views are
+  unchanged.
+- **Shots:** `analysis/qa/overnight/c61/hills-before-after.jpg` (top
+  before, bottom after; Valley left, Cascade Gardens right);
+  `analysis/qa/overnight/aerial/sheet0–1.jpg` (all 16, before this
+  change).
 - **Verified:** tsc 0 errors; build clean; Crown check 35/35; 0 console
   errors; 0 silent / 0 non-finite quanta; worst median 16.7 ms.

@@ -48,6 +48,9 @@ export function valley(w:World){
   }
   w.floor=height
   l.terrain(height,110,111,-21,hillside,'grass',288,288)
+  // The hills run on behind the arrival to the foot of the mountains, so a
+  // levitating visitor never sees them end against open sky.
+  l.terrain(height,110,30,49.5,hillside,'grass',288,78)
   l.meadow(1.6,8,-3,21,1400,(x,z)=>Math.hypot(x-5.8,z-3.15)<3.25||abs(x-track(z))<1.38&&z>=3)
   l.route([0,1.67,14],[.83,2.4,0],51,[[.75,2.17,11],[2,2.99,8],[2.5,3.15,5],[-2.8,2.31,7.3],[-5.9,height(-5.9,17.4)+1.67,17.4]],[-7,8,-5.7,22],'#ad6658','#be8581',2.92,3.8,pi)
   w.gaze=[w.look,[2,2,2],[4,2,1],[-7,3,-4],[-6,1.84,17],[-6,1.65,20]]
@@ -158,6 +161,8 @@ export function reservoir(w:World){
     return -.53+deck*.62+rolling*(4.4+4.4*folds(x,z))+rolling*step(19,40,-z)*3
   }
   l.terrain(w.floor,102,108,-20,hillside,'grass',252,252)
+  // As in the Valley: the hills run on behind the arrival to the mountains.
+  l.terrain(w.floor,102,30,49,hillside,'grass',252,70)
   l.meadow(7.5,11,-11,19,800)
   l.route([0,1.67,16],[0,3.8,-7],48,[[.1,1.6,11],[3.6,1.19,7],[7.8,1.69,3],[8.95,1.69,-5],[9,1.67,-13]],[-10,11,-14,24],'#db775a','#e48664')
   barrow(w,0,22.8,w.mat('#557a3e','grass'),'#e9dfe6',{flare:'#ffc890'})
