@@ -14,7 +14,7 @@ Take the escalator on the right. Walk through the arch on the upper floor. On th
 
 Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Last Call*. A sound recordist was hired for one minute of an empty mall, and every take has footsteps on it. They are yours, and her tape has them an hour early. Follow the prints through 34 rooms to take 60.
 
-This branch is the playthrough build. The public link points to the earlier release. For a local playthrough, check out `playthrough/last-call`, run `npm ci` and `npm run dev`, then open the address Vite prints. The [visitor guide](docs/guide.md) is safe to read before playing. The [production plan](docs/story-production.md) has spoilers. The first edition's review log is kept [in history](https://github.com/karolswdev/somewhereaboveus/blob/98775a51a3c827088d6d314090bb7aac2a3b15d2/docs/story-feedback.md).
+This branch is the playthrough build. The public link points to the earlier release. For a local playthrough, check out `playthrough/last-call`, run `npm ci` and `npm run dev`, then open the address Vite prints. The [visitor guide](docs/guide.md) is safe to read before playing. The [production plan](docs/story-production.md) and [playthrough handover](docs/story-handover.md) contain spoilers. The first edition's review log is kept [in history](https://github.com/karolswdev/somewhereaboveus/blob/98775a51a3c827088d6d314090bb7aac2a3b15d2/docs/story-feedback.md).
 
 Walk with **WASD** and look with the mouse. On a phone, steer with your left thumb and drag to look around. In Free Explore, press **C** for Dream Drift, put your hands in your lap and see where you end up.
 
