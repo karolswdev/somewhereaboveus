@@ -18,6 +18,8 @@ In the chapel, face the console to play the numbered notes. On touchscreens extr
 
 ### Saving and completion
 
+To begin again, choose **Start over** on the title screen or in the **Journal** (**J**). On a controller, **Y** opens this option from the title when a save exists. Select **Download ticket** first if you want to restore the current run later. **Replace this save and start again** returns you to the opening recording. Free Explore discoveries and settings stay intact.
+
 Your browser remembers the current story step, choices, crossings and unfinished boards. Open **Claim ticket 115** in the journal to see your totals. Use **Download ticket** to keep a backup. **Load ticket** asks before replacing your progress. Keep a copy before clearing browser data or trying another path through a conversation.
 
 After the final answer, return to Lost & Found. Near the desk, press **E**, double-tap or press **X** to hear Take 115. The same action stops the tape. You can listen again after finishing the night register.

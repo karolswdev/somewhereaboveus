@@ -171,7 +171,15 @@ const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',cam
   },step=>{void audio.speak(step)},()=>engine.world.id,(i,k)=>{
     story.considering=k
     if(k>=0)audio.glimpse(i,k)
+  },()=>{
+    slow=false
+    onward=lastBeat=''
+    startStory()
   })
+$('restart').onclick=()=>{
+  show('journal')
+  journalUI.restart(dismiss)
+}
 function openJournal(read=false){
   if(!story.active||target||arc.active||engine.world.rides.active)return
   if(panel?.id==='journal'){dismiss();return}
@@ -187,6 +195,7 @@ function renderStory(){
   const here=engine.world.id===scene.room
   if(!entered&&!active){
     $('story').querySelector('span')!.textContent=story.label
+    $('restart').hidden=!story.started
     $('storyHint').textContent=story.started?'Last Call · '+story.percent+'% complete':'Last Call · A found recording'
   }
   $('modeName').textContent=active?'Last Call · '+story.percent+'%':'Free Explore'
@@ -706,7 +715,8 @@ function padPress(i:number){
     }
     return
   }
-  if(i===3&&story.active)openJournal()
+  if(i===3&&!entered&&!panel&&story.started)$('restart').click()
+  else if(i===3&&story.active)openJournal()
   else if(i===9)show('atlas')
   else if(i===2&&panel?.id==='atlas'&&entered)$('switchMode').click()
   else if(i===0&&panel?.id==='atlas'&&story.active&&!$('checkpoint').hidden)$('checkpoint').click()

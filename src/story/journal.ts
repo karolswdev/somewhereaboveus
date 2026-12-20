@@ -26,7 +26,8 @@ const number=(n:number)=>String(n+1).padStart(2,'0')
 export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>void,tone:(v:number)=>void,
   listen:(index:number,line:string)=>void=()=>{},finish:(step:number,reply?:string,voice?:number)=>void=()=>{},
   question:(step:number)=>void=()=>{},location:()=>string=()=>'',
-  preview:(i:number,k:number)=>void=()=>{}){
+  preview:(i:number,k:number)=>void=()=>{},
+  startAgain:()=>void=()=>{s.save();refresh();go('mall')}){
   const dialog=document.querySelector<HTMLDialogElement>('#journal')!
   const body=document.getElementById('pages')!
   const head=document.getElementById('journalTitle')!
@@ -41,6 +42,23 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     if(s.warning)add(p(s.warning,'warning'))
     dialog.scrollTop=0
     head.focus({preventScroll:true})
+  }
+  function download(){
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(s.data)],{type:'application/json'}))
+    a.download='last-call-'+s.percent+'-percent.json'
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }
+  function restart(back:()=>void){
+    page('Start over?')
+    add(p('This replaces your Last Call ticket, including choices, repairs, night shifts and crossings. Download a copy first to keep your place.'),
+      button('Download ticket',download),button('Go back',back),
+      button('Replace this save and start again',()=>{
+        s.data=fresh()
+        s.resetField()
+        close()
+        startAgain()
+      },'primary'))
   }
   function home(){
     page('Last Call')
@@ -99,21 +117,8 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
         }))
       }catch{status.textContent='That file is not a valid Last Call ticket. Your save is unchanged.'}
     }
-    function download(){
-      const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}))
-      a.download='last-call-'+s.percent+'-percent.json'
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
-    }
     fold.append(button('Download ticket',download),button('Load ticket',()=>upload.click()),status)
-    if(s.done)add(button('Play again',()=>{
-      page('A new ticket')
-      add(p('Starting again replaces this story, including night shifts and crossings. Download your current ticket first to keep this ending. You can load it again at any time.'),
-        button('Download ticket',download),button('Go back',home),
-        button('Replace this save and start again',()=>{
-          s.data=fresh();s.resetField();s.save();refresh();go('mall')
-        },'reply'))
-    }))
+    add(button('Start over',()=>restart(home)))
     const cuts=el('details')
     cuts.append(el('summary','Opening recordings'))
     leader.slice(0,d.step+1).forEach((line,n)=>{
@@ -310,5 +315,5 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     return exchanges.some(e=>choiceStep(e.room)===s.data.step)||
       s.page===2&&(['cathedral','temple','cloud','disc'].includes(s.nextRoom)||!!s.data.moves[s.index+'/2'])
   }
-  return {home,read,needsPanel}
+  return {home,read,needsPanel,restart}
 }

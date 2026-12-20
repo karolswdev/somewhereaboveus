@@ -10,6 +10,7 @@ The owner rejected the writing, sudden arrival of text and menus, the box at the
 
 | Feedback | Disposition in this build |
 | --- | --- |
+| I want to start again before reaching the ending | Added **Start over** on the title screen and in the Journal for any saved story. Offer a ticket download before replacement and leave Free Explore discoveries intact. [Restart checks](../analysis/story-restart.mjs) |
 | The whole story felt wrong here | Rewrote the five opening cuts, all 102 main passages, 34 field notes, six exchanges, seven shift notes, two conclusions and morning. The recorder can only testify to what she heard. The child has a single question. No imposed family history. |
 | Text, controls and windows appeared all at once | Cover, silence, one line with audio, silence, direction. Let the player move through it. Keep the index voluntary. Include checks for interrupted audio and the actual opacity of all three layers. |
 | The child seemed to open a form | Stage the child outside the counter, looking at the visitor. A question drifts in at conversational distance. Hold out a hand to take the ticket. No confirmation page. The six decisions use two unframed lines laid over the room. |
