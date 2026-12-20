@@ -21,11 +21,11 @@ await p.evaluate(async()=>{
     localStorage.clear()
     const story=new Story()
     const old={...story.data}
-    for(const key of ['load','contacts','job','stroke'])delete old[key]
+    for(const key of ['load','contacts','job','stroke','prints','reverse','heard'])delete old[key]
     check(parse(JSON.stringify(old)).job===-1,'ticket migration')
     const historical={...old,step:7,moves:{'0/2':lamp(0,2).initial}}
     check(parse(JSON.stringify(historical)).moves['0/2'].length===9,'legacy partial repair')
-    for(const bad of [{load:8},{job:14},{stroke:-1},{contacts:[1]},{answers:[0]},{moves:{'2/9':[]}}]){
+    for(const bad of [{heard:1},{heard:64},{reverse:1},{prints:[[0,999,14]]},{prints:[[0,0,0],[1,1,-1]]},{load:8},{job:14},{stroke:-1},{contacts:[1]},{answers:[0]},{moves:{'2/9':[]}}]){
       let rejected=false
       try{parse(JSON.stringify({...old,...bad}))}catch{rejected=true}
       check(rejected,'invalid ticket '+JSON.stringify(bad))

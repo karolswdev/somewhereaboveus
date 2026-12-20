@@ -1,3 +1,5 @@
+import {addresses} from './other-ear'
+import {limit,type Print} from './prints'
 import {jobRoom} from './rounds'
 import {book} from './book'
 import {exchanges} from './choices'
@@ -24,7 +26,7 @@ export function route(i:number){
 }
 export function fresh(){
   return {
-    version:1,stroke:0,step:0,load:0,job:-1,contacts:book.map(()=>0),answers:[] as number[],crossed:[] as string[],
+    version:1,reverse:0,heard:0,prints:[] as Print[],stroke:0,step:0,load:0,job:-1,contacts:book.map(()=>0),answers:[] as number[],crossed:[] as string[],
     nights:book.map(()=>0),legs:book.map(()=>0),relay:-1,
     moves:{} as Record<string,number[]>,ready:false
   }
@@ -35,6 +37,13 @@ export function parse(text:string){
   const s:Ticket=JSON.parse(text)
   const check=(pass:boolean)=>{if(!pass)throw Error('Invalid ticket')}
   // The first edition of Last Call had no electrical load.
+  if(s.reverse===undefined)s.reverse=0
+  check(integer(s.reverse,63)&&addresses.every((room,i)=>!(s.reverse&(1<<i))||s.step>prologue.length+3*room))
+  if(s.heard===undefined)s.heard=0
+  check(integer(s.heard,127)&&(s.heard&63&~s.reverse)===0&&(!(s.heard&64)||s.reverse===63))
+  if(s.prints===undefined)s.prints=[]
+  check(Array.isArray(s.prints)&&s.prints.length<=limit&&s.prints.every((v,i)=>
+    Array.isArray(v)&&v.length===3&&integer(Math.abs(v[0]),170)&&integer(Math.abs(v[1]),370)&&integer(v[2],200)&&(!i||v[2]>=20)))
   if(s.stroke===undefined)s.stroke=0
   check(integer(s.stroke,4))
   if(s.load===undefined)s.load=0

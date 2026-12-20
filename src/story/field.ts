@@ -2,42 +2,53 @@ import * as T from 'three'
 import type {Engine} from '../engine'
 import type {World} from '../world'
 
+// These are encounters in passing. The worker keeps the object, the room
+// itself receives the last cut, and no transaction interrupts the walk.
+export const passing=new Set([
+  'sanctum','arcade','procession','organ','ritual','gallery','reservoir','citadel',
+  'bubbles','spores','park','pyramids','canal','spires','masks','terrace'
+])
+
+// These actions end where they happen. No backtracking to the entrance
+// after a ride or searching for an extra trigger after playing a phrase.
+export const onLocation=new Set(['organ','park','spires','bubbles','ritual','reservoir','gallery','masks'])
+
 // Middle scenes use the instrument, landscape or ride at that address.
 export const tasks:Record<string,string>={
   mall:'Go up the right escalator. Step onto the upper gallery.',
-  emerge:'Look up into the vault from the light. Hold for three seconds.',
+  emerge:'Look up into the vault from the light. Let the light answer.',
   sanctum:'At the lamp, levitate beneath the beams.',
   arcade:'Sound the vault with {act} under the coloured glass.',
-  lobby:'Look down into the pool from the light. Hold for three seconds.',
+  lobby:'Look down into the pool from the light. Let the light answer.',
   suite:'Slow the tape with Dream Time by the light.',
   wardrobe:'Brush past the coats to reach the next lamp.',
-  procession:'Stand still on the light for five seconds. Let the shadows pass.',
-  curtain:'Look up from the lamp at the hanging moons for three seconds.',
+  procession:'Stand still on the light. Let the shadows pass.',
+  curtain:'Look up from the lamp at the hanging moons.',
   organ:'Face the organ on the left. Play 1, 3, 5, 8 in order.',
   cathedral:'Use {act} at the light to send a note down the cable.',
   ritual:'At the lamp, levitate over the ring.',
-  pool:'Look down into the water from the light for three seconds.',
+  pool:'Look down into the water from the light.',
   gallery:'Walk under the waterfall on the right.',
   valley:'Follow the procession to the light and look back at the entrance.',
   reservoir:'Slow the rain with Dream Time at the lamp.',
-  citadel:'Look up at the rising water from the light for three seconds.',
+  citadel:'Look up at the rising water from the light.',
   bubbles:'Tap a low bubble nearby or sprint into one to pop it.',
   spores:'At the lamp, levitate into the mist.',
-  desert:'Walk to the light. Look down at the foundations for three seconds.',
+  desert:'Walk to the light. Look down at the foundations.',
   park:'Climb the left stairs by the loop. Board with {act} and ride a full circuit.',
   gorge:'Go to the light and turn back to face the way you came.',
-  pyramids:'Stand still at the light for eight seconds or sound the beams with {act}.',
+  pyramids:'Stand still at the light or sound the beams with {act}.',
   forest:'At the light, use {act} to knock on the door.',
   temple:'At the light, levitate beside the towers.',
-  canal:'Look down from the lamp for three seconds to read the bill.',
+  canal:'Look down from the lamp to read the bill.',
   villa:'Slow the recording with Dream Time at the lamp.',
   cloud:'At the light, use {act} to close the circuit.',
   spires:'Walk straight into the orange chute. Ride it to the bottom.',
   masks:'Approach the fountain and sound the masks with {act}.',
-  apex:'At the light, look towards the ceiling for three seconds.',
-  terrace:'Look down at the tiles from the light for three seconds.',
+  apex:'At the light, look towards the ceiling.',
+  terrace:'Look down at the tiles from the light.',
   disc:'Cross the bridge and use {act} at the lamp to mend the contact.',
-  maze:'At the light, look up after the guide for three seconds.'
+  maze:'At the light, look up after the guide.'
 }
 
 export function station(e:Engine,page:number){

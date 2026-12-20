@@ -98,7 +98,7 @@ await p.getByText('Back to journal').click()
 await p.click('#pages .primary');await arrived('emerge')
 await key('j')
 await p.waitForTimeout(450);await shot('journal')
-await p.click('#pages summary')
+await p.getByText('Claim ticket 115',{exact:true}).click()
 const dl=p.waitForEvent('download')
 await p.getByText('Download ticket').click()
 const ticket=await dl

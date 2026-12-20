@@ -13,7 +13,7 @@ The first playthrough exposed a failure in how the story was presented. At the c
 | First line in #line | Lead | After the cover clears and the room settles | 480 ms | Fade in, hold a whole thought, fade away | Let the visitor see who is speaking before giving directions. |
 | Navigation in #objective | Support | Once the line clears | 180 ms | Fade in | Give the first useful action. A new task supersedes a stale hint. |
 | Later lines | Lead | An action, discovery or arrival | 260 ms | Replace at zero opacity | Keep the scene visible. A crossing waits for the destination to resolve. |
-| Answer choices | Lead | A question | 560 ms for the question, 840 ms for the pair starting 670 ms later | Draw the constellations while the voice speaks. Let the chosen line linger for half a second on its own. | Neither answer expires. |
+| Answer choices | Lead | A question | 560 ms for the question, 280 ms for the pair starting 120 ms later | Draw the constellations while the voice speaks. Let the chosen line linger for half a second on its own. | Neither answer expires. |
 
 ## What stays still
 
@@ -58,6 +58,8 @@ The first Blender study baked four poses. At the outer edge of the interaction, 
 * Each forearm has a separate weighted lining. A spring follows the forearm pitch and is baked in Blender. An independent bone at the cuff supplies the position for the ticket. The object keeps its world position, orientation and scale at the instant of release. The adult at the recorder has a separate clock.
 * The recorder's moving coils read a forty millisecond sample of the recording. The two tape packs have different radii. Both carry the same length of tape per second. The six windows on the portable instrument respond to the live electrical load.
 
+The child and the woman behind the glass share a set of monitoring headphones. In Blender the yoke, felt band, brass caps and ruby indicators follow the hood. The game applies the inverse bind matrix to the rigid pieces and scales the adult fitting across the temples.
+
 Open the [editable Blender scene](../scripts/blender/night-shift.blend) directly or rebuild it from the repository root with Blender 5.3. The generator writes the game kit to [night.glb](../public/models/night.glb) and a native project with editable rigs, timeline markers and a transport study to `analysis/qa/story/night-shift.blend`. Rebuilding leaves the checked-in source file untouched. Keep manual edits in a separate copy. In the native file, scrub frames 1 through 144 at 30 fps. The game supplies dye, embroidery, lighting, the sound meter and interactive timing.
 
 ```sh
@@ -77,7 +79,7 @@ python scripts/story/render.py
 RERENDER=1 CUTS=0,5 python scripts/story/render.py
 ```
 
-The first command after setup fills missing files. The last replaces only the opening and ticket cuts. Omit `CUTS` to replace all 125. After editing the script, render the corresponding takes and check their captions. The test in [story-audio.mjs](../analysis/story-audio.mjs) uses the built preview on port 4187 and checks that every cut decodes and contains signal.
+The first command after setup fills missing files. The last replaces only the opening and ticket cuts. Omit `CUTS` to replace all 134. After editing the script, render the corresponding takes and check their captions. The test in [story-audio.mjs](../analysis/story-audio.mjs) uses the built preview on port 4187 and checks that every cut decodes and contains signal.
 
 | Files | Source |
 | --- | --- |
@@ -86,8 +88,11 @@ The first command after setup fills missing files. The last replaces only the op
 | 107 | Morning |
 | 108–109 | The two answers at the end of the tape |
 | 110–124 | A question and two possible replies from each of five other voices |
+| 125–126 | Alternate versions of cut 103 from the first five answers |
+| 127–132 | The six headphone recordings in the projection booth |
+| 133 | The missing frames |
 
-The operator mixes three voices. The high shelf of the recording is rolled off, speed wanders slightly and a tiny mechanical contact precedes speech. The sea sound in the atrium and the double knock return at other distances. In the suite a quiet copy arrives before the main sound. The child's sentence at the counter appears silently. The first voiced exchange is under the stairs.
+The operator mixes three voices. The high shelf of the recording is rolled off, speed wanders slightly and a tiny mechanical contact precedes speech. The first walk returns in the gap between the second and third witnesses. In the suite a quiet copy arrives before the main sound. The child's sentence at the counter appears silently. The first voiced exchange is under the stairs.
 
 ## The room on the other side
 

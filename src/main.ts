@@ -8,7 +8,8 @@ import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
 import {Story} from './story'
 import {exchanges} from './story/choices'
-import {book,morning} from './story/book'
+import {recording,morning} from './story/book'
+import {otherEar,splice} from './story/other-ear'
 import {overhears} from './story/overhears'
 import {intertitles} from './story/intertitles'
 import {journal} from './story/journal'
@@ -22,7 +23,13 @@ const buttons=new Set<string>()
 const controller=new Controller()
 const story=new Story()
 story.tapeLevel=()=>audio.tapeLevel()
-const captions=intertitles($('line'),$('objective'),audio)
+const captions=intertitles($('line'),$('objective'),audio,take=>{
+  if(take<127||take>133)return
+  const bit=1<<(take-127)
+  if(story.data.heard&bit)return
+  story.data.heard|=bit
+  story.save()
+})
 let lastBeat='',opening=false
 story.reelTime=()=>captions.elapsed
 let onward='',childSpoke=false,quietUntil=0
@@ -159,7 +166,7 @@ window.addEventListener('pointermove',e=>{
 },{capture:true,passive:true})
 const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',camera.position,n),
   (cut,line)=>{dismiss();captions.say(line,false,cut)},(step,reply,voice)=>{
-    const i=Math.floor((step-5)/3),j=(step-5)%3
+    const j=(step-5)%3
     if(j===2){
       onward=story.destination
       captions.hint(action()+'  ·  '+zone(onward).title)
@@ -167,7 +174,10 @@ const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',cam
     if(story.done){
       const answer=story.data.answers[5]
       captions.say(exchanges[5].later[answer],false,108+answer,'',-1,true)
-    }else captions.say(book[i].pages[j],false,step,reply,voice,!!reply)
+    }else{
+      const {take,text}=recording(step,story.data.answers)
+      captions.follow(text,false,take,reply,voice,!!reply)
+    }
   },step=>{void audio.speak(step)},()=>engine.world.id,(i,k)=>{
     story.considering=k
     if(k>=0)audio.glimpse(i,k)
@@ -215,9 +225,9 @@ function renderStory(){
   const beat=engine.world.id+'/'+story.data.step
   if(lastBeat!==beat){
     lastBeat=beat
-    if(here&&story.chapter&&scene.line)captions.say(scene.line,opening,story.data.step)
+    if(here&&story.chapter&&scene.line)captions.follow(scene.line,opening,story.data.step)
     else if(here&&story.done&&story.percent===100)captions.say(morning,opening,107)
-    else captions.clear()
+    else if(!here||story.chapter)captions.clear()
     opening=false
   }
   let hint=here||story.done&&story.data.relay===-1
@@ -577,7 +587,7 @@ function resonate(){
   }
   if(story.active&&story.done&&story.atDesk&&w.id==='mall'&&!story.onDuty&&story.data.relay===-1){
     if(captions.elapsed>=0)captions.clear()
-    else void captions.minute(story.data.answers,story.percent===100)
+    else void captions.minute(story.data.answers,story.percent===100,story.data.prints)
     return
   }
   if(story.onDuty&&!w.rides.active){
@@ -798,9 +808,10 @@ function animate(now:number){
         Number(buttons.has('Space')||controller.rise)-Number(!!held('ControlLeft','ControlRight')||buttons.has('KeyQ')))
       if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
         arc.invite(engine,'torrent')
+      story.pace(dt,speed,engine)
       const gate=engine.nearby(3.2),chute=w.rides.chute
-      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
-      if(story.active&&!onward&&!story.chapter&&gate&&!w.rides.active&&!story.canRead){
+      $('destination').textContent=w.rides.active||story.active&&(captions.playing||!!story.chapter)?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
+      if(story.active&&!captions.playing&&!onward&&!story.chapter&&gate&&!w.rides.active&&!story.canRead){
         $('destination').textContent+=' · '+(grounded===gate.target?'Grounded':action()+' to return current')
       }
       if(story.active&&story.field(engine,dt,action(),captions.hint)){
@@ -833,16 +844,24 @@ function animate(now:number){
       if(Math.hypot(camera.position.x-actor.x,camera.position.z-actor.z)<3.8&&camera.position.y<3&&
         child.z<1&&Math.abs(child.x)<1.02&&Math.abs(child.y)<1){
         childSpoke=true
-        captions.say('“How did you get out of the picture?”')
+        captions.follow('“How did you get out of the picture?”')
       }
     }
-    if(story.canRead&&story.page===1&&!journalUI.needsPanel()&&!captions.playing&&!w.rides.active)journalUI.read()
+    const channel=story.tune(dt,!captions.playing&&!w.rides.active&&!doorMessage)
+    if(channel>=0){
+      if(channel===6)captions.say(splice,false,133)
+      else{
+        captions.say(otherEar[channel],false,127+channel)
+        if(story.data.reverse===63&&!(story.data.heard&64))captions.follow(splice,false,133,'',-1,true)
+      }
+    }
+    if(story.canRead&&(story.page===1||story.passing)&&!journalUI.needsPanel()&&!captions.playing&&!w.rides.active)journalUI.read()
     if(doorMessage){
       if(!story.chapter)captions.say(doorMessage)
       doorMessage=''
     }
     if(!document.body.classList.contains('arriving'))captions.update()
-    if(steering)quietUntil=now+1750
+    if(steering||captions.playing)quietUntil=now+3000
     document.body.classList.toggle('walking',now<quietUntil)
     document.body.classList.toggle('listening',captions.playing)
   }
@@ -864,7 +883,7 @@ function animate(now:number){
     audio.update(dt,camera.position,camera.getWorldDirection(forward),speed,presence.active&&presence.wet,
       rides.active&&!rides.onCoaster&&!panel&&!target ? .1+.9*rides.progress:0,engine.world)
   }
-  engine.draw(time,dt*scale)
+  engine.draw(time,dt*scale,story.active&&!steering&&!target&&!arc.active&&!w.rides.active)
   if(!target&&sinceLoad>1.3&&elapsed<.16){
     interval+=elapsed;count++
     if(interval>2){

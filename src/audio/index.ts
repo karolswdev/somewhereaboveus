@@ -13,7 +13,7 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament' | 'handoff'
+export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament' | 'handoff' | 'print' | 'projector'
 type Levels = { voice:number, music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
@@ -229,6 +229,19 @@ class Room {
         degrees.forEach((key, i) => sources.push(s.tone(timbre, p, t + .34 + .13 * i,
           this.score.pitch(key) * octave, level * v, .22 + .05 * i, .3, release)))
       }
+    } else if (kind === 'projector') {
+      // A few perforations catching at the gate. The same 24 Hz
+      // mechanism is audible in the projectionist's recovered cuts.
+      p.connect(gain(s.c,.42,this.reverb))
+      for(let j=0;j<7;j++){
+        const level=.094*Math.sin((j+1)*Math.PI/8)*v
+        sources.push(s.burst(p,t+j/24,1240,level,.052))
+      }
+      sources.push(s.tone('sine',p,t,144,.034*v,.038,.16,.28))
+    } else if (kind === 'print') {
+      p.connect(gain(s.c, .72, this.reverb))
+      sources.push(s.burst(p,t,225,.29*v,.27),s.burst(p,t+.028,2630,.066*v,.19),
+        s.tone('sine',p,t,159,.059*v,.002,.004,.31,240))
     } else if (kind === 'shimmer') {
       // Pressed glass answering a footstep: a few high partials, barely there.
       const root = this.score.pitch([0, 2, 4, 7][Math.floor(Math.random() * 4)]) * 8

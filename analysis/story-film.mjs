@@ -69,7 +69,8 @@ async function capture(name,step){
     await p.keyboard.up('w')
     await wait(4160)
     await p.keyboard.press('e')
-    await wait(4680)
+    await p.waitForFunction(()=>audit.audio.take===5&&!!audit.audio.speech)
+    await wait(6450)
   }
   const audio=dir+'/'+name+'-sound.webm'
   writeFileSync(audio,Buffer.from(await p.evaluate(()=>window.done()),'base64'))

@@ -1,0 +1,75 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+const dir='analysis/qa/story/walk'
+mkdirSync(dir,{recursive:true})
+const b=await chromium.launch({channel:'chrome'})
+const p=await b.newPage({viewport:{width:1152,height:720}})
+const issues=[]
+p.on('pageerror',e=>issues.push(e.message))
+p.on('console',m=>{if(m.type()==='error')issues.push(m.text())})
+const wait=ms=>p.waitForTimeout(ms)
+const shot=name=>p.screenshot({path:dir+'/'+name+'.jpg',quality:94})
+const state=()=>p.evaluate(()=>[audit.engine.world.id,audit.story.data.step,audit.engine.camera.position.toArray(),document.querySelector('#objective').textContent])
+async function move(k,until){
+  await p.keyboard.down(k)
+  try{await p.waitForFunction(until,null,{timeout:18000})}finally{await p.keyboard.up(k)}
+  await wait(410)
+}
+const step=async n=>{
+  await p.waitForFunction(n=>audit.story.data.step===n&&!audit.target&&!audit.engine.arc.active,n,{timeout:23000})
+  console.log(await state())
+}
+const key=k=>p.keyboard.press(k)
+try{
+  await p.goto('http://localhost:5187/?audit')
+  await p.click('#story')
+  await wait(2500)
+  await shot('00')
+  await move('a',()=>audit.engine.camera.position.x< -2.7)
+  await step(1)
+  await wait(3400)
+  await shot('01')
+  await move('d',()=>audit.engine.camera.position.x>-.36)
+  await p.keyboard.down('Shift')
+  await move('w',()=>audit.target==='emerge')
+  await p.keyboard.up('Shift')
+  await step(2)
+  await wait(1500)
+  await shot('02')
+  await move('w',()=>audit.engine.camera.position.z<.5)
+  await wait(2000)
+  await key('e')
+  await step(3)
+  await wait(1750)
+  await shot('03')
+  await wait(3900)
+  await key('e')
+  await step(4)
+  const prints=await p.evaluate(()=>JSON.parse(localStorage.getItem('skymall.lastCall.v1')).prints)
+  assert(prints.length>20&&prints.some(([x])=>x< -20))
+  await wait(2100)
+  await p.evaluate(()=>audit.engine.pitch=1.23)
+  await wait(1210)
+  await shot('04')
+  await step(5)
+  await p.evaluate(()=>audit.engine.pitch=-.12)
+  await wait(5200)
+  await shot('05')
+  // Only steer the view. All contacts, triggers and crossings use the player controls.
+  await p.evaluate(()=>audit.engine.yaw=-.313)
+  await move('w',()=>audit.engine.camera.position.z< -11.9)
+  await p.evaluate(()=>audit.engine.yaw=-1.24)
+  await wait(1150)
+  await shot('06')
+  await p.waitForFunction(()=>audit.story.canRead)
+  await key('e')
+  await step(6)
+  await wait(1490)
+  await shot('07')
+  await wait(3900)
+  await shot('08')
+  assert.deepEqual(issues,[])
+  console.log('PASS from entrance to receipt with a saved walk of',prints.length,'marks')
+}catch(err){console.error(await state(),issues.slice(0,2));await shot('fail');throw err}
+finally{await b.close()}

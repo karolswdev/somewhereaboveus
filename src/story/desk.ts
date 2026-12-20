@@ -2,6 +2,7 @@ import * as T from 'three'
 import {attach,block,painted} from './cast'
 import {casting} from '../materials/castings'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {sketch,type Print} from './prints'
 import {objectFor} from './objects'
 
 const {scene:kit}=await casting('night')
@@ -29,7 +30,7 @@ export function sign(text:string,ink='#42220d',paper='#ffe1a3'){
 
 // A child's blueprint is a route map. Thirty-four brass eyelets sit on the
 // street, each lit by the chapter whose worker has been relieved.
-export function office(recess=false){
+export function office(recess=false,prints:Print[]=[]){
   const group=new T.Group()
   const timber=painted('#733327',.18,.19),brass=painted('#f6b55e',.44,.68)
   const blue=painted('#122b53',.27,.1),trim=painted('#441e20')
@@ -126,6 +127,8 @@ export function office(recess=false){
     c.lineTo(x+48,y-h);c.lineTo(x+53,y);c.closePath();c.stroke()
     c.strokeRect(x+14,y-24,12,23)
   }
+  c.fillStyle=c.strokeStyle='#a03625'
+  sketch(c,prints,290,101,442,134)
   const plan=new T.CanvasTexture(drawing);plan.colorSpace=T.SRGBColorSpace;plan.anisotropy=4
   attach(group,new T.PlaneGeometry(1.86,.65),new T.MeshBasicMaterial({map:plan}),0,.476,.417)
   const eyes=new T.InstancedMesh(new T.CircleGeometry(.019,12),new T.MeshBasicMaterial(),34)

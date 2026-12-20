@@ -266,6 +266,50 @@ for j in range(6):
         disc('Rim',x+s*.075,.235,.141,.006,.01,0,10)
 for j in range(25):
     box('Vent',.038*(j-12),.296,-.019,.014,.004,.129,.001)
+# The two listeners have the same pair of collapsible monitoring phones.
+# Build at the child's rest coordinates. Bind the joined shells and yokes
+# rigidly to Hood so that the grille stays circular through a turn.
+def bow(label,points,r):
+    curve=bpy.data.curves.new('Spring','CURVE')
+    curve.dimensions='3D'
+    curve.bevel_depth=r
+    curve.bevel_resolution=1
+    curve.use_fill_caps=True
+    line=curve.splines.new('POLY')
+    line.points.add(len(points)-1)
+    for p,(x,h,z) in zip(line.points,points):
+        p.co=(x,-z,h,1)
+    ob=link('Wire',curve)
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active=ob
+    ob.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    pieces[label].append(ob)
+
+for side in [-1,1]:
+    def ear(label,x,r,d,bevel,h=1.626,z=.036,n=32):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=n,radius=r,depth=d,rotation=(0,pi/2,0))
+        finish('Monitor '+label,side*x,h,z,bevel)
+    ear('felt',.171,.108,.059,.013)
+    ear('brass',.204,.107,.016,.004)
+    ear('shell',.222,.096,.033,.007)
+    ear('brass',.241,.077,.009,.002)
+    ear('felt',.246,.065,.008,.001)
+    # The perforated back is a reduced copy of the reel on the counter.
+    for j in range(3):
+        a=j*2*pi/3
+        ear('brass',.251,.021,.005,0,1.626+.038*cos(a),.036+.038*sin(a),14)
+    ear('ruby',.255,.012,.007,.002,n=14)
+    box('Monitor brass',side*.196,1.749,.036,.023,.099,.034,.004)
+    box('Monitor shell',side*.196,1.793,.036,.031,.023,.061,.005)
+    for z in [-.062,.134]:
+        ear('brass',.217,.013,.028,.002,z=z,n=12)
+    bow('Monitor brass',[(side*.215,1.626+.122*sin(pi*j/22),.036+.111*cos(pi*j/22)) for j in range(23)],.006)
+for z in [.015,.057]:
+    bow('Monitor brass',[(.197*cos(pi*j/36),1.777+.117*sin(pi*j/36),z) for j in range(37)],.005)
+for z in [.021,.036,.051]:
+    bow('Monitor felt',[(.169*cos(pi*j/36),1.734+.132*sin(pi*j/36),z) for j in range(37)],.012)
+
 for label,parts in pieces.items():
     bpy.ops.object.select_all(action='DESELECT')
     for p in parts:
@@ -294,6 +338,12 @@ for ob in exports:
         ob.location.x = -.99 if small else .99
         ob.scale = (.81,.73,.73) if small else (1,1,1)
         continue
+    if ob.name.startswith('Monitor '):
+        ob.parent=bpy.data.objects['Listener rig']
+        bind=ob.modifiers.new('Fitted to hood','ARMATURE')
+        bind.object=ob.parent
+        ob.vertex_groups.new(name='Hood').add(list(range(len(ob.data.vertices))),1,'REPLACE')
+        continue
     if ob.name in ('Listener','Mantle'):
         continue
     if ob.name in ('Needle','Spool','Core','Lip'):
@@ -311,6 +361,8 @@ for ob in exports:
 # Editable lighting study. Game embroidery and film are applied by the
 # renderer, so the native scene keeps the garment's construction visible.
 palette={
+    'Monitor felt':(.015,.006,.02),'Monitor shell':(.072,.048,.125),
+    'Monitor ruby':(.93,.04,.015),'Monitor brass':(.84,.47,.13),
     'Listener':(.115,.19,.54), 'Mantle':(.23,.042,.098),
     'Wood':(.23,.053,.027), 'Black':(.013,.009,.019), 'Oxide':(.095,.023,.011),
     'Chrome':(.65,.59,.46), 'Enamel':(.64,.56,.395), 'Backlight':(1,.62,.23),

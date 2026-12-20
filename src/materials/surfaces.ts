@@ -85,23 +85,40 @@ export class Surfaces {
   mirror?:Reflector
   u={tm:{value:0},traces:{value:Array.from({length:10},()=>new T.Vector4(0,0,-10,0))},
     printY:{value:new Float32Array(10)},lastPrint:{value:-10},mirrorMatrix:{value:new T.Matrix4()},reflected:{value:null as T.Texture|null},reflecting:{value:0}}
+  private reflectedAt=-Infinity
+  private readonly origin=new T.Vector3()
+  private readonly angle=new T.Quaternion()
+  private readonly inversePlane=new T.Matrix4()
+  private reflectedLens=0
+  private aspect=0
   plane(y:number){
+    this.reflectedAt=-Infinity
     this.mirror?.dispose()
     const m=this.mirror=new Reflector(new T.PlaneGeometry(1,1),{textureWidth:640,textureHeight:384,multisample:0,clipBias:.001})
     m.rotation.x=-Math.PI/2
     m.position.y=y
     m.updateMatrixWorld()
   }
-  render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera){
+  render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,resting=false){
     const m=this.mirror
     if(!m)return
+    // Hold the existing film reflection for at most two frames at 60 Hz
+    // while listening. Any pan, step, resize or lens movement redraws it.
+    const now=performance.now()
+    if(resting&&now-this.reflectedAt<40&&this.aspect===camera.aspect&&this.reflectedLens===camera.fov&&
+      this.origin.distanceToSquared(camera.position)<.0001&&Math.abs(this.angle.dot(camera.quaternion))>.9999999)return
+    this.reflectedAt=now
+    this.angle.copy(camera.quaternion)
+    this.origin.copy(camera.position)
+    this.reflectedLens=camera.fov
+    this.aspect=camera.aspect
     this.u.reflected.value=null
     this.u.reflecting.value=0
     camera.updateMatrixWorld()
     for(const pool of this.pools) pool.visible=false
     m.onBeforeRender(renderer,scene,camera,m.geometry,m.material as T.Material,null!)
     for(const pool of this.pools) pool.visible=true
-    this.u.mirrorMatrix.value.copy((m.material as T.ShaderMaterial).uniforms.textureMatrix.value).multiply(new T.Matrix4().copy(m.matrixWorld).invert())
+    this.u.mirrorMatrix.value.copy((m.material as T.ShaderMaterial).uniforms.textureMatrix.value).multiply(this.inversePlane.copy(m.matrixWorld).invert())
     this.u.reflected.value=m.getRenderTarget().texture
     this.u.reflecting.value=1
   }

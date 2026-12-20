@@ -1,9 +1,10 @@
+import type {Print} from './prints'
 import {assemble,editList} from './minute'
 import type {Soundtrack} from '../audio'
 
 // One channel for film text and directions. Replacing a take cancels its
 // decoder, its captions and any reply still waiting to give way to it.
-export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtrack){
+export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtrack,finished:(take:number)=>void=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let start=0,hold=0,first=false,outgoing=0
   let showing=false,clip=-1,revision=0,witness=-1,pause=0,replyHold=0
@@ -11,7 +12,13 @@ export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtr
   let lines:string[]=[]
   let reel:ReturnType<typeof editList>|undefined
   const now=()=>performance.now()/1000
+  const queued:Parameters<typeof say>[]=[]
+  function follow(...take:Parameters<typeof say>){
+    if(lines.length)queued.push(take)
+    else say(...take)
+  }
   function clear(){
+    queued.length=0
     revision++;audio.stopTape()
     lines=[];reply='';reel=undefined
     line.textContent=''
@@ -20,12 +27,12 @@ export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtr
     direction.style.opacity='0'
     showing=false
   }
-  async function minute(answers:number[],morning:boolean){
+  async function minute(answers:number[],morning:boolean,prints:Print[]){
     clear()
     const token=revision
     reel=editList(answers,morning)
     start=Infinity
-    await audio.playMinute(assemble(reel,morning))
+    await audio.playMinute(assemble(reel,morning,prints))
     if(token===revision)start=now()
   }
   function hint(value:string){
@@ -103,7 +110,15 @@ export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtr
       }
     }
     let left=(reply?replyHold:rise+hold+fall)-age
-    if(left<=0){clear();return}
+    if(left<=0){
+      finished(clip)
+      const next=queued.shift()
+      if(next){
+        line.style.opacity='0'
+        say(...next)
+      }else clear()
+      return
+    }
     let caption=reply||lines[0]
     if(!reply&&lines.length>1){
       // Divide the longer closing takes at sentence boundaries.
@@ -126,6 +141,6 @@ export function intertitles(line:HTMLElement,direction:HTMLElement,audio:Soundtr
     line.style.opacity=String(u*u*(3-2*u))
   }
   clear()
-  return {say,clear,update,hint,minute,get playing(){return !!lines.length||!!reel},
+  return {say,follow,clear,update,hint,minute,get playing(){return !!lines.length||!!reel},
     get elapsed(){return reel?Math.max(0,now()-start):-1}}
 }

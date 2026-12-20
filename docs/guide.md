@@ -6,13 +6,17 @@
 
 Choose **Free Explore** for an open visit. A link to a particular room brings you straight there. Pressing **Enter** on the title screen also chooses Free Explore. Choose **Story Mode** for *Last Call*. It begins in Skymall and resumes at the entrance to your current chapter. Open the **Dimension Atlas** to switch modes at any time.
 
-In the prologue, walk a few steps to either side and stand on an orange floor disc until it lights up. Let the recording finish to see the next direction. After your first trip back to the atrium, look for a pair of pendant lamps under the right gallery. The lost property desk sits between them. Come close to the object and press **E**, double-tap the scene or press **X** on a controller. You can still look around and walk while carrying it. Do the work in the room, then follow the light to the return fitting. If a little theatre starts moving, face it and watch. You can move closer or step back until the countdown begins. Four electrical chapters also ask for a repair.
+Walk a few steps to either side and pause on an orange floor disc. Let the recording finish. Look for another set of steps. On the way back, follow the smaller pair to the two pendant lamps under the right gallery. The lost property desk sits between them.
+
+**E**, a double tap or **X** accepts an offer. The object settles out of view while you carry it. Some people keep their belongings. Walk up to them to listen, then try the action in the room. When a miniature scene starts, face it to see it unfold. You can step away and come back. Four electrical chapters also ask for a repair.
+
+Once you have the ticket, open **The other ear** in the Journal for a pencilled note. These six hidden recordings are optional. You can go back for any you missed after the ending.
 
 A crossing borrows power. Use **E** near an arch before walking through to return current. After returning an object you can also use the action control for direct travel to the next chapter. Direct travel skips the crossing credit. The six small windows on a fitting show the supply. A chapter gives back one light. Running out of light leaves your story safe.
 
 The recording has captions. Open **Analog Deck** with **F** and move **Tape voice** to set its level separately from the music. When somebody asks a question, hover or use the arrow keys to listen to each possibility. Click, tap or press Enter to answer. On a phone you can press and slide between the lines, then release on one. On a controller use the directional pad and A. Walk away with WASD, press Esc or B, or tap outside the words to leave the question unanswered.
 
-In the chapel, face the console to play the numbered notes. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
+In the chapel, face the console and play the phrase from the curtains. The Journal has the notes for your version. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
 
 **J** opens the journal. Replay a cut, revisit the opening recordings, check each room’s doors or return to your current chapter. If you wander off, use the Atlas shortcut to come back. Story Mode leaves Dream Drift off. Visiting rooms freely still leaves stars in Skymall, but only Story Mode can advance your story.
 
@@ -20,7 +24,7 @@ In the chapel, face the console to play the numbered notes. On touchscreens extr
 
 To begin again, choose **Start over** on the title screen or in the **Journal** (**J**). On a controller, **Y** opens this option from the title when a save exists. Select **Download ticket** first if you want to restore the current run later. **Replace this save and start again** returns you to the opening recording. Free Explore discoveries and settings stay intact.
 
-Your browser remembers the current story step, choices, crossings and unfinished boards. Open **Claim ticket 115** in the journal to see your totals. Use **Download ticket** to keep a backup. **Load ticket** asks before replacing your progress. Keep a copy before clearing browser data or trying another path through a conversation.
+Your browser remembers the story step, choices, crossings, unfinished boards, recovered recordings and up to 40 floor marks from your first walk. The marks are game coordinates and time intervals. The game never accesses your microphone. Open **Claim ticket 115** in the journal to see your totals. Use **Download ticket** to keep a backup. **Load ticket** asks before replacing your progress. Keep a copy before clearing browser data or trying another path through a conversation.
 
 After the final answer, return to Lost & Found. Near the desk, press **E**, double-tap or press **X** to hear Take 115. The same action stops the tape. You can listen again after finishing the night register.
 

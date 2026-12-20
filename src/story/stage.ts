@@ -1,12 +1,13 @@
 import * as T from 'three'
 import type {Engine} from '../engine'
 import type {Story} from '../story'
+import {listeners} from './other-ear'
 import {book} from './book'
 import {attach,block,cast,hoop,painted,performer} from './cast'
 import {answer} from './answers'
 import {objectFor} from './objects'
 import {theatre} from './theatres'
-import {station} from './field'
+import {station,passing,onLocation} from './field'
 import {office,tester} from './desk'
 
 const {sin,cos,hypot}=Math
@@ -41,7 +42,7 @@ export function stage(e:Engine,s:Story){
   const start=new T.Vector3(...w.start)
   const [offer,action,finish]=[0,1,2].map(j=>station(e,j))
   const place=(p:T.Vector3)=>new T.Vector3(p.x,w.floor(p.x,p.z),p.z)
-  const officeSet=workbench.has(id)?office(id==='mall'):undefined
+  const officeSet=workbench.has(id)?office(id==='mall',s.data.prints):undefined
   const officeSpot=place(id==='mall'?offer:finish)
   if(officeSet){
     root.add(officeSet.group)
@@ -102,10 +103,11 @@ export function stage(e:Engine,s:Story){
   const stand=new T.Group()
   const bronze=painted('#a16b33',.24,.63),wood=painted('#3c1b29',.17)
   const wire=painted('#ffca74',1.25)
-  const base=finish.clone()
+  const base=(onLocation.has(id)?action:finish).clone()
   base.y-=1.55
-  const supply=tester()
-  if(id!=='maze'){
+  const passingThrough=passing.has(id)
+  const supply=passingThrough?null:tester()
+  if(id!=='maze'&&supply){
     stand.position.copy(base)
     stand.rotation.y=angleTo(finish,action)
     // The same meter fits a pool float, easel, trestle or suspended rail.
@@ -138,13 +140,21 @@ export function stage(e:Engine,s:Story){
     stand.add(supply.group)
     root.add(stand)
   }
+  if(passingThrough){
+    // Project the little scene directly onto the landscape at the sound
+    // source. In these rooms the prop stays in the hands of its owner.
+    stand.position.copy(base)
+    stand.position.y-=.91
+    stand.rotation.y=angleTo(finish,action)
+    root.add(stand)
+  }
   const react=answer(w,stand)
-  const object=objectFor(id)
+  const object=objectFor(id,s.data.prints)
   const material=['emerge','organ','ritual','pool','citadel','gorge','forest','villa','cloud','disc','maze'].includes(id)?1:
     ['sanctum','lobby','cathedral','reservoir','pyramids','masks'].includes(id)?2:
     ['wardrobe','valley','terrace'].includes(id)?3:0
-  const lift=new T.PointLight('#faddab',1.14,2)
-  root.add(lift)
+  const lift=passingThrough?undefined:new T.PointLight('#faddab',1.14,2)
+  if(lift)root.add(lift)
   const dawn=id==='temple'?new T.DirectionalLight('#fff1bd',0):undefined
   if(dawn){dawn.position.set(-6,4,3);root.add(dawn)}
   // A possibility gives the witness a different light. Ease it away
@@ -187,6 +197,47 @@ export function stage(e:Engine,s:Story){
   const target=focus.clone()
   target.y+=1.17
   const view=new T.Vector3()
+  const channel=listeners.indexOf(id)
+  let tuning=0,transmitting=false,beckon=0,invited=false
+  function tune(dt:number,free:boolean){
+    if(channel<0||!worker.jewel)return -1
+    const heard=s.data.heard&(1<<channel)
+    const missingEnd=s.data.reverse===63&&!(s.data.heard&64)
+    // Let the gesture finish against the listener. Only release the
+    // head when the recording ends or the visitor moves away.
+    if(transmitting&&!free&&c.position.distanceToSquared(worker.position)<20){
+      worker.jewel.emissiveIntensity=2.2+3.1*s.tapeLevel()
+      return -1
+    }
+    if(transmitting){
+      transmitting=false
+      tuning=0
+    }
+    const open=free&&s.data.relay===-1&&!s.onDuty&&(!heard||missingEnd)&&
+      (s.index>index||s.index===index&&s.page>0)
+    const aim=view.copy(worker.position)
+    aim.y+=1.62*worker.scale.y
+    const range=aim.distanceTo(c.position),near=range<4
+    if(range>6)invited=false
+    if(open&&near&&!invited){
+      invited=true;beckon=1
+      w.play('projector',aim,.93)
+    }
+    beckon=Math.max(0,beckon-dt*.72)
+    if(open&&near)aim.project(c)
+    const centred=open&&near&&aim.z<1&&Math.abs(aim.x)<.49&&Math.abs(aim.y)<.58
+    const listening=centred&&e.velocity.lengthSq()<.13
+    tuning=listening?Math.min(1,tuning+dt/1.82):Math.max(0,tuning-3*dt)
+    worker.jewel.emissiveIntensity=heard&&!missingEnd?.45:1.75+11*tuning+7*Math.sin(Math.PI*beckon)
+    if(tuning<1||!open)return -1
+    transmitting=true
+    if(heard)return 6
+    if(!(s.data.reverse&(1<<channel))){
+      s.data.reverse|=1<<channel
+      s.save()
+    }
+    return channel
+  }
   function watching(){
     if(!door)return false
     const to=view.subVectors(target,c.position)
@@ -215,14 +266,15 @@ export function stage(e:Engine,s:Story){
     }
     const distanceToEnd=c.position.distanceTo(to)
     if(phase>=2){
-      react(t,dt,distanceToEnd<6,completed)
+      react(t,dt,distanceToEnd<6||onLocation.has(id),completed)
       if(phase===2&&distanceToEnd<6)stand.rotation.y=turn(stand.rotation.y,angleTo(to,c.position),dt)
     }
     if(piece&&door?.visible){
       if(completed)sceneTime=4
       else if(phase===2||s.data.ready&&watching())sceneTime=Math.min(4,sceneTime+(reduced?4:dt))
       const branch=s.data.answers[[0,1,2,3,2,4][gallery]]??0
-      piece.animate(t,reduced&&sceneTime>0?1:sceneTime/4,branch)
+      if(last!==phase||!completed&&c.position.distanceToSquared(target)<28*28)
+        piece.animate(t,reduced&&sceneTime>0?1:sceneTime/4,branch)
       if(!sounding&&sceneTime>0&&!completed){
         sounding=true
         w.play(id==='forest'?'brush':id==='valley'?'rustle':'filament',target,gallery+1)
@@ -236,9 +288,9 @@ export function stage(e:Engine,s:Story){
     // the departing visitor turns to the rail.
     const hearing=reel>=0&&!reduced
     const lookBack=hearing&&reel>=45.7&&(!s.data.answers[5]||reel<50)
-    const guestLook=lookBack||phase===0&&lean>.025||following?c.position:
+    const guestLook=lookBack||beckon>0||tuning>.02||phase===0&&lean>.025||following?c.position:
       hearing?offer:phase===0?start:focus
-    const parting=phase>=1&&!officeSet&&id!=='apex'?.49:0
+    const parting=phase>=1&&!passingThrough&&!officeSet&&id!=='apex'?.49:0
     const turnAside=angleTo(offer,home)
     const x=home.x+sin(turnAside)*parting,z=home.z+cos(turnAside)*parting
     if(!w.blocked(x,home.y+1.6,z)&&Math.abs(w.floor(x,z)-home.y)<.2){
@@ -250,7 +302,7 @@ export function stage(e:Engine,s:Story){
     worker.face(angleTo(home,guestLook)+(reduced?0:attention*.19),dt)
 
     if(last!==phase){
-      if(phase===1&&last===0){
+      if(!passingThrough&&phase===1&&last===0){
         took=t
         skipped=frame<42
         release.copy(object.position)
@@ -258,7 +310,7 @@ export function stage(e:Engine,s:Story){
         releaseScale.copy(object.scale)
         w.play('handoff',release,material)
       }
-      if(phase===2)carried=true
+      if(phase===2&&!passingThrough)carried=true
       if(phase===3&&last===2)w.play('swell',to,.86)
       last=phase
     }
@@ -270,11 +322,11 @@ export function stage(e:Engine,s:Story){
     if(distance<3.86&&near<4.6)available=true
     if(distance>4.65||near>5.3)available=false
     if(!reduced){
-      const goal=phase===0?(here&&available?56:approached?28:1):skipped?1:144
-      if((phase!==0&&took<0)||completed)frame=144
+      const goal=passingThrough?(available?51:approached?28:1):phase===0?(here&&available?56:approached?28:1):skipped?1:144
+      if(!passingThrough&&((phase!==0&&took<0)||completed))frame=144
       frame+=Math.sign(goal-frame)*Math.min(Math.abs(goal-frame),Math.min(dt,.1)*tempo)
       const listening=hearing?smoothstep(reel,.72,2.4)*(1-smoothstep(reel,56,60)):0
-      worker.pose(listening?1+27*listening:frame,attention*.23,-.025*sin(t*1.14)*lean)
+      worker.pose(listening?1+27*listening:frame,attention*.23+.19*tuning,-.025*sin(t*1.14)*lean-.09*tuning)
       if(clerk){
         clerkWait=available&&here?clerkWait+dt:0
         const regard=clerkWait>.2&&phase===0
@@ -283,7 +335,16 @@ export function stage(e:Engine,s:Story){
         clerkFrame=damp(clerkFrame,(regard?118:135)-receipt*21,2.1,dt)
         clerk.pose(clerkFrame,-.093*receipt,.025*level)
       }
-      visitors.forEach((v,j)=>v.pose(j?28:106,j?.07:-.07))
+      for(const [j,v] of visitors.entries()){
+        if(!v.visible)continue
+        const reach=smoothstep(6-distanceToEnd,0,3.8)
+        const leave=s.data.answers[5]===1
+        const towards=completed?(leave?start:c.position):s.considering===j?c.position:officeSpot
+        v.face(angleTo(v.position,towards),dt)
+        const chosen=smoothstep(j?attention:-attention,0,.8)
+        v.pose(j?1+27*reach+chosen*14:134-23*reach-13*chosen,
+          (j?1:-1)*.12*(1-chosen),.04*sin(t*(j?.83:.51))-.11*chosen)
+      }
     }
     if(phase===2&&carried&&distanceToEnd<(id==='gallery'?2.35:4.2)){
       placed=t
@@ -293,16 +354,18 @@ export function stage(e:Engine,s:Story){
       w.play('handoff',to,material)
     }
     stand.visible=phase>=2
-    supply.show(s.data.load)
+    supply?.show(s.data.load)
     object.visible=here||completed
-    lift.visible=object.visible
+    if(lift)lift.visible=object.visible
     if(!object.visible)return
-    lift.color.copy(warm).lerp(cool,Math.max(0,attention))
-    lift.intensity=1.14+3.1*Math.abs(attention)
-    lift.position.copy(object.position).lerp(c.position,.18).lerp(view.copy(worker.position).setY(worker.position.y+1.23),Math.abs(attention)*.66)
-    lift.position.y+=.36
+    if(lift){
+      lift.color.copy(warm).lerp(cool,Math.max(0,attention))
+      lift.intensity=1.14+3.1*Math.abs(attention)
+      lift.position.copy(object.position).lerp(c.position,.18).lerp(view.copy(worker.position).setY(worker.position.y+1.23),Math.abs(attention)*.66)
+      lift.position.y+=.36
+    }
     const scale=.94+.025*sin(2*t)
-    if(phase===0){
+    if(phase===0||passingThrough){
       object.position.copy(from)
       object.position.y+=sin(t*2)*(id==='mall'?.011:.034)
       object.rotation.set(-.1,turn(bearing,angleTo(from,c.position),lean)+.13*sin(t*.7),.045)
@@ -331,6 +394,9 @@ export function stage(e:Engine,s:Story){
       const span=Math.min(.91,c.aspect)
       const paper=id==='mall'||id==='apex'
       dest.set((paper?.53:.62)*span*rise,(paper?-.22:-.31)*rise+.012*sin(t*2.65),-1)
+      const stow=took<0?1:smoothstep(t-took,paper?2.45:1.75,paper?3.55:2.86)
+      const reach=phase===2?1-smoothstep(distanceToEnd,4.2,6.6):0
+      dest.y-=stow*(1-reach)*rise*1.72
       dest.multiplyScalar(.62).applyQuaternion(c.quaternion).add(c.position)
       const u=took<0||reduced?1:smoothstep(t-took,0,.89)
       carry.lerpVectors(release,dest,u)
@@ -340,7 +406,8 @@ export function stage(e:Engine,s:Story){
       localRot.setFromEuler(roll).premultiply(c.quaternion)
       object.quaternion.slerpQuaternions(releaseRot,localRot,u)
       object.scale.copy(full).multiplyScalar((paper?1.06:.67)*span*rise).lerp(releaseScale,1-u)
-      object.visible=!w.rides.active&&!document.body.classList.contains('ascending')
+      object.visible=(stow<1||reach>0)&&!w.rides.active&&!document.body.classList.contains('ascending')
+      if(lift)lift.intensity*=1-stow*(1-reach)
     }else{
       const u=placed<0||reduced?1:smoothstep(t-placed,0,1.13)
       object.position.lerpVectors(dispatch,to,u)
@@ -350,7 +417,7 @@ export function stage(e:Engine,s:Story){
     }
   }
   w.tick(tick)
-  return {root,worker,focus,offer,action,finish,
+  return {root,worker,tune,focus,offer,action,finish,
     performance:piece?{target,watching,get remaining(){return Math.ceil(4-sceneTime)}}:undefined
   }
 }

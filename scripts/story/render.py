@@ -26,6 +26,12 @@ voices=['bm_george','af_nicole','bf_lily','am_echo','bf_isabella']
 for q,r in re.findall(r"question:'([^']+)',\s+answers:.*?replies:\[([^\]]+)\]",(src/'choices.ts').read_text(),re.S)[:5]:
     lines+=[q]+[reply.strip('“”') for reply in strings(r)]
 assert len(lines)==125
+lines+=strings(book.split('export const sides=[')[1].split(']')[0])
+assert len(lines)==127
+reverse=(src/'other-ear.ts').read_text()
+lines+=strings(reverse.split('export const otherEar=[')[1].split(']')[0])
+lines+=strings(reverse.split('export const splice=')[1])
+assert len(lines)==134
 # The same knock changes distance across the tape. A faint pre-echo
 # in the suite arrives on the previous turn of the reel.
 def room_sound(a,i,sr,rng):
@@ -36,7 +42,7 @@ def room_sound(a,i,sr,rng):
         tail={0:1.55,1:1.04,2:1.25,72:1.3,73:1.1,102:1.8}[i]
         t=np.arange(int(tail*sr))/sr
         sound=rng.normal(0,.00115,len(t))
-        if i in (0,1):
+        if i==0:
             # Swell of the sea through the atrium.
             air=np.convolve(rng.normal(size=len(t)),np.hanning(42)/21,mode='same')
             sound+=.075*air*np.sin(np.pi*t/tail)**1.5
@@ -53,7 +59,7 @@ for i,text in enumerate(lines):
     selection=os.getenv('CUTS','')
     if selection and str(i) not in selection.split(','): continue
     rng=np.random.default_rng(i)
-    if i>=110:
+    if 110<=i<125:
         name=voices[(i-110)//3]
         a,sr=k.create(text,voice=name,speed=.89,lang='en-gb' if name[0]=='b' else 'en-us')
         # A trace of the reflection arrives through the wall first.
@@ -65,7 +71,14 @@ for i,text in enumerate(lines):
             echo[j:j+len(a)]+=a*attenuation
         a=echo*.79
     else:
-        a,sr=k.create(text.replace('…','...'),voice=style,speed=.876+rng.uniform(-.026,.018),lang='en-us')
+        a,sr=k.create(text.replace('…','...'),voice=style,speed=(.968 if i>=127 else .876)+rng.uniform(-.026,.018),lang='en-us')
+        if i>=127:
+            # Running sound from the projection booth, with a repeating
+            # claw and a soft flutter as the perforations cross the gate.
+            a=np.pad(a,(int(.48*sr),int(.63*sr)))
+            t=np.arange(len(a))/sr
+            gate=(t*24+.07*np.sin(t*7))%1
+            a+=.008*np.sin(2*np.pi*144*t)+.023*rng.normal(size=len(t))*np.exp(-gate*9)
     # Worn capstan, the small leader before the voice, a contact and spool noise.
     t=np.arange(len(a))/sr
     x=t+.00056*np.sin(t*5)+.00003*np.sin(t*42)

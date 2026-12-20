@@ -4,6 +4,8 @@
 
 This book contains spoilers. The [December 19 plan](https://github.com/karolswdev/somewhereaboveus/blob/c0c627f8c590efe6034979fb7fadf977e71978b8/docs/story-production.md) records the first production, including the domestic mystery, costumes and freestanding desk that the owner rejected. The December 20 plan below replaces those decisions. The review log preserves each pitch in the context in which it was made.
 
+See the [recut plan, playtest findings and measurements](last-call-recut.md) for what changed after the 10:31 CET playtest.
+
 ## A minute of empty film
 
 > I left the tape running. Listen to what came in after closing.
@@ -15,8 +17,8 @@ Halfway through the tape the operator hears things before they happen. On the ot
 ## The first walk
 
 1. **Title.** Free Explore takes the visitor straight to the requested place. Story Mode starts in the atrium. The cover dissolves and the tape starts. Let the first words clear before giving a direction. The score continues under the voice.
-2. **The two lit discs.** Stand still on one, listen for a wash of water and cross under the escalators. Let the seam in the next room carry the sound of the microphone. Rise at the split disc, hear the knocking and answer it. A shortcut to the Disc cannot stand in for the ascent.
-3. **Return.** Look up in the atrium. The next direction brings the visitor under the right gallery. The sign takes over as the desk comes into view. A child in a robe full of stars turns. “How did you get out of the picture?”
+2. **The two lit discs.** Stand still on one, listen for the footsteps and cross under the escalators. Let the seam in the next room carry the sound of the microphone. Rise at the split disc, hear the knocking and answer it. A shortcut to the Disc cannot stand in for the ascent.
+3. **Return.** Look up in the atrium. A blue exposure of the first walk crosses the ceiling. Small golden steps turn off under the right gallery. The sign takes over as the desk comes into view. A child in a robe full of stars turns. “How did you get out of the picture?”
 4. **Take 115.** Hold out a hand. A ticket leaves the counter, in full view of the clerk. Follow the escalator to the upper landing. The second cut explains the commission. Stamp the ticket at the fitting and hear how many takes the recordist made. Cross in person for credit or use the action control for direct travel.
 5. **Leave the journal closed.** Pickups and ordinary returns continue in place. Four electrical repairs and six decisions require deliberate input. The journal holds recordings, shift work, tickets and the way back after a detour.
 
@@ -26,7 +28,7 @@ Use the same breathing, folding garments as the rest of the mall. The child has 
 
 The atrium counter occupies a six-metre bay beneath the balcony. The clerk stands to the right of two moving reels, behind the claim ticket, pen and bell. A row of lights marks the chapters on a small drawing. Two pendant bulbs and the drawer pulls make the bay visible between the columns. The maze repeats the counter, with a working door where the reels were.
 
-Each chapter has a prop, a task and a return. Watch the figure attend to the visitor, take the object, follow its position into the lower part of the frame and watch the fitting answer. Keep the centre available for aiming. Six rooms have a miniature performance that pauses when the visitor looks away. The tape carries the longer arc. The [script](../src/story/book.ts), [casting](../src/story/cast.ts), [stage](../src/story/stage.ts) and [tasks](../src/story/field.ts) give the full cues.
+There are eighteen deliberate handoffs. In sixteen scenes the owner keeps the object. Eight of these end with the action itself. In the other eight, walk into the projected scene. The last column describes what happens to the object or the room. Keep the centre available for aiming. Six rooms have a miniature performance that pauses when the visitor looks away. The tape carries the longer arc. The [script](../src/story/book.ts), [casting](../src/story/cast.ts), [stage](../src/story/stage.ts) and [tasks](../src/story/field.ts) give the full cues.
 
 ## Scene breakdown
 
@@ -36,20 +38,20 @@ Each chapter has a prop, a task and a return. Watch the figure attend to the vis
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
 | 01 · Skymall · *Room tone* | The child · claim ticket | Go up the right escalator. Step onto the upper gallery. | Stamp the ticket |
-| 02 · Hall of Emergence · *The split* | The key keeper · brass key | Look up into the vault from the light. Hold for three seconds. | Unlock the service hatch |
+| 02 · Hall of Emergence · *The split* | The key keeper · brass key | Look up into the vault from the light. Let the light answer. | Unlock the service hatch |
 | 03 · Forest Sanctum of Crimson Beams · *Needle* | The key keeper · glass sprig | At the lamp, levitate beneath the beams. | Fit the missing red pane |
 | 04 · Spectrum Arcade · *The last stall* | The pear carrier · pear crate | Sound the vault with the action control under the coloured glass. | Open the last stall |
-| 05 · Lunar Rotunda · *Below the landing* | The attendant · ivory counters | Look down into the pool from the light. Hold for three seconds. | Check in the guests |
+| 05 · Lunar Rotunda · *Below the landing* | The attendant · ivory counters | Look down into the pool from the light. Let the light answer. | Check in the guests |
 | 06 · Solarium · *Six* | The child · cassette | Slow the tape with Dream Time by the light. | Rewind the message |
 
 ### II · Print-through
 
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
-| 07 · Vestments · *Sleeve noise* | The seamstress · patched coat | Brush past the coats to reach the next lamp. | Return the coat |
-| 08 · Processional Way · *Left channel* | The draughtsman · score | Stand still on the light for five seconds. Let the shadows pass. | Finish the bar |
-| 09 · The Star Drapes · *Standby* | The understudy · paper crown | Look up from the lamp at the hanging moons for three seconds. | Sign off |
-| 10 · Prism Chapel · *The fourth note* | The organist · tuning fork | Face the organ on the left. Play 1, 3, 5, 8 in order. | Pass the note on |
+| 07 · Vestments · *Sleeve noise* | The seamstress · patched coat | Touch the three numbered cuffs. | Return the coat |
+| 08 · Processional Way · *Left channel* | The draughtsman · score | Cross the four squares and let the shadows pass. | Finish the bar |
+| 09 · The Star Drapes · *Standby* | The understudy · paper crown | Look up from the lamp at the hanging moons. | Sign off |
+| 10 · Prism Chapel · *The fourth note* | The organist · tuning fork | Face the organ on the left. Play 7, 2 or 1, 3, 5, 8 according to the answer behind the curtain. | Pass the note on |
 | 11 · Red Basilica · *Red line* | The key keeper · red fuse | Use the action control at the light to send a note down the cable. | Wire the red line |
 | 12 · The Anointing · *A place in the ring* | The figure in indigo · locker token | At the lamp, levitate over the ring. | Relieve the night shift |
 
@@ -57,11 +59,11 @@ Each chapter has a prop, a task and a return. Watch the figure attend to the vis
 
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
-| 13 · The Bathers · *Under* | The child · whistle | Look down into the water from the light for three seconds. | Call the swimmers in |
+| 13 · The Bathers · *Under* | The child · whistle | Let the pair of lights converge or look down for a third. | Call the swimmers in |
 | 14 · Silver Pools · *Rushes* | The projectionist · film strip | Walk under the waterfall on the right. | Thread the projector |
 | 15 · Valley of Spires · *On location* | The last traveller · bundled house | Follow the procession to the light and look back at the entrance. | Fill the gap in the street |
 | 16 · Cascade Gardens · *Rain test* | The rain keeper · rain jar | Slow the rain with Dream Time at the lamp. | Send the parcel upstream |
-| 17 · Vesper Falls · *The window* | The bowl carrier · copper bowl | Look up at the rising water from the light for three seconds. | Release the window |
+| 17 · Vesper Falls · *The window* | The bowl carrier · copper bowl | Look up at the rising water from the light. | Release the window |
 | 18 · Bubble Causeway · *Furniture* | The child · kitchen chair | Tap a low bubble nearby or sprint into one to pop it. | Set a place at the table |
 
 ### IV · Outside microphones
@@ -69,20 +71,20 @@ Each chapter has a prop, a task and a return. Watch the figure attend to the vis
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
 | 19 · Spore Metropolis · *A rough plan* | The sorting clerk · town plan | At the lamp, levitate into the mist. | Unfold the streets |
-| 20 · Ochre Basin · *Measuring out* | The surveyor · ruler and string | Walk to the light. Look down at the foundations for three seconds. | Tie off the survey line |
+| 20 · Ochre Basin · *Measuring out* | The surveyor · ruler and string | Run the string between survey pegs. | Tie off the survey line |
 | 21 · Evapopark · *Wild track* | The ticket seller · railway ticket | Climb the left stairs by the loop. Board with the action control and ride a full circuit. | Punch the return fare |
 | 22 · Violet Rift · *Cut here* | The draughtsman · compass | Go to the light and turn back to face the way you came. | Cut another way out |
-| 23 · Sea of Pyramids · *Alignment* | The surveyor · sight glass | Stand still at the light for eight seconds or sound the beams with the action control. | Mark the break in the ring |
+| 23 · Sea of Pyramids · *Alignment* | The surveyor · sight glass | Stand still at the light or sound the beams with the action control. | Mark the break in the ring |
 | 24 · Luminous Grove · *With the door open* | The key keeper · blue screwdriver | At the light, use the action control to knock on the door. | Take the service tool home |
 
 ### V · Side B
 
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
-| 25 · Chromatic Spires · *Seven seconds* | The electrician · resistor | At the light, levitate beside the towers. | Wire the daylight test |
-| 26 · Canal District · *The other bank* | The night postman · paper boat | Look down from the lamp for three seconds to read the bill. | Deliver the letter |
-| 27 · Moonrise Villa · *Seventeen* | The child · brass number | Slow the recording with Dream Time at the lamp. | Restore the address |
-| 28 · City Above Clouds · *Two clips* | The street cleaner · spring clip | At the light, use the action control to close the circuit. | Wire the street supply |
+| 25 · Chromatic Spires · *Seven seconds* | The electrician · resistor | Bridge the terminals, then rise beside the towers. | Wire the daylight test |
+| 26 · Canal District · *The other bank* | The night postman · paper boat | Find the open places in the windows and leave prints. | Deliver the letter |
+| 27 · Moonrise Villa · *Seventeen* | The child · brass number | Slow the recording indoors or look down at the grass. | Restore the address |
+| 28 · City Above Clouds · *Two clips* | The street cleaner · spring clip | Sound the contact or levitate above the street. | Wire the street supply |
 | 29 · Neon Waterfall Spires & Vertigo Sky-Chute · *Eighteen seconds* | The lift keeper · five-face ticket | Walk straight into the orange chute. Ride it to the bottom. | Print the fifth face |
 
 ### VI · The leader
@@ -90,10 +92,10 @@ Each chapter has a prop, a task and a return. Watch the figure attend to the vis
 | Room and cut | Actor and object | Task | Return |
 | --- | --- | --- | --- |
 | 30 · Fountain of Masks & Orange-Oculi Arcade · *Playback* | The understudy · singing mask | Approach the fountain and sound the masks with the action control. | Open the last mouth |
-| 31 · A-Frame Cloud Gate & Penthouse Observatory · *Through glass* | The woman behind the glass · other half | At the light, look towards the ceiling for three seconds. | Join the paper edges |
-| 32 · Ovoid Terrace & Tiled Arch Garden · *A signature* | The gardener · work boot | Look down at the tiles from the light for three seconds. | Tie the two laces |
-| 33 · Celestial World Disc · *Room tone, second take* | The figure in indigo · contact screw | Cross the bridge and use the action control at the lamp to mend the contact. | Close the circuit |
-| 34 · Coffered Cypress Maze · *Last call* | The understudy · microphone | At the light, look up after the guide for three seconds. | Make the last announcement |
+| 31 · A-Frame Cloud Gate & Penthouse Observatory · *Through glass* | The woman behind the glass · other half | At the light, look towards the ceiling. | Join the paper edges |
+| 32 · Ovoid Terrace & Tiled Arch Garden · *A signature* | The gardener · work boot | Look down at the tiles from the light. | Tie the two laces |
+| 33 · Celestial World Disc · *Room tone, second take* | The figure in indigo · contact screw | Cross the bridge. Sound the amber contact or look up into the blue. | Close the circuit |
+| 34 · Coffered Cypress Maze · *Last call* | The understudy · microphone | At the light, look up after the guide. | Make the last announcement |
 
 ## Decisions and continuity checks
 
@@ -144,7 +146,7 @@ The handoff is the branch `playthrough/last-call`. Its base is `9717c8c`, the ea
 | Progress | Six two-answer exchanges, two conclusions and a shared morning. The desk lights one eyelet per completed chapter. The door opens after the last announcement. The lamp, train and morning sign are the three states of the desk. | [Desk](../src/story/desk.ts), [continuity](../src/story/choices.ts) |
 | Completion | 34 postcard boards, 34 deliveries, 34 contact routes, 102 advanced boards and 34 five-leg relays. Four additional repairs lie on the main path. A first-edition board already in progress remains playable. All 114 directed crossings count independently. | [Rounds](../src/story/rounds.ts), [journal](../src/story/journal.ts), [repairs](../src/story/lamps.ts) |
 
-The [presentation plan](story-presentation.md) describes the 125 audio cuts, timing, interruption rules and player-facing views. The [decision log](story-feedback.md) traces the contributions of Gemini Neon XHigh and Claude Fable 5.2.
+The [presentation plan](story-presentation.md) describes the 134 audio cuts, timing, interruption rules and player-facing views. The [decision log](story-feedback.md) traces the contributions of Gemini Neon XHigh and Claude Fable 5.2.
 
 ### Views from the build
 

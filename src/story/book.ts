@@ -7,10 +7,10 @@ function entry(room:string,title:string,a:string,b:string,c:string,postcard:stri
 
 export const leader=[
   'I left the tape running. Listen to what came in after closing.',
-  'There. Under the escalators. Can you hear the sea?',
-  'I put the microphone down in the gap between the two halves.',
-  'That little knock just then… I felt it on this side.',
-  'I came back the same way. There was another light in the ceiling.'
+  'Wait. Those steps under the escalators. They started just before yours.',
+  'I lowered the mic into the gap. A little hand took the weight off the cable.',
+  'I knocked twice. Whoever’s holding the other end… would you take me back?',
+  'Look up. Somebody’s walked across the ceiling in your shoes.'
 ]
 export const movements=[
   'I · After closing','II · Print-through','III · The waterline',
@@ -19,14 +19,14 @@ export const movements=[
 export const movement=(i:number)=>movements[i<6?0:i<12?1:i<18?2:i<24?3:i<29?4:5]
 export const book=[
   entry('mall','Room tone',
-    'The child left this by the machine. Still warm.',
-    'All they wanted was a minute of the mall empty. For the gaps in the film.',
-    'I made a hundred and fourteen takes. This is the one I kept.',
+    'It’s a claim ticket. Where your name should be, the child’s drawn your way in.',
+    'They needed a minute of empty mall for the gaps in the film. I said I’d stay late.',
+    'A hundred and fourteen takes. On every one, I can hear you coming in.',
     'On the first roll the fountain is too loud. On the next, a sleeve brushes the stand. On the last, halfway through the minute, a child takes a breath. I had the only key.'),
   entry('emerge','The split',
-    'I tried the key in every door down here.',
-    'When I played it back, I could hear it turning. Somewhere up above the microphones.',
-    'I left it in the lock.',
+    'I locked this door myself. I’ve still got the key.',
+    'Listen to the lock. Someone’s turning it up there.',
+    'I’m going to leave my key in. Try yours.',
     'The floor here comes apart for cleaning. The men who lift it wear headphones over their hoods. I asked what they listen to. One held out the spare pair.'),
   entry('sanctum','Needle',
     'I owe you an apology. That crackle I took out of your copy…',
@@ -36,7 +36,7 @@ export const book=[
   entry('arcade','The last stall',
     'There used to be a fruit stall under the red end of the roof.',
     'Every night the light went down the arcade, one bay at a time.',
-    'At the last one he’d lift his head. Like he’d heard his name.',
+    'That night he looked straight at the camera and lifted a pear to his ear.',
     'He let me put a microphone in an empty crate. The whole vaulted roof fitted inside it. The night he left, there was one pear in each corner to hold the cable down.'),
   entry('lobby','Below the landing',
     'I signed the book twice here. Once for each of us.',
@@ -44,9 +44,9 @@ export const book=[
     'I can see the light on under our door.',
     'A room is let twice, by the night upstairs and by the reflection downstairs. The same key fits both. A porter showed me how to keep the teeth dry.'),
   entry('suite','Six',
-    'This was where I used to rewind. The motor kept everybody else awake.',
-    'Slow it right down. There’s a second voice under mine.',
-    'It comes in a little early. It knows what I’m going to say.',
+    'The child brought in a cassette of me winding this one back.',
+    'Slow it down. There’s a second voice under mine.',
+    'I stopped speaking. She went on giving you directions.',
     'About a second and a half before any loud sound, a faint copy of it appears on the next turn of tape. I know what that is. This one answered a question I never got round to asking.'),
   entry('wardrobe','Sleeve noise',
     'If I shut my eyes, I can still tell which coat is yours.',
@@ -54,9 +54,9 @@ export const book=[
     'I stood here for an hour with my eyes shut.',
     'The hoods have been turned to face the wall. A narrow edge of light moves from one hem to the next when the air comes on. On the tape it sounds like an audience sitting down.'),
   entry('procession','Left channel',
-    'I walked beside them as far as the curtains.',
-    'Where I stopped, there’s a gap in the left channel.',
-    'Your steps go on for another twenty feet.',
+    'I drew a chalk mark each time your heel came down.',
+    'I ran out of chalk at the curtains.',
+    'Your steps went on. I had to finish the line with my finger.',
     'I marked the floor in white chinagraph. One mark for my shoe, one for the end of the boom. By the time I came back, the marks ran the length of the hall.'),
   entry('curtain','Standby',
     'They let me stand in the wings. I could see the wires.',
@@ -64,9 +64,9 @@ export const book=[
     'Stay there a second. I want to get the sound of them going out.',
     'Each little moon has its own lead. The woman at the microphone knows which has failed by the dark it leaves on the curtain. She has never seen the front of the stage.'),
   entry('organ','The fourth note',
-    'I’ve got the first three notes. It’s the last one I need.',
-    'Oh. That was you.',
-    'I’ve had that note on tape since before I got here.',
+    'The organist left you the keys. I’ll hold the microphone.',
+    'There. That little scrape before the note.',
+    'It’s on the empty take. I thought it was a chair.',
     'The fourth note followed me into the tiled passage. I walked back to the keyboard and tried to find it by ear. It was still pressed down.'),
   entry('cathedral','Red line',
     'I followed the cable under the carpet.',
@@ -79,9 +79,9 @@ export const book=[
     'I could hear the pool. Somebody was counting.',
     'The cable disappears between two tiles. At full stretch the headphones reach exactly as far as the empty place. I set them back with the cups facing up.'),
   entry('pool','Under',
-    'I wrapped the recorder in a swimming cap.',
-    'I counted the lights from underneath. There was room for one more.',
-    'When I came up, the counting stopped.',
+    'The child made me promise to keep my eyes open under the water.',
+    'Those lights up there. Those are the keys we left on the stairs.',
+    'I came up through the floor of our room.',
     'The whistle has no pea in it. Air goes straight through. Underwater it gives a very low note, the same one the floor makes in the room with the red sun.'),
   entry('gallery','Rushes',
     'I used to take my lunch behind that sheet of water.',
@@ -110,8 +110,8 @@ export const book=[
     'The chair on its own weighs almost nothing. I put my bag on it and the sound came back from the far end of the road, very distinctly, in the left ear.'),
   entry('spores','A rough plan',
     'I found a floor plan caught up there.',
-    'The streets are laid out just like the grooves on the reel.',
-    'There’s a pencil mark where I usually cut in.',
+    'It’s your walk across the tile. Somebody built a whole street along it.',
+    'They’ve put our desk where you came to a stop.',
     'I made a rubbing on the back of the plan. There are thirty-four little dents in the paper. Hold it up to a light and the holes line up with the ceiling in the gallery.'),
   entry('desert','Measuring out',
     'I brought the tape outside. I wanted to see how far a minute went.',
@@ -126,7 +126,7 @@ export const book=[
   entry('gorge','Cut here',
     'See the little holes? Somebody’s been cutting doors in the shell.',
     'I looked back through one. I was still on the train.',
-    'I almost answered.',
+    'I could see my mouth moving. I had to take the headphones off.',
     'The compass has two sharp ends. The boy turns it very slowly until a thin disc comes loose and drops into his palm. Each disc has the view from the other side on it.'),
   entry('pyramids','Alignment',
     'I put a microphone at each of the four points.',
@@ -141,7 +141,7 @@ export const book=[
   entry('temple','Seven seconds',
     'I used the screwdriver to bridge the two contacts.',
     'For seven seconds I could see my shadow on the hedge.',
-    'There was another shadow holding the microphone.',
+    'There were two shadows. Mine was the one without the microphone.',
     'The exposure meter hit the stop and stayed there. I found a second strip of tape inside the case, wound round a spare bobbin. I have been carrying it the whole time.'),
   entry('canal','The other bank',
     'There was an envelope folded up like a boat.',
@@ -154,9 +154,9 @@ export const book=[
     'I put it back very carefully.',
     'I sat with one finger under the tape until I could feel the recorded sound pass over the nail. I knew the line coming up. I left the tape running.'),
   entry('cloud','Two clips',
-    'I had to choose which line to keep open.',
-    'The city drew breath. I could hear it in both ears.',
-    'The tape started moving again, all on its own.',
+    'One clip for the windows. The other’s been left hanging out of the sky.',
+    'I listened in. Somewhere, a child was counting down from ten.',
+    'At one, every receiver in the street came off the hook.',
     'The clips are exactly the width of the ticket. I tried a piece of blank card first. The windows gave a single flash and the mechanism spat it back.'),
   entry('spires','Eighteen seconds',
     'Hold the recorder close. The wind gets in round the edges.',
@@ -171,7 +171,7 @@ export const book=[
   entry('apex','Through glass',
     'My hand against the glass.',
     'If you’re there… could you put yours here too?',
-    'Oh. Leave it there a moment.',
+    'Your hand is warm. It’s been years since I’ve had to clean this side of the glass.',
     'For the first time I can see the far side of the glass. A little red lamp, a hand, the word RECORD upside down. There is a thumbprint on the lamp.'),
   entry('terrace','A signature',
     'They asked me to sign for the tape.',
@@ -179,14 +179,29 @@ export const book=[
     'The ink came away in the water.',
     'I signed the receipt the way I used to sign the boxes. A. Vale. Underneath, in wet blue pencil, the same name backwards.'),
   entry('disc','Room tone, second take',
-    'I’ve found the loose contact. Give me a second.',
-    'There. That’s the sound of the mall with nobody in it.',
-    'I’m on the wrong side of the microphone.',
+    'Hold the wire there. I’m going to play the empty minute with my own voice taken out.',
+    'I know that walk. Right down to the little pause.',
+    'I’ve been on your tape the whole time.',
     'One minute exactly. The meter sits at zero until the end of the take. Then there is a small intake of breath very close to the microphone, where my mouth ought to be.'),
   entry('maze','Last call',
-    'I can see the desk again. Through the bottom of the picture.',
-    'A few feet of blank tape.',
+    'There’s the child. Still waiting for someone to come and claim me.',
+    'I’ve taken my finger off the key. It’s up to you now.',
     'There’s room for one more voice. Shall I leave it running?',
     'If the machine stops, turn the little brass key on the underside of the counter. Let the reel turn twice before speaking. The first few feet are clear.')
 ]
 export const morning='I went in early to get the quiet before opening. Somebody had already put the chairs down. A bell, the wheels of a trolley, a pear rolling the length of the counter. A whole minute of people coming in. I sent them that instead.'
+
+// In the last movement the first five answers decide who can hear whom.
+// Keep the original cut number for a mixture of the two channels.
+export const sides=[
+  'I cut the room away until there was only your breathing. Then you held your breath. I had to start again.',
+  'You left so much of the room in. I can hear the child telling you where to put the microphone. I can hear myself inside it.'
+]
+export function recording(step:number,answers:number[]){
+  const kept=answers.slice(0,5).reduce((a,b)=>a+b,0)
+  if(step===103&&answers.length>=5&&(kept<=1||kept>=4)){
+    const side=Number(kept>=4)
+    return {take:125+side,text:sides[side]}
+  }
+  return {take:step,text:step<5?leader[step]:book[Math.floor((step-5)/3)].pages[(step-5)%3]}
+}

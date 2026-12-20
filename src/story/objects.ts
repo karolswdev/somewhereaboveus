@@ -1,4 +1,5 @@
 import * as T from "three";
+import {sketch,type Print} from "./prints";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type V3 = readonly [number, number, number];
@@ -99,7 +100,7 @@ class Kit {
   private mats = new Map<string, T.MeshStandardMaterial>();
   private bins = new Map<string, T.BufferGeometry[]>();
   private stack: T.Matrix4[] = [new T.Matrix4()];
-  constructor(seed: number) { this.r = rng(seed); }
+  constructor(seed: number, readonly prints:Print[]) { this.r = rng(seed); }
   private top(): T.Matrix4 { return this.stack[this.stack.length - 1] ?? new T.Matrix4(); }
   private mat(key: string): void {
     if (this.mats.has(key)) return;
@@ -175,7 +176,7 @@ const PROPS: Record<string, (k: Kit) => void> = {
       hand(c, "CLAIM CHECK", w * .42, h * .19, 30, "#8e1d16", r); c.fillStyle="#130c28"; c.font="bold 80px Georgia"; c.textAlign="center"; c.fillText("TAKE 115",w*.373,h*.572,w*.542);
       ink(c, "#1d1436", 2); wob(c, [w * .12, h * .65, w * .36, h * .66, w * .6, h * .65], r);
       hand(c, "Sound Dept.  ·  Room tone", w * .37, h * .8, 21, "#3a2a18", r);
-      ink(c, "#8e1d16", 6); ring(c, w * .77, h * .5, h * .3, r); hand(c, "A", w * .77, h * .52, 106, "#8e1d16", r);
+      ink(c, "#8e1d16", 6); ring(c, w * .77, h * .5, h * .3, r); c.fillStyle=c.strokeStyle="#671126"; sketch(c,k.prints,w*.691,h*.302,w*.153,h*.393);
     });
     k.a("brass", tor(.075, .022, TAU, 20), [-.8, .34, .014]);
     k.a("twine", tube([[-.8, .34, .05], [-.98, .52, .06], [-1.16, .8, 0], [-1, .92, -.04], [-.86, .6, -.06], [-.8, .34, -.05]], .014, 40, true));
@@ -607,9 +608,9 @@ const PROPS: Record<string, (k: Kit) => void> = {
   },
 };
 
-export function objectFor(id: string): T.Group {
+export function objectFor(id: string, prints:Print[]=[]): T.Group {
   let seed = 7; for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) | 0;
-  const k = new Kit(seed), build = PROPS[id];
+  const k = new Kit(seed,prints), build = PROPS[id];
   if (build) build(k); else skeleton(k, "brass");
   const g = k.build(); g.name = `prop:${id}`; return g;
 }

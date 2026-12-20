@@ -141,12 +141,39 @@ export function performer(w:World,role:keyof typeof dress){
   animation.play()
   const wrist=robe.skeleton.bones.find(b=>b.name.startsWith('Ticket'))!
   const neck=robe.skeleton.bones.find(b=>b.name.startsWith('Hood'))!
+  let jewel:T.MeshStandardMaterial|undefined
+  if(child||role==='ada'){
+    // Both listeners wear the pair from the split disc. Blender exported
+    // the hardware in rest space. Bring it into the hood's bone space.
+    const phones=new T.Group()
+    phones.name='Monitoring phones'
+    const bind=robe.skeleton.boneInverses[robe.skeleton.bones.indexOf(neck)]
+    const fit=new T.Matrix4().makeScale(child?1:.86,1,1)
+    phones.matrix.multiplyMatrices(bind,fit)
+    phones.matrixAutoUpdate=false
+    const finishes={
+      brass:painted('#f0b875',.39,.68),shell:painted('#713332',.14,.42),
+      felt:painted('#24111d',.13,.04),ruby:painted('#ff6239',1.8,.24)
+    }
+    jewel=finishes.ruby
+    for(const [part,dye] of Object.entries(finishes)){
+      const mesh=kit.scene.getObjectByName('Monitor_'+part) as T.Mesh
+      mesh.geometry.userData.shared=true
+      attach(phones,mesh.geometry,dye,0,0,0)
+    }
+    neck.add(phones)
+  }
   const q=new T.Quaternion(),tilt=new T.Euler(),authored=neck.quaternion.clone()
+  let sampled=-1
   const pose=(frame:number,look=0,pitch=0)=>{
-    animation.time=Math.min(clip.duration-.001,Math.max(0,(frame-1)/30))
-    neck.quaternion.copy(authored)
-    mixer.update(0)
-    authored.copy(neck.quaternion)
+    // The head still follows the visitor when the body has settled.
+    if(frame!==sampled){
+      sampled=frame
+      animation.time=Math.min(clip.duration-.001,Math.max(0,(frame-1)/30))
+      neck.quaternion.copy(authored)
+      mixer.update(0)
+      authored.copy(neck.quaternion)
+    }else neck.quaternion.copy(authored)
     neck.quaternion.multiply(q.setFromEuler(tilt.set(pitch,look,0)))
   }
   // The head finds the source first. A weighted train finishes the
@@ -161,5 +188,5 @@ export function performer(w:World,role:keyof typeof dress){
     actor.rotation.y+=velocity*step
     motion.z=T.MathUtils.damp(motion.z,-.16*velocity,5,step)
   }
-  return Object.assign(actor,{pose,wrist,face})
+  return Object.assign(actor,{pose,wrist,face,jewel})
 }

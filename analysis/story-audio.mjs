@@ -19,7 +19,7 @@ try{
   const seconds=await p.evaluate(async()=>{
     const ctx=new OfflineAudioContext(1,24000,24000)
     let total=0
-    for(let i=0;i<125;i++){
+    for(let i=0;i<134;i++){
       const path='/tape/'+String(i).padStart(3,'0')+'.mp3'
       const response=await fetch(path)
       if(!response.ok)throw Error(path)
@@ -31,5 +31,5 @@ try{
     return total
   })
   assert.deepEqual(failures,[])
-  console.log('PASS Free Explore silent on tape bus, Story Mode fetch, 125 decoded cuts, '+seconds.toFixed(1)+' seconds')
+  console.log('PASS Free Explore silent on tape bus, Story Mode fetch, 134 decoded cuts, '+seconds.toFixed(1)+' seconds')
 }finally{await browser.close()}

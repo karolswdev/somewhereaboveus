@@ -4,7 +4,7 @@
 :root{color-scheme:dark;font:400 15px 'DM Sans',sans-serif;--cream:#fff6e3;--line:#fff5e533;--pad:clamp(20px,3.8vw,68px);color:var(--cream);background:#100d18}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
-body,main,canvas,#cover{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none}
+body,main,body>canvas,#cover{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none}
 .defs{position:absolute;width:0;height:0}
 main{pointer-events:none;transition:opacity .35s ease-out;background:linear-gradient(180deg,#0b071a5c,transparent 15%,transparent 84%,#0807196b)}
 button,input{pointer-events:auto;font:inherit;cursor:pointer;color:inherit}
@@ -392,7 +392,7 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
   min-height:58px;background:none;border:0;border-radius:0;text-align:center;text-wrap:balance;
   font:400 clamp(21px,1.96vw,27px)/1.26 Italiana,Georgia,serif;letter-spacing:.022em;
   color:#fff5da;text-shadow:0 1px 5px #0b051c,0 1px 15px #100b21;
-  transition:color .4s,text-shadow .45s,opacity .45s;touch-action:none
+  transition:color .16s,opacity .18s;touch-action:none
 }
 #journal.encounter #pages .reply:is(:hover,:active,:focus-visible){background:none;text-decoration:none;transform:none;outline:none}
 #journal.encounter .asterism{display:grid;place-items:center;position:relative;width:84px;height:29px;pointer-events:none}
@@ -404,7 +404,7 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
   pointer-events:none;position:fixed;inset:0;z-index:-1;
   background:center / cover no-repeat;opacity:0;filter:saturate(.88) blur(2px);
   mask-image:radial-gradient(ellipse 52% 58% at 18% 44%,black 10%,transparent 100%);
-  transition:opacity .66s ease-in-out
+  transition:opacity .26s cubic-bezier(.23,1,.32,1)
 }
 #journal.encounter .reply:last-child .reflection{mask-image:radial-gradient(ellipse 52% 58% at 82% 44%,black 10%,transparent 100%)}
 #journal.encounter #pages .reply.heard{color:#ffdc95;text-shadow:0 0 14px #ffbd5b,0 1px 7px #130925}
@@ -415,8 +415,8 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
 @keyframes trace{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
 @keyframes glint{0%,100%{opacity:.57}50%{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  #journal.encounter[open] .possibilities{animation:hear .84s .67s both}
-  #journal.encounter[open] .asterism polyline{animation:trace 1.65s .59s both}
+  #journal.encounter[open] .possibilities{animation:hear .28s .12s both}
+  #journal.encounter[open] .asterism polyline{animation:trace .86s .13s both}
   #journal.encounter[open] .asterism circle{animation:glint 4.5s ease-in-out infinite}
   #journal.encounter[open] .asterism circle:nth-child(even){animation-delay:-2.1s}
   #journal.encounter[open] .reply.heard polyline{animation:trace .72s both}
@@ -460,13 +460,13 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
 #journal:not([open]) button{pointer-events:none}
 .story.listening :is(header,footer):focus-within{opacity:1}
 .story.listening :is(header,footer) button:not(:focus-visible){pointer-events:none}
-.story:not(.arriving) #destination:not(:empty){animation:hear .36s ease both}
+.story:not(.arriving,.listening) #destination:not(:empty){animation:hear .36s ease both}
 @media(prefers-reduced-motion:no-preference){
   :is(#atlas,#controls,#deck)[open],:is(#atlas,#controls,#deck)[open]::backdrop{animation:hear .24s ease-out both}
 }
 @media(prefers-reduced-motion:reduce){
   #journal:not([open]),#journal:not([open])::backdrop{transition:none}
-  .story:not(.arriving) #destination:not(:empty){animation:none}
+  .story:not(.arriving,.listening) #destination:not(:empty){animation:none}
 }
 /* Each aperture in the directory becomes the light behind the others. */
 #atlas{
@@ -532,3 +532,4 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
   #welcome:has(#restart:not([hidden])) .emblem{display:none}
   #restart{margin-top:0}
 }
+#pages .leader{display:block;margin:10px 0 18px;width:100%;height:auto;max-height:92px;object-fit:contain;opacity:.88}

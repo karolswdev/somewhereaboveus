@@ -10,7 +10,7 @@ p.on('pageerror',err=>errors.push(err.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.text().startsWith('PASS'))console.log(m.text())})
 await p.goto('http://localhost:5187/analysis/check.html')
 await p.waitForFunction(()=>window.shot!==undefined)
-const result=await p.evaluate(async()=>{
+const result=await p.evaluate(async alternate=>{
   const {Story}=await import('/src/story.ts')
   const {journal}=await import('/src/story/journal.ts')
   const {book}=await import('/src/story/book.ts')
@@ -75,7 +75,12 @@ const result=await p.evaluate(async()=>{
         e.pitch=1;tick(9);e.pitch=-1;tick(9)
         e.yaw=-Math.atan2(w.start[0]-pos.x,pos.z-w.start[2]);tick()
         if(id==='bubbles')s.listen(w,'bubble',1)
-        if(id==='organ')for(const v of [0,2,4,7])s.listen(w,'organ',v)
+        if(id==='organ'){
+          const falling=s.data.answers[1]===0
+          for(const v of (falling?[0,2,4,7]:[6,1]))s.listen(w,'organ',v)
+          check(!s.data.ready,'Other score unlocked the chapel')
+          for(const v of (falling?[6,1]:[0,2,4,7]))s.listen(w,'organ',v)
+        }
         if(id==='park'||id==='spires')w.rides.progress=1
         s.listen(w,'resonance',1)
         tick()
@@ -89,7 +94,7 @@ const result=await p.evaluate(async()=>{
       check(s.canRead,id+' field')
       ui.read()
       if(one('.lampGrid'))solve(i,2)
-      if(s.data.step===5+i*3+j&&one('.reply'))document.querySelectorAll('#pages .reply')[s.data.answers.length%2].click()
+      if(s.data.step===5+i*3+j&&one('.reply'))document.querySelectorAll('#pages .reply')[(s.data.answers.length+alternate)%2].click()
 
       check(s.data.step===6+i*3+j,'Progress')
       s.data=parse(JSON.stringify(s.data))
@@ -124,7 +129,7 @@ const result=await p.evaluate(async()=>{
   ui.home()
   check(document.getElementById('pages').textContent.includes('Morning shift'),'Morning')
   return [ticket.data.step,ticket.nightCount,ticket.data.crossed.length,repairs,ticket.percent]
-})
+},Number(process.argv.includes('--alternate')))
 assert.deepEqual(errors,[])
 assert.deepEqual(result,[107,238,114,140,100])
 console.log('PASS 107 steps, 238 shifts, 114 directed crossings, 140 repairs and 100% ending on one ticket')

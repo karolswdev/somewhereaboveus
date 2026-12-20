@@ -196,14 +196,14 @@ export class Engine {
       return Math.abs(dx*cos-dz*sin)<g.width*.49&&Math.abs(dx*sin+dz*cos)<range&&p.y>g.y&&p.y<g.y+Math.min(g.height,4.35)
     })
   }
-  draw(t:number,dt:number){
+  draw(t:number,dt:number,resting=false){
     const w=this.world
     w.update(t,dt)
     if(t-this.shadowTime>1/18 && w.actors.some(actor=>actor.position.distanceToSquared(this.camera.position)<32*32)){
       this.renderer.shadowMap.needsUpdate=true
       this.shadowTime=t
     }
-    w.render(this.renderer,w.scene,this.camera)
+    w.render(this.renderer,w.scene,this.camera,resting)
     const u=this.deck.film.u
     u.ascent.value=w.ascendancy
     u.echo.value=Math.max(this.arc.echo,u.crossing.value*T.MathUtils.smoothstep(w.attunement,.39,.87))

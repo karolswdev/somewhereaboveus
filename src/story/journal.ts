@@ -2,10 +2,12 @@ import {reflections} from './reflections'
 import type {Story} from '../story'
 import {address} from './rounds'
 import {cast} from './cast'
-import {book,leader,morning,movement} from './book'
+import {book,leader,morning,movement,recording} from './book'
 import {exchanges,shifts} from './choices'
 import {lamp,kinds,clues,move,view,solved} from './lamps'
 import {choiceStep,doors,exits,fresh,nightNames,parse,route} from './save'
+import {otherEar,splice,listeners,addresses} from './other-ear'
+import {sketch} from './prints'
 import {overhears} from './overhears'
 import {zones} from '../world'
 
@@ -65,6 +67,24 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     dialog.classList.add('index')
     const d=s.data
     add(p('Side '+(s.index<17?'A':'B')+'    /    Take 115','folio'))
+    if(d.step>=6){
+      const insert=document.createElement('canvas')
+      insert.width=760;insert.height=164;insert.className='leader'
+      insert.setAttribute('aria-label','A pencil tracing of the walk through Skymall and six strips of film')
+      insert.setAttribute('role','img')
+      const c=insert.getContext('2d')!
+      c.fillStyle=c.strokeStyle='#ffcf91'
+      sketch(c,d.prints,18,23,126,112)
+      for(const [i,room] of listeners.entries()){
+        const x=184+96*i,heard=!!(d.reverse&(1<<i))
+        c.fillStyle=heard?'#ffe9b9':'#f3d9ac77'
+        for(let j=0;j<4;j++)for(const y of [12,133])c.fillRect(x+6+22*j,y,11,8)
+        c.lineWidth=1;c.strokeStyle=c.fillStyle;c.strokeRect(x,27,90,98)
+        c.font='23px Italiana, Georgia';c.textAlign='center'
+        c.fillText(heard?room.toUpperCase():number(i),x+45,83,78)
+      }
+      add(insert)
+    }
     if(s.percent===100)add(el('h3','Morning shift'),p(morning,'prose'))
     if(s.done){
       const choice=exchanges[5],answer=d.answers[5]
@@ -79,8 +99,8 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     if(s.percent===100)add(button('Play the morning tape',()=>listen(107,morning)))
     if(d.step>0||s.chapter){
       const cut=s.chapter?d.step:d.step-1
-      const text=cut<5?leader[cut]:book[Math.floor((cut-5)/3)].pages[(cut-5)%3]
-      add(button('Replay last recording',()=>listen(cut,text),'playback'))
+      const {take,text}=recording(cut,d.answers)
+      add(button('Replay last recording',()=>listen(take,text),'playback'))
     }
     if(d.load>0)add(p(d.load+' of 6 windows are dark. Sound an arch before you cross it to return power. Each finished chapter also gives a light back.','folio'))
     if(d.job>=0){
@@ -97,6 +117,18 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
       add(reveal)
     }else if(location()!==s.destination)add(button('Travel to '+title(s.destination),()=>go(s.destination),'primary'))
     if(s.canRead)add(button('Resume here',read))
+    if(d.step>=6){
+      const channel=el('details')
+      channel.append(el('summary','The other ear  ·  '+otherEar.filter((_,i)=>d.reverse&(1<<i)).length+' / 6'))
+      channel.append(p('On the back of the ticket, in pencil','folio'),p('“When the tape stops, stand near me. Look at my headphones. You’ll hear what she said before she pressed Record.”','transcript'))
+      for(const [i,room] of listeners.entries()){
+        if(d.reverse&(1<<i))channel.append(button(number(i)+' · '+title(room),()=>listen(127+i,otherEar[i]),'playback'),p(otherEar[i],'transcript'))
+        else if(s.index>addresses[i]||s.index===addresses[i]&&s.page>0)
+          channel.append(button('Find the listener in '+title(room),()=>go(room)))
+      }
+      if(d.reverse===63)channel.append(button('The missing frames',()=>listen(133,splice),'playback'),p(splice,'transcript'))
+      add(channel)
+    }
     const fold=el('details')
     fold.append(el('summary','Claim ticket 115'),
       p(s.percent+'% complete · '+Math.max(0,s.index)+' / 34 chapters · '+s.nightCount+' / 238 shifts · '+d.crossed.length+' / '+doors.length+' doors','folio'),
@@ -152,8 +184,9 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     }
     if(s.index<i||s.index===i&&s.page===0){add(p('Reach this chapter to read its pages.'));return}
     add(el('h3',b.title))
-    b.pages.slice(0,s.index>i?3:s.page).forEach((line,j)=>{
-      add(p(line,'prose'),button('Play cut '+(j+1),()=>listen(5+i*3+j,line),'playback'))
+    b.pages.slice(0,s.index>i?3:s.page).forEach((_,j)=>{
+      const {take,text}=recording(5+i*3+j,d.answers)
+      add(p(text,'prose'),button('Play cut '+(j+1),()=>listen(take,text),'playback'))
     })
     exchanges.forEach((e,j)=>{
       const answer=d.answers[j]

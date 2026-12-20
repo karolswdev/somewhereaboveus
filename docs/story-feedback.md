@@ -4,6 +4,10 @@
 
 This is the change record for the production book. The source reports are attached in full, with repository links made relative. They describe the version each reviewer saw. In particular, 340 boards was a proposal under review, never the number in the public build. A pitch in a source report is an alternative considered by the team. The production book sets the agreed direction where proposals conflict.
 
+## December 20 · after the 10:31 playtest
+
+The owner rejected the previous release as an experience even though the mechanical checks passed. The [new plan and evidence](last-call-recut.md) record the response to [Fable 5.2](story-reviews/11-fable-recut.md) and [Neon XHigh](story-reviews/12-neon-recut.md). The player now leaves a walk the recorder can recognise. Six side recordings, three readings of the Disc, a second kind of encounter, a wearable Blender prop and changes to how the room renders grew out of that review.
+
 ## December 20 · the found recording
 
 The owner rejected the writing, sudden arrival of text and menus, the box at the child, where the counter stood, and the cast as a whole. They chose the sound of one person speaking privately into a recorder and supplied the opening line. The [presentation plan](story-presentation.md) replaces the earlier fiction and interface decisions below. The earlier reviews stay intact to show how the game changed.
