@@ -7,7 +7,10 @@ import {Controller} from './gamepad'
 import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
 import {Story} from './story'
+import {exchanges} from './story/choices'
+import {book,morning} from './story/book'
 import {overhears} from './story/overhears'
+import {intertitles} from './story/intertitles'
 import {journal} from './story/journal'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
@@ -18,6 +21,11 @@ const audio=new Soundtrack()
 const buttons=new Set<string>()
 const controller=new Controller()
 const story=new Story()
+story.tapeLevel=()=>audio.tapeLevel()
+const captions=intertitles($('line'),$('objective'),audio)
+let lastBeat='',opening=false
+story.reelTime=()=>captions.elapsed
+let onward='',childSpoke=false,quietUntil=0
 let gamepadMode=false
 const stick=new T.Vector2(),forward=new T.Vector3()
 const query=new URLSearchParams(location.search)
@@ -38,9 +46,12 @@ for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
   window.addEventListener(name,activity,{capture:true,passive:true})
 const pad=(i:number)=>String(i).padStart(2,'0')
 const zone=(id:string)=>zones.find(z=>z.id===id)!
-let doorMessage='',doorUntil=0,grounded=''
+let doorMessage='',grounded=''
 function load(id:string){
   grounded=''
+  onward='';childSpoke=false
+  captions.clear()
+  lastBeat=''
   story.unloaded()
   engine.load(id)
   engine.world.timeScale=scale
@@ -72,6 +83,7 @@ function load(id:string){
 }
 function travel(id:string){
   if(target)return
+  captions.clear()
   arc.cancel(engine)
   arc.crossed()
   audio.resume()
@@ -85,6 +97,7 @@ function lock(){
     try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
 function dismiss(){
+  if(panel?.classList.contains('encounter')){story.considering=-1;audio.stopTape()}
   if(panel)panel.close()
   panel=undefined
 }
@@ -100,14 +113,24 @@ function show(id:string){
   drag=false
   panel=next
   next.showModal()
+  if(story.active){captions.clear();document.body.classList.remove('listening')}
   if(id==='atlas'){
+    projectRoom(engine.world.id)
     if(entered)next.scrollTop=0
     else $('visit-'+engine.world.id).scrollIntoView({block:'nearest'})
   }
 }
 for(const modal of document.querySelectorAll('dialog')){
   modal.querySelector('button.dismiss')!.addEventListener('click',dismiss)
-  modal.oncancel=()=>{panel=undefined}
+  modal.oncancel=()=>{if(modal.classList.contains('encounter')){story.considering=-1;audio.stopTape()};panel=undefined}
+  // A double tap on the room can open a question on pointerup. Its
+  // compatibility click belongs to the canvas, even over an answer.
+  let pressed=false
+  modal.addEventListener('pointerdown',()=>{pressed=true})
+  modal.addEventListener('click',event=>{
+    if(event.detail&&!pressed)event.stopImmediatePropagation()
+    pressed=false
+  },true)
   modal.onclick=e=>{
     if(e.target!==modal||!e.detail)return
     const b=modal.getBoundingClientRect()
@@ -118,7 +141,8 @@ for(const modal of document.querySelectorAll('dialog')){
 // one line says how to call them back, and dissolves fifteen seconds later.
 let veilAt=Infinity,hintUntil=Infinity,hinted=false
 function unveil(){
-  document.body.classList.remove('veiled','hidden','hint')
+  document.body.classList.remove('veiled','hidden','hint','walking')
+  quietUntil=0
   hintUntil=Infinity
   veilAt=performance.now()+30_000
 }
@@ -133,10 +157,25 @@ window.addEventListener('pointermove',e=>{
   if(document.body.classList.contains('veiled'))unveil()
   else if(veilAt<Infinity)veilAt=performance.now()+30_000
 },{capture:true,passive:true})
-const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',camera.position,n))
+const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',camera.position,n),
+  (cut,line)=>{dismiss();captions.say(line,false,cut)},(step,reply,voice)=>{
+    const i=Math.floor((step-5)/3),j=(step-5)%3
+    if(j===2){
+      onward=story.destination
+      captions.hint(action()+'  ·  '+zone(onward).title)
+    }
+    if(story.done){
+      const answer=story.data.answers[5]
+      captions.say(exchanges[5].later[answer],false,108+answer,'',-1,true)
+    }else captions.say(book[i].pages[j],false,step,reply,voice,!!reply)
+  },step=>{void audio.speak(step)},()=>engine.world.id,(i,k)=>{
+    story.considering=k
+    if(k>=0)audio.glimpse(i,k)
+  })
 function openJournal(read=false){
   if(!story.active||target||arc.active||engine.world.rides.active)return
   if(panel?.id==='journal'){dismiss();return}
+  if(read&&!journalUI.needsPanel()){journalUI.read();return}
   show('journal')
   if(read)journalUI.read()
   else journalUI.home()
@@ -146,29 +185,41 @@ const action=()=>gamepadMode?'X':touch?'double-tap':'E'
 function renderStory(){
   const {active,scene}=story
   const here=engine.world.id===scene.room
-  $('story').querySelector('span')!.textContent=story.label
-  $('storyHint').textContent=story.started?'Last Call · '+story.percent+'% complete':'Last Call · A story in 34 chapters'
+  if(!entered&&!active){
+    $('story').querySelector('span')!.textContent=story.label
+    $('storyHint').textContent=story.started?'Last Call · '+story.percent+'% complete':'Last Call · A found recording'
+  }
   $('modeName').textContent=active?'Last Call · '+story.percent+'%':'Free Explore'
   $('switchMode').textContent=active?'Free Explore':story.label
   $('checkpoint').hidden=!active
   $('checkpoint').textContent='Go to '+zone(story.destination).title
   $('chapter').hidden=!active||drift
+  if(onward&&onward!==story.destination)onward=''
   $('journalButton').hidden=$('atlasJournal').hidden=!active
   $('drift').hidden=active
   $('playNotes').hidden=$('tool').hidden=true
   document.body.classList.toggle('story',active)
   const sky=engine.world.scene.getObjectByName('Closing light')
   if(sky)sky.visible=active&&story.done
-  if(!active)return
+  if(!active){document.body.classList.remove('listening','walking');return}
   const act=touch&&!gamepadMode?'double-tap':'press '+action()
-  $('line').textContent=scene.line
-  $('objective').textContent=here||story.done&&story.data.relay===-1
+  const beat=engine.world.id+'/'+story.data.step
+  if(lastBeat!==beat){
+    lastBeat=beat
+    if(here&&story.chapter&&scene.line)captions.say(scene.line,opening,story.data.step)
+    else if(here&&story.done&&story.percent===100)captions.say(morning,opening,107)
+    else captions.clear()
+    opening=false
+  }
+  let hint=here||story.done&&story.data.relay===-1
     ?scene.hint.replace('{act}',story.chapter?act:action()).replace('{Act}',act[0].toUpperCase()+act.slice(1))
     :'Open the Atlas to continue in '+zone(story.destination).title+'.'
+  if(story.data.job>=0||story.data.relay>=0)onward=''
   if(here&&story.chapter==='call'){
-    const walk=gamepadMode?'Use the left stick':touch?'Use the left pad':'Use WASD'
-    $('objective').textContent=walk+' to walk. Stand still on an orange floor disc until it glows.'
+    const walk=gamepadMode?'Left stick':touch?'Left pad':'WASD'
+    hint=walk+'   ·   Stand still on an orange floor disc.'
   }
+  captions.hint(onward?action()+'  ·  '+zone(onward).title:hint)
   if(story.done&&engine.world.id==='mall'){
     let light=sky as T.HemisphereLight|undefined
     if(!light){
@@ -182,6 +233,7 @@ function renderStory(){
   }
 }
 function startStory(){
+  opening=!entered
   story.start()
   if(!entered){
     if(engine.world.id!==story.scene.room)load(story.scene.room)
@@ -194,6 +246,7 @@ function startStory(){
   unveil()
 }
 function freeExplore(){
+  captions.clear();lastBeat=onward=''
   story.leave()
   doorMessage=''
   dismiss()
@@ -231,7 +284,15 @@ function enter(){
     if(w===engine.world&&w.arrival)audio.play('arrival',{x:0,y:6,z:-6},1)
   }).catch(()=>{$('volume').title='Click to retry audio'})
   w.arrival?.begin()
-  document.body.classList.add('entered')
+  document.body.classList.add('entered','arriving')
+  // Shader compilation can stall the first frame. Start the recording
+  // only once the cover has really cleared, even on a cold renderer.
+  const cover=$('cover')
+  const settled=()=>{
+    if(Number(getComputedStyle(cover).opacity)>.001)requestAnimationFrame(settled)
+    else document.body.classList.remove('arriving')
+  }
+  requestAnimationFrame(settled)
   if(matchMedia('(pointer:fine)').matches) lock()
 }
 $('enter').onclick=enter
@@ -281,10 +342,20 @@ function goTo(id:string){
   else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(id)}
 }
 for(const label of document.querySelectorAll('[data-count]'))label.textContent=String(zones.length)
+const projection=$('atlas').querySelector<HTMLElement>('.projection')!
+let projected=''
+function projectRoom(id:string){
+  if(projected===id)return
+  projected=id
+  projection.style.backgroundImage='url(/atlas/'+id+'.webp)'
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    projection.animate([{opacity:0},{opacity:.36}],{duration:940,easing:'ease-out'})
+}
 for(const [i,z] of zones.entries()){
   const b=document.createElement('button')
   b.innerHTML='<img loading="lazy" src="/atlas/'+z.id+'.webp" alt=""/><span><small>'+pad(i+1)+'</small>'+z.title+'</span>'
   b.id='visit-'+z.id
+  b.onfocus=b.onpointerenter=()=>projectRoom(z.id)
   b.onclick=()=>goTo(z.id)
   $('grid').appendChild(b)
 }
@@ -362,6 +433,7 @@ for(const [id,name] of [['grain','Film grain'],['bloom','Bloom'],['halation','Ha
 knob('audio','Master volume','master',.75,v=>audio.setLevels({master:v}))
 knob('audio','Soundtrack','music',1,v=>audio.setLevels({music:v}))
 knob('audio','Environment','ambience',.75,v=>audio.setLevels({ambience:v}))
+knob('audio','Tape voice','voice',1,v=>audio.setLevels({voice:v}))
 function restore(){
   stock('Worn VHS')
   choose('Auto')
@@ -489,11 +561,21 @@ function levitate(){
 function resonate(){
   if(!entered||target||panel||drift||arc.active)return
   const w=engine.world
+  if(onward&&story.active&&!w.rides.active){
+    const next=onward;onward=''
+    travel(next)
+    return
+  }
+  if(story.active&&story.done&&story.atDesk&&w.id==='mall'&&!story.onDuty&&story.data.relay===-1){
+    if(captions.elapsed>=0)captions.clear()
+    else void captions.minute(story.data.answers,story.percent===100)
+    return
+  }
   if(story.onDuty&&!w.rides.active){
     const reply=story.work()
     if(reply){
       renderStory()
-      doorMessage=reply;doorUntil=performance.now()+4900
+      captions.say(reply)
       return
     }
   }
@@ -505,8 +587,7 @@ function resonate(){
     story.data.load=Math.max(0,story.data.load-1)
     story.save()
     w.play('filament',camera.position,1)
-    doorMessage='Current returned · '+(6-story.data.load)+' windows lit'
-    doorUntil=performance.now()+4600
+    captions.say((6-story.data.load)+' of 6 windows lit.')
     return
   }
   const chute=w.rides.chute
@@ -550,6 +631,17 @@ window.onkeydown=e=>{
     if(key==='Enter'&&!panel&&document.activeElement===document.body)enter()
     return
   }
+  if(panel?.classList.contains('encounter')){
+    if(moves.slice(0,4).includes(key))dismiss()
+    else if(key.startsWith('Arrow')||key==='KeyE'){
+      e.preventDefault()
+      const choices=panel.querySelectorAll<HTMLButtonElement>('.reply')
+      if(key==='KeyE'){
+        if(document.activeElement?.classList.contains('reply'))(document.activeElement as HTMLElement).click()
+      }else choices[+(key==='ArrowRight'||key==='ArrowDown')].focus()
+      return
+    }
+  }
   if(story.active&&key==='KeyJ'){openJournal();return}
   if(key==='KeyF')show('deck')
   else if(key==='Slash')show('controls')
@@ -592,8 +684,20 @@ function padPress(i:number){
     if(story.active)renderStory()
   }
   if(panel?.id==='journal'&&i!==1){
-    const controls=Array.from(panel.querySelectorAll('button'))
+    const controls=Array.from(panel.querySelectorAll<HTMLElement>('button,summary')).filter(b=>b.getClientRects().length)
     const at=controls.indexOf(document.activeElement as HTMLButtonElement)
+    if(panel.classList.contains('encounter')){
+      const replies=panel.querySelectorAll<HTMLButtonElement>('.reply')
+      if(i>=12&&i<=15){
+        const back=i===12||i===14
+        replies[at<=0?+back:at===1?1:0].focus()
+      }
+      if(i===0||i===2){
+        if(at<=0)replies[0].focus()
+        else controls[at].click()
+      }
+      return
+    }
     if(i===0)controls[Math.max(0,at)]?.click()
     if(i>=12&&i<=15){
       const cells=controls[at]?.closest<HTMLElement>('.lampGrid')
@@ -686,10 +790,10 @@ function animate(now:number){
         arc.invite(engine,'torrent')
       const gate=engine.nearby(3.2),chute=w.rides.chute
       $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
-      if(story.active&&!story.chapter&&gate&&!w.rides.active&&!story.canRead){
+      if(story.active&&!onward&&!story.chapter&&gate&&!w.rides.active&&!story.canRead){
         $('destination').textContent+=' · '+(grounded===gate.target?'Grounded':action()+' to return current')
       }
-      if(story.active&&story.field(engine,dt,action(),s=>$('objective').textContent=s)){
+      if(story.active&&story.field(engine,dt,action(),captions.hint)){
         renderStory()
         unveil()
       }
@@ -701,7 +805,6 @@ function animate(now:number){
           const finished=relay!==-1&&story.data.relay===-1
           doorMessage=finished?'Relay complete · '+zones[relay].title:overhears[w.id+'/'+threshold.target]??''
           if(finished)w.play('convergence',camera.position,1)
-          doorUntil=now+7500
         }
         travel(threshold.target)
       }
@@ -714,14 +817,24 @@ function animate(now:number){
     const tool=story.tool
     $('tool').hidden=!touch||!tool
     if(tool&&$('tool').textContent!==tool)$('tool').textContent=tool
-    if(doorMessage){
-      if(now<doorUntil){
-        if($('line').textContent!==doorMessage)$('line').textContent=doorMessage
-      }else{
-        doorMessage=''
-        $('line').textContent=story.scene.line
+    if(!childSpoke&&story.reading&&story.index===0&&story.page===0&&w.id==='mall'&&story.speaker){
+      const actor=story.speaker
+      const child=forward.copy(actor).setY(actor.y+1.19).project(camera)
+      if(Math.hypot(camera.position.x-actor.x,camera.position.z-actor.z)<3.8&&camera.position.y<3&&
+        child.z<1&&Math.abs(child.x)<1.02&&Math.abs(child.y)<1){
+        childSpoke=true
+        captions.say('“How did you get out of the picture?”')
       }
     }
+    if(story.canRead&&story.page===1&&!journalUI.needsPanel()&&!captions.playing&&!w.rides.active)journalUI.read()
+    if(doorMessage){
+      if(!story.chapter)captions.say(doorMessage)
+      doorMessage=''
+    }
+    if(!document.body.classList.contains('arriving'))captions.update()
+    if(steering)quietUntil=now+1750
+    document.body.classList.toggle('walking',now<quietUntil)
+    document.body.classList.toggle('listening',captions.playing)
   }
   if(target){
     const pre=transition

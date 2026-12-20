@@ -61,7 +61,7 @@ export function answer(w:World,stand:T.Group){
       for(let j=0;j<4;j++)block(shell,brass,s*(.42+.103*j),0,j*.06,.047,.89,.06)
       hoop(shell,glow,0,0,0,.37,.017).scale.x=.96
     }
-    const message=words('F I N D   H E R   H A L F',.47,shell,1.75)
+    const message=words('S I D E    A',.47,shell,1.75)
     moves.push((t,p)=>{message.scale.x=.01+.99*ss(p,.36,.95);shell.position.y=.87+.41*p})
   }else if(id==='emerge'||id==='canal'){
     street()
@@ -72,7 +72,7 @@ export function answer(w:World,stand:T.Group){
         half.rotation.y=s<0?PI:0
         moves.push((t,p)=>{half.position.x=s*p*.26;half.position.y=s*.13*p})
       }
-    }else words('34 NIGHTS   /   ONE NAME',1.98)
+    }else words('3 4    /    M O N O',1.98)
   }else if(id==='sanctum'){
     for(const s of sides){
       const tree=rig(s*.68,.03)
@@ -123,7 +123,7 @@ export function answer(w:World,stand:T.Group){
         moves.push((t,p)=>{sleeve.rotation.z=s*(.11+.18*sin(t*2)*(1-p*.78))})
       }
     }
-    words(id==='suite'?'06    /    REWIND':id==='ritual'?'NEXT ON DUTY':'I V O     ·     K I T',1.81)
+    words(id==='suite'?'06    /    REWIND':id==='ritual'?'NEXT ON DUTY':'T A K E    1 1 5',1.81)
   }else if(id==='organ'||id==='cathedral'||id==='pool'||id==='gallery'){
     for(let i=-4;i<=4;i++){
       const col=rig(i*.24,.86)
@@ -155,7 +155,7 @@ export function answer(w:World,stand:T.Group){
           drop.position.x=cos(i*13)*.94*(1-p)+(i-7)*.14*p
         })
       }
-      if(id==='reservoir')words('O R C H A R D   C L O S E',1.24)
+      if(id==='reservoir')words('1 7     /     M O O N',1.24)
       else{
         const table=rig(0,.09)
         block(table,brass,0,0,0,1.24,.063,.76)
@@ -173,7 +173,7 @@ export function answer(w:World,stand:T.Group){
     }
     const path=rig(.48,.298,0,wheel)
     for(let j=0;j<6;j++)bead(path,glow,j*.093,j*.048,0,.028)
-    const card=words(id==='spores'?'17   /   A.V.':id==='desert'?'N O R T H':'',.12,wheel,.81)
+    const card=words(id==='spores'?'17   /   34':id==='desert'?'N O R T H':'',.12,wheel,.81)
     card.visible=id==='spores'||id==='desert'
     if(id==='gorge'){
       const door=rig(-.16,-.31,.06,wheel)
@@ -214,7 +214,7 @@ export function answer(w:World,stand:T.Group){
     }
     if(id==='masks')words('FOUND AT    △',1.82)
   }else if(id==='terrace'){
-    const signature=words('A D A    V A L E',.92)
+    const signature=words('R O O M   T O N E',.92)
     for(const s of sides){
       const knot=hoop(group,blue,s*.322,1.37,0,.26,.025)
       moves.push((t,p)=>{knot.rotation.y=(1-p)*PI;knot.scale.y=.17+.47*p;knot.position.x=s*(.77-.51*p)})
@@ -227,7 +227,7 @@ export function answer(w:World,stand:T.Group){
       bead(tree,glow,0,.83,0,.032)
       moves.push((t,p)=>{tree.scale.y=.008+ss(p,(i+5)*.069,.3+(i+5)*.069)})
     }
-    words('I V O   ·   K I T   ·   A D A',2)
+    words('0 0   :   0 1   :   0 0',2)
   }
   let elapsed=0
   return (time:number,dt:number,near:boolean,done:boolean)=>{

@@ -289,6 +289,7 @@ export class World extends Surfaces {
     this.scene.traverse(obj=>{
       if(obj instanceof T.Mesh||obj instanceof T.Points||obj instanceof T.Line){
         if(obj instanceof T.InstancedMesh)obj.dispose()
+        if(obj instanceof T.SkinnedMesh)obj.skeleton.dispose()
         if(!obj.geometry.userData.shared)obj.geometry.dispose()
         for(const m of [obj.material].flat()){m.map?.dispose();m.dispose()}
       }

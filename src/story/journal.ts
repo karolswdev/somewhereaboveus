@@ -1,7 +1,8 @@
+import {reflections} from './reflections'
 import type {Story} from '../story'
 import {address} from './rounds'
 import {cast} from './cast'
-import {book,morning,movement} from './book'
+import {book,leader,morning,movement} from './book'
 import {exchanges,shifts} from './choices'
 import {lamp,kinds,clues,move,view,solved} from './lamps'
 import {choiceStep,doors,exits,fresh,nightNames,parse,route} from './save'
@@ -22,14 +23,19 @@ const button=(text:string,go:()=>void,cls='')=>{
 const title=(id:string)=>zones.find(z=>z.id===id)!.title
 const number=(n:number)=>String(n+1).padStart(2,'0')
 
-export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>void,tone:(v:number)=>void){
+export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>void,tone:(v:number)=>void,
+  listen:(index:number,line:string)=>void=()=>{},finish:(step:number,reply?:string,voice?:number)=>void=()=>{},
+  question:(step:number)=>void=()=>{},location:()=>string=()=>'',
+  preview:(i:number,k:number)=>void=()=>{}){
   const dialog=document.querySelector<HTMLDialogElement>('#journal')!
   const body=document.getElementById('pages')!
   const head=document.getElementById('journalTitle')!
   const add=(...nodes:HTMLElement[])=>body.append(...nodes)
   const p=(text:string,cls='')=>el('p',text,cls)
   function page(name:string){
-    dialog.classList.remove('encounter')
+    delete dialog.dataset.sent
+    dialog.removeAttribute('aria-describedby')
+    dialog.classList.remove('encounter','index','repair')
     head.textContent=name
     body.replaceChildren()
     if(s.warning)add(p(s.warning,'warning'))
@@ -38,14 +44,25 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
   }
   function home(){
     page('Last Call')
+    dialog.classList.add('index')
     const d=s.data
-    add(p('Story Mode · '+s.percent+'% complete','folio'))
+    add(p('Side '+(s.index<17?'A':'B')+'    /    Take 115','folio'))
     if(s.percent===100)add(el('h3','Morning shift'),p(morning,'prose'))
     if(s.done){
       const choice=exchanges[5],answer=d.answers[5]
-      add(el('h3',choice.replies[answer]),p(choice.later[answer],'prose'))
+      add(el('h3',choice.replies[answer]),p(choice.later[answer],'prose'),
+        button('Play the ending',()=>listen(108+answer,choice.later[answer])))
     }else{
-      add(p(s.scene.line,'prose'),p('Meet the night crew and carry their belongings. The gold instruction gives the route. The Atlas lets you return to your chapter or switch to Free Explore.'))
+      const hint=s.scene.hint.replace(/\{[aA]ct\}/g,'use the action control')
+      add(p(s.chapter?leader[d.step]:s.reading?title(s.scene.room):s.scene.line,'prose'))
+      if(!s.chapter&&s.index>=0&&s.page>0)add(p(book[s.index].pages[s.page-1],'transcript'))
+      add(p(hint))
+    }
+    if(s.percent===100)add(button('Play the morning tape',()=>listen(107,morning)))
+    if(d.step>0||s.chapter){
+      const cut=s.chapter?d.step:d.step-1
+      const text=cut<5?leader[cut]:book[Math.floor((cut-5)/3)].pages[(cut-5)%3]
+      add(button('Replay last recording',()=>listen(cut,text),'playback'))
     }
     if(d.load>0)add(p(d.load+' of 6 windows are dark. Sound an arch before you cross it to return power. Each finished chapter also gives a light back.','folio'))
     if(d.job>=0){
@@ -60,9 +77,13 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
         travel.focus()
       })
       add(reveal)
-    }else add(button('Travel to '+title(s.destination),()=>go(s.destination),'primary'))
-    if(s.canRead)add(button('Read here',read))
-    add(el('h3','Your claim ticket'),p('This browser saves your place. Download a copy to keep it or move to another device.'))
+    }else if(location()!==s.destination)add(button('Travel to '+title(s.destination),()=>go(s.destination),'primary'))
+    if(s.canRead)add(button('Resume here',read))
+    const fold=el('details')
+    fold.append(el('summary','Claim ticket 115'),
+      p(s.percent+'% complete · '+Math.max(0,s.index)+' / 34 chapters · '+s.nightCount+' / 238 shifts · '+d.crossed.length+' / '+doors.length+' doors','folio'),
+      p('Saved on this device. Download a copy to take it with you.'))
+    add(fold)
     const status=p('','warning')
     const upload=document.createElement('input')
     upload.hidden=true;add(upload)
@@ -84,7 +105,7 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
       a.download='last-call-'+s.percent+'-percent.json'
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
     }
-    add(button('Download ticket',download),button('Load ticket',()=>upload.click()),status)
+    fold.append(button('Download ticket',download),button('Load ticket',()=>upload.click()),status)
     if(s.done)add(button('Play again',()=>{
       page('A new ticket')
       add(p('Starting again replaces this story, including night shifts and crossings. Download your current ticket first to keep this ending. You can load it again at any time.'),
@@ -93,16 +114,21 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
           s.data=fresh();s.resetField();s.save();refresh();go('mall')
         },'reply'))
     }))
-    add(el('h3','The night register'),p(Math.max(0,s.index)+' / 34 chapters · '+s.nightCount+' / 238 night shifts · '+d.crossed.length+' / '+doors.length+' doors','folio'),
-      p('For 100%, finish the story, work all seven shifts in each chapter and walk through each listed doorway. The 46 shortcuts have their own stories. Your choices never lock you out.'))
+    const cuts=el('details')
+    cuts.append(el('summary','Opening recordings'))
+    leader.slice(0,d.step+1).forEach((line,n)=>{
+      cuts.append(button(line,()=>listen(n,line),'transcript'))
+    })
+    add(cuts)
     shifts.forEach((text,j)=>{
       if(book.every((_,i)=>cleared(i,j)))add(p(text,'prose'))
     })
     for(const [i,b] of book.entries()){
+      if(i>s.index||i===s.index&&!s.page)break
       if(i===0||movement(i)!==movement(i-1))add(el('h3',movement(i)))
-      const row=button(number(i)+'   '+title(b.room),()=>entry(i),'register')
+      const row=button(number(i)+'   '+b.title,()=>entry(i),'register')
       const visited=exits(i).filter(id=>d.crossed.includes(b.room+'/'+id)).length
-      row.append(el('span',nightNames.filter((_,k)=>cleared(i,k)).length+'/7 shifts · '+visited+'/'+exits(i).length+' doors'))
+      if(i<s.index)row.append(el('span',nightNames.filter((_,k)=>cleared(i,k)).length+'/7 shifts · '+visited+'/'+exits(i).length+' doors'))
       add(row)
     }
   }
@@ -121,7 +147,9 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     }
     if(s.index<i||s.index===i&&s.page===0){add(p('Reach this chapter to read its pages.'));return}
     add(el('h3',b.title))
-    for(const line of b.pages.slice(0,s.index>i?3:s.page))add(p(line,'prose'))
+    b.pages.slice(0,s.index>i?3:s.page).forEach((line,j)=>{
+      add(p(line,'prose'),button('Play cut '+(j+1),()=>listen(5+i*3+j,line),'playback'))
+    })
     exchanges.forEach((e,j)=>{
       const answer=d.answers[j]
       if(answer===undefined)return
@@ -129,7 +157,7 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
       if(e.echo===b.room&&j<5)add(p(e.later[answer],'folio'))
     })
     if(s.index<=i)return
-    if(cleared(i,0))add(el('h3','In Ada’s hand'),p(b.postcard,'prose'))
+    if(cleared(i,0))add(el('h3','On the box'),p(b.postcard,'prose'))
     add(el('h3','Night shifts'),p('The first repair reveals a postcard. Finish the same shift in all 34 rooms to recover a page of the night register. Each relay follows five arches on foot.'))
     nightNames.forEach((name,k)=>{
       const field=(k===1||k===2)&&!d.moves[i+'/'+(3+k)]
@@ -158,43 +186,41 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     passage(i)
   }
   function passage(i:number){
-    const b=book[i],d=s.data
-    page(b.title)
-    dialog.classList.add('encounter')
-    add(p(movement(i)+' · '+number(i)+' / 34','folio'),p(b.pages[s.page],'prose'))
-    if(i===0&&s.page===0)add(p('Your journal saves each scene. Open it to reread the story or download your claim ticket.','folio'))
-    if(s.page===0)exchanges.forEach((e,k)=>{
-      if(k<5&&e.echo===b.room)add(p(e.later[d.answers[k]],'prose'))
-    })
-    const choice=exchanges.find(e=>choiceStep(e.room)===d.step)
-    const next=()=>{
-      if(s.done){home();return}
-      if(s.index!==i){
-        page('Chapter complete')
-        add(p('Seven night shifts are now available in the journal for '+title(b.room)+'.'),
-          button('Continue to '+title(s.destination),()=>go(s.destination),'primary'),
-          button('Stay here',close),button('Night shifts',()=>entry(i)))
-      }else close()
-    }
-    if(choice){
-      add(el('h3',choice.speaker),p(choice.question))
-      choice.answers.forEach((text,k)=>add(button(text,()=>{
-        d.answers.push(k)
-        s.completePage();refresh()
-        if(s.done){
-          page(choice.replies[k])
-          add(p(choice.later[k],'prose'),p('Last Call · The end','folio'),
-            button('Return to Skymall',()=>go('mall'),'primary'),button('Journal',home))
-          return
+    const step=s.data.step
+    const choice=exchanges.find(e=>choiceStep(e.room)===step)
+    const witness=choice?exchanges.indexOf(choice):-1
+    const voice=110+witness*3
+    function commit(answer?:number){
+      if(s.data.step!==step)return
+      if(answer!==undefined){
+        s.data.answers.push(answer)
+        dialog.dataset.sent=String(answer+1)
+        body.querySelectorAll('.reply').forEach((el,k)=>el.classList.toggle('heard',answer===k))
+      }
+      s.completePage()
+      if(choice&&dialog.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        // Native dialog close immediately removes the top layer in some
+        // browsers. Finish this particular answer before releasing it.
+        const selected=body.querySelector('.heard')!
+        const dissolve=dialog.animate([{opacity:1,offset:0},{opacity:1,offset:.49},{opacity:0}],{duration:940,easing:'ease-in-out'})
+        dissolve.onfinish=()=>{
+          if(dialog.open&&body.contains(selected))close()
         }
-        page(choice.speaker)
-        add(p(choice.replies[k],'prose'),button('Continue',next,'primary'))
-      },'reply')))
-    }else{
-      const role=cast[b.room]
-      const text=s.page===0?'Take the '+role.item:s.page===1?'Continue':'Finish chapter'
-      add(button(text,()=>{s.completePage();refresh();next()},'primary'))
+      }else if(dialog.open)close()
+      if(!choice)body.replaceChildren()
+      refresh()
+      finish(step,answer===undefined?undefined:choice?.replies[answer],answer===undefined||s.done?-1:voice+answer+1)
     }
+    if(!choice){commit();return}
+    page(choice.speaker)
+    dialog.classList.add('encounter')
+    const last=choice.room==='maze'
+    const ask=p(last?book[i].pages[2]:choice.question,'prose')
+    ask.id='question'
+    dialog.setAttribute('aria-describedby',ask.id)
+    const answers=choice.answers.map((text,k)=>button(text,()=>commit(k),'reply'))
+    add(ask,reflections(dialog,witness,answers,preview))
+    question(last?step:voice)
   }
   function puzzle(i:number,slot:number){
     const board=lamp(i,slot),{n,kind,solution,initial,altered}=board
@@ -202,6 +228,7 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     const cells=s.data.moves[id]??initial.slice()
     const main=slot===2
     page(kinds[kind])
+    dialog.classList.add('repair')
     add(p((main?book[i].title:nightNames[slot-3])+' · '+title(book[i].room),'folio'))
     add(p([
       'Turn the pieces to carry light from the top left to every star. Gold pieces are connected.',
@@ -279,5 +306,9 @@ export function journal(s:Story,refresh:()=>void,close:()=>void,go:(id:string)=>
     }),button('Reset board',()=>{cells.splice(0,cells.length,...initial);store()}),button('Save and close',close))
     paint()
   }
-  return {home,read}
+  function needsPanel(){
+    return exchanges.some(e=>choiceStep(e.room)===s.data.step)||
+      s.page===2&&(['cathedral','temple','cloud','disc'].includes(s.nextRoom)||!!s.data.moves[s.index+'/2'])
+  }
+  return {home,read,needsPanel}
 }

@@ -1,31 +1,35 @@
 import * as T from 'three'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {casting} from '../materials/castings'
 import {pilgrim} from '../materials/drapery'
 import type {World} from '../world'
 
+const kit=await casting('night')
+
 // The prop, action and owner are also the vocabulary of the night register.
-// Familiar people keep the same height, cloth and working insignia.
+// Familiar people keep the same height, cloth and embroidery.
 const dress={
-  child:['#6d71c1',.73,'patch'],ivo:['#ee9d21',1.06,'keys'],kit:['#37935e',.82,'pencil'],
-  clerk:['#a93f50',1,'cap'],queen:['#8e3f83',1,'crown'],worker:['#396ca4',1.03,'dial'],
-  older:['#353e88',1.07,'patch'],ada:['#346cb0',1.02,'dial'],keeper:['#83b1c6',1.01,'cap'],
-  surveyor:['#bd643e',1.09,'lens'],guest:['#ca8d76',.96,'scarf'],musician:['#704996',.99,'fork']
+  child:['#617abe',.73],ivo:['#c38144',1.06],kit:['#459389',.82],
+  clerk:['#692e4a',1],queen:['#8e3f83',1],worker:['#396ca4',1.03],
+  older:['#353e88',1.07],ada:['#346cb0',1.02],keeper:['#83b1c6',1.01],
+  surveyor:['#bd643e',1.09],guest:['#ca8d76',.96],musician:['#704996',.99]
 } as const
 function part(name:string,role:keyof typeof dress,item:string,finish:string){
   return {name,role,item,finish}
 }
 export const cast:Record<string,ReturnType<typeof part>>={
   mall:part('The child','child','claim ticket','stamp the ticket'),
-  emerge:part('Ivo','ivo','brass key','unlock the service hatch'),
-  sanctum:part('Ivo','ivo','glass sprig','fit the missing red pane'),
-  arcade:part('The pear carrier','guest','pear crate','open the Tuesday stall'),
+  emerge:part('The key keeper','ivo','brass key','unlock the service hatch'),
+  sanctum:part('The key keeper','ivo','glass sprig','fit the missing red pane'),
+  arcade:part('The pear carrier','guest','pear crate','open the last stall'),
   lobby:part('The attendant','clerk','ivory counters','check in the guests'),
   suite:part('The child','child','cassette','rewind the message'),
   wardrobe:part('The seamstress','worker','patched coat','return the coat'),
-  procession:part('Kit','kit','score','finish the bar'),
+  procession:part('The draughtsman','kit','score','finish the bar'),
   curtain:part('The understudy','queen','paper crown','sign off'),
   organ:part('The organist','musician','tuning fork','pass the note on'),
-  cathedral:part('Ivo','ivo','red fuse','wire the red line'),
-  ritual:part('Your older self','older','locker token','relieve the night shift'),
+  cathedral:part('The key keeper','ivo','red fuse','wire the red line'),
+  ritual:part('The figure in indigo','older','locker token','relieve the night shift'),
   pool:part('The child','child','whistle','call the swimmers in'),
   gallery:part('The projectionist','keeper','film strip','thread the projector'),
   valley:part('The last traveller','guest','bundled house','fill the gap in the street'),
@@ -35,18 +39,18 @@ export const cast:Record<string,ReturnType<typeof part>>={
   spores:part('The sorting clerk','clerk','town plan','unfold the streets'),
   desert:part('The surveyor','surveyor','ruler and string','tie off the survey line'),
   park:part('The ticket seller','clerk','railway ticket','punch the return fare'),
-  gorge:part('Kit','kit','compass','cut another way out'),
+  gorge:part('The draughtsman','kit','compass','cut another way out'),
   pyramids:part('The surveyor','surveyor','sight glass','mark the break in the ring'),
-  forest:part('Ivo','ivo','blue screwdriver','take the service tool home'),
+  forest:part('The key keeper','ivo','blue screwdriver','take the service tool home'),
   temple:part('The electrician','worker','resistor','wire the daylight test'),
   canal:part('The night postman','keeper','paper boat','deliver the letter'),
   villa:part('The child','child','brass number','restore the address'),
   cloud:part('The street cleaner','worker','spring clip','wire the street supply'),
   spires:part('The lift keeper','clerk','five-face ticket','print the fifth face'),
   masks:part('The understudy','queen','singing mask','open the last mouth'),
-  apex:part('Ada Vale','ada','other half','join the paper edges'),
+  apex:part('The woman behind the glass','ada','other half','join the paper edges'),
   terrace:part('The gardener','guest','work boot','tie the two laces'),
-  disc:part('Your older self','older','contact screw','close the circuit'),
+  disc:part('The figure in indigo','older','contact screw','close the circuit'),
   maze:part('The understudy','queen','microphone','make the last announcement')
 }
 
@@ -64,82 +68,98 @@ export function block(parent:T.Object3D,m:T.Material,x:number,y:number,z:number,
 export function hoop(parent:T.Object3D,m:T.Material,x:number,y:number,z:number,r:number,t=.009){
   return attach(parent,new T.TorusGeometry(r,t,6,40),m,x,y,z)
 }
+// The pattern lives in the garment's rest coordinates, so a moving fold
+// takes the embroidery with it. No separate rigid pieces over a soft body.
 export function performer(w:World,role:keyof typeof dress){
-  const [tint,size,badge]=dress[role]
-  const actor=pilgrim(w,tint,2.1,false,true)
-  actor.scale.setScalar(size)
-  const gold=painted('#f6b85f',.42,.65),paper=painted('#ffedbf',.4,.02)
-  const trim=painted('#41243e',.2,.06)
-  // Soft shoulders and the throat of the cowl are part of the cast garment.
-  // Keep the collar below the morph range of the face.
-  const insignia=new T.Group()
-  actor.add(insignia)
-  const collar=hoop(insignia,gold,0,1.37,.015,.227,.012)
-  collar.scale.y=1.12;collar.rotation.x=1.36
-  const chain=hoop(insignia,gold,0,1.37,.174,.205,.007)
-  chain.scale.x=.73;chain.rotation.x=-.44
-  if(badge==='crown'){
-    const points:number[][]=[]
-    for(let i=0;i<24;i++){
-      const a=i*Math.PI/12
-      points.push([Math.cos(a),Math.sin(a)])
-    }
-    const verts:number[]=[]
-    for(let i=0;i<24;i++){
-      const at=(k:number,top:boolean)=>{
-        const [x,z]=points[k%24],r=top?.242:.203
-        return [r*x,top?1.982-.112*(k%2):1.763,r*z-.018]
-      }
-      verts.push(...at(i,false),...at(i+1,false),...at(i,true),...at(i,true),...at(i+1,false),...at(i+1,true))
-    }
-    const g=new T.BufferGeometry()
-    g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals()
-    paper.side=T.DoubleSide;attach(actor,g,paper,0,0,0)
-    hoop(actor,gold,0,1.78,-.018,.212).rotation.x=Math.PI/2
-  }else if(badge==='patch'){
-    const yellow=painted('#ffbc22',.48,.01)
-    for(const side of [-1,1]){
-      const patch=block(actor,yellow,side*.318,.998,.07,.155,.16,.135)
-      patch.rotation.z=side*.16
-      block(patch,trim,0,.052,.069,.112,.006,.003)
-    }
-  }else if(badge==='keys'){
-    hoop(insignia,gold,0,1.108,.286,.087)
-    for(const s of [-1,0,1]){
-      const key=new T.Group()
-      insignia.add(key);key.position.set(s*.05,1.066,.3);key.rotation.z=.24*s
-      hoop(key,gold,0,0,0,.033)
-      block(key,gold,0,-.106,0,.018,.16,.016)
-      for(const h of [-.176,-.146])block(key,gold,.024,h,0,.042,.016,.018)
-    }
-  }else if(badge==='cap'){
-    attach(actor,new T.CylinderGeometry(.207,.197,.134,24),trim,0,1.816,-.014)
-    hoop(actor,gold,0,1.78,-.014,.201,.015).rotation.x=Math.PI/2
-    block(actor,trim,0,1.77,.16,.29,.027,.169)
-  }else if(badge==='scarf'){
-    const fabric=painted('#7196ac',.22,.04)
-    hoop(actor,fabric,0,1.356,0,.237,.065).rotation.x=1.43
-    block(actor,fabric,.17,1.076,.233,.123,.57,.047).rotation.z=.15
-  }else if(badge==='pencil'){
-    const pencil=block(actor,gold,0,1.097,.272,.037,.39,.042)
-    pencil.rotation.z=-.66
-    attach(pencil,new T.ConeGeometry(.029,.083,6),paper,0,.227,0)
-  }else if(badge==='fork'){
-    for(const side of [-1,1])block(insignia,gold,.045*side,1.11,.282,.015,.17,.017)
-    block(insignia,gold,0,1.03,.282,.103,.015,.019)
-    block(insignia,gold,0,.97,.282,.016,.123,.017)
-  }else{
-    hoop(insignia,gold,0,1.068,.3,.088,.017)
-    attach(insignia,new T.CircleGeometry(.078,24),paper,0,1.068,.302)
-    block(insignia,trim,0,1.09,.309,.012,.082,.011).rotation.z=-.69
-    if(badge==='lens')hoop(insignia,gold,0,1.068,.3,.121,.005)
+  const [tint,size]=dress[role]
+  const child=role==='child'
+  const cut=child?'Listener':'Mantle'
+  const source=kit.scene.getObjectByName(cut)!
+  const actor=pilgrim(w,tint,role.length*.45,false,null,clone(source.parent!))
+  const width=child?1.11:role==='queen'?1.09:role==='older'||role==='ada'?.84:.96
+  actor.scale.set(size*width,size,size)
+  const robe=actor.children[0] as T.SkinnedMesh<T.BufferGeometry,T.MeshStandardMaterial>
+  robe.geometry.userData.shared=true
+  const cloth=robe.material
+  const tailor=cloth.onBeforeCompile
+  const index=Object.keys(dress).indexOf(role)
+  const ink=new T.Color(child?'#dceaff':role==='ada'?'#9ae3e8':role==='queen'?'#ffbaa0':'#fad59e')
+  cloth.customProgramCacheKey=()=> 'night-silk'
+  cloth.onBeforeCompile=(shader,renderer)=>{
+    tailor(shader,renderer)
+    Object.assign(shader.uniforms,{silk:{value:ink},weaveId:{value:index}})
+    // Cut wider trains for the stage and the glass. Keep the dye in rest space.
+    shader.vertexShader='uniform float weaveId;\n'+shader.vertexShader
+      .replace('mat2 turn=','yaw+=clothMotion.z*(1.-smoothstep(.07,.82,position.y));mat2 turn=')
+      .replace('#include <project_vertex>',`
+      float train=(1.-smoothstep(.0,1.08,yarn.y))*step(3.5,weaveId)*step(weaveId,7.5);
+      transformed.xz*=1.+.32*train;
+      transformed.z-=.14*train;
+      #include <project_vertex>
+    `)
+    shader.fragmentShader='uniform vec3 silk;uniform float weaveId;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float theta=atan(yarn.x,yarn.z+.00001);
+      float y=yarn.y;
+      float low=1.-smoothstep(.15,1.3,y);
+      float hood=smoothstep(1.39,1.82,y);
+      float child=1.-step(.5,weaveId);
+      float scallop=.06*cos(theta*(4.+mod(weaveId,4.)));
+      float border=y-.21-scallop;
+      float tape=1.-smoothstep(.004,.012+fwidth(border),min(abs(border),abs(border-.04)));
+      float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.3);
+      float path=abs(theta);
+      float scallops=mod(weaveId,4.);
+      float arch=abs(fract(path*1.59+.5)-.5);
+      float window=y-.39-.26*sqrt(max(0.,1.-4.*arch*arch));
+      float ribbon=y-1.14-.21*cos(theta*2.)+.025*cos(theta*9.);
+      float current=y-.62-.18*sin(3.*theta+weaveId);
+      float seam=abs(path-.39-.07*cos(y*6.));
+      float fold=scallops<.5?window:scallops<1.5?ribbon:scallops<2.5?current:seam;
+      float gold=1.-smoothstep(.002,.006+fwidth(fold),abs(fold));
+      float under=1.-smoothstep(.002,.004+fwidth(fold),abs(fold-.038));
+      float threadLight=(gold+.66*under)*smoothstep(.12,.28,y)*(1.-smoothstep(1.23,1.45,y));
+      float clasp=length(vec2(yarn.x,y-1.29));
+      float stitch=1.-smoothstep(.003,.007+fwidth(clasp),abs(clasp-.056));
+      float gems=(1.-smoothstep(.01,.05+fwidth(fold),abs(fold-.10)))*pow(max(cos(theta*30.),0.),8.);
+      vec2 thread=vec2(theta*9.,y*10.)+weaveId;
+      vec2 cell=fract(thread)-.5;
+      float salt=fract(sin(dot(floor(thread),vec2(19.31,7.77)))*41723.);
+      float stars=(1.-smoothstep(.009,.051+length(fwidth(thread)),length(cell)))*step(.76,salt)*child;
+      float face=1.-smoothstep(.09,.16,length(vec2(yarn.x,(y-1.63)*.8)));
+      float surface=smoothstep(.04,.26,vColor.r);
+      outgoingLight*=vec3(1.-low*.56,1.-low*.48,1.-low*.24);
+      outgoingLight+=silk*(edge*(.23+child*.21)+.16*hood+.1*low+tape*.29+stars*1.25+stitch*.44+threadLight*.55+gems*.64)*surface;
+      outgoingLight*=1.-.88*face*step(.01,yarn.z);
+      #include <opaque_fragment>
+    `)
   }
-  if(role==='ada'){
-    for(const s of [-1,1]){
-      const sleeve=attach(actor,new T.CylinderGeometry(.095,.12,.44,16),paper,s*.321,1.08,.046)
-      sleeve.rotation.z=s*.235
-      hoop(sleeve,gold,0,-.18,0,.124).rotation.x=Math.PI/2
-    }
+  // The animation is sampled at 30 Hz by Blender. Each visitor owns a
+  // skeleton, a clock and a socket at the centre of the moving cuff.
+  const mixer=new T.AnimationMixer(actor)
+  const clip=kit.animations.find(a=>a.name.startsWith(cut))!
+  const animation=mixer.clipAction(clip)
+  animation.play()
+  const wrist=robe.skeleton.bones.find(b=>b.name.startsWith('Ticket'))!
+  const neck=robe.skeleton.bones.find(b=>b.name.startsWith('Hood'))!
+  const q=new T.Quaternion(),tilt=new T.Euler(),authored=neck.quaternion.clone()
+  const pose=(frame:number,look=0,pitch=0)=>{
+    animation.time=Math.min(clip.duration-.001,Math.max(0,(frame-1)/30))
+    neck.quaternion.copy(authored)
+    mixer.update(0)
+    authored.copy(neck.quaternion)
+    neck.quaternion.multiply(q.setFromEuler(tilt.set(pitch,look,0)))
   }
-  return actor
+  // The head finds the source first. A weighted train finishes the
+  // turn last. Angle wrapping keeps a pass behind the actor continuous.
+  const motion=robe.userData.motion as T.Vector3
+  let velocity=0
+  const face=(angle:number,dt:number)=>{
+    const step=Math.min(dt,.06)
+    const error=angle-actor.rotation.y
+    const target=2.1*Math.tanh(2.2*Math.atan2(Math.sin(error),Math.cos(error)))
+    velocity=T.MathUtils.damp(velocity,target,8,step)
+    actor.rotation.y+=velocity*step
+    motion.z=T.MathUtils.damp(motion.z,-.16*velocity,5,step)
+  }
+  return Object.assign(actor,{pose,wrist,face})
 }

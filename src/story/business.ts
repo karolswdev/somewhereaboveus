@@ -7,7 +7,7 @@ import type {Story} from '../story'
 // The small actions along a path use the room's authored walking spline.
 // Pitch, pace and looking direction never depend on the frame rate.
 const paths:Record<string,[string,string,number[]]>={
-  wardrobe:['Read the pencilled names on the cuffs','touch the cuff',[.271,.376,.49]],
+  wardrobe:['Read the numbers on the cuffs','touch the cuff',[.271,.376,.49]],
   procession:['Step on the white squares in silence','',[.255,.335,.415,.495]],
   desert:['Run the survey string between the pegs','tie the string',[.265,.47,.357,.58]],
   canal:['Find the windows with a place left empty','leave a print',[.291,.403,.542]],
@@ -119,8 +119,8 @@ export function business(e:Engine,s:Story){
       if(!verb&&close())advance()
       if(!active())return ''
       const j=s.data.stroke
-      const names=['Ivo','Kit','Ada Vale']
-      const line=id==='wardrobe'&&j?'Cuff signed '+names[j-1]:instruction
+      const numbers=['113','114','115']
+      const line=id==='wardrobe'&&j?'Cuff marked '+numbers[j-1]:instruction
       return (j+1)+' / '+spots.length+' · '+(close()&&verb?(act==='double-tap'?'Double-tap':'Press '+act)+' to '+verb+'.':line+'. '+direction(e,spots[j].point))
     }
   }

@@ -2,7 +2,42 @@
 
 [Production book](story-production.md) · [Player guide](guide.md) · [Playthrough branch](https://github.com/karolswdev/somewhereaboveus/tree/playthrough/last-call)
 
-This is the change record for the production book. The four source reports are attached in full, with repository links made relative. They describe the version each reviewer saw. In particular, 340 boards was a proposal under review, never the number in the public build. A pitch in a source report is an alternative considered by the team. The production book sets the agreed direction where proposals conflict.
+This is the change record for the production book. The source reports are attached in full, with repository links made relative. They describe the version each reviewer saw. In particular, 340 boards was a proposal under review, never the number in the public build. A pitch in a source report is an alternative considered by the team. The production book sets the agreed direction where proposals conflict.
+
+## December 20 · the found recording
+
+The owner rejected the writing, sudden arrival of text and menus, the box at the child, where the counter stood, and the cast as a whole. They chose the sound of one person speaking privately into a recorder and supplied the opening line. The [presentation plan](story-presentation.md) replaces the earlier fiction and interface decisions below. The earlier reviews stay intact to show how the game changed.
+
+| Feedback | Disposition in this build |
+| --- | --- |
+| The whole story felt wrong here | Rewrote the five opening cuts, all 102 main passages, 34 field notes, six exchanges, seven shift notes, two conclusions and morning. The recorder can only testify to what she heard. The child has a single question. No imposed family history. |
+| Text, controls and windows appeared all at once | Cover, silence, one line with audio, silence, direction. Let the player move through it. Keep the index voluntary. Include checks for interrupted audio and the actual opacity of all three layers. |
+| The child seemed to open a form | Stage the child outside the counter, looking at the visitor. A question drifts in at conversational distance. Hold out a hand to take the ticket. No confirmation page. The six decisions use two unframed lines laid over the room. |
+| Lost & Found was in the wrong place | Leave the initial vista open. Build the counter into a service bay under the right gallery and repeat its outline, in miniature, at the end. Move the first stamp to the upper landing. |
+| The people felt wrong | Keep the local garment mesh, breathing, bow and turn. Use a dark hood, different cuts of cloth, fine embroidery and constellations. Remove rigid ornaments. Keep all existing ambient travellers in Free Explore. |
+| [Neon XHigh on the voice](story-reviews/05-neon-voice.md) | Used agy’s proposals for brevity, ambiguity, architectural cues and a count that follows the visitor. Kept the personal tape the owner selected. An official closing announcement would change the speaker's relationship to the listener. |
+| [Fable 5.2 on the voice](story-reviews/06-fable-voice.md) | Used the discrepancy between 114 doors and number 115 as the premise for a recording that will never come out empty. Kept the existing geography. A conspicuous extra door or a stated identity for the footsteps would resolve the mystery too early. |
+| [Fable 5.2 on live frames](story-reviews/07-fable-frames.md) | Enlarged and re-inked the claim ticket, replaced the opening slogan, removed the label and visible close icon on choices, gave the answers the same type as the voice, and let movement dismiss an exchange. Controls recede during a walk. The approach text drops away at the desk. Unheard cuts stay hidden. The ticket holds the counts. Retained accessible navigation and direct travel for recovery. |
+| [Neon XHigh on live frames](story-reviews/08-neon-frames.md) | Removed same-room travel in the index, changed the repeated first heading and replaced the title’s chapter count. Moved the clerk clear of the reels, strengthened contrast over the cream panel, and used a side A stamp. Re-recorded the first handoff to fit an open counter. The child speaks when visible. Restaged speakers on narrow screens. Shortened nine cuts across the tape while retaining the save positions. |
+
+## The conversation itself
+
+The owner asked whether actually using a menu felt mysterious. A question with transparent buttons still worked like a conventional prompt. Each possible answer now has a constellation, a sound in the current chord, a change of light on the witness and a glimpse of a place. A finger can move between answers before releasing. The first five witnesses speak through separate recordings and have two recorded responses each. The sixth question belongs to the operator. The Atlas, index, deck and controls share the revised visual treatment. Settings retain their names and numerical scales. [Interaction plan and before-release checks](story-presentation.md#playing-a-question).
+
+## The Blender comparison
+
+The owner clarified that Blender was for physical objects, rigging and animation. They asked us to put both artists in direct competition and reject generic gestures. We sent the same animation brief to [Claude Fable 5.2](story-reviews/09-fable-motion.md) and [agy Neon XHigh](story-reviews/10-neon-motion.md). We asked for specific keys, then passed both designs to each artist for a separate judgement. The linked reports contain the proposed numbers and both critiques.
+
+| Finding | Direction and result |
+| --- | --- |
+| [First motion study](story-stills/initial-motion.jpg) | The child's elbow stopped halfway at the outer edge of range. The paper floated next to the till. Replaced four averaged poses with a full, skinned Blender animation. Give the cuff its own attachment and both sleeve linings a spring. The actor starts the reach and completes it independently of the visitor's last step. |
+| [Fable timing study](story-stills/fable.jpg) | Kept the glance in the hold, a smaller reach past the mark and the elbow opening after release. Both artists rejected the chest clutch. At this scale it hid the cuff and made the character act out shyness. |
+| [Neon staging study](story-stills/neon.jpg) | Used the grounded turn, asymmetric weight, three-quarter angle of the cuff and shoulder leading the reach. The first long output ended during frame 63. We completed the recovery and tall figure from the acting notes for this render. The separate compact chart is also in the report. |
+| The two artists disagreed on frame 38 | Keep the glance toward the machine. Keep the sleeve near the figure and let the paper travel first. Dampen the turn at the hem. The second glance on release replaces a large bow and keeps the face visible over the paper. |
+| The clerk must have a separate thought | The operator looks down with a six-frame delay and watches the paper go by. The adult version has its own keyed action. The clerk only uses a restrained section of it, with a different clock. |
+| The whole work has to hold up on a second look | Make the promised minute playable. Five replies, the closing decision and an extra morning layer at 100% change the stereo master. Carry the knock, organ, counter drawing and beginning of the tape through to the end. |
+
+The two long requests did not both finish. We stopped the first Fable session after its separate compact take and cross-review had arrived. Neon’s first response stopped at frame 63. Its compact take and review both finished. A separate Blender render exposed the folded yoke through the capelet on the taller figure. We raised the curve over the shoulders, checked the camera view in Blender, rebuilt and compared the two exported kits byte for byte. The [final study](story-stills/motion.jpg) and both competing takes use the same camera and input times. The initial diagnosis used a slightly different sample cadence. The [run script](../analysis/story-motion.mjs) records the release transform, measures the prop’s distance from the animated cuff and checks both normal and interrupted transfers.
 
 ## What the player asked for
 

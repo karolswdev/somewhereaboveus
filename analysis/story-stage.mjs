@@ -42,7 +42,8 @@ for(const id of (process.argv.length>2?process.argv.slice(2):ids)){
     }
     const desk=root.children[0]
     c.position.copy(offer).add(new T.Vector3(0,.15,2.77).applyQuaternion(desk.quaternion))
-    c.lookAt(offer);e.align()
+    c.position.z=-12
+    c.lookAt(13,1.55,-12);e.align()
     for(let i=0;i<100;i++)w.update(1+i*.05,.05)
     e.draw(6,.016)
     const byName=n=>root.getObjectByName(n)?.visible
@@ -54,6 +55,7 @@ for(const id of (process.argv.length>2?process.argv.slice(2):ids)){
   c.position.y=offer.y+.12
   const frame=offer.clone().lerp(root.getObjectByName(cast[id].name).position,.36)
   frame.y=offer.y-.42
+  if(id==='mall'){c.position.set(7.5,1.67,-12);frame.set(13,1.78,-12)}
   c.lookAt(frame)
   e.align()
   e.draw(1,.02);e.draw(2,.02)

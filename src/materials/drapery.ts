@@ -29,7 +29,7 @@ for(const child of scene.children){
   styles.set(child.name,g)
 }
 
-export function vestment(w:World,style:string,tint:string){
+export function vestment(w:World,style:string,tint:string,skin?:T.SkinnedMesh<T.BufferGeometry,T.MeshStandardMaterial>){
   const hanging=style.startsWith('Gown')
   const template=w.mat(tint,hanging?'gown':'robe')
   // Each object has independent damping but shares the same compiled program.
@@ -44,9 +44,10 @@ export function vestment(w:World,style:string,tint:string){
   }
   cloth.vertexColors=true
   cloth.side=T.DoubleSide
-  const geometry=styles.get(style)
+  const geometry=skin?.geometry??styles.get(style)
   if(!geometry)throw new Error('Missing vestment '+style)
-  const robe=new T.Mesh(geometry,cloth)
+  const robe=skin??new T.Mesh(geometry,cloth)
+  robe.material=cloth
   robe.userData.motion=motion
   if(geometry.userData.morphNames)robe.morphTargetDictionary={...geometry.userData.morphNames}
   if(hanging){
@@ -119,12 +120,14 @@ function hoodEyes(w:World,actor:T.Group,m:T.MeshStandardMaterial,phase:number){
   })
 }
 
-export function pilgrim(w:World,tint:string,phase:number,walking:boolean,eyes=false){
+export function pilgrim(w:World,tint:string,phase:number,walking:boolean,eyes:boolean|null=false,rig?:T.Object3D){
   const group=new T.Group()
   const train=['gallery','curtain','valley','emerge'].includes(w.id)
-  const robe=vestment(w,train?'Train':walking?'Stride':'Vigil',tint)
+  const skin=rig?.getObjectByProperty('isSkinnedMesh',true) as T.SkinnedMesh<T.BufferGeometry,T.MeshStandardMaterial>|undefined
+  const robe=vestment(w,train?'Train':walking?'Stride':'Vigil',tint,skin)
   group.add(robe)
-  if(eyes||wakes(w.id,w.actors.length))hoodEyes(w,group,robe.material,phase)
+  if(rig)group.add(...rig.children)
+  if(eyes||eyes!==null&&wakes(w.id,w.actors.length))hoodEyes(w,group,robe.material,phase)
   const contact=new T.Mesh(new T.PlaneGeometry(1.43,train?2.36:1.56),new T.ShaderMaterial({
     vertexShader:vert,transparent:true,depthWrite:false,
     fragmentShader:`varying vec2 v;void main(){float a=1.-smoothstep(.10,.48,length(v-.5));gl_FragColor=vec4(.002,.001,.005,a*.69);}`}))

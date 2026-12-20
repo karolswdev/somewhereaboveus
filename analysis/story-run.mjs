@@ -89,8 +89,8 @@ const result=await p.evaluate(async()=>{
       check(s.canRead,id+' field')
       ui.read()
       if(one('.lampGrid'))solve(i,2)
-      if(one('.reply'))document.querySelectorAll('#pages .reply')[s.data.answers.length%2].click()
-      else one('.primary').click()
+      if(s.data.step===5+i*3+j&&one('.reply'))document.querySelectorAll('#pages .reply')[s.data.answers.length%2].click()
+
       check(s.data.step===6+i*3+j,'Progress')
       s.data=parse(JSON.stringify(s.data))
     }

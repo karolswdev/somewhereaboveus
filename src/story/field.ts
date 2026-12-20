@@ -42,9 +42,10 @@ export const tasks:Record<string,string>={
 
 export function station(e:Engine,page:number){
   const w=e.world
+  if(w.id==='apex'&&page===0)return new T.Vector3(1.4,1.55,-13)
   if(w.id==='gallery'&&page===2)return new T.Vector3(4.53,w.floor(4.53,-9.6)+1.55,-9.6)
   if(w.id==='desert'&&page===2)return new T.Vector3(-1.6,w.floor(-1.6,-9)+1.55,-9)
-  if(w.id==='mall'&&page===0)return new T.Vector3(4.5,1.55,11.9)
+  if(w.id==='mall'&&page===0)return new T.Vector3(12.7,1.55,-12.65)
   if(w.id==='mall'&&page===2)return new T.Vector3(1.05,6.75,-29.65)
   if(w.id==='spires'&&page===0)return new T.Vector3(-3.1,41.55,19.5)
   if(w.id==='spires')return page===2?new T.Vector3(5,41.5,20.86):new T.Vector3(0,41.5,17.4)
@@ -66,29 +67,46 @@ export function instrument(id:string){
   if(['suite','reservoir','villa'].includes(id))return 'Dream Time'
 }
 
-// A suspended miniature of the brass rings around the mall's ceiling glass.
+// An exposed filament in the air with a little pool of dust caught in its light.
 export function makeLamp(w:World,answers:number[]){
   const g=new T.Group()
-  g.name='Ada’s lamp'
+  g.name='Listening light'
   const cool=w.id==='disc'&&answers[4]===1
   const gold=new T.MeshBasicMaterial({color:cool?0x88baff:0xffcc75,toneMapped:false})
   const glass=new T.MeshBasicMaterial({color:0xfff6cf,toneMapped:false})
-  const heart=new T.Mesh(new T.OctahedronGeometry(.15),glass)
-  heart.scale.y=1.65
+  const heart=new T.Mesh(new T.SphereGeometry(.075,16,12),glass)
+  heart.scale.y=1.94
   g.add(heart)
-  const rings=[.32,.42].map((r,i)=>{
-    const m=new T.Mesh(new T.TorusGeometry(r,.013,6,56),gold)
-    m.rotation.x=i*.8
-    g.add(m)
-    return m
-  })
-  for(const s of [-1,1]){
-    const bead=new T.Mesh(new T.OctahedronGeometry(.045),gold)
-    bead.position.y=s*.52
-    g.add(bead)
+  const ink=new T.Color(cool?0x8dbbff:0xffce81)
+  const dust=new T.BufferGeometry()
+  const motes=new Float32Array(72*3)
+  for(let i=0;i<72;i++){
+    const r=.55*Math.sqrt(i/72)
+    motes[i*3]=r*Math.sin(i*2.4)
+    motes[i*3+1]=1.7*((i*.317)%1)-.85
+    motes[i*3+2]=r*Math.cos(i*2.4)
   }
+  dust.setAttribute('position',new T.BufferAttribute(motes,3))
+  const motesLight=new T.Points(dust,new T.PointsMaterial({color:ink,size:.032,transparent:true,opacity:.77,blending:T.AdditiveBlending,depthWrite:false}))
+  g.add(motesLight)
+  const halo=new T.Mesh(new T.PlaneGeometry(1.95,2.52),new T.ShaderMaterial({
+    transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+    uniforms:{ink:{value:ink}},
+    vertexShader:`varying vec2 p;
+      void main(){
+        p=uv-.5;
+        gl_Position=projectionMatrix*(modelViewMatrix*vec4(0.,0.,0.,1.)+vec4(position.xy,0.,0.));
+      }`,
+    fragmentShader:`varying vec2 p;uniform vec3 ink;
+      void main(){
+        float light=pow(max(0.,1.-length(p)*2.),3.);
+        light+=.8*pow(max(0.,1.-length(vec2(p.x*11.,p.y))*2.),2.);
+        gl_FragColor=vec4(ink,light);
+      }`
+  }))
+  g.add(halo)
   if(w.id==='cloud'){
-    // Kit's little window. A loaf from home, or a new star.
+    // The break in the shell admits a piece of either sky or street.
     const sky=answers[3]===1
     const token=new T.Mesh(sky?new T.OctahedronGeometry(.2):new T.SphereGeometry(.18,20,10),sky?glass:gold)
     token.scale.set(sky?.65:1.55,sky?1.7:.7,1)
@@ -115,9 +133,9 @@ export function makeLamp(w:World,answers:number[]){
   w.scene.add(g)
   w.tick(t=>{
     if(!g.visible)return
-    rings[0].rotation.y=t*.68
-    rings[1].rotation.y=-t*.47
-    heart.position.y=.045*Math.sin(t*2.7)
+    motesLight.rotation.y=t*.22
+    motesLight.position.y=.14*Math.sin(t*.86)
+    halo.position.y=heart.position.y=.054*Math.sin(t*1.74)
     heart.rotation.y=t
   })
   return g

@@ -3,7 +3,7 @@ import {makeRound,roundsName} from './story/rounds'
 import {business} from './story/business'
 import {stage} from './story/stage'
 import {cast} from './story/cast'
-import {book} from './story/book'
+import {book,leader} from './story/book'
 import {direction,instrument,makeLamp,station,tasks} from './story/field'
 import type {Engine} from './engine'
 import {zones,type World} from './world'
@@ -11,32 +11,35 @@ import {zones,type World} from './world'
 const chapters={
   call:{
     room:'mall',
-    line:'A child whispers over the speakers. “If you can hear me, turn on the lights.”',
+    line:leader[0],
     hint:'Stand still on an orange floor disc until it glows.'
   },
   cross:{
     room:'mall',
-    line:'“I’m where we used to wait for Mum.” You know that voice.',
-    hint:'Walk between the escalators to the lower arch into the Hall of Emergence.'
+    line:leader[1],
+    hint:'Through the lower arch between the escalators.'
   },
   rise:{
     room:'emerge',
-    line:'The robes part just enough for you. “You promised you’d come back.”',
-    hint:'Walk straight to the split disc. Stop in the centre and {act} to ascend.'
+    line:leader[2],
+    hint:'At the split disc, stand still and {act}.'
   },
   reply:{
     room:'disc',
-    line:'It’s your voice, aged eight. “Can we go home now?”',
-    hint:'{Act} to answer and return to Skymall.'
+    line:leader[3],
+    hint:'{Act} to return to the mall.'
   },
   home:{
     room:'mall',
-    line:'A small hand finds yours. “Show me our stars again.”',
-    hint:'Look up at the ceiling and hold your gaze.'
+    line:leader[4],
+    hint:'Look up at the ceiling.'
   },
 }
 export class Story extends Progress {
   active=false
+  considering=-1
+  tapeLevel=()=>0
+  reelTime=()=>-1
   private held=0
   private stagedStep=-1
   private saveOnce(){if(this.stagedStep!==this.data.step){this.stagedStep=this.data.step;this.save()}}
@@ -46,9 +49,11 @@ export class Story extends Progress {
   private path?:ReturnType<typeof business>
   use(){return this.path?.use()}
   private production?:ReturnType<typeof stage>
+  get speaker(){return this.production?.worker.position}
   private round?:ReturnType<typeof makeRound>
   get onDuty(){return this.active&&this.data.job>=0}
   work(){return this.onDuty?this.round?.interact():''}
+  atDesk=false
   private close=false
   private bearing=''
   private ready=false
@@ -60,11 +65,11 @@ export class Story extends Progress {
     const room=this.nextRoom
     if(this.data.job>=0)return {room,line:roundsName(this.data.job),hint:'The journal has the address.'}
     if(relay>=0)return {room,line:'Night relay · '+(legs[relay]+1)+' of 5',hint:'Walk through the arch to '+zones.find(z=>z.id===route(relay)[legs[relay]+1])!.title}
-    if(this.done)return {room,line:this.percent===100?'Morning shift':'Last Call · The end',hint:this.percent===100?'The cleaning crew left something at the lost property desk. Read the morning entry in your journal.':'Return to the lost property desk in Skymall or open the journal for night shifts.'}
+    if(this.done)return {room,line:this.percent===100?'Morning shift':'Last Call · The end',hint:this.percent===100?'Lost & Found · A last recording':'Return to the lost property desk in Skymall or open the journal for night shifts.'}
     const line=(this.index+1)+' · '+book[this.index].title
     const person=cast[room]
-    const hint=this.page===1?tasks[room]:this.page===0?'Find '+person.name+' and take the '+person.item+'.'
-      :'Follow the light to '+person.finish+'.'
+    const hint=this.page===1?tasks[room]:this.page===0?room==='mall'?'Lost & Found · By the right escalator':person.name+' · '+person.item
+      :person.finish[0].toUpperCase()+person.finish.slice(1)
     return {room,line,hint}
   }
   get label(){return this.started?'Continue story':'Story Mode'}
@@ -77,6 +82,8 @@ export class Story extends Progress {
   start(){this.active=true;this.save()}
   leave(){this.active=false;this.resetField()}
   resetField(){
+    this.atDesk=false
+    this.considering=-1
     this.stagedStep=-1;this.lampStep=-1;this.held=0;this.notes='';this.bearing='';this.ready=this.close=false
     if(this.marker)this.marker.visible=false
   }
@@ -131,6 +138,13 @@ export class Story extends Progress {
       return
     }
     if(!this.production&&(w.id==='mall'||this.index>=book.findIndex(b=>b.room===w.id)))this.production=stage(e,this)
+    if(this.done&&w.id==='mall'&&this.data.relay===-1){
+      const atDesk=Math.hypot(p.x-12.7,p.z+12)<3.6&&p.y<3.6
+      const hint=atDesk?act+'  ·  Listen to take 115':this.scene.hint
+      if(hint!==this.bearing){update(hint);this.bearing=hint}
+      this.atDesk=atDesk
+      return
+    }
     if(this.chapter==='home'&&w.id==='mall'){
       this.held=e.pitch>.85?this.held+dt:0
       const hint=this.held?'Hold your gaze · '+Math.max(1,Math.ceil(1.5-this.held))+' s':chapters.home.hint
@@ -220,8 +234,16 @@ export class Story extends Progress {
     }
     this.ready=ready
     const person=cast[id]
-    if(ready)hint=(act==='double-tap'?'Double-tap':'Press '+act)+' to '+(this.page===2?person.finish:task?'listen':'take the '+person.item)+'.'
-    else if(!this.close&&(!task||marker.visible)&&!(id==='spires'&&p.y<30))hint+=' '+direction(e,a)
+    if(ready){
+      const what=this.page===2?person.finish:task?'listen':id==='mall'?'hold out your hand':'take the '+person.item
+      hint=(act==='double-tap'?'Double-tap':act)+'  ·  '+what
+    }
+    else if(!this.close&&(!task||marker.visible)&&!(id==='spires'&&p.y<30))hint+='   ·   '+direction(e,a).split(' · ')[0]
+    if(id==='mall'&&this.page===0&&!ready){
+      const distance=p.distanceTo(a)
+      // Let the glowing sign do the last few metres of wayfinding.
+      hint=distance<6?'':distance<13?'Lost & Found':'By the right escalator, under the gallery.'
+    }
     if(hint!==this.bearing){update(hint);this.bearing=hint}
     return false
   }

@@ -10,7 +10,7 @@
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://somewhereabove.us/"/>
   <meta property="og:title" content="Skymall — An interactive dream"/>
-  <meta property="og:description" content="Release the weight of the waking world. Headphones recommended."/>
+  <meta property="og:description" content="The mall is closed. The escalators are still running. Headphones recommended."/>
   <meta property="og:image" content="https://somewhereabove.us/share.jpg"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
@@ -22,6 +22,7 @@
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/second.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/emerge.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/vestments.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/night.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/foliage.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/geology.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/skymall_crown.glb"/>
@@ -51,10 +52,10 @@
       <section id="welcome">
         <div class="emblem"><img src="/mark.svg" alt="" /></div>
         <h1>Skymall</h1>
-        <div class="eyebrow"><span>An interactive dream</span><em>Release the weight of the waking world</em></div>
+        <div class="eyebrow"><span>An interactive dream</span><em>The mall is closed. The escalators are still running.</em></div>
         <div class="modes" role="group" aria-label="Choose how to play">
           <div><button id="enter" disabled>Free Explore <svg aria-hidden="true"><use href="#arrow"/></svg></button><small>Wander all 34 worlds</small></div>
-          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Last Call · A story in 34 chapters</small></div>
+          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Last Call · A found recording</small></div>
         </div>
       </section>
       <div id="phones"><svg><use href="#ear"/></svg>Headphones recommended</div>
@@ -75,8 +76,8 @@
       <button id="still" aria-label="Save still" title="Save still (P)"><svg><use href="#camera"/></svg></button>
       <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
     </footer>
-    <section id="chapter" hidden aria-label="Last Call" aria-live="polite" aria-atomic="true">
-      <p id="line"></p>
+    <section id="chapter" hidden aria-label="Last Call">
+      <p id="line" role="status"></p>
       <p id="objective"></p>
       <div id="playNotes" hidden aria-label="Organ keys"></div>
       <button id="tool" hidden></button>
@@ -89,7 +90,13 @@
   </main>
   <div id="exposure" aria-hidden="true"></div>
   <dialog id="journal" aria-labelledby="journalTitle">
-    <div class="panelHead"><h2 id="journalTitle" tabindex="-1" autofocus>Last Call</h2><button class="dismiss" aria-label="Close journal"><svg><use href="#close"/></svg></button></div>
+    <div class="panelHead"><h2 id="journalTitle" tabindex="-1" autofocus>Last Call</h2>
+      <svg class="indexReels" viewBox="0 0 124 48" aria-hidden="true">
+        <path d="M5 24Q7 39 21 41L44 46H80L103 41Q117 39 119 24M53 42H71"/>
+        <g transform="translate(24 22)"><g class="spool"><circle r="19"/><circle r="16"/><circle r="4"/><path d="M0 -16V-4M14 8L3.5 2M-14 8L-3.5 2"/></g></g>
+        <g transform="translate(100 22)"><g class="spool"><circle r="19"/><circle r="12"/><circle r="4"/><path d="M0 16V4M14 -8L3.5 -2M-14 -8L-3.5 -2"/></g></g>
+        <path d="M60 21L62 13L64 21L72 23L64 25L62 33L60 25L52 23Z"/>
+      </svg><button class="dismiss" aria-label="Close journal"><svg><use href="#close"/></svg></button></div>
     <div id="pages"></div>
   </dialog>
   <dialog id="atlas" aria-labelledby="atlasTitle">
@@ -100,6 +107,7 @@
       <button id="checkpoint" hidden></button>
       <button id="switchMode"></button>
     </div>
+    <div class="projection" aria-hidden="true"></div>
     <div id="grid"></div>
   </dialog>
   <dialog id="controls" aria-labelledby="controlsTitle">

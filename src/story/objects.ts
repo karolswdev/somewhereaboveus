@@ -171,11 +171,11 @@ function ticket(k: Kit, key: string, sh: T.Shape, aspect: number, draw: Draw, th
 const PROPS: Record<string, (k: Kit) => void> = {
   mall: (k) => k.g(O, [0, 0, .05], () => {
     ticket(k, "mallT", hole(torn(2, 1.1, 1, k.r), -.8, .34, .06), 2 / 1.1, (c, w, h, r) => {
-      sheet(c, w, h, "#e8d7aa", r); ink(c, "#8e1d16", 5); c.strokeRect(14, 14, w - 70, h - 28); c.lineWidth = 2; c.strokeRect(24, 24, w - 90, h - 48);
-      hand(c, "CLAIM CHECK", w * .42, h * .19, 30, "#8e1d16", r); hand(c, "ADA VALE", w * .37, h * .5, 66, "#1d1436", r);
+      sheet(c, w, h, "#d5b986", r); ink(c, "#590f1d", 9); c.strokeRect(14, 14, w - 70, h - 28); c.lineWidth = 2; c.strokeRect(24, 24, w - 90, h - 48);
+      hand(c, "CLAIM CHECK", w * .42, h * .19, 30, "#8e1d16", r); c.fillStyle="#130c28"; c.font="bold 80px Georgia"; c.textAlign="center"; c.fillText("TAKE 115",w*.373,h*.572,w*.542);
       ink(c, "#1d1436", 2); wob(c, [w * .12, h * .65, w * .36, h * .66, w * .6, h * .65], r);
-      hand(c, "No. 0417  ·  left at the desk", w * .37, h * .8, 21, "#3a2a18", r);
-      ink(c, "#8e1d16", 6); ring(c, w * .77, h * .5, h * .3, r); hand(c, "17", w * .77, h * .52, 112, "#8e1d16", r);
+      hand(c, "Sound Dept.  ·  Room tone", w * .37, h * .8, 21, "#3a2a18", r);
+      ink(c, "#8e1d16", 6); ring(c, w * .77, h * .5, h * .3, r); hand(c, "A", w * .77, h * .52, 106, "#8e1d16", r);
     });
     k.a("brass", tor(.075, .022, TAU, 20), [-.8, .34, .014]);
     k.a("twine", tube([[-.8, .34, .05], [-.98, .52, .06], [-1.16, .8, 0], [-1, .92, -.04], [-.86, .6, -.06], [-.8, .34, -.05]], .014, 40, true));
@@ -558,7 +558,7 @@ const PROPS: Record<string, (k: Kit) => void> = {
     ticket(k, "apexT", torn(1.5, 1.1, -1, k.r), 1.5 / 1.1, (c, w, h, r) => {
       sheet(c, w, h, "#e8d7aa", r); ink(c, "#8e1d16", 5); c.strokeRect(70, 14, w - 84, h - 28); c.lineWidth = 2; c.strokeRect(80, 24, w - 104, h - 48);
       ink(c, "#5a2f7a", 9); wob(c, [w * .56, h * .2, w * .84, h * .68, w * .28, h * .68], r, true, 3); ink(c, "#8e1d16", 4); ring(c, w * .56, h * .52, h * .07, r);
-      hand(c, "second half", w * .56, h * .8, 30, "#1d1436", r); hand(c, "No. 0417", w * .8, h * .13, 22, "#3a2a18", r);
+      hand(c, "second half", w * .56, h * .8, 30, "#1d1436", r); hand(c, "No. 115", w * .8, h * .13, 22, "#3a2a18", r);
     });
     const t: V3[] = [[.09, .33, .016], [.51, -.198, .016], [-.33, -.198, .016]];
     for (let i = 0; i < 3; i++) { const a = t[i], b = t[(i + 1) % 3]; if (a && b) k.rod("glow", a, b, .012, .012, 5); }

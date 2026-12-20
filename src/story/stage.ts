@@ -41,25 +41,46 @@ export function stage(e:Engine,s:Story){
   const start=new T.Vector3(...w.start)
   const [offer,action,finish]=[0,1,2].map(j=>station(e,j))
   const place=(p:T.Vector3)=>new T.Vector3(p.x,w.floor(p.x,p.z),p.z)
-  const officeSet=workbench.has(id)?office():undefined
+  const officeSet=workbench.has(id)?office(id==='mall'):undefined
   const officeSpot=place(id==='mall'?offer:finish)
   if(officeSet){
     root.add(officeSet.group)
     officeSet.group.position.copy(officeSpot)
-    officeSet.group.rotation.y=angleTo(officeSpot,id==='mall'?start:action)
+    if(id==='mall'){
+      officeSet.group.position.set(13.13,0,-12)
+      officeSet.group.rotation.y=-Math.PI/2
+      const blocked=w.blocked.bind(w)
+      w.blocked=(x,y,z,air=false)=>blocked(x,y,z,air)||root.visible&&y<4.64&&x>12.29&&Math.abs(z+12)<2.95
+    }else{
+      officeSet.group.rotation.y=angleTo(officeSpot,action)
+      const blocked=w.blocked.bind(w)
+      const side=sin(officeSet.group.rotation.y),front=cos(officeSet.group.rotation.y)
+      w.blocked=(x,y,z,air=false)=>{
+        const dx=x-officeSpot.x,dz=z-officeSpot.z
+        return blocked(x,y,z,air)||root.visible&&y<officeSpot.y+2.6&&
+          Math.abs(dx*front-dz*side)<1.39&&Math.abs(dx*side+dz*front)<.79
+      }
+    }
   }
 
   const worker=performer(w,role.role)
   worker.name=role.name
   const home=blocking(e,offer,start,id==='mall'?1.83:1.04)
-  if(id==='mall'){
-    const clerk=performer(w,'clerk')
-    clerk.position.copy(officeSpot).add(new T.Vector3(-1.69,0,-.54))
-    clerk.rotation.y=angleTo(clerk.position,start)
+  const clerk=id==='mall'?performer(w,'clerk'):undefined
+  if(clerk){
+    if(c.aspect<.82)home.set(11.94,0,-12.93)
+    else home.set(11.62,0,-13.31)
+    clerk.position.set(13.81,.16,-11.17)
+    clerk.rotation.y=-Math.PI/2
     root.add(clerk)
   }
+  if(c.aspect<.82&&['lobby','valley','gorge','cloud'].includes(id)){
+    const angle=angleTo(offer,start)
+    const x=offer.x-.91*sin(angle)+.26*cos(angle),z=offer.z-.91*cos(angle)-.26*sin(angle)
+    if(!w.blocked(x,home.y+1.6,z)&&Math.abs(w.floor(x,z)-home.y)<.48)home.set(x,w.floor(x,z),z)
+  }
   worker.position.copy(home)
-  worker.rotation.y=angleTo(home,start)
+  worker.rotation.y=id==='mall'?-1.07:angleTo(home,start)
   root.add(worker)
   const piece=theatre(id)
   if(piece){
@@ -126,24 +147,26 @@ export function stage(e:Engine,s:Story){
   root.add(lift)
   const dawn=id==='temple'?new T.DirectionalLight('#fff1bd',0):undefined
   if(dawn){dawn.position.set(-6,4,3);root.add(dawn)}
+  // A possibility gives the witness a different light. Ease it away
+  // on withdrawal without advancing the chapter or touching the save.
+  const cool=new T.Color('#85dfff'),warm=new T.Color('#ffd399')
+  let attention=0
   let sunrise=-1
   let sounding=false
   object.name='Lost property · '+role.item
   root.add(object)
   const bearing=angleTo(offer,start)
   const from=place(offer)
-  from.y+=id==='mall'?1.44:1.29
+  from.y+=id==='mall'?1.163:1.29
   const to=base.clone()
   to.y+=id==='maze'?1.46:1.63
-  const aura=hoop(root,wire,0,0,0,.364,.008)
-  const orbit=hoop(root,bronze,0,0,0,.389,.013)
   const dest=new T.Vector3(),carry=new T.Vector3()
-  const worldRot=new T.Quaternion(),localRot=new T.Quaternion(),roll=new T.Euler()
+  const localRot=new T.Quaternion(),roll=new T.Euler()
   const dispatch=new T.Vector3()
   let carried=false
   let took=-1,placed=-1,last=-1,sceneTime=0
   const gallery=longScenes.indexOf(id)
-  const visitors:T.Group[]=[]
+  const visitors:ReturnType<typeof performer>[]=[]
   if(id==='maze'){
     for(const [j,who] of (['ada','child'] as const).entries()){
       const guest=performer(w,who)
@@ -156,7 +179,10 @@ export function stage(e:Engine,s:Story){
   const door=piece?.group
   const focus=door?.position??action
   const full=object.scale.clone()
-  const forward=new T.Vector3()
+  const cuff=new T.Vector3(),release=new T.Vector3(),releaseScale=new T.Vector3()
+  const releaseRot=new T.Quaternion()
+  let frame=1,available=false,approached=false,clerkFrame=131,skipped=false,clerkWait=0
+  const tempo=role.role==='child'?31:role.role==='older'?21:role.role==='kit'?34:27
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
   const target=focus.clone()
   target.y+=1.17
@@ -176,7 +202,9 @@ export function stage(e:Engine,s:Story){
     const play=s.active&&!s.onDuty&&(here||completed||id==='mall')
     root.visible=play
     if(!play)return
-    officeSet?.restore(Math.max(0,s.index),dt,s.data.answers[5],s.done&&s.percent===100)
+    const level=clerk?s.tapeLevel():0
+    const reel=s.reelTime()
+    officeSet?.restore(Math.max(0,s.index),dt,s.data.answers[5],s.done&&s.percent===100,level,reel)
     if(id==='mall')officeSet!.group.visible=true
     worker.visible=here||completed||id==='mall'
     for(const guest of visitors)guest.visible=phase>=2
@@ -202,7 +230,14 @@ export function stage(e:Engine,s:Story){
     }
     const distance=c.position.distanceTo(from)
     const lean=1-smoothstep(distance,1.2,5)
-    const guestLook=phase===0&&lean>.025?c.position:phase===0?start:focus
+    const following=phase===1&&took>=0&&t-took<1.53
+    // On the return visit the child hears the knock before we hear it.
+    // Leave the ticket sleeve empty. The late shift looks back at us,
+    // the departing visitor turns to the rail.
+    const hearing=reel>=0&&!reduced
+    const lookBack=hearing&&reel>=45.7&&(!s.data.answers[5]||reel<50)
+    const guestLook=lookBack||phase===0&&lean>.025||following?c.position:
+      hearing?offer:phase===0?start:focus
     const parting=phase>=1&&!officeSet&&id!=='apex'?.49:0
     const turnAside=angleTo(offer,home)
     const x=home.x+sin(turnAside)*parting,z=home.z+cos(turnAside)*parting
@@ -210,13 +245,45 @@ export function stage(e:Engine,s:Story){
       worker.position.x=damp(worker.position.x,x,2.1,dt)
       worker.position.z=damp(worker.position.z,z,2.1,dt)
     }
-    worker.rotation.y=turn(worker.rotation.y,angleTo(home,guestLook),dt)
-    worker.rotation.x=damp(worker.rotation.x,phase===0?.077*lean:0,3.8,dt)
+    const response=s.considering
+    attention=damp(attention,response<0?0:response?1:-1,4,dt)
+    worker.face(angleTo(home,guestLook)+(reduced?0:attention*.19),dt)
+
     if(last!==phase){
-      if(phase===1&&last===0){took=t;w.play('handoff',from,material)}
+      if(phase===1&&last===0){
+        took=t
+        skipped=frame<42
+        release.copy(object.position)
+        releaseRot.copy(object.quaternion)
+        releaseScale.copy(object.scale)
+        w.play('handoff',release,material)
+      }
       if(phase===2)carried=true
       if(phase===3&&last===2)w.play('swell',to,.86)
       last=phase
+    }
+    // Two thresholds keep a stalled step from playing the reach back
+    // and forth. Once the sleeve moves it can finish even if we stop.
+    const near=c.position.distanceTo(home)
+    if(near<5.4)approached=true
+    if(near>6.25)approached=false
+    if(distance<3.86&&near<4.6)available=true
+    if(distance>4.65||near>5.3)available=false
+    if(!reduced){
+      const goal=phase===0?(here&&available?56:approached?28:1):skipped?1:144
+      if((phase!==0&&took<0)||completed)frame=144
+      frame+=Math.sign(goal-frame)*Math.min(Math.abs(goal-frame),Math.min(dt,.1)*tempo)
+      const listening=hearing?smoothstep(reel,.72,2.4)*(1-smoothstep(reel,56,60)):0
+      worker.pose(listening?1+27*listening:frame,attention*.23,-.025*sin(t*1.14)*lean)
+      if(clerk){
+        clerkWait=available&&here?clerkWait+dt:0
+        const regard=clerkWait>.2&&phase===0
+        const receipt=took>=0?smoothstep(t-took,.2,.77)*(1-smoothstep(t-took,1.42,2.7)):0
+        clerk.face(-1.94-(regard?.19:0),dt)
+        clerkFrame=damp(clerkFrame,(regard?118:135)-receipt*21,2.1,dt)
+        clerk.pose(clerkFrame,-.093*receipt,.025*level)
+      }
+      visitors.forEach((v,j)=>v.pose(j?28:106,j?.07:-.07))
     }
     if(phase===2&&carried&&distanceToEnd<(id==='gallery'?2.35:4.2)){
       placed=t
@@ -225,41 +292,54 @@ export function stage(e:Engine,s:Story){
       if(dispatch.distanceTo(c.position)>2)dispatch.copy(c.position)
       w.play('handoff',to,material)
     }
-    const lamp=phase===0?from:to
-    aura.visible=orbit.visible=here&&phase!==1
-    aura.position.copy(lamp);orbit.position.copy(lamp)
-    orbit.rotation.set(.38,t*.61,.18)
-    aura.quaternion.copy(c.quaternion)
-    aura.scale.setScalar(1+.045*sin(t*2.7))
     stand.visible=phase>=2
     supply.show(s.data.load)
     object.visible=here||completed
     lift.visible=object.visible
     if(!object.visible)return
-    lift.position.copy(object.position).lerp(c.position,.18)
+    lift.color.copy(warm).lerp(cool,Math.max(0,attention))
+    lift.intensity=1.14+3.1*Math.abs(attention)
+    lift.position.copy(object.position).lerp(c.position,.18).lerp(view.copy(worker.position).setY(worker.position.y+1.23),Math.abs(attention)*.66)
     lift.position.y+=.36
     const scale=.94+.025*sin(2*t)
     if(phase===0){
       object.position.copy(from)
-      object.position.y+=sin(t*2)*.034
+      object.position.y+=sin(t*2)*(id==='mall'?.011:.034)
       object.rotation.set(-.1,turn(bearing,angleTo(from,c.position),lean)+.13*sin(t*.7),.045)
-      object.scale.copy(full).multiplyScalar(scale*1.24)
+      if(id==='mall')object.rotation.set(-.6,-Math.PI/2,-.12,'YXZ')
+      if(!reduced&&frame>28){
+        // Draw the prop out of the bay into the articulated sleeve.
+        // Transfer from its exact world transform if interrupted early.
+        const u=smoothstep(frame,30,53)*smoothstep(near,.76,1.34)
+        worker.wrist.getWorldPosition(cuff)
+        const outward=id==='mall'?.098:.067
+        cuff.x+=cos(worker.rotation.y)*outward
+        cuff.z-=sin(worker.rotation.y)*outward
+        cuff.y+=id==='mall'?.126:.198
+        object.position.lerp(cuff,u)
+        object.position.y+=.21*sin(u*Math.PI)
+        if(id==='mall'){
+          const delta=worker.rotation.y+Math.PI/2-.17
+          object.rotation.set(-.6+.34*u,-Math.PI/2+u*Math.atan2(sin(delta),cos(delta)),-.12+.21*u,'YXZ')
+        }
+      }
+      object.scale.copy(full).multiplyScalar(scale*(id==='mall'?.83:1.12))
     }else if(phase===1||phase===2&&carried){
       // A foreground carry anchor in lens space. The object stays upright
       // relative to the visitor, including while levitating or zooming.
       const rise=Math.tan(c.fov*Math.PI/360)
       const span=Math.min(.91,c.aspect)
-      dest.set(.62*span*rise,-.31*rise+.012*sin(t*2.65),-1)
+      const paper=id==='mall'||id==='apex'
+      dest.set((paper?.53:.62)*span*rise,(paper?-.22:-.31)*rise+.012*sin(t*2.65),-1)
       dest.multiplyScalar(.62).applyQuaternion(c.quaternion).add(c.position)
       const u=took<0||reduced?1:smoothstep(t-took,0,.89)
-      carry.lerpVectors(from,dest,u)
-      carry.y+=.36*Math.sin(u*Math.PI)
+      carry.lerpVectors(release,dest,u)
+      carry.y+=(paper?.115:.18)*sin(u*Math.PI)
       object.position.copy(carry)
       roll.set(-.16,.2+.17*sin(t*.6),.109+.033*sin(t*1.11))
       localRot.setFromEuler(roll).premultiply(c.quaternion)
-      worldRot.setFromAxisAngle(forward.set(0,1,0),bearing)
-      object.quaternion.slerpQuaternions(worldRot,localRot,u)
-      object.scale.copy(full).multiplyScalar(T.MathUtils.lerp(1.19,.67*span*rise,u))
+      object.quaternion.slerpQuaternions(releaseRot,localRot,u)
+      object.scale.copy(full).multiplyScalar((paper?1.06:.67)*span*rise).lerp(releaseScale,1-u)
       object.visible=!w.rides.active&&!document.body.classList.contains('ascending')
     }else{
       const u=placed<0||reduced?1:smoothstep(t-placed,0,1.13)
@@ -270,7 +350,7 @@ export function stage(e:Engine,s:Story){
     }
   }
   w.tick(tick)
-  return {root,focus,offer,action,finish,
+  return {root,worker,focus,offer,action,finish,
     performance:piece?{target,watching,get remaining(){return Math.ceil(4-sceneTime)}}:undefined
   }
 }

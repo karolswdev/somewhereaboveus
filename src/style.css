@@ -328,11 +328,196 @@ body:not(.entered) #playMode{display:none}
 #playNotes{display:flex;justify-content:center;gap:3px}
 #playNotes button{flex:0 1 36px;padding:8px 0;border-radius:4px}
 #playNotes .selected{background:#ffbc5f}
-/* Keep the speaker and the landscape in view while a passage is open. */
-@media(min-width:960px) and (min-height:570px){
-  #journal.encounter{width:min(418px,38vw);margin:auto var(--pad) 7vh auto;padding-inline:26px;max-height:85dvh}
-  #journal.encounter .panelHead{padding:20px 26px 13px;margin:0 -26px 15px}
-  #journal.encounter h2{font-size:30px}
-  #journal.encounter .prose{font-size:21px}
-  #journal.encounter::backdrop{background:linear-gradient(90deg,transparent 25%,#110f1a55);backdrop-filter:none}
+/* Intertitles and wayfinding share the same baseline. The room remains
+   available through the title dissolve. No cut to a reading screen. */
+.story.arriving :is(header,footer,#stick,#chapter,#reticle,#destination){opacity:0}
+.story #chapter{display:grid;align-items:center;justify-items:center;row-gap:0;padding-top:10vh;background:linear-gradient(transparent,#0907189e 60%,#0806156e)}
+#line,#objective{grid-area:1/1}
+#line{opacity:0;font:400 clamp(23px,2.4vw,36px)/1.32 Italiana,Georgia,serif;color:#fff8e9;letter-spacing:.018em;max-width:31em;text-shadow:0 2px 6px #08051c,0 1px 18px #08051c}
+#objective{opacity:0;font:400 clamp(14px,1.14vw,17px)/1.45 'DM Sans',sans-serif;color:#fff0d4;margin:0;max-width:40em;font-variant-numeric:tabular-nums;transition:opacity .18s ease-out}
+#tool,#playNotes{grid-area:2/1}
+@media(max-width:540px),(max-height:510px){
+  #line{font-size:clamp(18px,5.3vw,23px)}
+  #objective{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#chapter,#objective,.story #cover{transition:none}}
+
+/* A voice has the frame to itself. */
+.story.listening :is(header,footer,#destination,#reticle),.story.walking :is(header,footer){opacity:0}
+.story.walking :is(header,footer) button{pointer-events:none}
+.story.walking :is(header,footer):focus-within{opacity:1}
+.story #line{text-shadow:0 1px 3px #090312,0 2px 9px #0b061e,0 3px 20px #08041d}
+.story.listening #chapter{background:linear-gradient(transparent,#09051c91 63%,#08051859)}
+.story.listening #line{max-width:29em}
+.story #destination{font-size:14px;letter-spacing:.035em;text-align:center;text-wrap:balance;top:61%}
+.story header,.story footer{font-size:13px}
+.story #objective{font-size:clamp(13px,1.05vw,16px);letter-spacing:.04em}
+.story #chapter{padding-bottom:max(14vh,76px)}
+.story #chapter:has(#playNotes:not([hidden]),#tool:not([hidden])){padding-bottom:max(10vh,72px)}
+.modes button,.modes #story{border-radius:0;background:transparent;border:0;border-bottom:1px solid #fff4d280;box-shadow:none;color:var(--cream);font:400 27px/1 Italiana,Georgia,serif;letter-spacing:.018em;min-width:192px;height:53px;padding:0 6px;text-shadow:0 2px 6px #100a22}
+.modes button:enabled:hover,.modes #story:enabled:hover{color:white;background:linear-gradient(transparent,#fff0d429);border-color:#fff1cf}
+.modes{gap:clamp(25px,6vw,92px)}
+.modes button svg{display:none}
+.modes small{color:#ffebc9;letter-spacing:.045em;font-size:12px}
+#journal:not(.encounter){height:100dvh;max-height:100dvh;margin:0 0 0 auto;width:min(510px,100vw);border-radius:0;border:0;border-left:1px solid #fff2d524;background:linear-gradient(155deg,#18132bdb,#0e0a1ae6);padding:0 clamp(22px,3vw,48px) 48px;animation:openIndex .28s ease-out both}
+#journal:not(.encounter)::backdrop{background:linear-gradient(90deg,transparent 5%,#0a05184d);backdrop-filter:none}
+#journal:not(.encounter) .panelHead{padding:42px 0 22px;margin:0 0 24px;position:relative;background:transparent}
+#journal:not(.encounter) h2{font-size:42px}
+#journal:not(.encounter) #pages .folio{letter-spacing:.06em;font-size:12px;color:#e8c99a}
+#journal #pages h3{font-weight:400;font-family:Italiana,Georgia,serif;font-size:25px;margin:34px 0 10px}
+#journal #pages .register{display:flex;align-items:baseline;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+#journal #pages .register span{font-size:11px}
+#journal #pages .transcript{font:italic 17px/1.5 Georgia,serif;letter-spacing:.02em;color:#fae3c2}
+#journal #pages details+details{border-top:none;margin-top:0}
+#journal #pages .playback::before{content:'▷';font-size:17px}
+#journal #pages details{margin-top:22px;border-block:1px solid #eee1ff30}
+#journal #pages summary{padding:16px 0;cursor:pointer;color:#ecd1ab}
+#journal #pages .primary{display:flex;width:fit-content;border-radius:0;background:transparent;color:var(--cream);padding:6px 0;border-bottom:1px solid #ffdb9c80}
+#journal #pages .primary::after{content:'→';padding-left:6px}
+#journal #pages .primary:hover{color:#ffdfa8}
+@keyframes openIndex{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+/* The six questions share the picture. The dialog supplies keyboard and
+   focus handling only. Nothing moves independently of the words. */
+#journal.encounter{position:fixed;inset:auto 0 8vh;margin:0 auto;width:min(95vw,820px);max-height:88dvh;background:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0;padding:16px 20px;text-align:center;animation:hear .56s ease-out both}
+#journal.encounter::backdrop{background:linear-gradient(transparent 24%,#0b081828 52%,#0a0616b0 93%);backdrop-filter:none;animation:hear .38s ease-out both}
+body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticle){opacity:0}
+#journal.encounter .panelHead{margin:0;padding:0;background:none;border:0;justify-content:center;position:relative}
+#journal.encounter h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#journal.encounter .dismiss{position:absolute;right:0;bottom:0;border:0;opacity:0;pointer-events:none}
+#journal.encounter .dismiss:focus-visible{opacity:1;pointer-events:auto}
+#journal.encounter #pages .prose{margin:14px auto 23px;font:400 clamp(27px,3.2vw,45px)/1.21 Italiana,Georgia,serif;text-wrap:balance;text-shadow:0 2px 8px #0a031a,0 3px 20px #0a031a}
+#journal.encounter .possibilities{display:flex;justify-content:center;align-items:flex-start;gap:clamp(24px,6vw,80px);touch-action:none}
+#journal.encounter #pages .reply{
+  display:flex;flex-flow:column;flex:0 1 43%;margin:0;padding:10px 0;gap:12px;
+  min-height:58px;background:none;border:0;border-radius:0;text-align:center;text-wrap:balance;
+  font:400 clamp(21px,1.96vw,27px)/1.26 Italiana,Georgia,serif;letter-spacing:.022em;
+  color:#fff5da;text-shadow:0 1px 5px #0b051c,0 1px 15px #100b21;
+  transition:color .4s,text-shadow .45s,opacity .45s;touch-action:none
+}
+#journal.encounter #pages .reply:is(:hover,:active,:focus-visible){background:none;text-decoration:none;transform:none;outline:none}
+#journal.encounter .asterism{display:grid;place-items:center;position:relative;width:84px;height:29px;pointer-events:none}
+.asterism svg{width:100%;height:100%;overflow:visible;stroke-width:.7;filter:drop-shadow(0 0 4px #ffe2af)}
+.asterism polyline{stroke:currentColor;opacity:.62;stroke-dasharray:200;stroke-dashoffset:0}
+.asterism circle{fill:#fff6e2;stroke:none;filter:drop-shadow(0 0 6px currentColor)}
+.asterism:after{content:'';position:absolute;inset:-26px -42px;background:radial-gradient(ellipse,#ffe2ac63,transparent 69%);opacity:.28;transition:opacity .5s}
+#journal.encounter .reflection{
+  pointer-events:none;position:fixed;inset:0;z-index:-1;
+  background:center / cover no-repeat;opacity:0;filter:saturate(.88) blur(2px);
+  mask-image:radial-gradient(ellipse 52% 58% at 18% 44%,black 10%,transparent 100%);
+  transition:opacity .66s ease-in-out
+}
+#journal.encounter .reply:last-child .reflection{mask-image:radial-gradient(ellipse 52% 58% at 82% 44%,black 10%,transparent 100%)}
+#journal.encounter #pages .reply.heard{color:#ffdc95;text-shadow:0 0 14px #ffbd5b,0 1px 7px #130925}
+#journal.encounter .reply.heard .reflection{opacity:.64}
+#journal.encounter .reply.heard .asterism:after{opacity:.96}
+#journal.encounter .reply.heard svg{filter:drop-shadow(0 0 6px #ffbd69)}
+#journal.encounter #pages .possibilities:has(.heard) .reply:not(.heard){opacity:.68}
+@keyframes trace{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes glint{0%,100%{opacity:.57}50%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #journal.encounter[open] .possibilities{animation:hear .84s .67s both}
+  #journal.encounter[open] .asterism polyline{animation:trace 1.65s .59s both}
+  #journal.encounter[open] .asterism circle{animation:glint 4.5s ease-in-out infinite}
+  #journal.encounter[open] .asterism circle:nth-child(even){animation-delay:-2.1s}
+  #journal.encounter[open] .reply.heard polyline{animation:trace .72s both}
+  #journal.encounter[data-sent] #pages :is(#question,.reply:not(.heard)){transition:opacity .31s;opacity:0}
+  #journal.encounter[data-sent] #pages .reflection{transition:opacity .75s;opacity:0}
+  #journal.encounter[data-sent]::backdrop{animation:hear .92s reverse both}
+}
+@keyframes hear{from{opacity:0}to{opacity:1}}
+@media(max-width:620px){
+  .modes{gap:16px}
+  .modes button,.modes #story{font-size:23px}
+  #journal.encounter{padding:10px 6px;bottom:7vh}
+  #journal.encounter .possibilities{flex-direction:column;gap:0;align-items:stretch}
+  #journal.encounter #pages .reply{display:grid;grid-template-columns:52px 1fr;gap:12px;text-align:left;min-height:60px;padding:8px 8%;font-size:21px}
+  #journal.encounter .asterism{width:52px}
+  #journal.encounter #pages .reply .reflection{mask-image:radial-gradient(ellipse 76% 45% at 50% 24%,black,transparent)}
+  #journal.encounter #pages .prose{margin:15px auto 12px}
+  #journal #pages .register{font-size:14px}
+}
+@media(max-height:510px){
+  .modes button,.modes #story{min-width:0;font-size:20px;height:42px}
+  #journal.encounter{bottom:3vh}
+  #journal.encounter #pages .reply{font-size:18px;gap:6px;min-height:44px}
+  #journal.encounter #pages .prose{margin:8px auto;font-size:26px}
+  .story #chapter{padding-bottom:66px}
+  .story #line{font-size:18px}
+}
+@media(pointer:coarse) and (max-width:540px) and (min-height:511px){
+  .story #chapter{padding-bottom:calc(4vh + 162px);padding-inline:6%}
+}
+@media(prefers-reduced-motion:reduce){
+  #journal[open],#journal[open]::backdrop,#journal.encounter #pages .reply:before{animation:none;transition:none}
+}
+/* Let the film come through again as a question recedes. Keep the sheet
+   in the top layer for its fade, with all controls released immediately. */
+#journal{max-width:100vw}
+#journal:not([open]),#journal:not([open])::backdrop{
+  animation:none;opacity:0;pointer-events:none;
+  transition:opacity .22s ease-out,display .22s allow-discrete,overlay .22s allow-discrete
+}
+#journal:not([open]) button{pointer-events:none}
+.story.listening :is(header,footer):focus-within{opacity:1}
+.story.listening :is(header,footer) button:not(:focus-visible){pointer-events:none}
+.story:not(.arriving) #destination:not(:empty){animation:hear .36s ease both}
+@media(prefers-reduced-motion:no-preference){
+  :is(#atlas,#controls,#deck)[open],:is(#atlas,#controls,#deck)[open]::backdrop{animation:hear .24s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){
+  #journal:not([open]),#journal:not([open])::backdrop{transition:none}
+  .story:not(.arriving) #destination:not(:empty){animation:none}
+}
+/* Each aperture in the directory becomes the light behind the others. */
+#atlas{
+  width:min(1220px,97vw);max-height:92dvh;background:linear-gradient(180deg,#100d21d6,#0b081bbd);
+  border:none;box-shadow:none;border-radius:0;isolation:isolate;backdrop-filter:blur(16px)
+}
+#atlas::backdrop{background:#0b061e80;backdrop-filter:blur(7px)}
+#atlas .panelHead{background:linear-gradient(#130f23 6%,#130f23f2 74%,transparent);padding-bottom:42px}
+#atlas .tag{font-weight:400;letter-spacing:.3em;color:#ffdea3}
+#atlas #playMode{margin-top:-14px}
+#atlas .projection{pointer-events:none;position:fixed;inset:0;background:center/cover;filter:blur(8px) saturate(.86);opacity:.36;mask-image:linear-gradient(transparent,black 64%);z-index:-1}
+#atlas .projection[hidden]{display:none}
+#grid{gap:26px 20px;position:relative}
+#grid img{border-radius:52% 52% 2px 2px / 72% 72% 2px 2px;aspect-ratio:1.55;opacity:.77;transition:filter .6s,opacity .55s;mask-image:linear-gradient(black 68%,transparent)}
+#grid button{font:400 20px/1.16 Italiana,Georgia,serif;align-items:center;text-align:center;gap:0}
+#grid small{display:block;color:#ffda99;font:400 11px/1.8 'DM Sans',sans-serif;letter-spacing:.2em;margin:-10px auto 4px;position:relative}
+#grid button:is(:hover,:focus-visible) img,#grid [aria-current=true] img{outline:0;filter:brightness(1.22) saturate(1.2) drop-shadow(0 0 12px #f7bd83);opacity:1}
+#grid :is(:hover,:focus-visible) span,#grid [aria-current=true] span{color:#ffe0a6}
+#grid [aria-current=true] small:before,#grid [aria-current=true] small:after{content:'✦';margin-inline:9px}
+#journal:not(.encounter),#deck,#controls{border:none;border-radius:0;box-shadow:none;background:linear-gradient(150deg,#1b152de8,#0e0a1ae6);backdrop-filter:blur(24px)}
+:is(#atlas,#controls,#deck,#journal) .dismiss{border:none}
+#deck .segments{background:none;border:0;padding:0;gap:3px}
+#deck .segments button,#deck #reset{border-radius:0;background:none;color:#fff4d8;border:0;box-shadow:none}
+#deck .segments [aria-pressed=true],#deck .segments button:hover{color:#ffda89;border-bottom:1px solid #ffc06d}
+#deck .channels h3{color:#ffe4b2;opacity:.92}
+#controls kbd,.story kbd{border:none;color:#ffe1b4}
+#controls .keymap>*:nth-child(even){color:#ffe0ae}
+#journal:not(.index) .indexReels{display:none}
+#journal .indexReels{width:127px;height:46px;color:#edc996;stroke-width:.82;margin-left:auto}
+#journal .panelHead:has(.indexReels){gap:8px}
+#journal .indexReels .spool{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  #journal:has(#pages :is(.playback,.transcript,summary,.register):is(:hover,:focus-visible)) .spool{animation:turnReel 5s linear infinite}
+  #journal:has(#pages :is(.playback,.transcript,summary,.register):is(:hover,:focus-visible)) .spool:last-child{animation-duration:3.9s}
+  .modes button:hover,.modes button:focus-visible{filter:drop-shadow(0 0 12px #ffbf78)}
+  #journal[open]:not(.encounter) #pages{animation:hear .34s ease-out}
+}
+@keyframes turnReel{to{transform:rotate(360deg)}}
+@media(max-width:620px){
+  #grid{gap:20px 14px}
+  #grid button{font-size:17px}
+  #atlas .panelHead{padding-bottom:32px}
+  #journal .indexReels{width:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  #journal.encounter :is(.reflection,.reply,.asterism:after),#grid img{transition:none!important}
+}
+
+/* The one silent line belongs above the ticket and the open sleeve. */
+.story.listening #chapter:has(.unspoken){background:none}
+.story #line.unspoken{
+  position:fixed;top:max(17vh,66px);inset-inline:6%;
+  text-shadow:0 1px 3px #090312,0 1px 12px #08051c,0 2px 28px #08051c
 }
