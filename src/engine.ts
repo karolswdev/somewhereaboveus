@@ -206,7 +206,7 @@ export class Engine {
     w.render(this.renderer,w.scene,this.camera,resting)
     const u=this.deck.film.u
     u.ascent.value=w.ascendancy
-    u.echo.value=Math.max(this.arc.echo,u.crossing.value*T.MathUtils.smoothstep(w.attunement,.39,.87))
+    u.echo.value=Math.max(this.arc.echo,w.recall*1.9,u.crossing.value*T.MathUtils.smoothstep(w.attunement,.39,.87))
     this.deck.film.u.moisture.value=w.rides.moisture
     this.deck.film.u.time.value=t
     this.deck.composer.render(dt)

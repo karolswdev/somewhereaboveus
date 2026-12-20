@@ -1,136 +1,82 @@
-// A continuous ticket. Feed simulated movement and instrument events into
-// the real director and operate the journal buttons, including every repair.
+// One ticket from take 1 to take 60, both endings, on the dev server.
+// Walking between rooms is not simulated here (analysis/story-routes.mjs
+// proves each drawn route). Stillness, knocks, levitation, Dream Time, the
+// organ, wading and the waterfall use the real controls or real positions.
+// The two rides and the bubble are completed through the story's own hook.
+// analysis/story-rides.mjs checks those actions in real time.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({channel:'chrome'})
+import {mkdirSync} from 'node:fs'
+mkdirSync('analysis/qa/story',{recursive:true})
+const b=await chromium.launch({channel:'chrome'})
+const p=await b.newPage({viewport:{width:1152,height:720}})
 const errors=[]
-try{
-const p=await browser.newPage({viewport:{width:720,height:405}})
-p.on('pageerror',err=>errors.push(err.message))
-p.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.text().startsWith('PASS'))console.log(m.text())})
-await p.goto('http://localhost:5187/analysis/check.html')
-await p.waitForFunction(()=>window.shot!==undefined)
-const result=await p.evaluate(async alternate=>{
-  const {Story}=await import('/src/story.ts')
-  const {journal}=await import('/src/story/journal.ts')
-  const {book}=await import('/src/story/book.ts')
-  const {station}=await import('/src/story/field.ts')
-  const {lamp,move}=await import('/src/story/lamps.ts')
-  const {doors,route,nightNames,parse}=await import('/src/story/save.ts')
-  document.body.insertAdjacentHTML('beforeend','<dialog id="journal"><h2 id="journalTitle"></h2><div id="pages"></div></dialog>')
-  const check=(pass,where)=>{if(!pass)throw Error(where+' at '+s.data.step)}
-  const one=sel=>document.querySelector('#pages '+sel)
-  function click(prefix){
-    const button=[...document.querySelectorAll('#pages button')].find(b=>b.textContent.startsWith(prefix))
-    check(button,'No '+prefix)
-    button.click()
+p.on('pageerror',e=>errors.push(e.message))
+p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+await p.goto('http://localhost:5187/?audit')
+await p.waitForFunction(()=>!document.querySelector('#story').disabled)
+await p.click('#story');await p.waitForTimeout(1200)
+await p.evaluate(()=>{audit.story.haste=14})
+const st=()=>p.evaluate(()=>({room:audit.engine.world.id,phase:audit.story.phase,at:audit.story.data.at,stage:audit.story.data.stage}))
+const until=(fn,arg,ms=30000)=>p.waitForFunction(fn,arg,{timeout:ms})
+const stand=()=>p.evaluate(()=>{const s=audit.story,c=audit.engine.camera;c.position.set(s.spot.x,audit.engine.world.floor(s.spot.x,s.spot.z)+1.67,s.spot.z);audit.engine.velocity.set(0,0,0)})
+const rooms=await p.evaluate(()=>audit.zones.map(z=>z.id))
+const answers=[1,2,0,1,2,1];let q=0
+for(const [i,id] of rooms.entries()){
+  if((await st()).room!==id){await p.evaluate(id=>audit.load(id),id);await p.evaluate(()=>{audit.story.haste=14})}
+  let s=await st();assert.equal(s.at,i,id+' begins');assert.equal(s.phase,'approach')
+  await stand()
+  await until(()=>['act','ask','lead'].includes(audit.story.phase))
+  s=await st()
+  const act=await p.evaluate(()=>audit.story.take.act)
+  if(s.phase==='ask'){
+    const n=answers[q++]
+    for(let k=0;k<n;k++){await p.keyboard.press('e');await p.waitForTimeout(350)}
+    if(!n)await p.evaluate(()=>{audit.engine.camera.position.x+=13})
+  }else if(s.phase==='act'){
+    if(act==='rise'){await p.keyboard.press('l');await p.keyboard.down('Space');await p.waitForTimeout(1800);await p.keyboard.up('Space')}
+    else if(act==='slow'){await p.keyboard.press('t');await p.waitForTimeout(900);await p.keyboard.press('t')}
+    else if(act==='notes'){
+      await p.evaluate(()=>{const o=audit.engine.world.organ;for(const n of [2,4,7])o.note(n)})
+    }else if(act==='hold')await p.waitForTimeout(8600)
+    else if(act==='veil')await p.evaluate(()=>audit.engine.camera.position.set(4.5,1.67,-9))
+    else if(act==='wade'){
+      const found=await p.evaluate(()=>{const w=audit.engine.world,g=audit.story.ground,[l,r,bk,f]=w.bounds
+        for(let x=l;x<=r;x+=.5)for(let z=bk;z<=f;z+=.5)if(w.presence.submerged(x,z)&&g.reachable(x,z)&&g.reachable(x,z-.6)){audit.engine.camera.position.set(x,w.floor(x,z)+1.67,z);audit.engine.yaw=0;return true}
+        return false})
+      assert(found,id+' has water that can be reached')
+      await p.keyboard.down('w');await p.waitForTimeout(700);await p.keyboard.up('w')
+    }else await p.evaluate(()=>audit.story.resolve(audit.story.take))
   }
-  localStorage.clear()
-  const s=new Story()
-  s.start()
-  const noop=()=>{}
-  const ui=journal(s,noop,noop,noop,noop)
-  function visit(id){
-    s.unloaded()
-    e.load(id)
-  }
-  const tick=(dt=.016)=>s.field(e,dt,'E',noop)
-  const pos=e.camera.position
-  let repairs=0
-  function solve(i,slot){
-    const b=lamp(i,slot)
-    const cells=b.initial.slice()
-    const buttons=document.querySelectorAll('.lampGrid button')
-    check(buttons.length===cells.length,'Grid dimensions')
-    for(let j=0;j<cells.length&&one('.lampGrid');j++){
-      for(let n=0;n<4&&cells[j]!==b.solution[j]&&one('.lampGrid');n++){
-        buttons[j].click()
-        move(b,cells,j)
-      }
-    }
-    check(!one('.lampGrid'),'Repair '+i+'/'+slot)
-    repairs++
-  }
-  function entry(i){
-    ui.home()
-    document.querySelectorAll('.register')[i].click()
-  }
-  for(const name of ['call','cross','rise','reply','home'])s.advance(name)
-  for(const [i,{room:id}] of book.entries()){
-    visit(id)
-    const w=e.world
-    for(let j=0;j<3;j++){
-      const point=station(e,j)
-      pos.copy(point);tick()
-      if(s.path?.active()){
-        for(const spot of s.path.spots){
-          pos.copy(spot.point);tick();s.use()
-          check(new Story().data.stroke===s.data.stroke,'Stroke checkpoint')
-        }
-        pos.copy(point);tick()
-      }
-      if(j===1){
-        e.velocity.setScalar(0)
-        e.flight.active=true;w.timeScale=.35
-        e.pitch=1;tick(9);e.pitch=-1;tick(9)
-        e.yaw=-Math.atan2(w.start[0]-pos.x,pos.z-w.start[2]);tick()
-        if(id==='bubbles')s.listen(w,'bubble',1)
-        if(id==='organ'){
-          const falling=s.data.answers[1]===0
-          for(const v of (falling?[0,2,4,7]:[6,1]))s.listen(w,'organ',v)
-          check(!s.data.ready,'Other score unlocked the chapel')
-          for(const v of (falling?[6,1]:[0,2,4,7]))s.listen(w,'organ',v)
-        }
-        if(id==='park'||id==='spires')w.rides.progress=1
-        s.listen(w,'resonance',1)
-        tick()
-        const scene=s.production?.performance
-        if(scene){
-          e.camera.lookAt(scene.target);e.align()
-          for(let f=0;f<85;f++)w.update(f*.05,.05)
-          tick()
-        }
-      }
-      check(s.canRead,id+' field')
-      ui.read()
-      if(one('.lampGrid'))solve(i,2)
-      if(s.data.step===5+i*3+j&&one('.reply'))document.querySelectorAll('#pages .reply')[(s.data.answers.length+alternate)%2].click()
-
-      check(s.data.step===6+i*3+j,'Progress')
-      s.data=parse(JSON.stringify(s.data))
-    }
-    console.log('PASS chapter '+(i+1)+' '+id)
-  }
-  check(s.done&&s.data.answers.length===6,'Ending')
-  for(const [i,{room}] of book.entries()){
-    for(const slot of [0,1,2,3,4,5,6]){
-      entry(i);click(nightNames[slot]+' ·')
-      if(slot===1||slot===2){
-        click('Start shift')
-        check(s.onDuty,'Assigned')
-        visit(s.destination)
-        const points=[0,1,2].map(j=>station(e,j))
-        if(s.destination==='spires')points[1].set(-5.4,41.5,23)
-        for(let f=0;f<3&&s.onDuty;f++)for(const p of points){
-          if(!s.onDuty)break
-          pos.copy(p);tick();s.work()
-        }
-        check(!s.onDuty,'Clocked out')
-      }else if(slot===6){
-        const path=route(i)
-        for(let n=0;n<5;n++)s.crossing(path[n],path[n+1])
-      }else solve(i,slot+3)
-      check(new Story().nightCount===i*7+slot+1,'Shift count')
-    }
-    console.log('PASS seven shifts '+room)
-  }
-  for(const edge of doors)s.crossing(...edge.split('/'))
-  const ticket=new Story()
-  ui.home()
-  check(document.getElementById('pages').textContent.includes('Morning shift'),'Morning')
-  return [ticket.data.step,ticket.nightCount,ticket.data.crossed.length,repairs,ticket.percent]
-},Number(process.argv.includes('--alternate')))
+  await until(i=>audit.story.data.at===i+1&&audit.story.phase==='lead',i,40000).catch(async()=>{throw Error(id+' did not finish: '+JSON.stringify(await st())+' act '+act)})
+  if(await p.evaluate(()=>audit.engine.flight.active))await p.keyboard.press('l')
+  await p.waitForTimeout(300)
+  console.log('ok',String(i+1).padStart(2),id,act??(s.phase==='ask'?'ask':'listen'))
+}
+const d1=await p.evaluate(()=>audit.story.data)
+assert.equal(d1.takes.length,33);assert.equal(d1.replies.length,6);assert.match(d1.notes,/^358$/)
+// Take 60, spoiled by a step.
+await p.evaluate(()=>audit.load('mall'));await p.evaluate(()=>{audit.story.haste=14})
+assert.equal((await st()).phase,'desk')
+await stand();await until(()=>audit.story.phase==='minute')
+await p.waitForTimeout(2500)
+await p.keyboard.down('w');await p.waitForTimeout(500);await p.keyboard.up('w')
+await until(()=>audit.story.phase==='ended')
+let d=await p.evaluate(()=>audit.story.data);assert.equal(d.endings,2);assert(d.spoiledAt>=2)
+// Again, clean: sixty real seconds without moving.
+await p.evaluate(()=>{audit.engine.camera.position.z+=8});await until(()=>audit.story.phase==='desk')
+await stand();await until(()=>audit.story.phase==='minute')
+await p.evaluate(()=>{audit.story.haste=1})
+await p.waitForTimeout(30000);await p.screenshot({path:'analysis/qa/story/minute.jpg',quality:80})
+await until(()=>audit.story.data.endings===3,null,40000)
+await p.waitForTimeout(9000);await p.screenshot({path:'analysis/qa/story/clean.jpg',quality:80})
+d=await p.evaluate(()=>audit.story.data);assert.equal(d.last,1)
+assert(await p.evaluate(()=>audit.story.silent))
+// The ticket survives a reload and reads back identically.
+await p.reload();await p.waitForFunction(()=>!document.querySelector('#story').disabled)
+assert.deepEqual(await p.evaluate(()=>audit.story.data),d)
+assert.equal(await p.evaluate(()=>document.querySelector('#story span').textContent),'Continue story')
+console.log('ticket',JSON.stringify({takes:d.takes.length,replies:d.replies,endings:d.endings,percent:await p.evaluate(()=>audit.story.percent)}))
 assert.deepEqual(errors,[])
-assert.deepEqual(result,[107,238,114,140,100])
-console.log('PASS 107 steps, 238 shifts, 114 directed crossings, 140 repairs and 100% ending on one ticket')
-}finally{await browser.close()}
+console.log('run complete')
+await b.close()

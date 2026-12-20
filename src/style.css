@@ -533,3 +533,36 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
   #restart{margin-top:0}
 }
 #pages .leader{display:block;margin:10px 0 18px;width:100%;height:auto;max-height:92px;object-fit:contain;opacity:.88}
+
+/* Last Call, second edition: a slate and one pencilled line. No panel, no objective. */
+.story #chapter{grid-template-rows:auto auto auto;background:linear-gradient(transparent,#09071873 55%,#08061540);pointer-events:none}
+.story:not(.listening) #chapter{background:none}
+#slate{grid-area:auto;margin:0 0 .7em;opacity:0;font:500 clamp(10px,.82vw,12px)/1 'DM Sans',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#ffd9a0;transition:opacity .9s ease;text-shadow:0 1px 8px #08051c}
+.story #line{grid-area:auto;transition:opacity 1s ease;font:400 clamp(20px,2vw,31px)/1.36 Italiana,Georgia,serif;max-width:30em}
+.story #objective{grid-area:auto;margin-top:1.1em;min-height:1.4em;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff0d4b0;transition:opacity 2.4s ease}
+#slate.memory,#line.memory{color:#bcd6ff}
+#line.memory{font-style:italic;letter-spacing:.03em;text-shadow:0 0 14px #6f9bff80,0 2px 6px #08051c}
+#tool,#playNotes{grid-area:auto;pointer-events:auto}
+#earlier{max-width:30em;margin:14px auto 0;font-size:12px;line-height:1.5;color:#e8d5c0c9}
+#pages .boxLabel{font:500 10px/1.6 'DM Sans',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e8c99a;border:1px solid #e8c99a55;padding:10px 12px}
+#pages .takes{list-style:none;margin:22px 0;padding:0}
+#pages .takes li{display:grid;grid-template-columns:2.6em 1fr;gap:0 10px;padding:9px 0;border-bottom:1px solid #ffffff12;align-items:baseline}
+#pages .takes .no{font:500 12px/1.5 'DM Sans',sans-serif;letter-spacing:.1em;color:#e8c99a;font-variant-numeric:tabular-nums}
+#pages .takes small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#cdb9d6;margin-bottom:5px}
+#pages .takes p{margin:0 0 7px;font:400 18px/1.42 Italiana,Georgia,serif;letter-spacing:.012em}
+#pages .takes .blank{opacity:.5}
+#pages .takes .rule{align-self:center;height:1px;background:repeating-linear-gradient(90deg,#fff5 0 3px,transparent 3px 7px)}
+#pages .takes.quiet li{grid-template-columns:9.5em 1fr}
+#pages .takes.quiet .no{letter-spacing:.04em;font-size:11px}
+#pages .ticket{margin:30px 0 40px;padding-top:6px;border-top:1px solid var(--line)}
+#pages .ticket .actions{display:flex;flex-wrap:wrap}
+#pages .confirm{margin-top:12px;padding:14px;border:1px solid #ffb7a866}
+#pages .note{font-size:12px;color:#d9c7b8;margin-top:14px}
+@media(prefers-reduced-motion:reduce){#slate,.story #line,.story #objective{transition:none}}
+
+/* Recall: the walker's own earlier view, laid over the room like a second exposure. */
+#recall{position:fixed;inset:-4%;z-index:1;pointer-events:none;opacity:0;background:center/cover no-repeat;mix-blend-mode:screen;filter:saturate(.75) contrast(1.25) brightness(1.15) blur(.6px);
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,#000 38%,transparent 100%)}
+#recall.run{animation:recall 11s ease-out both}
+@keyframes recall{from{transform:scale(1.16) translateX(1.5%)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#recall.run{animation:none}}

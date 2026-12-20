@@ -12,9 +12,9 @@ Take the escalator on the right. Walk through the arch on the upper floor. On th
 
 **Somewhere Above** is a first-person journey through 34 connected worlds. Put on headphones. The music follows you through all 114 doorways, and sometimes you can hear the next room before you see it.
 
-Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Last Call*. Somebody left a tape running in the atrium. A sound recordist needs one minute of silence. You can hear footsteps on every take. Follow the tape through 34 chapters and six decisions.
+Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Last Call*. A sound recordist was hired for one minute of an empty mall, and every take has footsteps on it. They are yours, and her tape has them an hour early. Follow the prints through 34 rooms to take 60.
 
-This branch is the playthrough build. The public link points to the earlier release. For a local playthrough, check out `playthrough/last-call`, run `npm ci` and `npm run dev`, then open the address Vite prints. The [visitor guide](docs/guide.md) is safe to read before playing. The [short gameplay film](docs/story-stills/encounter.mp4) shows the first handoff and choice with sound. The [production book](docs/story-production.md) and [review log](docs/story-feedback.md) include spoilers.
+This branch is the playthrough build. The public link points to the earlier release. For a local playthrough, check out `playthrough/last-call`, run `npm ci` and `npm run dev`, then open the address Vite prints. The [visitor guide](docs/guide.md) is safe to read before playing. The [production plan](docs/story-production.md) has spoilers. The first edition's review log is kept [in history](https://github.com/karolswdev/somewhereaboveus/blob/98775a51a3c827088d6d314090bb7aac2a3b15d2/docs/story-feedback.md).
 
 Walk with **WASD** and look with the mouse. On a phone, steer with your left thumb and drag to look around. In Free Explore, press **C** for Dream Drift, put your hands in your lap and see where you end up.
 
@@ -66,7 +66,7 @@ Open the URL Vite prints. For a production build, run `npm run build` followed b
 <details>
 <summary><strong>Testing, deployment and rollback</strong></summary>
 
-With Chrome installed and Vite running on port 5187, run `node analysis/story-presentation.mjs` for the opening, voice, first handoff and choice. Run `node analysis/story.mjs` for the prologue, mode changes, first chapter and save transfer. Run `node analysis/story-circuit.mjs` to check physical reachability, progression, puzzle solutions and the path to 100%. Run `node analysis/story-touch.mjs` for the phone layout, dialogue and postgame, and `node analysis/story-stage.mjs` to render the handoffs, working sets and returns. Run `node analysis/story-run.mjs` for one complete ticket and `node analysis/story-controls.mjs` for the controller smoke test.
+With Chrome installed and Vite running on port 5187 with `?audit` available, run `node analysis/story-routes.mjs` to check that the drawn route into and out of every room can be walked, and `node analysis/story-run.mjs` to play one ticket from take 1 to both endings of take 60.
 
 With Google Chrome installed, run `node analysis/spires/ride.mjs` to check the chute camera, landing and lift. For the full world audit, start `npm run dev -- --port 5187 --strictPort` and run `npm run audit:world` in a second terminal.
 

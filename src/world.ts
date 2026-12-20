@@ -32,6 +32,8 @@ export class World extends Surfaces {
   altitude=0
   attunement=0
   ascendancy=0
+  /** 0..1 while the story's tape runs back to an earlier take. */
+  recall=0
   voidAt?:(x:number,z:number)=>boolean
   underpass=-Infinity
   ceiling?:(x:number,z:number)=>number

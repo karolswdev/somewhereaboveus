@@ -475,86 +475,14 @@ export class Soundtrack {
   private master?: GainNode
   private recording?: GainNode
   private bed?: GainNode
-  private speech?:{source:AudioBufferSourceNode,fader:GainNode,start:number}
-  // The recorder's moving-coil meter reads the last 40 ms of the tape.
-  tapeLevel(){
-    const buffer=this.speech?.source.buffer
-    if(!this.speech||!buffer||!this.ctx)return 0
-    const samples=buffer.getChannelData(0)
-    const end=Math.min(samples.length,Math.floor((this.ctx.currentTime-this.speech.start)*buffer.sampleRate))
-    let squared=0,count=0
-    for(let i=Math.max(0,end-Math.round(.04*buffer.sampleRate));i<end;i+=8){
-      squared+=samples[i]*samples[i];count++
-    }
-    return Math.min(1,4.7*Math.sqrt(squared/Math.max(1,count)))
-  }
-  private take=-1
-  private buffer?:Promise<AudioBuffer|undefined>
-  private revision=0
-
-  cue(n:number){
+  /** The tape machine's own channel: dry, ahead of the room, on the Tape fader. */
+  tape(){
     const c=this.ctx
-    if(!c||n<0||this.take===n&&this.buffer)return
-    this.take=n
-    this.buffer=fetch('/tape/'+String(n).padStart(3,'0')+'.mp3')
-      .then(r=>r.ok?r.arrayBuffer():Promise.reject())
-      .then(bytes=>c.decodeAudioData(bytes)).catch(()=>undefined)
-  }
-  stopTape(){
-    this.revision++
-    const c=this.ctx
-    if(!c||!this.speech)return
-    const {source,fader}=this.speech
-    fader.gain.setTargetAtTime(0,c.currentTime,.028)
-    source.stop(c.currentTime+.14)
-    this.speech=undefined
-    this.bed?.gain.setTargetAtTime(1,c.currentTime,.31)
-  }
-  async speak(n:number){
-    this.stopTape()
-    this.cue(n)
-    const revision=this.revision
-    const c=this.ctx,buffer=await this.buffer
-    if(!c||!this.recording||!buffer||revision!==this.revision||n!==this.take)return 0
-    return this.runTape(buffer,.42)
-  }
-  async playMinute(buffer:Promise<AudioBuffer>){
-    this.stopTape()
-    const token=this.revision
-    const mixed=await buffer.catch(()=>undefined)
-    if(!mixed||token!==this.revision)return 0
-    return this.runTape(mixed,.094)
-  }
-  private runTape(buffer:AudioBuffer,under:number){
-    const c=this.ctx
-    if(!c||!this.recording)return 0
-    const source=c.createBufferSource(),fader=gain(c,.84,this.recording)
-    source.buffer=buffer
-    source.connect(fader)
-    this.speech={source,fader,start:c.currentTime}
-    if(this.levels.voice)this.bed?.gain.setTargetAtTime(under,c.currentTime,.105)
-    source.onended=()=>{
-      source.disconnect();fader.disconnect()
-      if(this.speech?.source!==source)return
-      this.speech=undefined
-      this.bed?.gain.setTargetAtTime(1,c.currentTime,.38)
-    }
-    source.start()
-    return buffer.duration
-  }
-  private heardAt=-1
-  glimpse(i:number,k:number){
-    const c=this.ctx,s=this.synth,score=this.score
-    if(!c||!s||!score||!this.ambience||c.currentTime-this.heardAt<.15)return
-    const now=this.heardAt=c.currentTime
-    const notes=[[[0,4],[0,4,7]],[[6,1],[0,2,4,7]],[[0,2],[4,2,7]],[[4,0],[7,9]],[[0,2,4],[7,4]],[[0,7],[4,2,0]]][i][k]
-    const timbre=(['glass','vowel','bowed','tine','sine','celesta'] as const)[i]
-    const pan=c.createStereoPanner()
-    pan.pan.value=k?.48:-.48
-    pan.connect(this.ambience)
-    if(this.reverb)pan.connect(this.reverb)
-    const tones=notes.map((n,j)=>s.tone(timbre,pan,now+j*.17,score.pitch(n)*4,.023,.14,.08,1.9))
-    tones.at(-1)!.addEventListener('ended',()=>pan.disconnect())
+    if(!c||!this.recording||!this.synth||!this.bed)return
+    const bed=this.bed
+    return {c,out:this.recording as AudioNode,noise:this.synth.noise,
+      /** Pull the room and the score down under a take. */
+      duck:(level:number,seconds=.3)=>bed.gain.setTargetAtTime(level,c.currentTime,seconds)}
   }
   private veil?: BiquadFilterNode
   private cocoon = 0
@@ -566,29 +494,9 @@ export class Soundtrack {
   private resuming?: AudioContext
   private zone = 'mall'
   private gates: Gate[] = []
-  private line?:{hum:OscillatorNode,level:GainNode,load:number}
   private mode: Movement = 'Auto'
   private emitters: Emitter[] = []
   private levels: Levels = { voice:1, master: .75, music: 1, ambience: .75, muted: false }
-
-  // Shared transformer on the environment bus. No extra oscillator for
-  // a visitor in Free Explore. Leave headroom for the room's own instruments.
-  current(load:number){
-    const c=this.ctx
-    if(!c||!this.ambience||(!load&&!this.line))return
-    if(!this.line){
-      const hum=c.createOscillator(),level=gain(c,0,this.ambience)
-      hum.type='triangle'
-      hum.connect(level)
-      hum.start()
-      this.line={hum,level,load:0}
-    }
-    const line=this.line
-    if(line.load===load)return
-    line.load=load
-    line.hum.frequency.setTargetAtTime(82.407*2**(load/12),c.currentTime,.25)
-    line.level.gain.setTargetAtTime(load*.0023,c.currentTime,.23)
-  }
 
   get movement() { return this.mode }
   get activeMovement() { return this.score?.activeMovement ?? (this.mode === 'Auto' ? 'I' : this.mode) }
@@ -711,10 +619,8 @@ export class Soundtrack {
     this.resuming = undefined
     this.score?.dispose()
     this.synth?.dispose()
-    this.stopTape()
     this.recording?.disconnect()
     this.bed?.disconnect()
-    this.buffer=undefined
     this.master?.disconnect()
     this.veil?.disconnect()
     this.veil = undefined

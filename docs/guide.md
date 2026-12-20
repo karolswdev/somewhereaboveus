@@ -4,37 +4,29 @@
 
 ## Two ways in
 
-Choose **Free Explore** for an open visit. A link to a particular room brings you straight there. Pressing **Enter** on the title screen also chooses Free Explore. Choose **Story Mode** for *Last Call*. It begins in Skymall and resumes at the entrance to your current chapter. Open the **Dimension Atlas** to switch modes at any time.
+Choose **Free Explore** for an open visit. A link to a particular room brings you straight there, and **Enter** on the title also chooses it. Choose **Story Mode** for *Last Call*. Open the **Dimension Atlas** to switch at any time. Switching rebuilds the room, and Free Explore is never changed by the story.
 
-Walk a few steps to either side and pause on an orange floor disc. Let the recording finish. Look for another set of steps. On the way back, follow the smaller pair to the two pendant lamps under the right gallery. The lost property desk sits between them.
+### Last Call
 
-**E**, a double tap or **X** accepts an offer. The object settles out of view while you carry it. Some people keep their belongings. Walk up to them to listen, then try the action in the room. When a miniature scene starts, face it to see it unfold. You can step away and come back. Four electrical chapters also ask for a repair.
+A sound recordist was hired for one minute of an empty mall. Her tape is still running at Lost & Found. Nothing in Story Mode speaks, and nothing tells you where to go. This is everything you need:
 
-Once you have the ticket, open **The other ear** in the Journal for a pencilled note. These six hidden recordings are optional. You can go back for any you missed after the ending.
+- **Prints** appear on the floor ahead of you. They are not instructions. Follow them or don't.
+- **A microphone on a stand** is in each room, with two strips of white tape on the floor in front of it. Stand there and keep still.
+- **Her card** then reads out, a line at a time. Some cards say what the tape heard next. Then it is your move.
+- **Some cards ask a question.** Knock once, twice, or walk away. Knocking is the action control: **E**, a double tap, or **X** on a controller.
+- **J** opens the take log: every card you have read, with gaps where a number is missing.
 
-A crossing borrows power. Use **E** near an arch before walking through to return current. After returning an object you can also use the action control for direct travel to the next chapter. Direct travel skips the crossing credit. The six small windows on a fitting show the supply. A chapter gives back one light. Running out of light leaves your story safe.
+If you have waited a long while on a card, one small letter appears under it. That is the only prompt in the story.
 
-The recording has captions. Open **Analog Deck** with **F** and move **Tape voice** to set its level separately from the music. When somebody asks a question, hover or use the arrow keys to listen to each possibility. Click, tap or press Enter to answer. On a phone you can press and slide between the lines, then release on one. On a controller use the directional pad and A. Walk away with WASD, press Esc or B, or tap outside the words to leave the question unanswered.
+The take log also holds the claim ticket. **Download ticket** keeps a backup, **Load ticket** restores one, and **Start over** erases the story after asking. Start over is on the title too. Free Explore discoveries and Deck settings are never touched.
 
-In the chapel, face the console and play the phrase from the curtains. The Journal has the notes for your version. On touchscreens extra buttons appear when a scene calls for levitation or Dream Time.
+The Deck (**F**) has a **Tape** fader for the machine's own sound, separate from the score and the room.
 
-**J** opens the journal. Replay a cut, revisit the opening recordings, check each room’s doors or return to your current chapter. If you wander off, use the Atlas shortcut to come back. Story Mode leaves Dream Drift off. Visiting rooms freely still leaves stars in Skymall, but only Story Mode can advance your story.
+**If you played the first edition.** *Last Call* has been rewritten from the first line. The old ticket is still in your browser under its old name and is never changed or erased, but it belongs to a story that no longer exists and cannot be continued. The title says so when it finds one.
 
-### Saving and completion
+### After the ending
 
-To begin again, choose **Start over** on the title screen or in the **Journal** (**J**). On a controller, **Y** opens this option from the title when a save exists. Select **Download ticket** first if you want to restore the current run later. **Replace this save and start again** returns you to the opening recording. Free Explore discoveries and settings stay intact.
-
-Your browser remembers the story step, choices, crossings, unfinished boards, recovered recordings and up to 40 floor marks from your first walk. The marks are game coordinates and time intervals. The game never accesses your microphone. Open **Claim ticket 115** in the journal to see your totals. Use **Download ticket** to keep a backup. **Load ticket** asks before replacing your progress. Keep a copy before clearing browser data or trying another path through a conversation.
-
-After the final answer, return to Lost & Found. Near the desk, press **E**, double-tap or press **X** to hear Take 115. The same action stops the tape. You can listen again after finishing the night register.
-
-The main story spans six movements and 34 chapters. Each movement has one conversation with a choice. You can reach 100% with either answer. To see the extra ending, finish all three parts of the night register.
-
-- Complete the story and make the last announcement.
-- Finish seven optional shifts per chapter. The first restores a handwritten field note from the tape box. **Lost property** gives you a clue to a worker’s address. Read it again in the journal or reveal the address for a direct trip. **Close the line** involves three physical contacts. **Mirror**, **Moon** and **Afterimage** change the rules of the repairs. The last job sends you on a relay through five physical doorways. Each crossing saves. Pause a delivery, repair route or relay in the journal to return to the story.
-- Walk through each of the 114 directed doors. The 46 shortcuts have messages you can reread in the journal. Atlas travel and bracket keys leave those entries untouched.
-
-Use **Hint** on a repair for one suggested move. **Reset board** resets that puzzle alone. There’s no clock running on the story or the night shifts.
+There are sixty takes. Thirty-three are on the route and one is the ending. The other twenty-six are loose cards she never clipped to a stand: nothing leads to them, but a card hisses when you are close, and the missing numbers in the log tell you which rooms to search. Each question has three replies, and after the ending you can stand at that microphone and be asked again. The ending can be recorded both ways on one ticket. After it, one hooded figure in every room has something on its card. The ticket also counts every arch you have walked through in Story Mode, in each direction: 114.
 
 ## Controls
 
@@ -43,12 +35,12 @@ Use **Hint** on a repair for one suggested move. **Reset board** resets that puz
 | WASD or arrows | Walk, hold Shift for a faster pace |
 | Mouse | Look around when captured. Esc releases the cursor. Drag the scene for free look or click to capture again. |
 | M or Tab after entering | Open Dimension Atlas. Select any location to travel there. M or Esc closes the panel. |
-| J | Story journal |
+| J | Take log in Story Mode |
 | C | Dream Drift in Free Explore. Ease onto the tour nearby. Press C, walk, tap the scene or open a panel to take over. |
 | H | Hide or restore the entire interface |
 | F | Analog Deck. Choose Worn VHS (default), 1970s Print or Clean. Adjust grain, bloom, halation, chroma and scanlines. Mix master, music and environment independently. |
 | L or double-tap Space | Toggle levitation. Hold Space to rise. Hold Q or Ctrl to descend, or glide forward while looking down. Switch off to settle gently. |
-| E | Take or return an item, operate a fitting, sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
+| E | Knock in Story Mode, sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
 | T | Ease into Dream Time at 35% speed. Press again to resume. |
 | Hold Z or right-click | Zoom to a 24° field of view. Release to return to the wide lens. |
 | [ and ] | Cross directly to the previous or next realm |
@@ -58,7 +50,7 @@ Use **Hint** on a repair for one suggested move. **Reset board** resets that puz
 | ? | Show the controls |
 | Touch | Drag to look, use the left pad to move, tap the HUD for Atlas, Drift and Deck |
 
-On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. At the title, A starts Free Explore and X starts Story Mode. In the world, A plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y opens the journal in Story Mode or toggles Drift in Free Explore. Use the directional pad and A in the journal. At the organ use left and right to select a key and A to play it. Start toggles the Atlas, X switches modes in the Atlas and B closes a dialog.
+On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. At the title, A starts Free Explore and X starts Story Mode. In the world, A plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y opens the take log in Story Mode or toggles Drift in Free Explore. Use the directional pad and A in the take log. X knocks. At the organ use left and right to select a key and A to play it. Start toggles the Atlas, X switches modes in the Atlas and B closes a dialog.
 
 The Deck remembers the film preset, sliders and selected movement on this browser. Auto follows the whole score. I loops Mallets, II loops Fanfare, III loops Rhodes, IV loops Celesta, V loops Emerge and VI loops Spires. A switch keeps the current beat and the decay of previous notes. Reset restores the defaults and preserves the current mute state. The address follows each arrival, so reloading returns you to that location.
 
@@ -80,7 +72,7 @@ At the [A-frame](https://somewhereabove.us/?scene=apex), walk around the central
 
 Two other places open into that view. In The Anointing, use **L** and hold **Space** to rise above the ring of robes. Fly over the centre and release the movement keys. Above the World Disc, levitate past 12 metres and press **E**.
 
-For the longer pilgrimage, take the lower central threshold from Skymall to the Hall. Continue into the Forest Sanctum, through the procession and past the midnight circle toward The Anointing. The Disc is also accessible through an arch there. Stillness, travel, flight, resonance and Drift gradually change the music, the way nearby figures turn and bow, and the light at the edge of the frame. This lasts for the current visit. **H** hides both intertitles.
+For the longer pilgrimage, take the lower central threshold from Skymall to the Hall. Continue into the Forest Sanctum, through the procession and past the midnight circle toward The Anointing. The Disc is also accessible through an arch there. Stillness, travel, flight, resonance and Drift gradually change the music, the way nearby figures turn and bow, and the light at the edge of the frame. This lasts for the current visit. **H** hides the interface.
 
 ## Places to try
 
