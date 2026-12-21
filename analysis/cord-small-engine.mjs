@@ -26,7 +26,7 @@ for(let i=0;i<30;i++){
 // Seen, whether or not it has come out yet.
 await page.evaluate(()=>{audit.story.listeners.small.visible=true})
 await page.waitForTimeout(2500)
-const png=await page.evaluate(()=>{
+const png=await page.evaluate(post=>{
   const e=audit.engine,a=audit.story.listeners.small,r=e.renderer,c0=e.camera
   const V=c0.position.constructor,cam=c0.clone()
   // The box its cloth fills, in the room.
@@ -37,7 +37,7 @@ const png=await page.evaluate(()=>{
   const b=robe.geometry.boundingBox.clone().applyMatrix4(robe.matrixWorld);y0=b.min.y;y1=y0+(b.max.y-b.min.y)*1.36
   const h=y1-y0,at=new V(a.position.x,y0+h*.52,a.position.z)
   // Front is its +z; the concept looks from its front left and a little above.
-  const yaw=a.rotation.y,d=new V(-2,1-.74,1.65).normalize(),dw=new V(d.x*Math.cos(yaw)+d.z*Math.sin(yaw),d.y,-d.x*Math.sin(yaw)+d.z*Math.cos(yaw))
+  const head=robe.children.find(c=>c.type==='Group')??robe,fw=new V(0,0,1).transformDirection(head.matrixWorld),yaw=Math.atan2(fw.x,fw.z),d=new V(-2,1-.74,1.65).normalize(),dw=new V(d.x*Math.cos(yaw)+d.z*Math.sin(yaw),d.y,-d.x*Math.sin(yaw)+d.z*Math.cos(yaw))
   cam.fov=30;cam.aspect=1;cam.near=.05;cam.far=200
   const dist=h*.62/Math.tan(cam.fov*Math.PI/360)
   cam.position.copy(at).addScaledVector(dw,dist);cam.lookAt(at);cam.updateProjectionMatrix();cam.updateMatrixWorld()
@@ -51,12 +51,22 @@ const png=await page.evaluate(()=>{
     for(let k=1;k<24;k++){pt.lerpVectors(cam.position,at,k/24);if(ob.containsPoint(pt)){hidden.push(o);o.visible=false;break}}
   })
   const w=r.domElement.width,ht=r.domElement.height
-  r.setSize(1000,1000,false);r.render(e.world.scene,cam)
-  const url=r.domElement.toDataURL('image/png')
-  r.setSize(w,ht,false)
+  let url
+  if(post){
+    // Through the game's own film (its bloom and halation): its camera is put where ours is for one frame.
+    const keep={p:c0.position.clone(),q:c0.quaternion.clone(),fov:c0.fov,aspect:c0.aspect}
+    c0.position.copy(cam.position);c0.quaternion.copy(cam.quaternion);c0.fov=cam.fov;c0.aspect=r.domElement.width/r.domElement.height;c0.updateProjectionMatrix();c0.updateMatrixWorld()
+    e.deck.composer.render(1/60)
+    url=r.domElement.toDataURL('image/png')
+    c0.position.copy(keep.p);c0.quaternion.copy(keep.q);c0.fov=keep.fov;c0.aspect=keep.aspect;c0.updateProjectionMatrix()
+  }else{
+    r.setSize(1000,1000,false);r.render(e.world.scene,cam)
+    url=r.domElement.toDataURL('image/png')
+    r.setSize(w,ht,false)
+  }
   for(const o of hidden)o.visible=true
   return url
-})
+},!!process.env.POST)
 writeFileSync(out,Buffer.from(png.split(',')[1],'base64'))
 console.log('engine still',out,errors.length?'ERRORS '+errors.join(' | '):'')
 await browser.close()

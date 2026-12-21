@@ -138,7 +138,7 @@ export class Small{
     // the alpha is neither 0 nor 1), more while it speaks; a few sparkles in it (the model's glint map) come and go.
     // The hood's lace also takes a little of the glow inside it. The shawl's is the lightest of all. And it is backlit:
     // thin cloth seen edge-on glows at its rims, as lace does against a low sun.
-    const lace=(through:number,bleed:number,opacity:number)=>{
+    const lace=(through:number,bleed:number,opacity:number,rim=1)=>{
       const m=new T.MeshPhysicalMaterial({color:new T.Color(1,.97,.92),roughness:.66,sheen:.25,sheenColor:new T.Color('#ffe7bf'),sheenRoughness:.5,
         emissive:'#fff6e8',emissiveIntensity:1.1,alphaTest:.5,opacity,transparent:false,side:T.DoubleSide})
       return {m,more:`
@@ -148,11 +148,12 @@ export class Small{
         #endif
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.92,.78)*(${through.toFixed(2)}*(la+3.6*la*(1.-la))+${bleed.toFixed(2)}*(1.+warm)+.05*warm);
         float edgeOn=1.-abs(dot(normalize(normal),normalize(vViewPosition)));
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.94,.84)*(.2+.9*edgeOn*edgeOn)*(.6+.4*la);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.94,.84)*(.2+.9*edgeOn*edgeOn)*(.6+.4*la)*${rim.toFixed(2)};
         // Cream, not gold: the warm lamps of the rooms would otherwise gild it twice.
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(1.,.96,.88),.55);`}
     }
-    const shawl=lace(.3,0,.8),border=lace(.32,0,1),hood=lace(.26,.1,1)
+    // The shawl's rims glow less: where its layers cross, edge-on, they would pile up into white.
+    const shawl=lace(.16,0,.72,.4),border=lace(.32,0,1),hood=lace(.26,.1,1)
     this.lace=shawl.m;this.edge=border.m;this.veil=hood.m
     // Its threads are finer than a pixel from a few steps off, so lace is drawn twice, never stippled (a hashed or hard
     // cut breaks a fine thread into grains). First, unseen, where a thread is solid and near: only its depth, so the
@@ -188,8 +189,9 @@ export class Small{
     // at the rim, so the light in the hood never shades like a head.
     this.lining=new T.MeshStandardMaterial({color:'#ffffff',roughness:.9,vertexColors:true,side:T.DoubleSide})
     sway(this.lining,'lining',`
-      if(gl_FrontFacing){diffuseColor.rgb=vec3(.03,.026,.07);totalEmissiveRadiance+=pow(vColor.rgb,vec3(1.7))*vec3(1.,.85,.6)*(.14+.06*warm);}
-      else{float g=dot(pow(vColor.rgb,vec3(1.4)),vec3(.5,.4,.1));totalEmissiveRadiance+=vec3(1.,.86,.62)*g*(1.6+.5*warm);diffuseColor.rgb=vec3(.05,.035,.02);}`)
+      if(gl_FrontFacing){diffuseColor.rgb=vec3(.3,.21,.13);totalEmissiveRadiance+=vec3(.07,.045,.025)+pow(vColor.rgb,vec3(1.5))*vec3(1.,.85,.6)*(.35+.1*warm);}
+      // Inside, all its own light (the lamp in the hood is for the lace, not this): amber low and deep, warm shadow under the brow.
+      else{float g=dot(vColor.rgb,vec3(.5,.4,.1));totalEmissiveRadiance+=mix(vec3(1.,.6,.3),vec3(1.,.88,.66),smoothstep(.1,.65,g))*(.35+7.5*g)*(1.+.35*warm);diffuseColor.rgb=vec3(0.);}`)
     this.brooch=new T.MeshStandardMaterial({color:'#e0b46a',metalness:1,roughness:.32,emissive:'#ffcf8a',emissiveIntensity:.18})
     const robe=this.robe=new T.Mesh(new T.BufferGeometry(),this.velvet)
     robe.userData.motion=new T.Vector3()
@@ -199,9 +201,9 @@ export class Small{
     // Where a face would be: light hanging in the hood like mist, two veils of it turning slowly against each other.
     // Additive, so it brightens whatever is behind it, and seen through the lace's holes from the side as well.
     haze??=[mist(1),mist(2)]
-    for(const [i,[scale,z]] of [[.42,.04],[.28,.09]].entries()){
+    for(const [i,[scale,z]] of [[.24,-.01],[.17,.03]].entries()){
       const w=new T.Sprite(new T.SpriteMaterial({map:haze[i],blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.95}))
-      w.scale.setScalar(scale);w.position.set(0,.11,z);this.wisps.push(w);this.head.add(w)
+      w.scale.setScalar(scale);w.position.set(0,.075,z);this.wisps.push(w);this.head.add(w)
     }
     this.lamp.position.set(0,.15,-.02);this.head.add(this.lamp)
     this.light.castShadow=false
@@ -296,7 +298,7 @@ export class Small{
     this.warm+=(says-this.warm)*(1-exp(-dt*1.6));u.warm.value=this.warm
     for(const [i,w] of this.wisps.entries()){
       const m=w.material;m.rotation=(i?-.11:.07)*t+i*2
-      m.opacity=(i?.6:.85)*(.9+.08*sin(t*1.05+1.2+i)+.3*this.warm)
+      m.opacity=(i?.4:.55)*(.9+.08*sin(t*1.05+1.2+i)+.3*this.warm)
     }
     this.shade.uniforms.o.value=.5*clamp(1-(high-.08)*2.6,.15,1)
     // The warmth lights the inside of its hood and the lace about it, and a little of whatever is very near.
