@@ -236,8 +236,9 @@ export async function night({page,root,note,errors,parts}){
     for(const t of beatsAt){
       await wait(Math.max(0,t0+t*1000-Date.now()))
       const s=await sense()
-      const dark=await page.evaluate(()=>+getComputedStyle(document.querySelector('#cord .dark')).opacity)
-      seen.push({t,dark:+dark.toFixed(2),hud:s.hud,words:s.words,body:s.body})
+      // The slate (and its black) may not be mounted yet in the first moments: that is no black, not a crash.
+      const dark=await page.evaluate(()=>{const n=document.querySelector('#cord .dark');return n?+getComputedStyle(n).opacity:null})
+      seen.push({t,dark:dark===null?null:+dark.toFixed(2),hud:s.hud,words:s.words,body:s.body})
       if(stills[t])await shot(stills[t],keyed.includes(t))
     }
     log.opening={title:first,seen}
@@ -286,10 +287,11 @@ export async function night({page,root,note,errors,parts}){
       await ahead()
     }
     if(id==='forest'){
-      // Off the boards, a cord somebody let go of: coiled, dull, giving out into nothing. Seen from the gold where it passes nearest.
-      const by=await page.evaluate(()=>{const l=audit.story.ways?.line;if(!l)return null;const q=l.reduce((b,q)=>Math.hypot(q.x-4.6,q.z-8.6)<Math.hypot(b.x-4.6,b.z-8.6)?q:b);return [q.x,q.y,q.z]})
+      // On the lit edge of the boards, a cord somebody let go of: coiled, dull, its end across the gold. Seen from the gold
+      // a couple of metres short of it.
+      const by=await page.evaluate(()=>{const l=audit.story.ways?.line;if(!l)return null;const q=l.reduce((b,q)=>Math.hypot(q.x-.3,q.z-9.4)<Math.hypot(b.x-.3,b.z-9.4)?q:b);return [q.x,q.y,q.z]})
       if(by)await approach(by,.8,40)
-      await face(4.6,-.6,6.2);await wait(900);row.shed=await shot('off-the-boards-a-cord-somebody-let-go',true)
+      await face(1.1,-.6,7);await wait(900);row.shed=await shot('on-the-boards-a-cord-somebody-let-go',true)
       await ahead()
     }
     // The small one: has it come, and can it be seen from the door. Turned to only if it is not in the arriving picture.

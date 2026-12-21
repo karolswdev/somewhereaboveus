@@ -137,6 +137,26 @@ void main(){
   gl_FragColor=vec4(light,g.a*k);
 }`
 
+/** Sets the pictures of `what` compiling now, as they will be drawn: lit as `target` is lit (or as itself) and into
+ * `into` (by default the picture the room is drawn into, which is not the screen: the screen's variant would be a
+ * different program, and the warm-up wasted). Only while `still()` holds: the room it was asked for is the one
+ * standing, and is not being taken down.
+ * This is what renderer.compileAsync starts too, without its wait. That one goes on asking every program it began
+ * whether it is ready, every 10 ms from a timer, until all of them are. Anything disposed in the meantime (a room
+ * torn down, or the old tape's twins rebuilt) is still in its list: a disposed material has no program left, and
+ * `isReady` of undefined is thrown from the timer, past any catch. (The `GL_INVALID_VALUE glGetProgramiv` warnings
+ * that came with it are most likely the browser's own completion query on the deleted program.) Nothing here ever
+ * waited on the answer, so nothing waits now: the driver goes on compiling in parallel regardless. */
+export function warm(e:Engine,what:T.Object3D,target:T.Scene|null,still:()=>boolean,into:T.WebGLRenderTarget|null=e.deck.composer.readBuffer){
+  if(!still())return
+  let any=false
+  what.traverse(o=>{const m=o as T.Mesh;if(!any&&m.material&&m.geometry?.attributes.position)any=true})
+  if(!any)return
+  const r=e.renderer,was=r.getRenderTarget()
+  r.setRenderTarget(into)
+  try{r.compile(what,e.camera,target)}finally{r.setRenderTarget(was)}
+}
+
 const white=new T.Color(1,1,1)
 /** Whatever a thing was painted with: a real model's standard material, or the flat paint of one made here. */
 type Paint=T.MeshStandardMaterial&T.MeshLambertMaterial
@@ -232,7 +252,8 @@ export class Ghosts extends Pass{
     const had=this.pairs.length
     this.scan()
     // Its pictures are made ready now, while the room is being built, not when the pulse comes.
-    if(this.pairs.length>had)void this.e.renderer.compileAsync(this.stage,this.e.camera).catch(()=>{})
+    const w=this.w
+    if(this.pairs.length>had)warm(this.e,this.stage,null,()=>this.w===w&&this.e.world===w,this.plate)
   }
   // Everything under a revealed thing gets its twin on the stage, including what arrived after it was revealed.
   private scan(){

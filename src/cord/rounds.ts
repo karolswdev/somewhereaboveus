@@ -1,36 +1,90 @@
 import * as T from 'three'
 import type {Engine} from '../engine'
 import type {World} from '../world'
+import {archFrom} from './ways'
 
 // Two residents the story walks on a line of their own. Both keep the room's
 // clock (a slowed hour slows them), neither hears a pulse, and neither is a
 // body: nobody can be shut in by them.
 
-/** Out along a line and back, for ever, easing to a stop at each end. `pace` is metres a second at the middle. */
-function walk(w:World,actor:T.Object3D,line:[number,number][],pace:number,phase:number){
+/** Out along a line and back, for ever, easing to a stop at each end. `pace` is metres a second at the middle.
+ * `going`, if given, is asked each frame how fast its own time runs (1: walking, 0: stood where it is). */
+function walk(w:World,actor:T.Object3D,line:[number,number][],pace:number,phase:number,going?:(dt:number)=>number){
   const at=[0]
   for(let i=1;i<line.length;i++)at.push(at[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
   const length=at[at.length-1],k=2*pace/length
-  let i=1
+  let i=1,clock=NaN,last=0
   w.tick(t=>{
-    const s=length*(1-Math.cos(t*k+phase))*.5
+    // Its own time keeps the room's (a slowed hour slows it), unless it has stopped.
+    if(clock!==clock)clock=t
+    else clock+=Math.max(0,t-last)*(going?going(t-last):1)
+    last=t
+    const s=length*(1-Math.cos(clock*k+phase))*.5
     while(i<line.length-1&&at[i]<s)i++
     while(i>1&&at[i-1]>s)i--
     const [ax,az]=line[i-1],[bx,bz]=line[i],u=(s-at[i-1])/Math.max(1e-6,at[i]-at[i-1]),x=ax+(bx-ax)*u,z=az+(bz-az)*u
     actor.position.set(x,w.floor(x,z),z)
     // Facing the way it is going, and turning round where the line ends.
-    actor.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI*(.5-.5*Math.tanh(Math.sin(t*k+phase)*12))
+    actor.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI*(.5-.5*Math.tanh(Math.sin(clock*k+phase)*12))
   })
 }
 
+const smooth=(x:number)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
+
 /** The Skymall, while the night is young. Somebody crosses the mirror floor with nobody above to cast them:
- * they are in the glass and nowhere else. */
+ * they are in the glass and nowhere else. The first time the visitor moves, they stop, and turn their head to what
+ * trails behind the visitor along the floor (the cord) for a breath, and then walk on. Nothing is said. */
 export function passer(w:World,e:Engine){
   // Pale, and across the dark of the floor short of the light: the glass is not a clear one.
   const actor=w.figure(-11.5,0,10.5,'#f6f1e8',0,undefined,1,true)
   // No shadow either: a shadow is drawn once and would stay where it fell.
   actor.traverse(o=>{o.castShadow=false})
-  walk(w,actor,[[-11.5,10.5],[11.5,10.5]],.8,.3)
+  const motion=(actor.children[0] as T.Mesh|undefined)?.userData.motion as T.Vector3|undefined
+  const visitor=w.presence,anchor=archFrom(w,'').at,cord=new T.Vector3()
+  // Where the visitor first stood once they had come in (not the room's start: the title's lens drifts off it).
+  let ox=NaN,oz=NaN
+  // -1: walking, not yet noticed; then seconds since the visitor first moved; the stop is over at `done`.
+  // `turned`: where its look is, from the way it faces, followed without a jump even when the cord is behind it.
+  let since=-1,look=0,head=0,bow=0,turned=NaN
+  const stop=.7,turn=.5,hold=1.5,done=stop+turn+hold+turn+.8
+  walk(w,actor,[[-11.5,10.5],[11.5,10.5]],.8,.3,dt=>{
+    if(since<0){
+      if(!visitor.active)return 1
+      if(ox!==ox){ox=visitor.position.x;oz=visitor.position.z}
+      const moving=Math.hypot(visitor.velocity.x,visitor.velocity.z)>.45||Math.hypot(visitor.position.x-ox,visitor.position.z-oz)>.6
+      if(!moving)return 1
+      since=0
+    }
+    since+=dt
+    // It slows to a stand, looks, and only once it has looked back round does it walk on.
+    return since<stop?1-smooth(since/stop):since<done-.8?0:smooth((since-(done-.8))/.8)
+  })
+  // Where the cord runs behind the visitor: along the floor, back toward the arch it leads to.
+  const aim=()=>{
+    const p=visitor.position,dx=anchor.x-p.x,dz=anchor.z-p.z,d=Math.hypot(dx,dz),k=d>1.5?1.5/d:1
+    return cord.set(p.x+dx*k,w.floor(p.x+dx*k,p.z+dz*k),p.z+dz*k)
+  }
+  // The head is set after every other gait of the room (the story's poses every hood): last, each frame.
+  const lookAt=()=>{if(motion&&look>0){motion.y=head;motion.x=Math.max(motion.x,bow)}}
+  w.tick((_t,dt)=>{
+    if(since<0)return
+    const u=since-stop,want=u<0?0:u<turn?smooth(u/turn):u<turn+hold?1:smooth(1-(u-turn-hold)/turn)
+    look=since>=done?0:want
+    if(!look){head=bow=0;turned=NaN;return}
+    const a=actor.position,c=aim(),toward=wrap(Math.atan2(c.x-a.x,c.z-a.z)-actor.rotation.y)
+    // Unwrapped from the last frame's, so that a cord passing round behind it holds it at the end of its turn; and
+    // no quicker than a head turns, whatever the visitor does.
+    turned=turned!==turned?toward:turned+Math.max(-3*dt,Math.min(3*dt,wrap(toward-turned)))
+    const to=turned
+    // The shoulders come a little way round, the head the rest, and it looks down to the floor where it lies.
+    const body=Math.max(-.7,Math.min(.7,to*.45))*look
+    actor.rotation.y+=body
+    head=Math.max(-.9,Math.min(.9,to-body))*look
+    bow=.42*look
+    const i=w.gaits.indexOf(lookAt)
+    if(i!==w.gaits.length-1){if(i>=0)w.gaits.splice(i,1);w.gaits.push(lookAt)}
+  })
   // Only the floor's own camera finds them.
   w.scene.onBeforeRender=(_r,_s,camera)=>{actor.visible=camera!==e.camera}
 }
