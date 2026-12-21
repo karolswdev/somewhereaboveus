@@ -53,6 +53,9 @@ type Stand=[x:number,z:number,yaw:number,up:number]
 const observatory:Stand=[-3.2,-5.2,Math.PI,.55]
 /** Metres short of the far arch of the Spectrum Arcade that it stands while the night is young. */
 const glimpsed=4.8
+/** Milliseconds: the least between two pulses that are both heard while a question stands, 80 (a quick double-tap is
+ * 100 to 250 ms). Otherwise 300, so that one press is never taken for two. */
+const pair=79.5
 
 /** One more hood in the Skymall, on a night begun after somebody stayed: a few steps in, beside the first of the gold
  * that leads to `to`, facing the way the gold goes. Whoever comes in sees its back. */
@@ -158,8 +161,11 @@ export class Story extends Progress{
   /** This room is where the night has got to. */
   here=false
   clock=0;age=0;still=0
-  /** Pulses given in this room, and whether one of them turned a hood. */
-  pulses=0;turned=false
+  /** Pulses given in this room, and whether one of them turned a hood; and when something first came through (-9: nothing has). */
+  pulses=0;turned=false;leaked=-9
+  /** At the World Disc: seconds the room below has been looked at since it came near enough to be made out, and when a
+   * pulse was last given down to it (-9: none). scene.ts asks only once it has been looked at, and has answered. */
+  watched=0;sent=-9
   /** The picture is being held off: beside the one who turns, by a slowed hour, behind the water, over the edge. */
   holding=false;lasting=false;veiled=false;down=-1
   private scene:Scene
@@ -168,7 +174,9 @@ export class Story extends Progress{
   private crossing?:Crossing
   /** The first night's picture has opened, and the arrival breath waits for the small one to be in the room. */
   private uncover=false
-  private frames=0;private pressed=-9
+  /** (`pressed`: when the last pulse was heard, in real milliseconds, not the frame clock: a quick pair can fall
+   * within one long frame.) */
+  private frames=0;private pressed=-Infinity
   /** The room's floor has been read; and how much of the gold is down (1 the way on, 2 the trail to somebody's feet). */
   private read=true;private laid=0
   /** Puts the rail of the Vestments back as the room hung it. */
@@ -232,7 +240,7 @@ export class Story extends Progress{
     if(!this.active)return
     this.unloaded()
     this.active=false
-    this.passage.phase=''
+    this.passage.phase='';this.passage.cancel()
     this.opening=-1
     this.bare=0;this.instruments(true)
     this.strip.clear();this.below.silence()
@@ -311,7 +319,7 @@ export class Story extends Progress{
     const beat=this.beat=beatOf[id]
     this.here=!d.ending&&i===d.at
     this.clock=this.age=this.frames=this.still=this.pulses=this.gaze=this.retone=this.found=this.hangs=0;this.arrived=false
-    this.down=-1;this.pressed=-9;this.laid=0
+    this.down=-1;this.pressed=-Infinity;this.laid=0;this.leaked=this.sent=-9;this.watched=0
     this.scene.enter()
     this.strip.keep=id==='park'?1:0
     this.strip.gild(d.ending==='stayed'?.35*(1-this.fade):0)
@@ -448,8 +456,10 @@ export class Story extends Progress{
     // on a platform the pulse is kept from the ride, and the room's own ring is sent from here.
     const boards=r.onCoaster||r.canBoard()||!!chute&&(chute.crest||chute.padDistance<4.8),kept=boards&&!r.onCoaster&&this.scene.asking
     if(boards&&!kept)return false
-    if(this.clock-this.pressed<.3)return true
-    this.pressed=this.clock;this.pulses++
+    // Two pulses close together are one, except while a question stands: then the second of a quick pair is the no.
+    const now=performance.now()
+    if(now-this.pressed<(this.scene.asking?pair:300))return true
+    this.pressed=now;this.pulses++
     // The first pulse of the night: one bead runs down the cord to the arch.
     if(!d.known.includes('pulse'))this.thread.kick()
     this.learn('pulse')
@@ -463,7 +473,7 @@ export class Story extends Progress{
     if(w.id==='desert'&&!this.scene.asking){if(this.clock-this.waved>9){this.waved=this.clock;this.below.swell()}return false}
     if(w.id!=='desert'&&this.listeners.pulse(this.e.camera.position))this.turned=true
     // Given at the edge, it goes all the way down.
-    if(this.down>=0)this.under?.pulse()
+    if(this.down>=0){this.under?.pulse();this.sent=this.clock}
     if(this.scene.knock()||this.passage.phase==='open'||this.holding||this.veiled||this.down>=0||this.lasting){
       if(kept)w.resonance.send()
       return kept
@@ -471,7 +481,9 @@ export class Story extends Progress{
     // Beside the tall one, in the observatory only: the one ghost it answers to.
     if(this.elder?.pulse())return false
     // The first pulse that could let the older recording through only turns a hood. It is the second that does.
-    if(d.at>=7&&!d.known.includes('strip')&&!d.known.includes('turn')){this.learn('turn');return false}
+    // Except at Vesper Falls: its first pulse always brings the bicycle and its bell, whatever was learnt before it.
+    const falls=w.id==='citadel'&&this.leaked<0
+    if(!falls&&d.at>=7&&!d.known.includes('strip')&&!d.known.includes('turn')){this.learn('turn');return false}
     // A leak pulsed while the hour is slow lasts for as long as the hour stays slow.
     if(w.timeScale<.6&&!this.slow)this.lasting=this.leak(40,1,true)
     else this.leak(1.9)
@@ -492,8 +504,9 @@ export class Story extends Progress{
       this.strip.dead(seconds);this.below.leak(l.sound,seconds+.5,gain)
       return true
     }
-    // The first time, it is the hum of the room the night began in.
-    this.below.leak(first?'room':l.sound,held?45:seconds+.7,gain,w.id==='park'?.8:.32)
+    // The first time, it is the hum of the room the night began in. (Not at Vesper Falls: there it is the bell.)
+    if(this.leaked<0)this.leaked=this.clock
+    this.below.leak(first&&w.id!=='citadel'?'room':l.sound,held?45:seconds+.7,gain,w.id==='park'?.8:.32)
     if(held)this.strip.hold(light)
     else this.strip.pulse(seconds,light)
     const o=this.object
@@ -553,6 +566,11 @@ export class Story extends Progress{
     c.toggle('cord-opening',!on);c.toggle('cord-opened',on)
     if(on)setTimeout(()=>c.remove('cord-opened'),3200)
   }
+  // The middle of what is looked at is inside the picture (a zoomed lens narrows it).
+  private inPicture(at:T.Vector3){
+    const q=this.aim.copy(at).project(this.e.camera)
+    return q.z<1&&Math.abs(q.x)<.8&&Math.abs(q.y)<.8
+  }
   /** Every frame the visitor is in a room and free to move. `speed` is their own. */
   frame(dt:number,speed:number){
     const w=this.w,e=this.e
@@ -560,6 +578,8 @@ export class Story extends Progress{
     const p=e.camera.position,moving=speed>.25||w.rides.active
     this.clock+=dt;this.age+=dt
     this.still=moving?0:this.still+dt
+    // The cord let go of, held and going dark, and the visitor shown it: on the same clock as the cord itself.
+    this.passage.after(dt)
     if(moving)this.slate.stir()
     if(this.passage.carries){
       // Whoever is left standing in the room is still standing in it.
@@ -710,6 +730,8 @@ export class Story extends Progress{
     // From the stair it is only a light a long way off.
     const open=Math.hypot(p.x-vantage[0],p.z-vantage[2])<13&&u.seen(p),facing=this.look.dot(this.aim.copy(u.aim).sub(p).normalize())>.92
     this.gaze=clamp(this.gaze+(open&&facing?dt:-2*dt),0,2)
+    // Once it has come near enough to be made out, the seconds it is really looked at: nothing is asked before five.
+    if(this.down>=0&&u.near>=.95&&open&&facing&&this.inPicture(u.aim))this.watched+=dt
     if(this.down<0&&this.gaze>.7){
       this.down=this.away=this.retone=0
       // The ground falls away: whoever looks over is borne up a little, as the place has always let them be.
@@ -726,7 +748,7 @@ export class Story extends Progress{
     // Walked back from the edge, and nothing being asked: it sinks into the dark again. Those who came stay where they are.
     this.away=open||this.scene.asking?0:this.away+dt
     if(this.away>2){
-      this.down=-1;this.gaze=0
+      this.down=-1;this.gaze=this.watched=0
       this.listeners.leave()
       this.below.hush()
       return

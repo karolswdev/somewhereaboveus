@@ -36,9 +36,13 @@ const most=3
  * been read, the breath before a step can count; and how long that fresh step toward the arch must be kept up. A step
  * is fresh once they have let go of the way they were walking for `loose` seconds. */
 const rest=.6,ready=.8,step=.4,loose=.15
-/** Metres from the small one, all told, that it is seen taking up the cord; and back along the cord from where the
- * visitor lets go, at least and at most, that it takes it up (their walk eases on past that, `own/ease` metres). */
-const holdAt=3.4,fetchFrom=1.8,fetchTo=3.5,ease=3
+/** Metres from the small one, all told, that it is seen taking up the cord, and at the most; and back along the cord
+ * from where the visitor lets go, at least and at most, that it takes it up (their walk eases on past that, `own/ease`
+ * metres, and never so far that they end up further from it than `held`). */
+const holdAt=3,held=3.2,fetchFrom=2.6,fetchTo=3,ease=3
+/** Seconds: the cord held up and lit in its hands from when it starts to say so; the light running out of it; and
+ * the visitor kept looking at it, dark, before they are turned back to the arch. */
+const lit=3.2,drains=2.2,dark=.8
 /** Metres: however fast they came, nobody is brought to rest nearer the arch than this. */
 const nearest=line-2.5
 /** The rooms that pass over the picture once the cord has them, and the seconds each is given: faster and faster,
@@ -47,7 +51,7 @@ const homeward:[room:string,seconds:number][]=[['terrace',1.6],['park',1.35],['p
 /** Seconds of the room they are leaving before the first of those (they are turned round in `turned`, and then the
  * small one is seen left standing at the sill with nothing over it), the seconds the tape takes to run out at the
  * end, and how far into the arch they are drawn. */
-const lead=1.85,turned=1.45,out=1.1,into=2.25
+const lead=2.95,turned=1.45,out=1.1,into=2.25
 const total=lead+homeward.reduce((s,h)=>s+h[1],0)
 const two=(n:number)=>String(n).padStart(2,'0')
 const spot=new T.Vector3()
@@ -151,6 +155,7 @@ export class Passage{
   detach(){
     if(this.state==='open')this.phase=''
     this.listeners.fetch=undefined
+    if(this.letting>=0&&this.gripped>=0)(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
     this.thread.drag=0;this.halt=-1
     this.listeners.bar=undefined;this.listeners.company=''
     this.room=undefined;this.guide=-1
@@ -237,13 +242,16 @@ export class Passage{
     // where their walk will ease out, seen whole, holding it.
     let s=clamp(holdAt-(own>.2?own:.8)/ease,fetchFrom,fetchTo)
     for(;s<fetchTo&&Math.hypot(thread.along(s,at).x-g.x,at.z-g.z)<line+.35;s+=.1);
-    thread.along(Math.min(s,fetchTo),at)
+    s=Math.min(s,fetchTo)
+    thread.along(s,at)
     thread.part(true)
     listeners.fetch=at;listeners.cradle=false
     this.letting=0;this.gripped=this.spoke=-1;this.owed=!!listeners.small;this.there=this.room
     this.stay()
     // The walk eases out from the way they were going, and they are turned to look back.
-    if(own>.2)this.glide.set(v.x,0,v.z).setLength(own);else this.glide.set(g.x-p.x,0,g.z-p.z).setLength(.8)
+    // (Eased out no further than leaves it `held` metres off, all told.)
+    const run=Math.min(own>.2?own:.8,Math.max(0,held-s)*ease)
+    if(own>.2)this.glide.set(v.x,0,v.z).setLength(run);else this.glide.set(g.x-p.x,0,g.z-p.z).setLength(run)
     this.eye.set(e.yaw,e.pitch)
     const small=listeners.small?.position
     if(small)this.behind.set(small.x,small.y+.5,small.z);else this.behind.set(at.x,p.y-1.2,at.z)
@@ -258,10 +266,15 @@ export class Passage{
   private holding(dt:number){
     const {listeners,thread,slate}=this,small=listeners.small,t=this.letting+=dt
     if(this.e.world!==this.there||!small){
+      if(this.gripped>=0){(thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false);this.gripped=-1}
       if(this.owed&&t>3.2){this.owed=false;this.letting=-1;void slate.say(passage.hold,{hold:2.6})}
       return
     }
-    if(this.gripped<0&&listeners.fetched)this.gripped=t
+    if(this.gripped<0&&listeners.fetched){
+      this.gripped=t
+      // Held, the cord is seen to be: its end is not faded into the hands, and it hangs toward the visitor, brighter.
+      ;(thread as unknown as {hold?:(on:boolean)=>void}).hold?.(true)
+    }
     if(this.gripped<0)return
     const a=small.position,yaw=small.rotation.y,k=t-this.gripped
     // Gathered against its chest, where the loop is seen against the robe as the light goes out of it. A little to
@@ -272,9 +285,14 @@ export class Passage{
     const said=this.spoke<0?-1:t-this.spoke
     // Down at it in its hands, up to say it, and down again as the light goes out of it.
     listeners.cradle=this.spoke<0||said>2.6
-    if(said>2.4)thread.drain()
+    if(said>lit)thread.drain()
     if(said>1.8)this.owed=false
-    if(said>6)this.letting=-1
+    if(said>lit+drains+dark+.2)this.unhold()
+  }
+  // Done with: the cord is let go of by the story too.
+  private unhold(){
+    this.letting=-1
+    ;(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
   }
   // Let go: time slows, the walk eases, and the visitor is turned gently round to see the small one lift the cord,
   // say so, and the light run out of it in its hands. Then back round to the arch, and drawn on into its light.
@@ -284,7 +302,7 @@ export class Passage{
     const nx=this.facing*Math.sin(a.yaw),nz=this.facing*Math.cos(a.yaw)
     const small=listeners.small?.position,said=this.spoke>=0&&this.letting>=0?this.letting-this.spoke:-1
     // Back round once the light has gone out of it (or it never came for it, or too long has passed).
-    if(this.onwardAt<0&&(t>15||said>5.2||!small&&t>3||this.letting<0&&this.spoke>=0))this.onwardAt=t
+    if(this.onwardAt<0&&(this.spoke<0&&t>15||said>lit+drains+dark||!small&&t>3||this.letting<0&&this.spoke>=0))this.onwardAt=t
     const turning=this.onwardAt>=0
     // Their own way, slower and slower, never into the arch: a step or so, no more (at a walk, 1.2 m).
     const run=Math.exp(-ease*t)*dt,x=p.x+this.glide.x*run,z=p.z+this.glide.z*run
@@ -413,10 +431,19 @@ export class Passage{
   rouse(){
     if(this.state==='woke'&&this.rest>=17)location.reload()
   }
-  /** Every frame, whatever else is going on: the tape and the last black keep their own time, behind a panel too. */
-  always(dt:number){
+  /** Every frame the visitor is in a room (not behind a panel): the cord let go of, held, going dark, and the visitor
+   * shown it, all on the cord's own clock. */
+  after(dt:number){
     if(this.letting>=0)this.holding(dt)
     if(this.guide>=0)this.lead(dt)
+  }
+  /** Story Mode is left, the night started over or another ticket put in its place: nothing of a hold is carried on. */
+  cancel(){
+    if(this.letting>=0&&this.gripped>=0)(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
+    this.letting=this.guide=this.gripped=this.spoke=-1;this.owed=false;this.there=undefined;this.listeners.fetch=undefined
+  }
+  /** Every frame, whatever else is going on: the tape and the last black keep their own time, behind a panel too. */
+  always(dt:number){
     if(this.state==='woke'){
       this.rest+=dt
       // Room tone under the black, with the dream shut off behind it.
