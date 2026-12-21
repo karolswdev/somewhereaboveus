@@ -1,49 +1,113 @@
 import * as T from 'three'
 import type {Engine} from '../engine'
-import type {World} from '../world'
-import {Drape} from './drape'
+import type {Gate,World} from '../world'
+import {Drape,fine,type Hung} from './drape'
+import {Route,type Crumb} from './route'
 import type {Arch} from './ways'
 
-// The cord is kept as a string, not as a trail. It is tied to the arch, runs
-// straight wherever the floor between is clear, and is knotted only where the
-// visitor walked out of its sight; under slight tension each knot then creeps
-// toward the straight line until a wall holds it. This file keeps that string
-// on the plan, and the pull along it. How it hangs is drape.ts, what it is
-// drawn with is strand.ts, and the floor it lies on is read by relief.ts.
+// The cord is a record of the walk. From the dark of the arch the visitor came in by, it lies on the floor wherever
+// they actually went (route.ts keeps that); it settles for a moment where it is laid and then never moves. Only the
+// newest 2.4 m is alive: a short chain hung from the hip (Tether, below) that swings as the body goes, breathes when
+// it stands, and lies down onto the walk behind. The hip is on the body, not the head: looking round moves nothing.
+// This file keeps the walk, the chain, and the pull along it. How it lies on the floor is drape.ts, what it is drawn
+// with strand.ts, and the floor itself is read by relief.ts.
 const {clamp,damp,smoothstep}=T.MathUtils
-/** Where the cord still bends. `still`: it can come no straighter where it lies. */
-type Knot={x:number,z:number,still:boolean}
 /** How far into the arch the cord is carried: to where the passage has become its own dark. */
 const depth=2.42
+/** The live chain: 17 points over the newest 2.4 m, stepped at 1/120 s. */
+const links=17,reach=2.4,tick=1/120
+/** Slack in the chain, by act: loose in the first, drawn in by the fourth. (Act 0: the night is over.) */
+const slackBy=[.06,.06,.05,.03,.02,.02]
+/** Drawn no further than this along the walk; it is dark long before. */
+const window=38
+/** The hip, from the eye: down, to the left, and behind, on the body's own heading. */
+const hipDown=.7,hipLeft=.22,hipBack=.05
 
-/** The cord: a thread of light from the visitor back along the floor to the arch they came in by. */
+/** The live end of the cord. Point 0 is held at the hip (or wherever the end is, let go), the last lies on the walk. */
+class Tether{
+  readonly x=new Float32Array(links*3)
+  readonly v=new Float32Array(links*3)
+  /** Where each point would hang at rest this frame, and last frame. */
+  readonly rest=new Float32Array(links*3)
+  readonly was=new Float32Array(links*3)
+  /** Each link's length at rest, and the floor under each point. */
+  readonly seg=new Float32Array(links-1)
+  readonly floor=new Float32Array(links)
+  /** How much each point hangs (1) or lies (0): a hanging point trails a little as the body goes; a lying one does not. */
+  readonly loose=new Float32Array(links)
+  private acc=0
+  private clock=0
+  /** Straight to rest, still: a new room, or a jump. */
+  snap(){this.x.set(this.rest);this.was.set(this.rest);this.v.fill(0);this.acc=0}
+  step(dt:number,slack:number){
+    const {x,v,rest,was,seg,floor,loose}=this,last=links-1
+    this.acc=Math.min(this.acc+dt,4*tick)
+    const steps=Math.floor(this.acc/tick)
+    this.acc-=steps*tick
+    for(let s=0;s<steps;s++){
+      const f=(s+1)/steps,h=tick
+      this.clock+=h
+      for(let i=1;i<last;i++){
+        const o=i*3,m=loose[i]
+        // a = 100 (rest - x) - 18 (v - v_rest) + drift. A hanging point is let trail its rest a little.
+        for(let k=0;k<3;k++){
+          const r=was[o+k]+(rest[o+k]-was[o+k])*f,vr=(rest[o+k]-was[o+k])/Math.max(dt,1e-4)*(1-.2*m)
+          let a=100*(r-x[o+k])-18*(v[o+k]-vr)
+          // It breathes: a few millimetres, where it hangs.
+          if(k!==1)a+=100*.003*m*Math.sin(this.clock*(.9+.07*i)+i*1.7)*(k?1:-1)
+          v[o+k]+=a*h;x[o+k]+=v[o+k]*h
+        }
+      }
+      // Held at both ends: the hip, and where it lies down onto the walk.
+      for(const i of [0,last])for(let k=0;k<3;k++)x[i*3+k]=was[i*3+k]+(rest[i*3+k]-was[i*3+k])*f
+      // Never longer than it is, with the act's slack; never through the floor.
+      for(let pass=0;pass<3;pass++){
+        for(let i=0;i<last;i++){
+          const a=i*3,b=a+3,dx=x[b]-x[a],dy=x[b+1]-x[a+1],dz=x[b+2]-x[a+2],d=Math.hypot(dx,dy,dz),most=seg[i]*(1+slack)
+          if(d<=most||d<1e-6)continue
+          const over=(d-most)/d,wa=i===0?0:i+1===last?1:.5,wb=i===0?1:i+1===last?0:.5
+          x[a]+=dx*over*wa;x[a+1]+=dy*over*wa;x[a+2]+=dz*over*wa
+          x[b]-=dx*over*wb;x[b+1]-=dy*over*wb;x[b+2]-=dz*over*wb
+        }
+        for(let i=1;i<last;i++)if(x[i*3+1]<floor[i]){x[i*3+1]=floor[i];if(v[i*3+1]<0)v[i*3+1]=0}
+      }
+    }
+    was.set(rest)
+  }
+  /** Settled: nothing moving, everything at rest. */
+  get still(){
+    let m=0
+    for(let i=0;i<this.v.length;i++)m=Math.max(m,Math.abs(this.v[i]),Math.abs(this.x[i]-this.rest[i])*4)
+    return m<.002
+  }
+}
+
+/** The cord: a thread of light from the visitor back along the way they came to the arch they came in by. */
 export class Thread{
   /** 0 slack, 1 taut. */
   taut=0
-  /** Metres per second added to the visitor's motion, toward `from`. Zero unless the story sets `drag`.
-   * It draws along the cord, corner by corner, so it never hauls the visitor into a wall.
+  /** Metres per second added to the visitor's motion, toward the arch along the cord. Zero unless the story sets `drag`.
+   * It draws along the walk, so it never hauls the visitor into a wall.
    * Below zero it holds the visitor back from the arch instead: in the last passage the way home is the heavy one. */
   drag=0
   visible=true
   /** The act the night has reached, and so what the cord is like: bright and loose in the first, all but gone from
-   * notice in the second, and from the third drawn thin and taut, and humming; tightest in the fourth. */
+   * notice in the second, and from the third drawn in and quicker; tightest in the fourth. Never a different shape. */
   act=1
-  /** Optional: a walkable line between two floor points. Without it a cord whose
-   * visitor is carried out of its sight (a ride, a flight over a wall) takes the straight line. */
+  /** Optional: a walkable line between two floor points. A ride or a jump is filled in along it. */
   route?:(ax:number,az:number,bx:number,bz:number)=>T.Vector3[]|undefined
+  /** Milliseconds the last update took, smoothed (the checks read it). */
+  cost=0
+  // The weight the night last gave it.
+  private heft=0
   private w?:World
   private drape=new Drape()
-  // Arch first. Between any two neighbours the floor is clear.
-  private knots:Knot[]=[]
-  private door=new T.Vector3()
-  private tail=new T.Vector3()
-  // Into the room, square to the arch, and half the width of its opening. Zero where the cord is tied to no arch.
-  private inward=new T.Vector3()
-  private half=0
-  // Where the visitor last stood in sight of the newest knot, and last asked.
-  private seen=new T.Vector3()
-  private asked=new T.Vector3()
-  private foot:Knot={x:0,z:0,still:true}
+  private walk=new Route()
+  private tether=new Tether()
+  private hung:Hung={x:new Float32Array(links),y:new Float32Array(links),z:new Float32Array(links),d:new Float32Array(links),
+    hang:new Float32Array(links),key:new Float32Array(links),n:links}
+  /** Where the visitor stands, as the last crumb of the walk (it is not kept). */
+  private foot:Crumb={x:0,y:0,z:0,s:0,kind:'floor',level:0,locked:false,age:0,ox:0,oz:0,sag:NaN}
   // The body's end of the cord. Let go, it stays where it falls.
   private end=new T.Vector3()
   private pull=new T.Vector3()
@@ -56,67 +120,69 @@ export class Thread{
   // Let go but still lit, until `drain`. And where somebody else's hands have taken it up.
   private kept=false
   private hand?:T.Vector3
-  // What the ribbon was last built from, so that a cord at rest is not rebuilt.
-  private laid=new T.Vector4()
-  private heft=-1
-  private stale=true
-  private ctrl:number[]=[]
-  constructor(private e:Engine){}
+  /** The body's heading: the way it has been going, eased; held still when it is not going anywhere. */
+  private body=0
+  private at=new T.Vector3()
+  private moved=false
+  // How the visitor is going: on foot, through the air, or carried by a ride; and where a ride or a flight began.
+  private mode:'floor'|'air'|'ride'='floor'
+  private pin?:Crumb
+  // What the readings were last taken from.
+  private read=-1
+  private readFoot=new T.Vector3()
+  private count=0
+  private snapped=true
+  constructor(private e:Engine){
+    this.walk.clear=(ax,az,bx,bz)=>this.clear(ax,az,bx,bz)
+    this.walk.spot=(x,z,level)=>{const w=this.w;if(!w)return true;const h=this.floor(x,z);return Math.abs(h-level)<.3&&!w.blocked(x,h+1.67,z)}
+  }
   /** The ribbon itself, for whoever needs to know whether it is drawn. */
   get mesh(){return this.drape.strand.cord}
-  /** The cord enters the room at `arch` (the arch the visitor came in by, as ways.ts `archFrom` resolves it). */
+  /** The cord enters the room at `arch` (the arch the visitor came in by, as ways.ts `archFrom` resolves it). Laid at
+   * once from the dark of the passage across the sill to where the visitor stands, so it is whole on the first frame. */
   attach(w:World,arch:Arch){
-    const from=arch.at,p=this.e.camera.position,d=Math.hypot(p.x-from.x,p.z-from.z)
-    this.w=w;this.gone=-1;this.fall=0;this.kept=false;this.hand=undefined;this.tension=clamp(this.taut,0,1);this.stale=true;this.eye=p.y
-    this.door.copy(from);this.tail.copy(from);this.half=0
-    // An arch stands on the room's edge, and behind it a short passage goes dark. Carry the cord in
-    // through it to where the dark is whole, so that it leaves the room instead of ending on the sill.
-    const gate=arch.gate??w.gates.find(g=>Math.hypot(g.x-from.x,g.z-from.z)<2.5)
-    let sill=from.y
-    if(gate){
-      const nx=Math.sin(gate.yaw),nz=Math.cos(gate.yaw),near=(p.x-gate.x)*nx+(p.z-gate.z)*nz>=0?1:-1
-      this.inward.set(nx*near,0,nz*near);this.half=gate.width/2
-      this.door.set(gate.x,gate.y,gate.z)
-      this.tail.set(gate.x-nx*near*depth,gate.y,gate.z-nz*near*depth)
-      sill=gate.y+.038
-    }
-    // The first knot is the nearest clear floor inside the sill.
-    const k:Knot={x:from.x,z:from.z,still:true}
-    for(let i=0;i<12&&d>.5&&w.blocked(k.x,this.floor(k.x,k.z)+1.67,k.z);i++){k.x+=(p.x-from.x)*.25/d;k.z+=(p.z-from.z)*.25/d}
-    this.knots=[k]
-    this.seen.set(k.x,0,k.z);this.asked.set(k.x,0,k.z)
-    this.drape.attach(w,this.e.renderer,sill)
+    const p=this.e.camera.position
+    this.w=w;this.gone=-1;this.fall=0;this.kept=false;this.hand=undefined;this.eye=p.y
+    this.mode='floor';this.pin=undefined;this.read=-1;this.moved=false
+    this.drape.strand.u.kick.value.set(-1e4,1)
+    this.body=this.e.yaw;this.at.copy(p)
+    const gate=arch.gate??w.gates.find(g=>Math.hypot(g.x-arch.at.x,g.z-arch.at.z)<2.5)
+    this.seed(w,arch,gate,p)
+    // Whatever the act and this room ask of it, from the first frame: it does not slacken or tighten in front of the
+    // visitor. What was asked of it was asked in the last room, over the cord laid there; it is asked again here the
+    // way the night asks it (director.ts cord()), over what lies here, before anybody sees it.
+    const heft=this.heft
+    this.taut=clamp(heft*.45+smoothstep(this.paid,14,48)*(.25+.5*heft),0,1)
+    this.tension=this.goal()
+    this.drape.attach(w,this.e.renderer,gate?gate.y+.038:arch.at.y)
+    // Only the visitor's own eye sees it: never the mirror floors or the water.
+    this.e.camera.layers.enable(2)
+    this.snapped=true
   }
-  /** Metres of cord lying between the visitor and the arch. */
+  /** Metres of cord lying between the visitor and the arch, in this room, along the way they came. */
   get paid(){
-    let d=0,{x,z}=this.foot
-    for(let i=this.knots.length-1;i>=0;i--){const k=this.knots[i];d+=Math.hypot(k.x-x,k.z-z);x=k.x;z=k.z}
-    return d
+    const r=this.walk,k=r.last
+    if(!k)return 0
+    const f=this.foot
+    return Math.hypot(f.x-k.x,f.z-k.z)+r.between(Math.max(0,r.door),r.n-1)
   }
   /** Which way the cord leaves the visitor, along the floor: the first step of the way back. */
   home(out:T.Vector3){
-    const k=this.knots[this.knots.length-1]
-    return k?out.set(k.x-this.foot.x,0,k.z-this.foot.z).normalize():out.set(0,0,0)
+    const f=this.foot
+    this.back(f.x,f.z,.9,out)
+    return out.set(out.x-f.x,0,out.z-f.z).normalize()
   }
   /** The point `metres` back along the cord from the hip, on the floor, into `out`: past its far end, that end (in
    * the dark of the arch). The walk home, the stay search and the small one's `carry` all follow the cord by it. */
   along(metres:number,out:T.Vector3){
-    const w=this.w,k=this.knots,a=this.end
-    if(!w)return out.copy(a)
-    const pts:[number,number][]=[[a.x,a.z]]
-    for(let i=k.length-1;i>=0;i--)pts.push([k[i].x,k[i].z])
-    if(this.half)pts.push([this.door.x,this.door.z],[this.tail.x,this.tail.z])
-    let left=Math.max(0,metres)
-    for(let i=1;i<pts.length;i++){
-      const [ax,az]=pts[i-1],[bx,bz]=pts[i],d=Math.hypot(bx-ax,bz-az)
-      if(d>=left&&d>0){const x=ax+(bx-ax)*left/d,z=az+(bz-az)*left/d;return out.set(x,this.floor(x,z),z)}
-      left-=d
-    }
-    const [x,z]=pts[pts.length-1]
-    return out.set(x,this.half?this.door.y:this.floor(x,z),z)
+    if(!this.w)return out.copy(this.end)
+    return this.back(this.end.x,this.end.z,metres,out)
   }
-  /** The first pulse of the night: one bright bead runs down the cord from the hip to the arch. (Stream B fills it.) */
-  kick(){}
+  /** The first pulse of the night: one bright bead runs down the cord from the hip to the arch, over about two seconds. */
+  kick(){
+    const u=this.drape.strand.u
+    u.kick.value.set(u.tm.value,Math.max(4,u.span.value))
+  }
   /** Let go. The near end drops where it is, and over two seconds the light runs out of the cord toward the arch. */
   part(keep=false){if(this.w&&this.gone<0){this.gone=0;this.kept=keep}}
   /** Let go with `part(true)`, it is taken up: its near end is lifted to `at` and held there. */
@@ -124,51 +190,63 @@ export class Thread{
   /** And goes dark in those hands anyway: the light runs out of it toward the arch. */
   drain(){this.kept=false}
   /** Story Mode is over, or the room is: no cord, and no pull left on the visitor. */
-  detach(){this.w=undefined;this.drape.detach();this.e.pull=undefined}
-  /** Once a frame, after the visitor has moved. `weight` 0..1 thickens and brightens the cord, and hangs it lower. */
+  detach(){this.w=undefined;this.drape.detach();this.e.pull=undefined;this.e.camera.layers.disable(2)}
+  /** Once a frame, after the visitor has moved. `weight` 0..1 brightens the cord and thickens it a little. */
   update(dt:number,weight:number){
-    const w=this.w,e=this.e,p=e.camera.position,free=this.gone>=0,{cord,pool}=this.drape.strand
+    const w=this.w,e=this.e,p=e.camera.position,free=this.gone>=0,{cord}=this.drape.strand
     if(!w||w!==e.world){e.pull=undefined;return}
-    weight=clamp(weight,0,1)
+    const t0=performance.now()
+    weight=this.heft=clamp(weight,0,1)
+    dt=Math.min(dt,.1)
     if(free){
       if(!this.kept)this.gone+=dt
       if(this.hand){
         // Taken up: the end is drawn into somebody's hands, and whatever lay beyond them comes after it.
-        const k=1-Math.exp(-dt*3.2)
-        this.end.lerp(this.hand,k);this.fall=0;this.stale=true
+        this.end.lerp(this.hand,1-Math.exp(-dt*3.2));this.fall=0
+        // Gathered up, not doubled back: the walk ends where the hands have taken it.
+        this.walk.trim(this.end.x,this.end.z,8)
       }else{
         // Nothing holds it up any more.
         this.fall+=9.8*dt
-        this.end.y=Math.max(this.drape.ground(this.end.x,this.end.z,this.end.y),this.end.y-this.fall*dt)
+        this.end.y=Math.max(this.drape.ground(this.end.x,this.end.z,this.end.y-.9),this.end.y-this.fall*dt)
       }
     }else{
-      // Tied at the hip: below the eye, a little behind it and to one side. Looked back along,
-      // the cord leaves from the corner of the picture and never runs straight up the middle of it.
-      const yaw=e.camera.rotation.y,sin=Math.sin(yaw),cos=Math.cos(yaw)
-      this.end.set(p.x+.1*sin-.29*cos,p.y-.42-.14*weight,p.z+.1*cos+.29*sin)
+      this.heading(dt,p)
+      // Tied at the hip: below the eye, a little to the left and behind, on the body's heading.
+      const s=Math.sin(this.body),c=Math.cos(this.body)
+      this.end.set(p.x-hipLeft*c+hipBack*s,p.y-hipDown,p.z+hipLeft*s+hipBack*c)
       if(!e.flight.active&&!w.altitude)this.eye=p.y
-      this.follow(w,p)
+      this.lay(w,p,dt)
     }
+    this.walk.smoothNewest(dt)
     this.haul(w,p,dt,free)
-    this.settle(dt)
-    // Loose while the night is young; from the third act drawn thin and taut, whatever the weight says. (The last
-    // passage sets its own.)
-    const act=this.act,set=clamp(this.taut,0,1),goal=free?0:act===1?Math.min(set,.2):act===3?Math.max(set,.62):act===4?Math.max(set,.86):set
+    // The act decides how it feels, never what shape it is.
+    const goal=this.goal()
     this.tension=Math.abs(this.tension-goal)<.001?goal:damp(this.tension,goal,free?7:3.2,dt)
-    cord.visible=pool.visible=this.visible&&this.gone<2
-    if(cord.visible){this.lay(weight);this.mood(weight)}
+    cord.visible=this.visible&&this.gone<2
+    if(cord.visible){this.draw(w,dt,weight);this.mood(weight)}
+    this.cost+=(performance.now()-t0-this.cost)*.1
   }
-  // What it looks like by act, over what the weight has made of it (drape.ts).
+  // What it is to be at, by the act and by what the story has asked of it.
+  private goal(){
+    const act=this.act,set=clamp(this.taut,0,1)
+    return this.gone>=0?0:act===1?Math.min(set,.2):act===3?Math.max(set,.62):act===4?Math.max(set,.86):set
+  }
+  // How bright, and how fast the beads come, by act and by weight.
   private mood(weight:number){
-    const u=this.drape.strand.u,t=this.tension,a=this.act,free=this.gone>=0
-    // Act II: dimmer, thinner and slower, easy to forget. III and IV: thin as wire, humming between its holds.
-    const [glow,girth,shine,pace,hum]=a===1?[1.25,1.05,1.2,1,0]:a===2?[.5,.72,.5,.6,0]:a===3?[1,.66,.85,1.15,1.6]:a===4?[1.1,.56,.8,1.3,2.4]:[1,1,1,1,1]
+    const u=this.drape.strand.u,t=this.tension,a=this.act
+    // Act II: dimmer and slower, easy to forget. III and IV: quicker.
+    const [glow,pace]=a===1?[1.25,1]:a===2?[.55,.6]:a===3?[1,1.15]:a===4?[1.1,1.3]:[1,1]
     u.glow.value=(.8+.45*weight+.25*t)*glow
-    u.girth.value=(.024+.02*weight)*girth
-    u.strand.value=(.002+.002*weight)*Math.min(1,girth*1.2)
-    u.shine.value=(.3+.12*weight)*shine
     u.pace.value=(1.25-.4*weight)*pace
-    u.hum.value=free?0:(.011+.007*weight)*smoothstep(t,.55,1)*hum
+  }
+  // The body's heading follows the way it is going, at no more than 4 rad/s, and is held below 0.2 m/s.
+  private heading(dt:number,p:T.Vector3){
+    const vx=(p.x-this.at.x)/Math.max(dt,1e-4),vz=(p.z-this.at.z)/Math.max(dt,1e-4)
+    if(Math.hypot(vx,vz)<.2||dt<=0)return
+    const goal=Math.atan2(-vx,-vz),wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
+    const d=wrap(goal-this.body)
+    this.body=wrap(this.body+clamp(d*(1-Math.exp(-8*dt)),-4*dt,4*dt))
   }
   // The floor as the visitor walks it, whatever height they have since risen to.
   private floor(x:number,z:number){
@@ -180,7 +258,9 @@ export class Thread{
     return h
   }
   private clear(ax:number,az:number,bx:number,bz:number){
-    const w=this.w!,n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.3))
+    const w=this.w
+    if(!w)return true
+    const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.3))
     let y=this.floor(ax,az)
     for(let i=0;i<=n;i++){
       const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n,h=this.floor(x,z)
@@ -190,37 +270,166 @@ export class Thread{
     }
     return true
   }
-  // Pay the cord out behind the visitor. A new knot is tied only where the
-  // last one passes out of sight; everything between two knots is a straight run.
-  private follow(w:World,p:T.Vector3){
-    const k=this.knots,last=k[k.length-1],seen=this.seen
-    this.foot.x=p.x;this.foot.z=p.z
-    if(Math.hypot(p.x-this.asked.x,p.z-this.asked.z)<.12)return
-    // Carried, or over a wall or open sky: the cord waits where it last lay.
-    if(w.rides.active||w.blocked(p.x,this.floor(p.x,p.z)+1.67,p.z))return
-    this.asked.set(p.x,0,p.z)
-    if(!this.clear(last.x,last.z,p.x,p.z)){
-      if(Math.hypot(seen.x-last.x,seen.z-last.z)>.05)k.push({x:seen.x,z:seen.z,still:false})
-      // Carried off out of sight: ask the way, and keep only its corners.
-      const way=Math.hypot(seen.x-p.x,seen.z-p.z)>2?this.route?.(seen.x,seen.z,p.x,p.z):undefined
-      if(way)for(let i=1;i<way.length-1;i++){
-        const o=k[k.length-1]
-        if(!this.clear(o.x,o.z,way[i+1].x,way[i+1].z))k.push({x:way[i].x,z:way[i].z,still:false})
-      }
-      // A cord tied this many times is a scribble: let the oldest bends go.
-      if(k.length>40)k.splice(1,k.length-40)
-      this.stale=true
+  // From the dark of the passage, across the sill, to where the visitor stands.
+  private seed(w:World,arch:Arch,gate:Gate|undefined,p:T.Vector3){
+    const r=this.walk,f=this.floor(p.x,p.z)
+    r.reset()
+    let x=arch.at.x,z=arch.at.z
+    if(gate){
+      const nx=Math.sin(gate.yaw),nz=Math.cos(gate.yaw),near=(p.x-gate.x)*nx+(p.z-gate.z)*nz>=0?1:-1,ix=nx*near,iz=nz*near
+      const across=this.through(gate,ix,iz,p)
+      const sx=gate.x+iz*across,sz=gate.z-ix*across
+      r.push(sx-ix*depth,gate.y,sz-iz*depth,'gate',gate.y,true)
+      r.push(sx,gate.y,sz,'gate',gate.y,true)
+      r.door=r.n-1
+      x=sx+ix*.3;z=sz+iz*.3
     }
-    seen.set(p.x,0,p.z)
-    if(k.length>1)k[k.length-1].still=false
+    // On to the visitor: straight if the floor lets it, else the way round.
+    const way=Math.hypot(p.x-x,p.z-z)>.5&&!this.clear(x,z,p.x,p.z)?this.route?.(x,z,p.x,p.z):undefined
+    const pts=way&&way.length>1?[new T.Vector3(x,0,z),...way.slice(1,-1),new T.Vector3(p.x,0,p.z)]:[new T.Vector3(x,0,z),new T.Vector3(p.x,0,p.z)]
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i],b=pts[i+1]
+      if(!b){if(!r.n||Math.hypot(a.x-r.last.x,a.z-r.last.z)>.05){const h=this.floor(a.x,a.z);r.push(a.x,h,a.z,'floor',h,true)}break}
+      const n=Math.max(1,Math.round(Math.hypot(b.x-a.x,b.z-a.z)/.2))
+      for(let k=0;k<n;k++){const qx=a.x+(b.x-a.x)*k/n,qz=a.z+(b.z-a.z)*k/n,h=this.floor(qx,qz);r.push(qx,h,qz,'floor',h,true)}
+    }
+    // The last metre and a half of it is still settling, so that the first steps bend out of it rather than off it.
+    for(let i=r.n-1,run=0;i>r.door+1&&run<1.5;i--){run+=Math.hypot(r.c[i].x-r.c[i-1].x,r.c[i].z-r.c[i-1].z);r.c[i].locked=false;r.c[i].age=0}
+    this.place(p,f)
   }
-  // The pull on the visitor runs along the cord, never through a wall.
+  // Across the sill: where along the opening the walk goes through, as square to it as the opening lets it, clear of
+  // the jambs; failing that, half way to the middle; failing that, the middle.
+  private through(g:Gate,ix:number,iz:number,p:T.Vector3){
+    const reach=Math.max(0,g.width/2-.4),across=clamp((p.x-g.x)*iz-(p.z-g.z)*ix,-reach,reach)
+    for(const part of [1,.5]){
+      const x=g.x+iz*across*part,z=g.z-ix*across*part
+      if(this.clear(x+ix*.3,z+iz*.3,p.x,p.z))return across*part
+    }
+    return 0
+  }
+  private place(p:T.Vector3,level:number){
+    const f=this.foot,k=this.walk.last
+    f.x=p.x;f.z=p.z;f.y=f.level=level
+    f.s=k?k.s+Math.hypot(p.x-k.x,p.z-k.z):0
+  }
+  // Where the flight or the ride being laid began, among the crumbs now (they move when the walk is thinned): -1 if gone.
+  private get from(){
+    const r=this.walk,k=this.pin
+    if(!k)return -1
+    for(let i=r.n-1;i>=0;i--)if(r.c[i]===k)return i
+    return -1
+  }
+  // Lay the walk behind the visitor: on foot, in the air, or carried by a ride.
+  private lay(w:World,p:T.Vector3,dt:number){
+    const r=this.walk,e=this.e,a=this.end,level=this.floor(p.x,p.z)
+    // Off the floor until the feet are back on it, flying or falling.
+    const mode=w.rides.active?'ride':w.altitude>.25?'air':'floor',void_=!!w.voidAt?.(p.x,p.z)
+    const jump=Math.hypot(p.x-this.at.x,p.z-this.at.z)
+    const vx=(p.x-this.at.x)/Math.max(dt,1e-4),vz=(p.z-this.at.z)/Math.max(dt,1e-4)
+    this.moved=jump>1e-4
+    if(mode!==this.mode){
+      const was=this.mode
+      this.mode=mode
+      if(was==='floor'){
+        // Off the floor: where it left is pinned.
+        const k=r.push(this.at.x,this.floor(this.at.x,this.at.z),this.at.z,'floor',this.floor(this.at.x,this.at.z),true)
+        k.age=9;this.pin=k
+      }else if(was==='air')this.landed(level)
+      else this.alighted(p,level)
+      if(mode!=='floor'&&was!=='floor')this.pin=r.last
+    }else if(mode==='floor'&&jump>2.5)this.leapt(p,level)
+    if(void_){
+      // Over the edge of the world nothing is laid at all: the cord stays on the rim.
+    }else if(mode==='floor'){
+      if(!r.retract(p.x,p.z,vx,vz))r.record(p.x,level,p.z,level)
+      r.cutLoop(p.x,level,p.z,dt,i=>this.restY(i))
+    }else{
+      // In the air it is laid where the hip goes.
+      r.record(a.x,a.y,a.z,this.floor(p.x,p.z),mode)
+      if(mode==='ride'&&r.n-this.from>160)this.thin()
+    }
+    this.place(p,level)
+    this.at.copy(p)
+  }
+  // Down from a flight: what was laid in the air sags, gently, toward the line between where it left the floor and
+  // where it came down, never under the floor and never through anything it went over.
+  private landed(level:number){
+    const r=this.walk,c=r.c,i0=this.from,w=this.w!
+    this.pin=undefined
+    if(i0<0)return
+    const run=r.between(i0,r.n-1)+1e-3,y0=c[i0].level,sag=Math.min(.6,.08*run)
+    let s=0
+    for(let i=i0+1;i<r.n;i++){
+      const k=c[i]
+      s+=Math.hypot(k.x-c[i-1].x,k.y-c[i-1].y,k.z-c[i-1].z)
+      if(k.kind!=='air')continue
+      const t=s/run,chord=y0+(level-y0)*t-sag*4*t*(1-t),goal=Math.max(k.level+.04,Math.min(k.y,chord))
+      k.sag=w.blocked(k.x,goal+.05,k.z)?k.y:goal
+    }
+  }
+  // Off a ride. Back where it was boarded: the ride's stretch goes. Somewhere else: the floor between is laid along the
+  // walkable way, if there is one; if not, the ride's stretch is kept (a slide is one way).
+  private alighted(p:T.Vector3,level:number){
+    const r=this.walk,i0=this.from
+    this.pin=undefined
+    if(i0<0)return
+    const b=r.c[i0]
+    if(Math.hypot(b.x-p.x,b.z-p.z)<2.5){r.let(i0+1,r.n-1,i=>r.c[i].y);return}
+    const way=this.route?.(b.x,b.z,p.x,p.z)
+    if(!way||way.length<2){this.restart(p,level);return}
+    r.let(i0+1,r.n-1,i=>r.c[i].y)
+    this.fill(way)
+  }
+  // No way back over the floor from here: the old cord fades over half a second where it lies, and is laid again
+  // from where the visitor now stands.
+  private restart(p:T.Vector3,level:number){
+    const r=this.walk
+    r.drop(i=>this.restY(i))
+    const k=r.push(p.x,level,p.z,'floor',level,true);k.age=9
+  }
+  // Moved further than a step in one frame, on foot: filled in along the walkable way. With none, the old cord fades
+  // over half a second and the walk is laid again from here.
+  private leapt(p:T.Vector3,level:number){
+    const r=this.walk,k=r.last
+    const way=k&&this.route?.(k.x,k.z,p.x,p.z)
+    if(way&&way.length>1)this.fill(way)
+    else this.restart(p,level)
+  }
+  private fill(way:T.Vector3[]){
+    const r=this.walk
+    for(let i=1;i<way.length;i++){
+      const a=way[i-1],b=way[i],n=Math.max(1,Math.round(Math.hypot(b.x-a.x,b.z-a.z)/.2))
+      for(let k=1;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,z=a.z+(b.z-a.z)*k/n,h=this.floor(x,z);r.push(x,h,z,'floor',h,true)}
+    }
+  }
+  // A long ride is kept coarser: every other crumb of it goes.
+  private thin(){
+    const r=this.walk,c=r.c
+    const i0=this.from
+    if(i0<0)return
+    let w=i0+1
+    for(let i=i0+1;i<r.n;i++)if((i-i0)%2===0||i===r.n-1){const t=c[w];c[w]=c[i];c[i]=t;w++}
+    r.n=w;r.version++
+  }
+  // Where the cord lies at crumb `i`, for a stretch being let go.
+  private restY(i:number){const k=this.walk.c[i];return k.kind==='floor'?this.drape.ground(k.x,k.z,k.level):k.kind==='gate'?this.drape.sillY:k.y}
+  // From (x, z), `metres` back along the walk, on the floor, into `out`.
+  private back(x:number,z:number,metres:number,out:T.Vector3){
+    const r=this.walk,c=r.c
+    let left=Math.max(0,metres),px=x,pz=z,py=this.foot.level
+    for(let i=r.n-1;i>=0;i--){
+      const k=c[i],d=Math.hypot(k.x-px,k.z-pz)
+      if(d>=left&&d>0){const f=left/d;return out.set(px+(k.x-px)*f,py+(k.level-py)*f,pz+(k.z-pz)*f)}
+      left-=d;px=k.x;pz=k.z;py=k.level
+    }
+    return out.set(px,py,pz)
+  }
+  // The pull on the visitor runs along the walk, toward the place on it 0.9 m back, never through a wall.
   private haul(w:World,p:T.Vector3,dt:number,free:boolean){
-    const k=this.knots,e=this.e,drag=Math.abs(this.drag),back=this.drag<0,near=Math.max(.15,drag*dt*1.5)
-    if(free||!drag){e.pull=undefined;return}
-    // Reeled in, a corner reached is a corner let go.
-    while(k.length>1&&Math.hypot(k[k.length-1].x-p.x,k[k.length-1].z-p.z)<near){k.pop();this.seen.set(p.x,0,p.z);this.stale=true}
-    const t=k[k.length-1],d=Math.hypot(t.x-p.x,t.z-p.z)||1,way=back?-1:1,bx=way*(t.x-p.x)/d,bz=way*(t.z-p.z)/d,air=e.flight.active||w.altitude>0
+    const e=this.e,drag=Math.abs(this.drag),back=this.drag<0
+    if(free||!drag||!this.walk.n){e.pull=undefined;return}
+    const q=this.back(p.x,p.z,.9,this.pull),d=Math.hypot(q.x-p.x,q.z-p.z)||1,way=back?-1:1,bx=way*(q.x-p.x)/d,bz=way*(q.z-p.z)/d
+    const air=e.flight.active||w.altitude>0,left=this.paid
     let x=bx,z=bz
     // Brought up against a column, feel for the way round it: the side
     // that worked last time first, so the visitor is not shaken between two.
@@ -232,64 +441,108 @@ export class Thread{
     }
     // Only the arch itself is come up to gently. A narrow place is taken
     // slowly, because the walker tries one axis at a time and would jam in it.
-    let v=drag*(k.length>1||back?1:smoothstep(d,.1,.7))
+    let v=drag*(back?1:smoothstep(left,.1,.7))
     for(let i=0;i<3&&(w.blocked(p.x+x*v*dt,p.y,p.z,air)||w.blocked(p.x+x*v*dt,p.y,p.z+z*v*dt,air));i++)v*=.4
     e.pull=this.pull.set(x*v,0,z*v)
   }
-  // Slight tension: every knot creeps toward the straight line between its
-  // neighbours and is untied when it gets there. Walls hold it back.
-  private settle(dt:number){
-    const k=this.knots,step=(1.6+7*this.tension)*dt
-    for(let i=k.length-1;i>0;i--){
-      const c=k[i]
-      if(c.still)continue
-      const a=k[i-1],b=k[i+1]??this.foot,ux=b.x-a.x,uz=b.z-a.z
-      const u=clamp(((c.x-a.x)*ux+(c.z-a.z)*uz)/(ux*ux+uz*uz+1e-6),0,1)
-      const reach=(x:number,z:number)=>Math.hypot(x-a.x,z-a.z)+Math.hypot(x-b.x,z-b.z),now=reach(c.x,c.z)
-      let moved=Math.hypot(a.x+ux*u-c.x,a.z+uz*u-c.z)<.04&&this.clear(a.x,a.z,b.x,b.z)
-      if(moved)k.splice(i,1)
-      // Straight in if it can; failing that, back along either run toward the corner that holds it.
-      else for(let m=0;m<3&&!moved;m++){
-        const tx=m?m>1?b.x:a.x:a.x+ux*u,tz=m?m>1?b.z:a.z:a.z+uz*u,d=Math.hypot(tx-c.x,tz-c.z)
-        if(d<.001)continue
-        const f=Math.min(1,step/d),x=c.x+(tx-c.x)*f,z=c.z+(tz-c.z)*f
-        if(reach(x,z)<now-1e-4&&this.clear(a.x,a.z,x,z)&&this.clear(x,z,b.x,b.z)){c.x=x;c.z=z;moved=true}
-      }
-      if(moved){a.still=i<2;b.still=false;this.stale=true}
-      else c.still=true
+  // Read the walk every five centimetres, hang the chain from the hip, and write the ribbon.
+  private draw(w:World,dt:number,weight:number){
+    const r=this.walk,D=this.drape,R=D.r,{s,y}=D,free=this.gone>=0,t=this.tether
+    if(!r.n)return
+    const onFoot=!free&&this.mode==='floor',f=this.foot
+    // From where it is still drawn: 38 m back along the walk, or the dark of the arch.
+    let i0=r.n-1
+    for(let run=onFoot?Math.hypot(f.x-r.last.x,f.z-r.last.z):0;i0>0&&run<window;i0--)run+=Math.hypot(r.c[i0].x-r.c[i0-1].x,r.c[i0].z-r.c[i0-1].z)
+    const crowd=this.crowd(w),was=this.crowded
+    this.crowded=!!crowd
+    // (Somebody was being walked round and now is not: the cord lies back where it was.)
+    if(this.read!==r.version||crowd||was||Math.abs(this.readFoot.x-f.x)+Math.abs(this.readFoot.z-f.z)>1e-4||onFoot!==(this.readFoot.y>0)){
+      this.count=r.sample(i0,onFoot?f:undefined,R,.05,fine)
+      D.heights(this.count)
+      const b=this.box
+      b[0]=b[2]=Infinity;b[1]=b[3]=-Infinity
+      for(let i=0;i<this.count;i++){const x=R.x[i],z=R.z[i];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(z<b[2])b[2]=z;if(z>b[3])b[3]=z}
+      if(crowd)this.shy(crowd)
+      this.read=r.version;this.readFoot.set(f.x,onFoot?1:0,f.z)
     }
-    this.foot.still=true
-  }
-  // The string on the plan, body first: the knots, newest first, then across the sill and into the arch.
-  private lay(weight:number){
-    const k=this.knots,c=this.ctrl,a=this.end,tense=this.tension,free=this.gone>=0,was=this.laid
-    if(!free&&!this.stale&&tense===was.w&&weight===this.heft&&(a.x-was.x)**2+(a.y-was.y)**2+(a.z-was.z)**2<1e-8)return
-    was.set(a.x,a.y,a.z,tense);this.heft=weight;this.stale=false
-    c.length=0
-    c.push(a.x,a.z)
-    for(let i=k.length-1;i>0;i--)c.push(k[i].x,k[i].z)
-    const held=k.length-1+this.through(c),t=this.tail
-    const door=Math.hypot(t.x-c[c.length-2],t.z-c[c.length-1])>.05?c.length/2:-1
-    if(door>0)c.push(t.x,t.z)
-    this.drape.lay(c,held,door-1,a,tense,weight,this.kept?-1:this.gone)
-  }
-  // Across the sill. A string drawn into an arch goes straight for the dark where the opening
-  // lets it and bears on the jamb where it does not; only failing both is it held at the first knot.
-  // Returns 1 if that knot is still a corner of the string.
-  private through(c:number[]){
-    const k=this.knots[0],d=this.door,t=this.tail,n=this.inward,i=c.length,px=c[i-2],pz=c[i-1]
-    const out=(px-d.x)*n.x+(pz-d.z)*n.z,back=(t.x-d.x)*n.x+(t.z-d.z)*n.z
-    if(this.half&&out>.3&&Math.hypot(k.x-d.x,k.z-d.z)<.3){
-      const f=out/(out-back),reach=this.half-.4
-      const across=clamp((px+(t.x-px)*f-d.x)*n.z-(pz+(t.z-pz)*f-d.z)*n.x,-reach,reach)
-      for(const part of [1,.5]){
-        const x=d.x+n.z*across*part,z=d.z-n.x*across*part
-        if(this.clear(x+n.x*.06,z+n.z*.06,px,pz)){c.push(x,z);return 0}
+    const n=this.count
+    if(!n)return
+    // The chain. Point 0 is the hip (or the end, let go); it comes down onto the walk and is pinned to it 2.4 m on.
+    const a=this.end,last=n-1,ex=R.x[last],ey=y[last],ez=R.z[last],flat=Math.hypot(a.x-ex,a.z-ez)
+    const slack=slackBy[this.act]??.02,span=flat<.8?0:Math.hypot(a.x-ex,a.y-ey,a.z-ez)
+    const length=span?Math.max(reach,span+.6):reach,land=clamp(1.4+12.5*(.06-slack)+.4*this.tension,1.2,2.2)
+    let j=last
+    const {rest,floor,loose,seg}=t
+    for(let i=0;i<links;i++){
+      const u=length*i/(links-1),o=i*3
+      let x:number,yy:number,z:number
+      if(span&&u<span){
+        // Too far from the walk to hang onto it (over the edge of the world, or in somebody's hands): across to it, sagging.
+        const q=u/span
+        x=a.x+(ex-a.x)*q;z=a.z+(ez-a.z)*q;yy=a.y+(ey-a.y)*q-span*(.05+slack)*4*q*(1-q)
+      }else{
+        const back=span?u-span:u,goal=s[last]-back
+        while(j>0&&s[j]>goal)j--
+        const k=Math.min(last,j+1),g=s[k]-s[j]||1,m=clamp((goal-s[j])/g,0,1)
+        x=R.x[j]+(R.x[k]-R.x[j])*m;yy=y[j]+(y[k]-y[j])*m;z=R.z[j]+(R.z[k]-R.z[j])*m
+        if(!span){
+          // Hung from the hip, it falls and lies down onto the walk `land` metres on.
+          const q=1-Math.min(1,u/land),h=q*q
+          x+=(a.x-ex)*h;z+=(a.z-ez)*h;yy+=(a.y-ey)*h
+        }
       }
+      rest[o]=x;rest[o+1]=yy;rest[o+2]=z
+      this.hung.key[i]=R.key[last]-u
     }
-    c.push(k.x,k.z)
-    if(Math.hypot(d.x-k.x,d.z-k.z)>.05)c.push(d.x,d.z)
-    return 1
+    // Where the drawn walk meets the chain.
+    const junction=j
+    for(let i=0;i<links-1;i++){const o=i*3;seg[i]=Math.hypot(rest[o+3]-rest[o],rest[o+4]-rest[o+1],rest[o+5]-rest[o+2])}
+    for(let i=0;i<links;i++){
+      const o=i*3,fl=D.ground(rest[o],rest[o+2],onFoot?f.level:R.lv[last])
+      floor[i]=fl;loose[i]=smoothstep(rest[o+1]-fl,.03,.25)
+    }
+    if(this.snapped){t.snap();this.snapped=false}
+    else{
+      // A jump (a new room, a ride's end): straight to rest.
+      let far=0
+      for(let i=0;i<rest.length;i++)far=Math.max(far,Math.abs(rest[i]-t.was[i]))
+      if(far>1.5)t.snap()
+      t.step(dt,slack)
+    }
+    const h=this.hung
+    let d=0
+    for(let i=0;i<links;i++){
+      const o=i*3
+      h.x[i]=t.x[o];h.y[i]=t.x[o+1];h.z[i]=t.x[o+2]
+      if(i)d+=Math.hypot(t.x[o]-t.x[o-3],t.x[o+1]-t.x[o-2],t.x[o+2]-t.x[o-1])
+      h.d[i]=d;h.hang[i]=t.x[o+1]-floor[i]
+    }
+    D.write(h,junction,0,d,r.fading,weight,this.kept?-1:this.gone)
+  }
+  // The robed residents who are walking: the cord is pushed round their hems, 8 cm clear, and lies back once they pass.
+  private moving:{x:number,z:number,r:number,lo:number,hi:number}[]=[]
+  // Round what is drawn of the cord, on the plan.
+  private box=[0,0,0,0]
+  private crowded=false
+  private crowd(w:World){
+    const m=this.moving,b=this.box
+    m.length=0
+    for(const actor of w.actors){
+      if(!actor.visible)continue
+      const home=actor.userData.home as number[]|undefined,p=actor.position,r=(home?.[3]??.45)+.08
+      if(home&&Math.abs(p.x-home[0])+Math.abs(p.z-home[2])<=.05)continue
+      if(p.x<b[0]-r-.2||p.x>b[1]+r+.2||p.z<b[2]-r-.2||p.z>b[3]+r+.2)continue
+      m.push({x:p.x,z:p.z,r,lo:home?home[1]-.4:p.y-.5,hi:home?home[4]:p.y+2.2})
+    }
+    return m.length?m:undefined
+  }
+  private shy(m:{x:number,z:number,r:number,lo:number,hi:number}[]){
+    const {x,z}=this.drape.r,y=this.drape.y
+    for(let i=0;i<this.count;i++)for(const a of m){
+      const dx=x[i]-a.x,dz=z[i]-a.z,d=Math.hypot(dx,dz)
+      if(d>=a.r||d<1e-4||y[i]<a.lo||y[i]>a.hi)continue
+      x[i]+=dx/d*(a.r-d);z[i]+=dz/d*(a.r-d)
+    }
   }
 }
 
