@@ -33,6 +33,10 @@ const {smoothstep,lerp,clamp}=T.MathUtils
 const bearing=2.557,slant=125,fall=.57,tip=.4,rim=17.03
 /** Times life, on a wide screen. An upright one is narrow, and is given more. */
 const size=6.46
+/** Once it has come up and is still looked at, it comes this much nearer: enough that the window, each casement, the
+ * blind and the door with its light are each forty pixels or more of a 1280x720 frame. Only at the World Disc: from
+ * the overlooks it is meant to look smaller. */
+const reach=2.5
 /** Where the gold leads: the eye of a visitor a few steps short of the edge, on the rise behind it. */
 export const vantage:Pt=[sin(bearing)*13.5,2.7,cos(bearing)*13.5]
 
@@ -48,6 +52,8 @@ const lampAt=[-4.5,7.6,-7.5],lampIn=[-1.6,1.9],lampDeep=1.5
 const heart=[-.05,.6,-.6]
 /** A door with nobody seen behind it, standing where a wall would be on the left: its face, and the run of the crack under it. */
 const door=[-2.7,-.71,.11]
+/** It is turned this far toward the edge about its middle, so that from up there its face is seen and not only its edge. */
+const doorTurn=-.62
 /** The desk lamp, switched off, at the back of the desk. */
 const desk={at:[.68,.751,-1.8],yaw:-2.3}
 
@@ -55,6 +61,11 @@ const desk={at:[.68,.751,-1.8],yaw:-2.3}
  * light under a closed door; cold is breath on the glass, warm a window left ajar; no window is the blind pulled down. */
 export interface Said{door:boolean,mist:boolean,ajar:boolean,blind:boolean}
 export const said=(a:Record<string,number>):Said=>({door:a.next===1,mist:a.cold===1,ajar:a.cold===2,blind:a.window===2})
+/** Which one thing in the room answers a pulse from the edge, a moment late: the door (the last thing asked), else the
+ * blind (it hides the glass behind it), else the open casement or the breath on the glass; with none of them, the
+ * window's own light. */
+type Stirs='door'|'blind'|'ajar'|'mist'|'glass'
+const stirs=(s:Said):Stirs=>s.door?'door':s.blind?'blind':s.ajar?'ajar':s.mist?'mist':'glass'
 /** Somewhere other than off the edge of the disc: straight down from `centre` is the floor between the window and
  * the chair, `scale` times life, tipped back by `tip` and turned to `yaw`. `most`: how far it ever comes up. */
 export interface Place{centre:T.Vector3,scale:number,tip:number,yaw:number,most:number}
@@ -89,6 +100,9 @@ void main(){
     vec2 b=vec2(p.x*38.,p.y*30.);float bead=step(.93,fract(sin(dot(floor(b),vec2(12.99,78.23)))*43758.5));
     float breath=.75*(1.-smoothstep(glass.z,glass.w,p.y))+.25;
     out_=mix(out_,vec3(dot(out_,vec3(.3,.5,.2)))*.55+vec3(.05,.055,.07),breath*.85)+bead*breath*.06;
+    // A pulse reaches it: a breath blooms on the glass from inside, low in the middle, and fades back into the rest.
+    vec2 m=(p.xy-vec2(-1.25,1.4))*vec2(.9,1.1);float puff=said.z*exp(-dot(m,m)*3.5);
+    out_=mix(out_,vec3(.34,.33,.33),puff);
   }
   gl_FragColor=vec4(out_*then,1.);
 }`
@@ -146,14 +160,19 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
   shot.colorSpace=T.SRGBColorSpace;shot.anisotropy=4
   const pane=new T.ShaderMaterial({uniforms:u,vertexShader:paneVertex,fragmentShader:paneFragment})
   const screen=new T.ShaderMaterial({uniforms:v,vertexShader:screenVertex,fragmentShader:screenFragment})
-  // The crack under the door: somebody has a light on in there.
-  const crackPaint=new T.MeshBasicMaterial({color:0}),crack=new T.Mesh(new T.PlaneGeometry(door[2]-door[1],.012).rotateY(PI/2),crackPaint)
-  crack.position.set(door[0]+.003,.007,(door[1]+door[2])/2);crack.visible=s.door
+  // The crack under the door: somebody has a light on in there. When they come to the door their feet break it.
+  const crackPaint=new T.ShaderMaterial({uniforms:{col:{value:new T.Color(0,0,0)},feet:{value:0}},
+    vertexShader:'varying float v;void main(){v=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 col;uniform float feet;varying float v;void main(){gl_FragColor=vec4(col*(1.-feet*(2.-smoothstep(0.,.1,abs(v-.38))-smoothstep(0.,.1,abs(v-.6)))),1.);}'})
+  const crack=new T.Mesh(new T.PlaneGeometry(door[2]-door[1],.012).rotateY(PI/2),crackPaint)
+  // The door's own frame: at the middle of its foot, turned with it.
+  const jamb=new T.Group();jamb.position.set(door[0],0,(door[1]+door[2])/2);jamb.rotation.y=doorTurn;jamb.visible=s.door
+  crack.position.set(.003,.007,0);jamb.add(crack)
 
   // THE STAGE: the real things and their own light. `room` carries the room's frame in the world, copied each frame.
   const stage=new T.Scene(),room=new T.Group()
   room.matrixAutoUpdate=false
-  stage.add(room);room.add(crack)
+  stage.add(room);room.add(jamb)
   const lights={
     // The screen is the warm practical: everything else in the room is found by it.
     screen:spot(room,[screenAt[0],screenAt[1],screenAt[2]+.05],[screenAt[0]-.3,0,screenAt[2]+1.6],1.3,1,true),
@@ -161,10 +180,13 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
     sky:spot(room,[-1.25,3.4,-5.6],[-.9,0,-.4],.75,.6,true),
     // One street lamp after dark: its bar on the boards.
     street:spot(room,lampAt,[-.38,0,-.53],.2,.35,true),
-    // What comes under the door lies on the boards in a fan, and catches the foot of the door.
-    door:spot(room,[door[0]+.02,.06,(door[1]+door[2])/2],[door[0]+1.5,0,(door[1]+door[2])/2],1.3,1,false)
+    // What comes under the door lies on the boards in a fan.
+    door:spot(jamb,[.02,.06,0],[1.5,0,0],1.3,1,false),
+    // And what the fan sends back up finds the face of the door, warm at its foot and gone by the handle.
+    bounce:new T.PointLight(0xffffff,0,0,2)
   }
-  lights.screen.color.setRGB(1,.66,.34);lights.street.color.setRGB(.5,.74,1.15);lights.door.color.setRGB(1,.6,.24)
+  lights.bounce.position.set(.42,.08,0);jamb.add(lights.bounce)
+  lights.screen.color.setRGB(1,.66,.34);lights.street.color.setRGB(.5,.74,1.15);lights.door.color.setRGB(1,.6,.24);lights.bounce.color.setRGB(1,.62,.3)
   // What the lit boards send back up: almost nothing, the only fill there is. It finds the legs and the undersides.
   const fill=new T.HemisphereLight(0x9a8a78,0x4a3828,0);room.add(fill)
   // The wall the window stands in is not there, but it keeps the light to the window: it throws shadows and is never seen.
@@ -177,6 +199,7 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
   }
 
   let gone=false,model:T.Group|undefined,lamp:T.Group|undefined,cloth:T.MeshStandardMaterial|undefined
+  let sash:T.Object3D|undefined,blindBar:T.Object3D|undefined,blindCloth:T.Object3D|undefined
   const floorAt=new T.Vector3()
   void Promise.all([real('room-below'),real('lamp-desk')]).then(([m,l])=>{
     if(gone){release(m);release(l);return}
@@ -202,13 +225,20 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
         }
       }
     })
-    // Warm where they are: the right-hand casement stands open a hand's width into the room.
-    const sash=m.getObjectByName('sash');if(sash&&s.ajar)sash.rotation.y=.28
+    // Warm where they are: the right-hand casement stands open a hand's width into the room (not behind a blind
+    // pulled down, which it would come through).
+    sash=m.getObjectByName('sash');if(sash&&s.ajar&&!s.blind)sash.rotation.y=.28
     // No window near them: the blind is down, and only the day that gets through the cloth comes in.
     const blind=m.getObjectByName('blind');if(blind)blind.visible=s.blind
+    blindBar=m.getObjectByName('blind_bar');blindCloth=m.getObjectByName('blind_cloth')
     cloth=(m.getObjectByName('blind_cloth') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
     // Someone is in the next room. There is no wall, only their door, shut, and the light under it.
-    const shut=m.getObjectByName('door');if(shut)shut.visible=s.door
+    const shut=m.getObjectByName('door')
+    if(shut){
+      shut.visible=s.door;shut.rotation.y=doorTurn
+      const mid=new T.Vector3(door[0],0,(door[1]+door[2])/2)
+      shut.position.copy(mid).sub(mid.clone().applyAxisAngle(new T.Vector3(0,1,0),doorTurn))
+    }
     // A lamp, switched off. The same one stands somewhere else, left on.
     l.position.set(desk.at[0],desk.at[1],desk.at[2]);l.rotation.y=desk.yaw
     l.traverse(o=>{
@@ -273,13 +303,20 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
   lure.visible=!place
 
   const now=new Array<number>(hours[0].length).fill(0),aim=new T.Vector3(),at=new T.Vector3(),win=new T.Color()
-  let shown=0,pulse=-1
+  let shown=0,pulse=-1,close=0,stir=9
+  const tied=stirs(s),barAt=.955,clothTop=2.22
   return {group,
+    /** The stage the room is lit and photographed on (the checks measure what is in it). */
+    stage,
     /** Where the floor has thinned, in the frame's pixels: x, y, radius. A radius of 0 shows all of it. */
     iris:p.iris.value,
     get aim(){return aim.copy(centre)},
     /** How far it has come up out of the dark, 0..1. */
     get shown(){return shown},
+    /** How far it has come nearer since it came up, 0..1. */
+    get near(){return close},
+    /** What answers a pulse from the edge here. */
+    tied,
     /** From here, is the way down to it clear of the disc? */
     seen(p:T.Vector3){
       const c=centre,dx=c.x-p.x,dz=c.z-p.z,a=dx*dx+dz*dz,b=p.x*dx+p.z*dz,inside=rim*rim-p.x*p.x-p.z*p.z
@@ -287,12 +324,22 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
       return inside<=0?p.y>0:p.y+(c.y-p.y)*(-b+Math.sqrt(b*b+a*inside))/a>.3
     },
     /** A pulse given at the edge goes down to it. */
-    pulse(){if(shown>.6)pulse=0},
+    pulse(){
+      if(shown<=.6)return
+      pulse=0
+      // Another pulse while it is still stirring holds it at its height a little longer; it is never set back.
+      stir=stir<0?stir:stir<5.6?Math.min(stir,.45):-1
+    },
     /** `looked`: it has been found, and whoever found it is still at the edge. */
     update(dt:number,looked:boolean,hour:number){
-      const eye=w.camera.position,scale=place?.scale??size*lerp(1.6,1,smoothstep(w.camera.aspect,.7,1.3))
       // It comes up slowly, the way a dark room does, and stays for as long as anyone is looking.
       shown=clamp(shown+dt/(looked?5.2:-3),0,place?.most??1)
+      // Come all the way up and still looked at, it is let come nearer, slowly, until what is in it can be made out;
+      // looked away from, it goes back to its depth before it sinks.
+      if(!place)close=clamp(close+dt*(looked&&shown>.97?1/4.2:-1/2.2),0,1)
+      // A narrow screen is given more from the start, and has no room to the side for it to come much nearer.
+      const eye=w.camera.position,wide=smoothstep(w.camera.aspect,.7,1.3)
+      const scale=place?.scale??size*lerp(lerp(1.6,1,wide),lerp(1.6,reach,wide),smoothstep(close,0,1))
       // The dark under the horizon opens as the edge is come to.
       deep?.set(Math.max(smoothstep(shown,0,.5),1-smoothstep(Math.hypot(eye.x-vantage[0],eye.z-vantage[2]),9,24)))
       // Off the disc it is wherever it is looked for, so it is set down again each time.
@@ -322,6 +369,11 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
         beat.value=.75*Math.exp(-(((pulse-1.15)/.42)**2))
         if(pulse>3)pulse=-1
       }else beat.value=0
+      // The one thing tied to an answer stirs as the beat arrives, and settles over a few seconds.
+      if(stir<6)stir+=dt
+      const k=stir<0?0:smoothstep(stir,0,.45)*(1-smoothstep(stir,2.6,5.6))
+      // Behind the blind: a draught lifts its foot a long way and lets it fall, and the window's light gets under it.
+      const lift=tied==='blind'?k*(1+.1*sin(stir*5.1)):0
       if(!veneer.visible)return
       group.worldToLocal(u.eye.value.copy(eye))
       const h=(hour%24+24)%24||0
@@ -338,14 +390,32 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
       // A street lamp is on or it is off, and it is a cold one: nothing down there is warm but the screen.
       u.lamp.value.setRGB(.5,.74,1.15).multiplyScalar(now[10]>.5?s.blind?.08:1:0)
       lights.screen.intensity=2.4*first*live*s2
-      // Behind a blind the window gives the room a fifth of its light, and the street lamp none of its bar.
-      win.setRGB(now[7],now[8],now[9]).multiplyScalar(s.blind?.22:1)
+      // Behind a blind the window gives the room a fifth of its light, and the street lamp none of its bar, until a
+      // draught lifts it.
+      win.setRGB(now[7],now[8],now[9]).multiplyScalar(s.blind?.22+.5*lift:1)
       const sky=(win.r+win.g+win.b)/3
       lights.sky.color.copy(win).multiplyScalar(1/Math.max(sky,1e-4));lights.sky.intensity=9*sky*then*s2
-      lights.street.intensity=now[10]>.5&&!s.blind?285*then*s2:0
-      lights.door.intensity=s.door?1.3*first*s2:0
+      // (Never quite out while the lamp is lit, so the lights the room is drawn with stay the same through a pulse.)
+      lights.street.intensity=now[10]>.5?285*then*s2*(s.blind?.002+.7*lift:1):0
+      // Someone in the next room: for a while the light under the door is broken, a shadow standing on the other side
+      // of it, then it comes back. (The two steps of the shadow are the two feet.)
+      const feet=tied==='door'?k*(.55+.45*smoothstep(stir,.35,.8)):0
+      lights.door.intensity=s.door?1.3*first*s2*(1-.82*feet):0
+      lights.bounce.intensity=s.door?.1*first*s2*(1-.82*feet):0
+      // No answer in the room but the window: the street lamp outside stutters and goes out for a moment (by day the
+      // window's light dips), as if something passed close by the glass.
+      const pass=tied==='glass'?k*(1-.4*Math.max(0,sin(stir*11.))*(1-smoothstep(stir,.5,1.2))):0
+      lights.sky.intensity*=1-.7*pass;lights.street.intensity*=1-.99*pass;u.lamp.value.multiplyScalar(1-pass)
       for(const l of Object.values(lights))l.visible=l.intensity>0
-      crackPaint.color.setRGB(1,.6,.24).multiplyScalar(1.6*first)
+      crackPaint.uniforms.col.value.setRGB(1,.6,.24).multiplyScalar(1.6*first*(1-.3*feet));crackPaint.uniforms.feet.value=feet
+      // Warm where they are: a draught takes the open casement a little further, and lets it drift back.
+      if(sash&&tied==='ajar')sash.rotation.y=.28+.34*k*(1+.12*sin(stir*4.3))
+      if(blindBar&&blindCloth&&s.blind){
+        const f=1-.34*lift
+        blindBar.position.y=clothTop-(clothTop-barAt)*f;blindCloth.scale.y=f;blindCloth.position.y=clothTop*(1-f)
+      }
+      // Cold where they are: a breath blooms on the glass.
+      u.said.value.z=tied==='mist'?k:0
       fill.intensity=.04*first
       // The blind is lit from behind by the day that gets through the cloth.
       cloth?.emissive.copy(u.under.value).lerp(u.above.value,.6).multiplyScalar(.5*then)
