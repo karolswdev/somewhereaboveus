@@ -16,6 +16,10 @@ function roof(w:World,x:number,y:number,z:number){
 }
 export class Levitation {
   active=false
+  /** Story Mode: the cord's weight. `sink` is a steady fall in m/s; `low` (0..1) brings the ceiling down to a metre over the floor. */
+  sink=0;low=0
+  /** Story Mode: metres the eye is lowered by on foot (sitting down). 0 outside the story. */
+  seat=0
   private vertical=0
   private lift=0
   private phase=0
@@ -99,7 +103,7 @@ export class Levitation {
     if(!this.active&&w.altitude===0){
       const invitation=w.id==='emerge'?1-smoothstep(Math.hypot(p.x,p.z),.38,2.12):0
       const ease=invitation*(.108+.042*Math.sin(w.u.tm.value*1.21))
-      p.y=damp(p.y,w.floor(p.x,p.z)+1.67+ease+Math.sin(step)*.023*(1-invitation),18-15*invitation,dt)
+      p.y=damp(p.y,w.floor(p.x,p.z)+1.67-this.seat+ease+Math.sin(step)*.023*(1-invitation),18-15*invitation,dt)
       return
     }
     if(w.voidAt){
@@ -164,6 +168,13 @@ export class Levitation {
       }
     }
     const top=w.id==='spires'?55:below?w.underpass:w.voidAt?41:Math.max(floor,Math.min(floor+26,roof(w,p.x,p.y,p.z)-1.1))
+    // Weighed down, the visitor sinks, is drawn back under a lowered ceiling
+    // rather than stopped at it, and is set on the floor when it is reached.
+    if(this.sink&&this.active&&!space){
+      const cap=floor+1+Math.max(0,top-floor-1)*(1-this.low)
+      this.vertical-=(this.sink+clamp((p.y-cap)*6,0,3.35))*(1-Math.exp(-4.6*dt))
+      if(!rise&&this.vertical<0&&p.y-floor<.016)this.active=false
+    }
     const bob=this.active?.045*Math.cos(this.phase)*smoothstep(w.altitude,0,.8):0
     const y=p.y+dt*(this.vertical+bob)
     const goal=clamp(y,minY,top)

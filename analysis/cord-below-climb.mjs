@@ -1,0 +1,26 @@
+// Is the top of the great cap in the Forest Sanctum reachable, by rising beside it and drifting over? Played with keys.
+import {chromium} from 'playwright'
+const root=process.env.SKY_URL||'http://localhost:5641',folder='analysis/qa/cord/r4-below'
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']})
+const page=await (await browser.newContext({viewport:{width:1280,height:800}})).newPage()
+page.on('pageerror',e=>console.log('ERR',e.message))
+await page.goto(root+'/?audit');await page.waitForFunction(()=>window.audit&&!document.getElementById('story').disabled)
+await page.evaluate(()=>{const s=audit.story;Object.assign(s.data,{at:2,stage:5,known:['cord','pulse','rise','slow','strip','turn']});s.save()})
+await page.click('#story');await page.waitForFunction(()=>!audit.target&&audit.engine.world.id==='sanctum',null,{timeout:30000});await page.waitForTimeout(2500)
+const where=()=>page.evaluate(()=>{const p=audit.engine.camera.position;return [p.x,p.y,p.z].map(v=>+v.toFixed(2)).concat([audit.engine.flight.active,+audit.engine.world.altitude.toFixed(2)])})
+// Beside the cap, on the far side from the gold, facing it.
+await page.evaluate(()=>{const e=audit.engine;e.camera.position.set(-12.4,1.67,23.8);e.yaw=Math.atan2(-12.4+6.62,0)+Math.PI;e.yaw=-Math.PI/2;e.pitch=.1})
+await page.waitForTimeout(400)
+await page.keyboard.press('KeyL');await page.waitForTimeout(300)
+await page.keyboard.down('Space');await page.waitForTimeout(3800);await page.keyboard.up('Space')
+console.log('risen',await where())
+await page.keyboard.down('KeyW');await page.waitForTimeout(1300);await page.keyboard.up('KeyW')
+console.log('over',await where())
+await page.keyboard.press('KeyL');await page.waitForTimeout(2500)
+console.log('landed',await where())
+await page.evaluate(()=>{audit.engine.yaw=Math.PI/2;audit.engine.pitch=-.35})
+await page.waitForTimeout(600);await page.screenshot({path:`${folder}/sanctum-0-standing-on-the-cap.jpg`,quality:85})
+await page.evaluate(()=>{audit.engine.pitch=-1.55});await page.waitForTimeout(9000)
+console.log('looking',await where(),await page.evaluate(()=>audit.story.over?.open))
+await page.screenshot({path:`${folder}/sanctum-0b-played-down.jpg`,quality:85})
+await browser.close()

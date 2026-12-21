@@ -163,6 +163,10 @@ export class Surfaces {
           float edge=1.-smoothstep(.0,1.33,position.y);
           transformed.x+=sin(breeze+position.z*7.)*.019*edge;
           transformed.z+=cos(breeze*.81+position.x*6.)*.017*edge;
+          // Silver Cord: a rush of air through the room stirs the hem (0 everywhere else).
+          float stir=clothMotion.z*edge*edge;
+          transformed.x+=stir*(.05*sin(tm*7.3+position.z*9.+position.y*4.)+.03*sin(tm*11.1+position.x*13.));
+          transformed.z+=stir*(.045*cos(tm*6.1+position.x*8.)+.025*cos(tm*12.7+position.y*7.+position.z*5.));
           transformed.z+=.011*smoothstep(1.34,1.82,position.y)*sin(breeze+tm*.52);
         `:kind==='cloth'?`
           float hem=1.-smoothstep(.0,1.48,position.y);

@@ -1,0 +1,130 @@
+// SILVER CORD. Every word and every beat of Story Mode lives here.
+// The design is docs/story-bible.md. Nothing in this file states the moral,
+// names the place, or explains a room.
+//
+// Voice: residents write in lower case, under ten words, about ordinary
+// things. The slate is a tape counter: the real local time and the room.
+
+export const route=['mall','emerge','sanctum','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','ritual',
+  'pool','gallery','valley','reservoir','citadel','bubbles','spores','desert','park','gorge','pyramids','forest','temple','canal','villa',
+  'cloud','spires','masks','apex','terrace','disc','maze'] as const
+export type RoomId=typeof route[number]
+
+/** Something only a body can do here, or a gift of the place that the cord makes costly. */
+export type Verb='rise'|'slow'|'wade'|'ride'|'pop'|'notes'|'veil'|'hold'
+/** Two seconds of somewhere ordinary. */
+export type Sound='hum'|'hall'|'mower'|'platform'|'lift'|'tick'|'hangers'|'radio'|'car'|'cough'|'rice'|'whistle'|'brushes'|'engine'
+  |'sprinkler'|'bell'|'tap'|'screen'|'rope'|'zip'|'steps'|'match'|'tyres'|'kettle'|'cabin'|'indicator'|'phone'|'static'|'spoon'|'room'
+/** 0 nothing, 1 yes (one pulse), 2 no (two pulses). */
+export type Answer=0|1|2
+export interface Ask{id:string,q:string,yes:string,no:string,none:string,
+  /** How the answer is said back in the last passage. */
+  held:[yes:string,no:string]}
+export interface Beat{
+  room:RoomId,act:1|2|3|4|5,
+  /** What a pulse gives back for a moment. null: nothing answers here. */
+  leak:{sound:Sound,object:boolean}|null,
+  /** Does one hood turn to a pulse in this room? Never in Act I: the cord is still too light to be felt. */
+  turns:boolean,
+  /** Said by the small one. It is the only one who ever says anything, and it looks up to say it. */
+  line?:string,
+  verb?:Verb,
+  /** Said after the verb is done or the pulse is given. */
+  after?:string,
+  ask?:Ask,
+  /** An earlier room returns as a second exposure, and one line is added. */
+  recall?:{room:RoomId,then:string},
+  /** Something in this room stops while the visitor watches: on their first pulse here, not before. */
+  stops?:boolean,
+  /** The answer is taught, not explained: the small one asks something the visitor can check with their own eyes,
+   * waits for one pulse, and dips its head. Never said back at the end. */
+  teach?:string,
+  /** Act II's wonder rooms: nobody here grieves. A pulse bends the dream (a gold bloom, a hush) and brings nothing through. */
+  wonder?:boolean,
+  /** The place offers what the waking world holds back. Do the thing and the counter's hour stops; it jumps on when you leave it. */
+  pull?:{verb:'look-up'|'sit',line?:string},
+  /** A high place off the gold. Look straight down for two seconds and the floor thins onto the visitor's own room, far below. The chair is always empty. */
+  overlook?:{stage:1|2|3,line?:string},
+  /** Said when the tall one, here only, is given the one ghost it answers to. */
+  tall?:string
+}
+
+const ask=(id:string,q:string,yes:string,no:string,none:string,held:[string,string]):Ask=>({id,q,yes,no,none,held})
+const b=(room:RoomId,act:Beat['act'],leak:Beat['leak'],turns:boolean,extra:Partial<Beat>={}):Beat=>({room,act,leak,turns,...extra})
+const L=(sound:Sound,object=false)=>({sound,object})
+
+export const beats:Beat[]=[
+  // I · Lightness. No words. Prints lead inward. The cord is found by turning round.
+  b('mall',1,L('hum',true),false),
+  b('emerge',1,L('hall',true),false),
+  b('sanctum',1,L('mower',true),false,{verb:'rise',overlook:{stage:1}}),
+  b('arcade',1,L('platform',true),false),
+  b('lobby',1,L('lift',true),false),
+  b('suite',1,L('tick',true),false,{verb:'slow'}),
+  b('wardrobe',1,L('hangers',true),false),
+  // II · The Leak. The small one is the first to face the visitor.
+  b('procession',2,L('radio',true),true,{line:'you still have yours.',after:'again.',teach:'can you see the gold.'}),
+  b('curtain',2,L('car',true),true,{ask:ask('window','is there a window near you.','look out of it for me.','we have these. they don’t open.','look round.',
+    ['there is a window near you.','there is no window near you.'])}),
+  b('organ',2,L('cough',true),true,{verb:'notes',after:'close enough. i forgot the rest.'}),
+  b('cathedral',2,L('rice',true),true,{recall:{room:'mall',then:'somebody mopped that floor every night.'}}),
+  b('ritual',2,null,false,{verb:'rise'}),
+  b('pool',2,L('whistle',true),true,{verb:'wade',ask:ask('cold','is it cold, where you are.','we only have the word.','warm. we have warm.','i forget which is worse.',
+    ['it is cold where you are.','it is warm where you are.'])}),
+  b('gallery',2,L('brushes',true),true,{verb:'veil'}),
+  // III · The Country.
+  b('valley',3,L('engine',true),true,{overlook:{stage:2,line:'it looks smaller from here.'},ask:ask('sky','did you look at the sky today.','ours doesn’t move.','it was there the whole time.','it’s all right.',
+    ['you looked at the sky today.','you did not look at the sky today.'])}),
+  b('reservoir',3,L('sprinkler'),true,{verb:'slow'}),
+  b('citadel',3,L('bell',true),true,{verb:'wade',stops:true,line:'it used to run.'}),
+  b('bubbles',3,null,false,{verb:'pop',wonder:true}),
+  b('spores',3,null,false,{verb:'rise',wonder:true}),
+  b('desert',3,null,false),
+  b('park',3,L('engine'),true,{verb:'ride',ask:ask('laugh','did you laugh out loud this week.','i forgot how loud that is.','we kept this one right. it doesn’t help.','you’d remember.',
+    ['you laughed out loud this week.','you did not laugh this week.'])}),
+  b('gorge',3,L('rope',true),true,{ask:ask('off','are you putting something off.','it’s still there.','then what are you doing up here.','it’s still there.',
+    ['you are putting something off.','you are putting nothing off.'])}),
+  b('pyramids',3,L('zip',true),true,{verb:'hold',ask:ask('next','is anyone in the next room.','listen. you can hear them.','it’s quiet there too, then.','listen.',
+    ['someone is in the next room.','no one is in the next room.'])}),
+  b('forest',3,L('steps',true),true),
+  b('temple',3,L('match',true),true,{verb:'rise',recall:{room:'ritual',then:'it doesn’t take them.'}}),
+  // IV · The City. Built by those who remember least.
+  b('canal',4,L('tyres',true),true,{verb:'wade'}),
+  b('villa',4,L('kettle',true),true,{ask:ask('hear','does someone expect to hear from you.','they’re still expecting.','somebody does. it takes a while to find out who.','somebody does.',
+    ['someone expects to hear from you.','you said no one expects to hear from you.']),recall:{room:'wardrobe',then:'it is all one robe. you grow into it.'}}),
+  b('cloud',4,L('cabin',true),false,{pull:{verb:'look-up',line:'nobody’s waiting up here.'}}),
+  b('spires',4,L('indicator',true),true,{verb:'ride',overlook:{stage:3}}),
+  b('masks',4,L('phone',true),true,{ask:ask('face','is there a face you would miss.','look at it while you can see it.','there will be. that’s the trouble.','we can’t see ours.',
+    ['there is a face you would miss.','you said there was no face.'])}),
+  b('apex',4,L('static'),false,{tall:'it left the lamp on.'}),
+  b('terrace',4,L('spoon',true),true,{verb:'wade',pull:{verb:'sit'},ask:ask('eaten','have you eaten.','we still set the table anyway.','there’s a table laid here. nobody sits.','you should.',
+    ['you have eaten.','you have not eaten.']),recall:{room:'procession',then:'it wasn’t asking for the light. it wanted the kitchen.'}}),
+  // The room below, and the passage.
+  b('disc',5,L('room',true),true,{verb:'rise',line:'who’s down there.'}),
+  b('maze',5,null,false)
+]
+export const beatOf=Object.fromEntries(beats.map(x=>[x.room,x])) as Record<RoomId,Beat>
+export const asks=beats.flatMap(x=>x.ask?[x.ask]:[])
+
+export const word={
+  /** After the visitor types one name at the World Disc. */
+  kept:'keep it.',
+  /** After they leave it empty. */
+  empty:'you’d know it if you saw it.'
+}
+export const passage={
+  /** {span} is how long the visitor has really been away, e.g. "1 h 37 min". */
+  gone:'you have been gone {span}.',
+  wake:'get up.',
+  /** At the gold arch the small one stops and can come no further. It says the name the visitor gave, or this. */
+  threshold:'wait.',
+  /** If the visitor goes on through: the small one reaches for the cord they let go of. It goes dark in its hands anyway. */
+  hold:'let me hold it once.'
+}
+/** The title line under the name, by what the ticket has done. */
+export const titles={
+  fresh:'a night away',
+  returned:'you came back',
+  stayed:''
+}
+export const mode={name:'Silver Cord',fresh:'Silver Cord · a night away',label:'Story Mode',again:'Continue'}

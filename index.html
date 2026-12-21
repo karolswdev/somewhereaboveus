@@ -52,13 +52,12 @@
       <section id="welcome">
         <div class="emblem"><img src="/mark.svg" alt="" /></div>
         <h1>Skymall</h1>
-        <div class="eyebrow"><span>An interactive dream</span><em>The mall is closed. The escalators are still running.</em></div>
+        <div class="eyebrow"><span>An interactive dream</span><em>Release the weight of the waking world</em></div>
         <div class="modes" role="group" aria-label="Choose how to play">
           <div><button id="enter" disabled>Free Explore <svg aria-hidden="true"><use href="#arrow"/></svg></button><small>Wander all 34 worlds</small></div>
-          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Last Call · A found recording</small></div>
+          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Silver Cord · A night away from yourself</small></div>
         </div>
-        <button id="restart" hidden>Start over</button>
-        <p id="earlier" hidden>Last Call has been rewritten. A ticket from the first edition is kept in this browser, untouched, but that story cannot be continued.</p>
+        <button id="ticketButton">Ticket</button>
       </section>
       <div id="phones"><svg><use href="#ear"/></svg>Headphones recommended</div>
       <a id="creator" href="https://github.com/karolswdev" target="_blank" rel="noopener noreferrer">
@@ -71,17 +70,13 @@
       <button id="volume"><svg><use href="#sound"/></svg><span>Sound on</span></button>
     </header>
     <footer>
-      <button id="journalButton" hidden><svg><use href="#book"/></svg>Take log <kbd>J</kbd></button>
       <button id="drift"><svg><use href="#play"/></svg>Dream Drift <kbd>C</kbd></button>
       <button id="help" aria-label="Controls"><svg><use href="#question"/></svg><span>Controls</span> <kbd>?</kbd></button>
       <button id="fx"><svg><use href="#settings"/></svg>Analog Deck <kbd>F</kbd></button>
       <button id="still" aria-label="Save still" title="Save still (P)"><svg><use href="#camera"/></svg></button>
       <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
     </footer>
-    <section id="chapter" hidden aria-label="Last Call">
-      <p id="slate"></p>
-      <p id="line" role="status"></p>
-      <p id="objective"></p>
+    <section id="chapter" hidden aria-label="Silver Cord">
       <div id="playNotes" hidden aria-label="Organ keys"></div>
       <button id="tool" hidden></button>
     </section>
@@ -91,23 +86,18 @@
     <div id="destination"></div>
     <div id="stick"><i></i></div>
   </main>
+  <div id="cord" hidden></div>
   <div id="recall" aria-hidden="true"></div>
   <div id="exposure" aria-hidden="true"></div>
-  <dialog id="journal" aria-labelledby="journalTitle">
-    <div class="panelHead"><h2 id="journalTitle" tabindex="-1" autofocus>Last Call</h2>
-      <svg class="indexReels" viewBox="0 0 124 48" aria-hidden="true">
-        <path d="M5 24Q7 39 21 41L44 46H80L103 41Q117 39 119 24M53 42H71"/>
-        <g transform="translate(24 22)"><g class="spool"><circle r="19"/><circle r="16"/><circle r="4"/><path d="M0 -16V-4M14 8L3.5 2M-14 8L-3.5 2"/></g></g>
-        <g transform="translate(100 22)"><g class="spool"><circle r="19"/><circle r="12"/><circle r="4"/><path d="M0 16V4M14 -8L3.5 -2M-14 -8L-3.5 -2"/></g></g>
-        <path d="M60 21L62 13L64 21L72 23L64 25L62 33L60 25L52 23Z"/>
-      </svg><button class="dismiss" aria-label="Close take log"><svg><use href="#close"/></svg></button></div>
+  <dialog id="ticket" aria-labelledby="ticketTitle">
+    <div class="panelHead"><h2 id="ticketTitle" tabindex="-1" autofocus>Ticket</h2><button class="dismiss" aria-label="Close ticket"><svg><use href="#close"/></svg></button></div>
     <div id="pages"></div>
   </dialog>
   <dialog id="atlas" aria-labelledby="atlasTitle">
     <div class="panelHead"><div><p class="tag">Skymall &nbsp; / &nbsp; <span data-count>34</span> locations</p><h2 id="atlasTitle">Dimension Atlas</h2></div><button class="dismiss" aria-label="Close atlas"><svg><use href="#close"/></svg></button></div>
     <div id="playMode">
       <span id="modeName">Free Explore</span>
-      <button id="atlasJournal" hidden>Journal</button>
+      <button id="atlasTicket">Ticket</button>
       <button id="checkpoint" hidden></button>
       <button id="switchMode"></button>
     </div>
@@ -122,7 +112,7 @@
       <span>Sprint</span><kbd>Shift</kbd>
       <span>Levitate</span><span>L &nbsp; / &nbsp; Double-tap Space</span>
       <span>Rise · Descend</span><span>Space &nbsp; / &nbsp; Q or Ctrl</span>
-      <span>Resonate · Knock · Ride</span><span><kbd>E</kbd> &nbsp; / &nbsp; Double-tap</span>
+      <span>Resonate · Ride</span><span><kbd>E</kbd> &nbsp; / &nbsp; Double-tap</span>
       <span>Prism organ</span><span>1–8 or tap a key</span>
       <span>Release cursor · Cancel</span><kbd>Esc</kbd>
       <span>Dream Time</span><kbd>T</kbd>
@@ -130,7 +120,6 @@
       <span>Save still</span><kbd>P</kbd>
       <span>Previous · Next realm</span><span><kbd>[</kbd> &nbsp; <kbd>]</kbd></span>
       <span>Dimension Atlas</span><kbd>M</kbd>
-      <span>Take log · Story Mode</span><kbd>J</kbd>
       <span>Dream Drift · Free Explore</span><kbd>C</kbd>
       <span>Analog Deck</span><kbd>F</kbd>
       <span>Hide interface · Mute</span><span><kbd>H</kbd> &nbsp; <kbd>V</kbd></span>

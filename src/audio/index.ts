@@ -102,6 +102,7 @@ class Room {
       pan.rolloffFactor = .63
       this.bed(kind, pan, Math.max(0, Math.min(2, amount)))
       if (kind === 'pool') this.pools.push(pan)
+      if (kind === 'falls') this.falls.push(pan)
     }
     if (id === 'pool' || id === 'gallery') {
       this.slide = gain(c, 0, this.bus)
@@ -138,6 +139,19 @@ class Room {
       this.bus.disconnect()
       send.disconnect()
     })
+  }
+
+  private falls: PannerNode[] = []
+  private weir?: GainNode
+  /** Story Mode: the room's falling water is turned down to `level` over about `seconds`. Nothing is rewired until it is asked for. */
+  still(level: number, seconds: number) {
+    const c = this.synth.c
+    if (!this.weir) {
+      if (level === 1) return
+      this.weir = gain(c, 1, this.bus)
+      for (const pan of this.falls) { pan.disconnect(this.bus); pan.connect(this.weir) }
+    }
+    this.weir.gain.setTargetAtTime(level, c.currentTime, seconds / 3)
   }
 
   private pan(pos: Point, range: number, out:AudioNode = this.bus) {
@@ -561,6 +575,9 @@ export class Soundtrack {
     this.timer = window.setInterval(this.fill, 100)
     await unlocked
   }
+
+  /** Story Mode: the falls of the room that is standing stop, or run again. */
+  still(level: number, seconds = 3) { this.room?.still(level, seconds) }
 
   setZone(id: string, emitters: Emitter[] = [], gates: Gate[] = []) {
     this.gates = gates

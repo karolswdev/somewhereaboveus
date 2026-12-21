@@ -44,6 +44,8 @@ export class Engine {
   flight=new Levitation()
   step=0
   distance=0
+  /** Story Mode: metres per second the cord draws the visitor by. Unset, walking is exactly what it was. */
+  pull?:T.Vector3
   private join?:{origin:T.Vector3,elapsed:number,seconds:number}
   private shadowTime=-1
   constructor(){
@@ -176,18 +178,20 @@ export class Engine {
     const floating=this.flight.active||w.altitude>0
     this.velocity.lerp(dir.multiplyScalar(sprint?6.3:3.55),1-Math.exp(-(floating?4.7:11)*dt))
     const ox=p.x,oz=p.z
-    const belt=floating?0:w.rides.belt(p)*w.timeScale
+    const belt=floating?0:w.rides.belt(p)*w.timeScale,pull=this.pull
     for(const axis of ['x','z'] as const){
       const prev=p[axis]
-      p[axis]+=(this.velocity[axis]+(axis==='z'?belt:0))*dt
+      p[axis]+=(this.velocity[axis]+(axis==='z'?belt:0)+(pull?pull[axis]:0))*dt
       if(w.blocked(p.x,p.y,p.z,floating)||!this.flight.canGlide(w,p.x,p.y,p.z))p[axis]=prev
     }
     const length=Math.hypot(p.x-ox,p.z-oz)
-    const walking=Math.hypot(p.x-ox,p.z-oz-belt*dt)
+    // Drawn by the cord, the visitor steps only as far as their own push carries them.
+    const walking=pull?Math.max(0,((p.x-ox)*this.velocity.x+(p.z-oz)*this.velocity.z)/Math.max(.2,this.velocity.length())):
+      Math.hypot(p.x-ox,p.z-oz-belt*dt)
     this.step+=walking*3.5
     this.flight.update(w,dt,rise,forward,this.pitch,this.step)
     w.presence.walk(dt,p.x-ox,p.z-oz,sprint)
-    return belt?walking/dt:length/dt
+    return belt||pull?walking/dt:length/dt
   }
   nearby(range:number){
     const p=this.camera.position

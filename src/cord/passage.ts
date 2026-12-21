@@ -1,0 +1,392 @@
+import * as T from 'three'
+import type {Engine} from '../engine'
+import type {World,Gate} from '../world'
+import type {Ticket} from './state'
+import type {Strip} from './strip'
+import type {Thread} from './thread'
+import type {Below} from './below'
+import type {Slate} from './slate'
+import type {Listeners} from './listeners'
+import {asks,beats,passage} from './script'
+import {archTo} from './ways'
+
+// The last passage. Nothing is asked and nothing is timed. Ahead is an arch,
+// and walking through it costs nothing but what stops short of it: the small
+// one, which has followed all night, can come no nearer than a line a few
+// metres from it, and there it says the one thing it has of the visitor's.
+// That is staying. Behind is the cord, and walking back along it is work,
+// most of a minute of it, and for as long as the visitor keeps at it the night
+// rewinds: bars travel down the screen, the frame leans between them, and what
+// the visitor said about their own life passes one line at a time, each over
+// the room it was said in, with the tape all but held under the words and the
+// small one walking beside them. Then the cord takes over. It turns them round
+// and draws them out backward through the arch they came in by, and for eight
+// seconds the rooms of the night pass over the one they are leaving, faster
+// and faster, until the tape runs off the reel. The picture is the dream's to
+// the last frame. Then black.
+const {clamp,damp,lerp,smoothstep}=T.MathUtils
+const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
+/** Seconds of walking back before the cord does the rest. */
+const work=40
+/** Metres from the arch ahead at which the small one stops. */
+const line=6.5
+/** The rooms that pass over the picture once the cord has them, and the seconds each is given: faster and faster,
+ * and the one the night began in last. That one is held while the tape runs out. */
+const homeward:[room:string,seconds:number][]=[['terrace',1.6],['park',1.35],['procession',1.1],['mall',2.05]]
+/** Seconds of the room they are leaving before the first of those (they are turned round in `turned`, and then the
+ * small one is seen left standing at the sill with nothing over it), the seconds the tape takes to run out at the
+ * end, and how far into the arch they are drawn. */
+const lead=1.85,turned=1.45,out=1.1,into=2.25
+const total=lead+homeward.reduce((s,h)=>s+h[1],0)
+const two=(n:number)=>String(n).padStart(2,'0')
+const spot=new T.Vector3()
+const ones=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen',
+  'fifteen','sixteen','seventeen','eighteen','nineteen'],tens=['','','twenty','thirty','forty','fifty']
+/** How long the visitor has really been away, the way the small one says it aloud (public/voice/small): to the
+ * minute within the hour, then to the nearest hour it has words for, and past ten hours only that it was long. */
+export function span(ms:number){
+  const m=Math.max(1,Math.round(ms/60000)),h=m/60
+  if(m<60)return m===1?'a minute':(m<20?ones[m]:tens[Math.floor(m/10)]+(m%10?'-'+ones[m%10]:''))+' minutes'
+  if(h>=10)return 'a long time'
+  const n=[1,1.5,2,3,4,5,6,8].reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a)
+  return n===1?'an hour':n===1.5?'an hour and a half':ones[n]+' hours'
+}
+
+export class Passage{
+  /** The visitor has this moment gone through the arch ahead. Whoever dresses the room they come out in reads it once. */
+  landing=false
+  private state:''|'open'|'home'|'woke'=''
+  private effort=0
+  private lines:{text:string,room:string}[]=[]
+  private said=0
+  private named=false
+  private t=0
+  private rest=0
+  private toned=0
+  private gold?:T.Vector3
+  private door?:Gate
+  private room?:World
+  private dir=new T.Vector3()
+  // Where the cord took them from, and which way they were looking.
+  private from=new T.Vector3()
+  private turn=new T.Vector2()
+  // The tape: whether the visitor is walking it back this frame, how fully it has taken (0..1), where its bars are,
+  // and the seconds it is still held for something being said.
+  private back=false
+  private wind=0
+  private spool=0
+  private hush=0
+  // One still of each room that will pass, the ones waiting to, the one that is up, and the seconds before the next.
+  private stills=new Map<string,T.Texture>()
+  private reel:{room:string,life:number,peak:number}[]=[]
+  private shown?:{age:number,life:number,peak:number}
+  private wait=0
+  // Gone on through: how long since the cord was let go, the room it was let go in, when the small one took it up,
+  // when it spoke, and whether that has still to be said.
+  private letting=-1;private there?:World;private gripped=-1;private spoke=-1;private owed=false;private hand=new T.Vector3()
+  // And while that happens the visitor is shown it: seconds since letting go, when they were turned back to the arch,
+  // whether they have been taken through it, the arch, the way they were going and looking, and who they look back at.
+  private guide=-1;private onwardAt=-1;private went=false;private ahead?:Gate;private past=false;private facing=1
+  private glide=new T.Vector3();private eye=new T.Vector2();private behind=new T.Vector3()
+  /** Taken on through the arch ahead, once the cord has gone dark behind them (director.ts sends them). */
+  onward?:(to:string)=>void
+  constructor(private e:Engine,private night:{data:Ticket,save():void},private strip:Strip,private thread:Thread,
+    private below:Below,private slate:Slate,private listeners:Listeners){}
+  /** '': no choice stands. 'open': it does. 'home': drawn out backward, the night running back. 'woke': the last black. */
+  get phase(){return this.state}
+  /** Set to '' from outside when Story Mode is left: the tape stops where it is and the picture is the dream's again. */
+  set phase(p){
+    this.state=p
+    if(!p)this.still()
+  }
+  /** The visitor is carried: their own steps count for nothing. */
+  get carries(){return this.state==='home'||this.state==='woke'}
+  /** Let go, the visitor is turned to see it, and then taken on: their own steps wait. The room's hour slows. */
+  get guides(){return this.guide>=0}
+  /** Past the small one's line, after it has said their word, and while they are shown what they let go of: the room's hour slows. */
+  get slows(){return this.guide>=0||this.state==='open'&&this.past}
+  /** The maze stands and the choice has not been made tonight. */
+  attach(w:World){
+    const d=this.night.data,g=archTo(w,w.next)
+    this.room=w
+    this.gold=g&&new T.Vector3(g.x,g.y,g.z)
+    this.ahead=g;this.guide=-1;this.past=false
+    this.door=archTo(w,w.prev)
+    this.state='open';this.effort=this.said=this.wind=this.hush=this.wait=0;this.back=this.named=false
+    // Only what they answered. A question left alone is not said back.
+    this.lines=asks.flatMap(a=>d.answers[a.id]?[{text:a.held[d.answers[a.id]-1],room:beats.find(b=>b.ask===a)!.room as string}]:[])
+    // The small one can come no nearer the arch ahead than this.
+    this.listeners.bar=g&&{x:g.x,z:g.z,r:line}
+    // The night as the directory keeps it, one small still to a room: the rooms an answer was given in, and the way out.
+    const load=new T.TextureLoader()
+    for(const room of [...this.lines.map(l=>l.room),...homeward.map(h=>h[0])])if(!this.stills.has(room)){
+      const still=load.load('/atlas/'+room+'.webp')
+      still.colorSpace=T.SRGBColorSpace;still.generateMipmaps=false;still.minFilter=T.LinearFilter
+      this.stills.set(room,still)
+    }
+  }
+  /** The room is going. A choice not made is not held against anyone. */
+  detach(){
+    if(this.state==='open')this.phase=''
+    this.listeners.fetch=undefined
+    this.thread.drag=0
+    this.listeners.bar=undefined;this.listeners.company=''
+    this.room=undefined;this.guide=-1
+  }
+  /** Through the arch: the heart stops where it is, the cord parts, and nothing weighs anything. The gilding is left as it is. */
+  stay(){
+    const d=this.night.data
+    this.phase='';this.thread.drag=0
+    this.thread.part();this.below.heart(-1)
+    this.landing=true
+    d.ending='stayed'
+    this.night.save()
+  }
+  /** Every frame of the maze while the choice stands. */
+  frame(dt:number){
+    if(this.state!=='open')return
+    const {e,thread,strip,slate,listeners}=this,p=e.camera.position
+    const v=e.velocity,own=Math.hypot(v.x,v.z),k=Math.min(1,this.effort/work)
+    thread.home(this.dir)
+    const along=own>.4?(v.x*this.dir.x+v.z*this.dir.z)/own:0
+    if(along>.3){
+      // However near the arch is, it is forty seconds away: the cord gives only as fast as that.
+      this.effort+=dt
+      const give=clamp((thread.paid-1.6)/Math.max(1,work-this.effort),.07,1.5)
+      thread.drag=-Math.max(0,own*along-give)
+      // The tape runs back only for as long as they walk it back. Standing still, the picture stands.
+      this.back=true
+    }else thread.drag=0
+    // Standing, or walking on, the cord is drawn tight behind them. Walked back along, it has nothing to pull
+    // against: it comes down under its own weight and they follow it home across the floor.
+    thread.taut=along>.3?.18:1
+    // The arch ahead is the warmest thing in the place, until the visitor has turned from it.
+    const g=this.gold,near=g?Math.hypot(p.x-g.x,p.z-g.z):Infinity
+    this.past=this.named&&near<line&&this.wind<.06
+    strip.gild(g?(1-smoothstep(near,4,28))*(1-smoothstep(k,0,.25)):0)
+    // The heart is loudest at the arch itself, and on the way home.
+    this.below.heart(1+.5*Math.max(k,1-smoothstep(near,2.5,line+2)))
+    // Walked home, the small one walks beside them where it can be seen, for as long as it can follow.
+    listeners.company=this.wind>.06?'home':''
+    // A few steps past the line the small one cannot cross, it says the one thing it has of theirs. Once.
+    if(!this.named&&near<line-1.6&&listeners.small&&!slate.busy){
+      this.named=true
+      const name=this.night.data.word
+      // Their own word is read, never heard.
+      void slate.say(name?name+'.':passage.threshold,{hold:3,mute:!!name})
+    }
+    // Gone on past it, into the light of the arch: the cord is let go of there, and nothing weighs anything.
+    if(this.named&&near<3.4&&along<=.3&&this.wind<.06){this.let(p);return}
+    if(this.said<this.lines.length&&k>=(this.said+.5)/(this.lines.length+1)&&!slate.busy){
+      // Each answer comes back over the room it was given in, and the tape is held for it.
+      const answer=this.lines[this.said++]
+      this.reel.push({room:answer.room,life:4.7,peak:.6})
+      this.hush=4.4
+      void slate.say(answer.text,{hold:1.9})
+    }
+    // Not before the last of it has been said, and read.
+    if(this.effort>=work&&this.said>=this.lines.length&&!slate.busy)this.take()
+  }
+  // The visitor has let go. The small one goes back to the cord, on its own side of the line, and takes it up.
+  private let(p:T.Vector3){
+    const {thread,listeners}=this,g=this.gold!,dir=thread.home(this.dir),at=new T.Vector3(p.x,0,p.z)
+    for(let s=0;s<14&&Math.hypot(at.x-g.x,at.z-g.z)<line+.35;s+=.25)at.set(p.x+dir.x*s,0,p.z+dir.z*s)
+    thread.part(true)
+    listeners.fetch=at;listeners.cradle=false
+    this.letting=0;this.gripped=this.spoke=-1;this.owed=!!listeners.small;this.there=this.room
+    this.stay()
+    // The walk eases out from the way they were going, and they are turned to look back.
+    const e=this.e,v=e.velocity,own=Math.min(3.55,Math.hypot(v.x,v.z))
+    if(own>.2)this.glide.set(v.x,0,v.z).setLength(own);else this.glide.set(g.x-p.x,0,g.z-p.z).setLength(.8)
+    this.eye.set(e.yaw,e.pitch)
+    const small=listeners.small?.position
+    if(small)this.behind.set(small.x,small.y+.5,small.z);else this.behind.set(at.x,p.y-1.2,at.z)
+    // Which side of the arch they let go on: the way in is from there, even once they are half through it.
+    const a=this.ahead
+    this.facing=a&&(p.x-a.x)*Math.sin(a.yaw)+(p.z-a.z)*Math.cos(a.yaw)<0?-1:1
+    this.guide=0;this.onwardAt=-1;this.went=false
+  }
+  // It holds the cord a moment, says so, and it goes dark in its hands anyway. Whoever is through the arch before
+  // that has the words on the other side of the wall.
+  private holding(dt:number){
+    const {listeners,thread,slate}=this,small=listeners.small,t=this.letting+=dt
+    if(this.e.world!==this.there||!small){
+      if(this.owed&&t>3.2){this.owed=false;this.letting=-1;void slate.say(passage.hold,{hold:2.6})}
+      return
+    }
+    if(this.gripped<0&&listeners.fetched)this.gripped=t
+    if(this.gripped<0)return
+    const a=small.position,yaw=small.rotation.y,k=t-this.gripped
+    thread.grip(this.hand.set(a.x+Math.sin(yaw)*.2,a.y+.52,a.z+Math.cos(yaw)*.2))
+    if(this.spoke<0&&k>1.1&&!slate.busy){this.spoke=t;void slate.say(passage.hold,{hold:2.6})}
+    const said=this.spoke<0?-1:t-this.spoke
+    // Down at it in its hands, up to say it, and down again as the light goes out of it.
+    listeners.cradle=this.spoke<0||said>2.6
+    if(said>2.4)thread.drain()
+    if(said>1.8)this.owed=false
+    if(said>6)this.letting=-1
+  }
+  // Let go: time slows, the walk eases, and the visitor is turned gently round to see the small one lift the cord,
+  // say so, and the light run out of it in its hands. Then back round to the arch, and drawn on into its light.
+  private lead(dt:number){
+    const {e,listeners}=this,c=e.camera,p=c.position,a=this.ahead,w=e.world,t=this.guide+=dt
+    if(w!==this.there||!a){this.guide=-1;return}
+    const nx=this.facing*Math.sin(a.yaw),nz=this.facing*Math.cos(a.yaw)
+    const small=listeners.small?.position,said=this.spoke>=0&&this.letting>=0?this.letting-this.spoke:-1
+    // Back round once the light has gone out of it (or it never came for it, or too long has passed).
+    if(this.onwardAt<0&&(t>15||said>5.2||!small&&t>3||this.letting<0&&this.spoke>=0))this.onwardAt=t
+    const turning=this.onwardAt>=0
+    // Their own way, slower and slower, never into the arch.
+    const run=Math.exp(-2.2*t)*dt,x=p.x+this.glide.x*run,z=p.z+this.glide.z*run
+    if(!turning&&Math.hypot(x-a.x,z-a.z)>2.2&&!w.blocked(x,p.y,z)){p.x=x;p.z=z}
+    if(small)this.behind.lerp(spot.set(small.x,small.y+.5,small.z),1-Math.exp(-dt*5))
+    const b=this.behind,by=Math.atan2(p.x-b.x,p.z-b.z),bp=clamp(Math.atan2(b.y-p.y,Math.hypot(b.x-p.x,b.z-p.z)),-.5,.05)
+    const back=turning?1-smoothstep(t,this.onwardAt,this.onwardAt+1.9):smoothstep(t,.4,2.6)
+    // Ahead is their own look until they have been turned back to the arch, and then the light inside it.
+    const tx=a.x-nx*3,tz=a.z-nz*3,fy=turning?Math.atan2(p.x-tx,p.z-tz):this.eye.x
+    const fp=turning?clamp(Math.atan2(a.y+1.7-p.y,Math.hypot(tx-p.x,tz-p.z)),-.25,.15):this.eye.y
+    e.yaw=fy+wrap(by-fy)*back;e.pitch=lerp(fp,bp,back)
+    c.rotation.set(e.pitch,e.yaw,0)
+    e.velocity.setScalar(0)
+    // The arch is the warmest thing here: a little less so with their back to it, all of it as they go in.
+    const into=turning?smoothstep(t,this.onwardAt+1.2,this.onwardAt+3.4):0
+    this.strip.gild(Math.max(lerp(1,.6,back),into))
+    if(!turning||t<this.onwardAt+1.2)return
+    // In front of it first if they stood off to one side, then through it.
+    const along=(p.x-a.x)*nx+(p.z-a.z)*nz,aside=(p.x-a.x)*nz-(p.z-a.z)*nx
+    const fx=Math.abs(aside)>.6&&along>.8?a.x+nx*1.3:a.x-nx*1.5,fz=Math.abs(aside)>.6&&along>.8?a.z+nz*1.3:a.z-nz*1.5
+    const d=Math.hypot(fx-p.x,fz-p.z)||1,step=Math.min(d,(.3+1.4*into)*dt)
+    p.x+=(fx-p.x)/d*step;p.z+=(fz-p.z)/d*step
+    if(!this.went&&along<.4&&Math.abs(aside)<a.width*.45){this.went=true;this.onward?.(a.target)}
+  }
+  // The cord takes over.
+  private take(){
+    const {e,slate}=this
+    this.state='home';this.t=0
+    // Nothing of the instruments is wanted on the way out: the same quiet the unattended tour keeps.
+    document.body.classList.add('drift-quiet')
+    this.strip.gild(0);this.thread.taut=1;this.thread.drag=0
+    // From here the picture is no one room's. The counter goes, and stays gone.
+    slate.room('')
+    // The small one can follow no further.
+    this.listeners.company='left'
+    this.from.copy(e.camera.position);this.turn.set(e.yaw,e.pitch)
+    this.reel=homeward.map(([room,life])=>({room,life,peak:.92}))
+    this.shown=undefined;this.wait=lead
+    void slate.say(passage.gone.replace('{span}',span(this.night.data.awayMs)),{hold:2.6})
+  }
+  // It has them by the hip: it turns them round and draws them out backward through the arch they came in by,
+  // eyes still on the room as it goes and on whoever is left standing in it, and the room falls away.
+  private carry(){
+    const {e}=this,c=e.camera,d=this.door,w=e.world,t=this.t,from=this.from
+    // Taken somewhere else on the way (a bracket key, the Atlas): the tape runs out wherever they are.
+    if(!d||w!==this.room)return
+    const side=(from.x-d.x)*Math.sin(d.yaw)+(from.z-d.z)*Math.cos(d.yaw)>=0?1:-1,nx=side*Math.sin(d.yaw),nz=side*Math.cos(d.yaw)
+    const go=.74*smoothstep(t,0,3.3)+.26*smoothstep(t,2.4,total)
+    c.position.set(lerp(from.x,d.x-nx*into,go),lerp(from.y,d.y+1.67,smoothstep(t,0,1.7)),lerp(from.z,d.z-nz*into,go))
+    // Down the room, and a little toward the small one if it is standing there.
+    const small=this.listeners.small?.position,near=small&&Math.hypot(small.x-d.x,small.z-d.z)<9?.72:0
+    const ax=lerp(d.x+nx*16,small?.x??0,near),az=lerp(d.z+nz*16,small?.z??0,near),turn=smoothstep(t,.1,turned)
+    // Down at it while it is close, so that it is seen whole; level again as the room draws away.
+    const down=small&&near?clamp(Math.atan2(small.y+.8-c.position.y,Math.hypot(small.x-c.position.x,small.z-c.position.z)),-.5,-.13):-.13
+    e.yaw=this.turn.x+wrap(Math.atan2(c.position.x-ax,c.position.z-az)-this.turn.x)*turn
+    e.pitch=lerp(this.turn.y,lerp(-.13,down,.85),turn)
+    c.rotation.set(e.pitch,e.yaw,0)
+    e.velocity.setScalar(0)
+    w.lens=15*smoothstep(t,1.4,total)**2
+  }
+  private wake(){
+    const d=this.night.data,now=new Date()
+    this.state='woke';this.rest=0;this.toned=1.2
+    d.ending='returned'
+    this.night.save()
+    // The tape stops. What is left is the room the visitor is sitting in.
+    this.slate.dark(true)
+    this.below.hush();this.below.heart(-1);this.below.clunk()
+    this.still()
+    this.slate.wake(two(now.getHours())+':'+two(now.getMinutes()),d.word||null)
+    // The title they wake to is the room the night began in.
+    const url=new URL(location.href)
+    url.searchParams.set('scene','mall')
+    history.replaceState(history.state,'',url)
+    for(const name of ['keydown','pointerdown'] as const)window.addEventListener(name,this.up,{capture:true})
+  }
+  // The tape is let go of: no bars, nothing exposed over the picture, the lens as it was, and the stills handed back.
+  private still(){
+    const u=this.e.deck.film.u
+    u.rewind.value=u.expose.value=u.wound.value=this.wind=this.hush=this.wait=0
+    u.reel.value=null
+    this.back=false;this.reel=[];this.shown=undefined
+    if(this.room)this.room.lens=0
+    this.listeners.company=''
+    if(this.state!=='woke'){
+      document.body.classList.remove('drift-quiet')
+      for(const name of ['keydown','pointerdown'] as const)window.removeEventListener(name,this.up,{capture:true})
+    }
+    for(const still of this.stills.values())still.dispose()
+    this.stills.clear()
+  }
+  // Nothing more happens here, and no key is the room's any more: not the Atlas, not a still of what is behind the
+  // black. A panel a pad has opened keeps its own. When they are ready, any key is the title again.
+  private up=(event:Event)=>{
+    if(this.state!=='woke'||document.querySelector('dialog[open]'))return
+    event.stopPropagation()
+    this.rouse()
+  }
+  /** The last black has had its time: the title again. Called for a hand with no key to press (a pad's pulse). */
+  rouse(){
+    if(this.state==='woke'&&this.rest>=17)location.reload()
+  }
+  /** Every frame, whatever else is going on: the tape and the last black keep their own time, behind a panel too. */
+  always(dt:number){
+    if(this.letting>=0)this.holding(dt)
+    if(this.guide>=0)this.lead(dt)
+    if(this.state==='woke'){
+      this.rest+=dt
+      // Room tone under the black, with the dream shut off behind it.
+      if(this.rest>this.toned){this.toned=this.rest+50;this.below.leak('room',52,.8,0)}
+      return
+    }
+    if(!this.state)return
+    const u=this.e.deck.film.u,home=this.state==='home',running=home||this.back,k=Math.min(1,this.effort/work)
+    this.back=false
+    let fast=0,last=0
+    if(home){
+      this.t+=dt
+      fast=smoothstep(this.t,0,total-out);last=smoothstep(this.t,total-out,total)
+      this.carry()
+      // The instruments stay down the whole way, and the heart is as loud as it gets.
+      document.body.classList.add('drift-quiet')
+      this.slate.stir()
+      this.below.heart(1.5)
+    }
+    // While something is being said back the tape is all but held: the words are read over a picture that keeps still.
+    this.hush=Math.max(0,this.hush-dt)
+    const calm=home?0:smoothstep(this.hush,0,.9)
+    this.wind=running?damp(this.wind,1,home?2.6:1.9,dt):this.wind<.004?0:damp(this.wind,0,2.6,dt)
+    // Walked back, it is slow and faint at first. Once the cord has them it only gathers, and then runs off the reel.
+    this.spool+=dt*this.wind*(1-.86*calm)*(.14+.26*k+2.9*fast*fast)
+    u.spool.value=this.spool
+    u.rewind.value=this.wind*(.26+.3*k+.44*fast)*(1-.62*calm)+last
+    this.expose(dt,u)
+    if(home&&this.t>=total)this.wake()
+  }
+  // One earlier room at a time comes up over the picture. Walked back, it comes slowly and goes. Drawn out, each
+  // cuts in over the last, and the last of them is held until the tape has run out.
+  private expose(dt:number,u:Engine['deck']['film']['u']){
+    let s=this.shown
+    const home=this.state==='home'
+    if(!s){
+      if(this.wait>0){this.wait-=dt;u.expose.value=0;return}
+      const next=this.reel.shift(),still=next&&this.stills.get(next.room)
+      if(!next){u.expose.value=0;return}
+      s=this.shown={age:0,life:next.life,peak:still?.image?next.peak:0}
+      if(still)u.reel.value=still
+    }
+    s.age+=dt
+    const x=s.age/s.life,held=home&&!this.reel.length,flicker=.88+.12*Math.sin(this.spool*41)*Math.sin(this.spool*17.3)
+    u.expose.value=s.peak*smoothstep(x,0,home?.13:.24)*(held?1:1-smoothstep(x,home?.87:.64,1))*flicker*this.wind
+    u.wound.value=Math.min(x,1)
+    if(x>=1&&!held)this.shown=undefined
+  }
+}

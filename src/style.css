@@ -253,69 +253,39 @@ body:not(.entered) #playMode{display:none}
 #playMode button{color:#ffdc94;text-align:left}
 #playMode button:hover{text-decoration:underline;text-underline-offset:4px}
 #chapter{position:absolute;inset:auto 0 0;padding:9vh var(--pad) calc(4vh + 62px);text-align:center;text-wrap:balance;background:linear-gradient(transparent,#0b071ac9 54%,#0b071ab8);text-shadow:0 2px 6px #0b071a;transition:opacity .45s}
-#line{margin:auto;max-width:38em;font:400 clamp(21px,2.1vw,32px)/1.23 Italiana,Georgia,serif}
-#objective{margin-top:12px;font-size:15px;color:#ffe4ad}
 .ascending #chapter,body:has(dialog[open]) #chapter{opacity:0;visibility:hidden}
 .story #veil{display:none}
 @media(max-width:720px),(max-height:510px){
   #playMode{font-size:13px;gap:0 16px}
   #chapter{padding-bottom:calc(4vh + 51px)}
-  #objective{font-size:13px;margin-top:8px}
-  #line{font-size:20px}
 }
 @media(pointer:coarse){
   .story #stick{bottom:calc(4vh + 54px);left:4%}
   #chapter{padding-left:calc(4% + 110px);padding-right:4%}
 }
-@media(max-height:510px){
-  #line{font-size:17px}
-}
 @media(max-width:540px) and (pointer:coarse){
   #chapter{padding-inline:5%;padding-bottom:calc(4vh + 170px);background:linear-gradient(transparent,#0b071ace 35%,#0b071aa6 60%,transparent)}
-  #line{font-size:19px}
 }
 
 .modes small{display:block;font-size:12px;margin-top:12px;text-shadow:0 1px 5px #090615,0 1px 10px #090615}
-#journalButton{margin-right:auto}
+.story #help{margin-left:auto}
 .story footer{z-index:1}
 #tool,#playNotes button{pointer-events:auto;background:var(--cream);color:#211b2c;padding:9px 20px;margin-top:6px;border-radius:22px}
-#journal{width:min(580px,94vw);padding-top:0;max-height:92dvh;touch-action:pan-y}
-#journal .panelHead{position:sticky;top:0;background:#14101efc;z-index:2;margin:0 -34px 16px;padding:24px 34px 15px;border-bottom:1px solid var(--line)}
-#journalTitle{outline:none;text-wrap:balance;font-size:clamp(27px,4.4vw,36px)}
+#ticket{width:min(580px,94vw);padding-top:0;max-height:92dvh;touch-action:pan-y}
+#ticket .panelHead{position:sticky;top:0;background:#14101efc;z-index:2;margin:0 -34px 16px;padding:24px 34px 15px;border-bottom:1px solid var(--line)}
+#ticketTitle{outline:none;text-wrap:balance;font-size:clamp(27px,4.4vw,36px)}
 #pages{line-height:1.55;font-size:15px}
 #pages p{margin:0 0 14px;text-wrap:pretty}
-#pages .prose{font:400 23px/1.38 Italiana,Georgia,serif;letter-spacing:.015em}
-#pages h3{margin:22px 0 8px;font-size:17px;font-weight:500}
-#pages .folio,#pages .door{font-size:13px;color:#ffdfae;font-variant-numeric:tabular-nums}
-#pages .door{margin-bottom:6px}
 #pages .warning{color:#ffb7a8}
 #pages button{color:#ffe0a6;text-align:left;min-height:44px;margin-right:18px;font-size:14px}
 #pages button:hover{color:white;text-decoration:underline;text-underline-offset:4px}
-#pages .primary,#pages .reply{padding:10px 20px;border-radius:25px;margin:6px 12px 6px 0;background:var(--cream);color:#211b2c;font-weight:500;text-decoration:none}
-#pages .primary:hover,#pages .reply:hover{background:#fff}
-#pages .register{display:flex;width:100%;margin:0;padding:12px 0;justify-content:space-between;border-bottom:1px solid var(--line);color:var(--cream)}
-#pages .register span{font-size:12px;color:#dcc7b5;white-space:nowrap}
-.lampGrid{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));align-items:center;margin:15px auto;max-width:min(100%,47vh,420px);gap:2px;touch-action:manipulation}
-.lampGrid.windows{grid-template-columns:auto repeat(var(--size),minmax(0,1fr))}
-.lampGrid span{font:500 clamp(10px,2.7vw,13px)/1.16 'DM Sans';text-align:center;white-space:pre;padding:2px}
-.lampGrid span.matched{color:#c6a9ec;opacity:.73}
-#pages .lampGrid button{min-height:0;aspect-ratio:1;margin:0;padding:0;border-radius:3px;background:#31283e;color:#b1a1c9;touch-action:manipulation;transition:none}
-#pages .lampGrid button:hover{background:#483954}
-#pages .lampGrid button:focus-visible{outline-offset:0;z-index:1}
-#pages .lampGrid button.lit{color:#ffe0a2;background:#66412c}
-.lampGrid svg{width:100%;height:100%;stroke-width:2px}
-.lampGrid i{width:38%;aspect-ratio:1;border:1px solid currentColor;border-radius:50%}
-.lampGrid .lit i{background:currentColor;box-shadow:0 1px 12px #f28a2f88}
-.lampGrid.windows i{border-radius:1px;width:62%}
 @media(max-width:720px){
-  #journal{padding-inline:18px}
-  #journal .panelHead{margin-inline:-18px;padding:16px 18px 12px}
+  #ticket{padding-inline:18px}
+  #ticket .panelHead{margin-inline:-18px;padding:16px 18px 12px}
   #pages{font-size:14px}
-  #pages .prose{font-size:21px}
 }
 @media(max-height:650px){
   .modes small{display:none}
-  .lampGrid{max-width:min(100%,max(260px,43vh))}
 }
 @media(max-width:480px) and (min-height:651px){
   .modes{gap:18px}
@@ -323,35 +293,24 @@ body:not(.entered) #playMode{display:none}
 }
 @media(max-width:540px) and (pointer:coarse) and (max-height:660px){
   #chapter{padding-bottom:calc(4vh + 56px);padding-left:calc(4% + 104px);padding-right:3%;background:linear-gradient(transparent,#0b071ace 38%,#0b071ab8)}
-  #line{font-size:17px}
 }
 #playNotes{display:flex;justify-content:center;gap:3px}
-#playNotes button{flex:0 1 36px;padding:8px 0;border-radius:4px}
+#playNotes button{flex:0 1 36px;min-width:min(36px,9.4vw);padding:8px 0;border-radius:4px}
 #playNotes .selected{background:#ffbc5f}
 /* Intertitles and wayfinding share the same baseline. The room remains
    available through the title dissolve. No cut to a reading screen. */
 .story.arriving :is(header,footer,#stick,#chapter,#reticle,#destination){opacity:0}
 .story #chapter{display:grid;align-items:center;justify-items:center;row-gap:0;padding-top:10vh;background:linear-gradient(transparent,#0907189e 60%,#0806156e)}
-#line,#objective{grid-area:1/1}
-#line{opacity:0;font:400 clamp(23px,2.4vw,36px)/1.32 Italiana,Georgia,serif;color:#fff8e9;letter-spacing:.018em;max-width:31em;text-shadow:0 2px 6px #08051c,0 1px 18px #08051c}
-#objective{opacity:0;font:400 clamp(14px,1.14vw,17px)/1.45 'DM Sans',sans-serif;color:#fff0d4;margin:0;max-width:40em;font-variant-numeric:tabular-nums;transition:opacity .18s ease-out}
 #tool,#playNotes{grid-area:2/1}
-@media(max-width:540px),(max-height:510px){
-  #line{font-size:clamp(18px,5.3vw,23px)}
-  #objective{font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){#chapter,#objective,.story #cover{transition:none}}
+@media(prefers-reduced-motion:reduce){#chapter,.story #cover{transition:none}}
 
 /* A voice has the frame to itself. */
 .story.listening :is(header,footer,#destination,#reticle),.story.walking :is(header,footer){opacity:0}
 .story.walking :is(header,footer) button{pointer-events:none}
 .story.walking :is(header,footer):focus-within{opacity:1}
-.story #line{text-shadow:0 1px 3px #090312,0 2px 9px #0b061e,0 3px 20px #08041d}
 .story.listening #chapter{background:linear-gradient(transparent,#09051c91 63%,#08051859)}
-.story.listening #line{max-width:29em}
 .story #destination{font-size:14px;letter-spacing:.035em;text-align:center;text-wrap:balance;top:61%}
 .story header,.story footer{font-size:13px}
-.story #objective{font-size:clamp(13px,1.05vw,16px);letter-spacing:.04em}
 .story #chapter{padding-bottom:max(14vh,76px)}
 .story #chapter:has(#playNotes:not([hidden]),#tool:not([hidden])){padding-bottom:max(10vh,72px)}
 .modes button,.modes #story{border-radius:0;background:transparent;border:0;border-bottom:1px solid #fff4d280;box-shadow:none;color:var(--cream);font:400 27px/1 Italiana,Georgia,serif;letter-spacing:.018em;min-width:192px;height:53px;padding:0 6px;text-shadow:0 2px 6px #100a22}
@@ -359,105 +318,34 @@ body:not(.entered) #playMode{display:none}
 .modes{gap:clamp(25px,6vw,92px)}
 .modes button svg{display:none}
 .modes small{color:#ffebc9;letter-spacing:.045em;font-size:12px}
-#journal:not(.encounter){height:100dvh;max-height:100dvh;margin:0 0 0 auto;width:min(510px,100vw);border-radius:0;border:0;border-left:1px solid #fff2d524;background:linear-gradient(155deg,#18132bdb,#0e0a1ae6);padding:0 clamp(22px,3vw,48px) 48px;animation:openIndex .28s ease-out both}
-#journal:not(.encounter)::backdrop{background:linear-gradient(90deg,transparent 5%,#0a05184d);backdrop-filter:none}
-#journal:not(.encounter) .panelHead{padding:42px 0 22px;margin:0 0 24px;position:relative;background:transparent}
-#journal:not(.encounter) h2{font-size:42px}
-#journal:not(.encounter) #pages .folio{letter-spacing:.06em;font-size:12px;color:#e8c99a}
-#journal #pages h3{font-weight:400;font-family:Italiana,Georgia,serif;font-size:25px;margin:34px 0 10px}
-#journal #pages .register{display:flex;align-items:baseline;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
-#journal #pages .register span{font-size:11px}
-#journal #pages .transcript{font:italic 17px/1.5 Georgia,serif;letter-spacing:.02em;color:#fae3c2}
-#journal #pages details+details{border-top:none;margin-top:0}
-#journal #pages .playback::before{content:'▷';font-size:17px}
-#journal #pages details{margin-top:22px;border-block:1px solid #eee1ff30}
-#journal #pages summary{padding:16px 0;cursor:pointer;color:#ecd1ab}
-#journal #pages .primary{display:flex;width:fit-content;border-radius:0;background:transparent;color:var(--cream);padding:6px 0;border-bottom:1px solid #ffdb9c80}
-#journal #pages .primary::after{content:'→';padding-left:6px}
-#journal #pages .primary:hover{color:#ffdfa8}
+#ticket{height:100dvh;max-height:100dvh;margin:0 0 0 auto;width:min(510px,100vw);border-radius:0;border:0;border-left:1px solid #fff2d524;background:linear-gradient(155deg,#18132bdb,#0e0a1ae6);padding:0 clamp(22px,3vw,48px) 48px;animation:openIndex .28s ease-out both}
+#ticket::backdrop{background:linear-gradient(90deg,transparent 5%,#0a05184d);backdrop-filter:none}
+#ticket .panelHead{padding:42px 0 22px;margin:0 0 24px;position:relative;background:transparent}
+#ticket h2{font-size:42px}
 @keyframes openIndex{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
-/* The six questions share the picture. The dialog supplies keyboard and
-   focus handling only. Nothing moves independently of the words. */
-#journal.encounter{position:fixed;inset:auto 0 8vh;margin:0 auto;width:min(95vw,820px);max-height:88dvh;background:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0;padding:16px 20px;text-align:center;animation:hear .56s ease-out both}
-#journal.encounter::backdrop{background:linear-gradient(transparent 24%,#0b081828 52%,#0a0616b0 93%);backdrop-filter:none;animation:hear .38s ease-out both}
-body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticle){opacity:0}
-#journal.encounter .panelHead{margin:0;padding:0;background:none;border:0;justify-content:center;position:relative}
-#journal.encounter h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-#journal.encounter .dismiss{position:absolute;right:0;bottom:0;border:0;opacity:0;pointer-events:none}
-#journal.encounter .dismiss:focus-visible{opacity:1;pointer-events:auto}
-#journal.encounter #pages .prose{margin:14px auto 23px;font:400 clamp(27px,3.2vw,45px)/1.21 Italiana,Georgia,serif;text-wrap:balance;text-shadow:0 2px 8px #0a031a,0 3px 20px #0a031a}
-#journal.encounter .possibilities{display:flex;justify-content:center;align-items:flex-start;gap:clamp(24px,6vw,80px);touch-action:none}
-#journal.encounter #pages .reply{
-  display:flex;flex-flow:column;flex:0 1 43%;margin:0;padding:10px 0;gap:12px;
-  min-height:58px;background:none;border:0;border-radius:0;text-align:center;text-wrap:balance;
-  font:400 clamp(21px,1.96vw,27px)/1.26 Italiana,Georgia,serif;letter-spacing:.022em;
-  color:#fff5da;text-shadow:0 1px 5px #0b051c,0 1px 15px #100b21;
-  transition:color .16s,opacity .18s;touch-action:none
-}
-#journal.encounter #pages .reply:is(:hover,:active,:focus-visible){background:none;text-decoration:none;transform:none;outline:none}
-#journal.encounter .asterism{display:grid;place-items:center;position:relative;width:84px;height:29px;pointer-events:none}
-.asterism svg{width:100%;height:100%;overflow:visible;stroke-width:.7;filter:drop-shadow(0 0 4px #ffe2af)}
-.asterism polyline{stroke:currentColor;opacity:.62;stroke-dasharray:200;stroke-dashoffset:0}
-.asterism circle{fill:#fff6e2;stroke:none;filter:drop-shadow(0 0 6px currentColor)}
-.asterism:after{content:'';position:absolute;inset:-26px -42px;background:radial-gradient(ellipse,#ffe2ac63,transparent 69%);opacity:.28;transition:opacity .5s}
-#journal.encounter .reflection{
-  pointer-events:none;position:fixed;inset:0;z-index:-1;
-  background:center / cover no-repeat;opacity:0;filter:saturate(.88) blur(2px);
-  mask-image:radial-gradient(ellipse 52% 58% at 18% 44%,black 10%,transparent 100%);
-  transition:opacity .26s cubic-bezier(.23,1,.32,1)
-}
-#journal.encounter .reply:last-child .reflection{mask-image:radial-gradient(ellipse 52% 58% at 82% 44%,black 10%,transparent 100%)}
-#journal.encounter #pages .reply.heard{color:#ffdc95;text-shadow:0 0 14px #ffbd5b,0 1px 7px #130925}
-#journal.encounter .reply.heard .reflection{opacity:.64}
-#journal.encounter .reply.heard .asterism:after{opacity:.96}
-#journal.encounter .reply.heard svg{filter:drop-shadow(0 0 6px #ffbd69)}
-#journal.encounter #pages .possibilities:has(.heard) .reply:not(.heard){opacity:.68}
-@keyframes trace{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
-@keyframes glint{0%,100%{opacity:.57}50%{opacity:1}}
-@media(prefers-reduced-motion:no-preference){
-  #journal.encounter[open] .possibilities{animation:hear .28s .12s both}
-  #journal.encounter[open] .asterism polyline{animation:trace .86s .13s both}
-  #journal.encounter[open] .asterism circle{animation:glint 4.5s ease-in-out infinite}
-  #journal.encounter[open] .asterism circle:nth-child(even){animation-delay:-2.1s}
-  #journal.encounter[open] .reply.heard polyline{animation:trace .72s both}
-  #journal.encounter[data-sent] #pages :is(#question,.reply:not(.heard)){transition:opacity .31s;opacity:0}
-  #journal.encounter[data-sent] #pages .reflection{transition:opacity .75s;opacity:0}
-  #journal.encounter[data-sent]::backdrop{animation:hear .92s reverse both}
-}
 @keyframes hear{from{opacity:0}to{opacity:1}}
 @media(max-width:620px){
   .modes{gap:16px}
   .modes button,.modes #story{font-size:23px}
-  #journal.encounter{padding:10px 6px;bottom:7vh}
-  #journal.encounter .possibilities{flex-direction:column;gap:0;align-items:stretch}
-  #journal.encounter #pages .reply{display:grid;grid-template-columns:52px 1fr;gap:12px;text-align:left;min-height:60px;padding:8px 8%;font-size:21px}
-  #journal.encounter .asterism{width:52px}
-  #journal.encounter #pages .reply .reflection{mask-image:radial-gradient(ellipse 76% 45% at 50% 24%,black,transparent)}
-  #journal.encounter #pages .prose{margin:15px auto 12px}
-  #journal #pages .register{font-size:14px}
 }
 @media(max-height:510px){
   .modes button,.modes #story{min-width:0;font-size:20px;height:42px}
-  #journal.encounter{bottom:3vh}
-  #journal.encounter #pages .reply{font-size:18px;gap:6px;min-height:44px}
-  #journal.encounter #pages .prose{margin:8px auto;font-size:26px}
   .story #chapter{padding-bottom:66px}
-  .story #line{font-size:18px}
 }
 @media(pointer:coarse) and (max-width:540px) and (min-height:511px){
   .story #chapter{padding-bottom:calc(4vh + 162px);padding-inline:6%}
 }
 @media(prefers-reduced-motion:reduce){
-  #journal[open],#journal[open]::backdrop,#journal.encounter #pages .reply:before{animation:none;transition:none}
+  #ticket[open],#ticket[open]::backdrop{animation:none;transition:none}
 }
-/* Let the film come through again as a question recedes. Keep the sheet
+/* Let the film come through again as the ticket closes. Keep the sheet
    in the top layer for its fade, with all controls released immediately. */
-#journal{max-width:100vw}
-#journal:not([open]),#journal:not([open])::backdrop{
+#ticket{max-width:100vw}
+#ticket:not([open]),#ticket:not([open])::backdrop{
   animation:none;opacity:0;pointer-events:none;
   transition:opacity .22s ease-out,display .22s allow-discrete,overlay .22s allow-discrete
 }
-#journal:not([open]) button{pointer-events:none}
+#ticket:not([open]) button{pointer-events:none}
 .story.listening :is(header,footer):focus-within{opacity:1}
 .story.listening :is(header,footer) button:not(:focus-visible){pointer-events:none}
 .story:not(.arriving,.listening) #destination:not(:empty){animation:hear .36s ease both}
@@ -465,7 +353,7 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
   :is(#atlas,#controls,#deck)[open],:is(#atlas,#controls,#deck)[open]::backdrop{animation:hear .24s ease-out both}
 }
 @media(prefers-reduced-motion:reduce){
-  #journal:not([open]),#journal:not([open])::backdrop{transition:none}
+  #ticket:not([open]),#ticket:not([open])::backdrop{transition:none}
   .story:not(.arriving,.listening) #destination:not(:empty){animation:none}
 }
 /* Each aperture in the directory becomes the light behind the others. */
@@ -486,79 +374,45 @@ body:has(#journal.encounter[open]) :is(header,footer,#destination,#stick,#reticl
 #grid button:is(:hover,:focus-visible) img,#grid [aria-current=true] img{outline:0;filter:brightness(1.22) saturate(1.2) drop-shadow(0 0 12px #f7bd83);opacity:1}
 #grid :is(:hover,:focus-visible) span,#grid [aria-current=true] span{color:#ffe0a6}
 #grid [aria-current=true] small:before,#grid [aria-current=true] small:after{content:'✦';margin-inline:9px}
-#journal:not(.encounter),#deck,#controls{border:none;border-radius:0;box-shadow:none;background:linear-gradient(150deg,#1b152de8,#0e0a1ae6);backdrop-filter:blur(24px)}
-:is(#atlas,#controls,#deck,#journal) .dismiss{border:none}
+#ticket,#deck,#controls{border:none;border-radius:0;box-shadow:none;background:linear-gradient(150deg,#1b152de8,#0e0a1ae6);backdrop-filter:blur(24px)}
+:is(#atlas,#controls,#deck,#ticket) .dismiss{border:none}
 #deck .segments{background:none;border:0;padding:0;gap:3px}
 #deck .segments button,#deck #reset{border-radius:0;background:none;color:#fff4d8;border:0;box-shadow:none}
 #deck .segments [aria-pressed=true],#deck .segments button:hover{color:#ffda89;border-bottom:1px solid #ffc06d}
 #deck .channels h3{color:#ffe4b2;opacity:.92}
 #controls kbd,.story kbd{border:none;color:#ffe1b4}
 #controls .keymap>*:nth-child(even){color:#ffe0ae}
-#journal:not(.index) .indexReels{display:none}
-#journal .indexReels{width:127px;height:46px;color:#edc996;stroke-width:.82;margin-left:auto}
-#journal .panelHead:has(.indexReels){gap:8px}
-#journal .indexReels .spool{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
-  #journal:has(#pages :is(.playback,.transcript,summary,.register):is(:hover,:focus-visible)) .spool{animation:turnReel 5s linear infinite}
-  #journal:has(#pages :is(.playback,.transcript,summary,.register):is(:hover,:focus-visible)) .spool:last-child{animation-duration:3.9s}
   .modes button:hover,.modes button:focus-visible{filter:drop-shadow(0 0 12px #ffbf78)}
-  #journal[open]:not(.encounter) #pages{animation:hear .34s ease-out}
+  #ticket[open] #pages{animation:hear .34s ease-out}
 }
-@keyframes turnReel{to{transform:rotate(360deg)}}
 @media(max-width:620px){
   #grid{gap:20px 14px}
   #grid button{font-size:17px}
   #atlas .panelHead{padding-bottom:32px}
-  #journal .indexReels{width:88px}
 }
 @media(prefers-reduced-motion:reduce){
-  #journal.encounter :is(.reflection,.reply,.asterism:after),#grid img{transition:none!important}
+  #grid img{transition:none!important}
 }
 
-/* The one silent line belongs above the ticket and the open sleeve. */
-.story.listening #chapter:has(.unspoken){background:none}
-.story #line.unspoken{
-  position:fixed;top:max(17vh,66px);inset-inline:6%;
-  text-shadow:0 1px 3px #090312,0 1px 12px #08051c,0 2px 28px #08051c
-}
-
-#restart{
+#ticketButton{
   margin:12px auto 0;padding:0 18px;min-height:44px;
   color:#ffe4ae;font-size:15px;letter-spacing:.04em;text-shadow:0 1px 5px #090615;
   text-decoration:underline;text-underline-offset:5px;text-decoration-color:#ffe4ae80
 }
-#restart:hover,#restart:focus-visible{color:white;text-decoration-color:currentColor}
+#ticketButton:hover,#ticketButton:focus-visible{color:white;text-decoration-color:currentColor}
 @media(max-height:510px){
-  #welcome:has(#restart:not([hidden])) .emblem{display:none}
-  #restart{margin-top:0}
+  #welcome:has(#ticketButton) .emblem{display:none}
+  #ticketButton{margin-top:0}
 }
-#pages .leader{display:block;margin:10px 0 18px;width:100%;height:auto;max-height:92px;object-fit:contain;opacity:.88}
 
-/* Last Call, second edition: a slate and one pencilled line. No panel, no objective. */
-.story #chapter{grid-template-rows:auto auto auto;background:linear-gradient(transparent,#09071873 55%,#08061540);pointer-events:none}
-.story:not(.listening) #chapter{background:none}
-#slate{grid-area:auto;margin:0 0 .7em;opacity:0;font:500 clamp(10px,.82vw,12px)/1 'DM Sans',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#ffd9a0;transition:opacity .9s ease;text-shadow:0 1px 8px #08051c}
-.story #line{grid-area:auto;transition:opacity 1s ease;font:400 clamp(20px,2vw,31px)/1.36 Italiana,Georgia,serif;max-width:30em}
-.story #objective{grid-area:auto;margin-top:1.1em;min-height:1.4em;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff0d4b0;transition:opacity 2.4s ease}
-#slate.memory,#line.memory{color:#bcd6ff}
-#line.memory{font-style:italic;letter-spacing:.03em;text-shadow:0 0 14px #6f9bff80,0 2px 6px #08051c}
+/* Silver Cord: the words are the slate's (src/cord/slate.css). The room's name is on its counter, not in the header. */
+.story .place{visibility:hidden}
+.story #chapter{grid-template-rows:auto auto auto;background:none;pointer-events:none}
 #tool,#playNotes{grid-area:auto;pointer-events:auto}
-#earlier{max-width:30em;margin:14px auto 0;font-size:12px;line-height:1.5;color:#e8d5c0c9}
-#pages .boxLabel{font:500 10px/1.6 'DM Sans',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e8c99a;border:1px solid #e8c99a55;padding:10px 12px}
-#pages .takes{list-style:none;margin:22px 0;padding:0}
-#pages .takes li{display:grid;grid-template-columns:2.6em 1fr;gap:0 10px;padding:9px 0;border-bottom:1px solid #ffffff12;align-items:baseline}
-#pages .takes .no{font:500 12px/1.5 'DM Sans',sans-serif;letter-spacing:.1em;color:#e8c99a;font-variant-numeric:tabular-nums}
-#pages .takes small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#cdb9d6;margin-bottom:5px}
-#pages .takes p{margin:0 0 7px;font:400 18px/1.42 Italiana,Georgia,serif;letter-spacing:.012em}
-#pages .takes .blank{opacity:.5}
-#pages .takes .rule{align-self:center;height:1px;background:repeating-linear-gradient(90deg,#fff5 0 3px,transparent 3px 7px)}
-#pages .takes.quiet li{grid-template-columns:9.5em 1fr}
-#pages .takes.quiet .no{letter-spacing:.04em;font-size:11px}
 #pages .ticket{margin:30px 0 40px;padding-top:6px;border-top:1px solid var(--line)}
 #pages .ticket .actions{display:flex;flex-wrap:wrap}
 #pages .confirm{margin-top:12px;padding:14px;border:1px solid #ffb7a866}
-#pages .note{font-size:12px;color:#d9c7b8;margin-top:14px}
-@media(prefers-reduced-motion:reduce){#slate,.story #line,.story #objective{transition:none}}
 
 /* Recall: the walker's own earlier view, laid over the room like a second exposure. */
 #recall{position:fixed;inset:-4%;z-index:1;pointer-events:none;opacity:0;background:center/cover no-repeat;mix-blend-mode:screen;filter:saturate(.75) contrast(1.25) brightness(1.15) blur(.6px);

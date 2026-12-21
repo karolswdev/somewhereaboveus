@@ -1,42 +1,162 @@
-# Last Call playthrough handover · 20 December 2026
+# Silver Cord handover · 21 December 2026
 
-**Stopping point** — [playthrough build 24d7ec0](https://github.com/karolswdev/somewhereaboveus/commit/24d7ec048bafe282b52e6b878656e17023a8a31b) on `playthrough/last-call`, second edition. This branch is for playtesting. Production is unchanged. The owner asked to pause at a verified milestone. Resume from the branch tip and check for playthrough feedback before changing the design again.
+[Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-## Play a clean game
+**State.** Branch `story/silver-cord`, uncommitted work on top of `89ce621`. Story Mode is now *Silver Cord*. *Last Call* and its files (`src/story.ts`, `src/story/`, `analysis/story-*.mjs`, the production plan) are removed. Production is unchanged.
 
-With the dependencies installed, run `npm run build` then `npm run preview -- --port 4187 --strictPort`. Open [the local build](http://localhost:4187/) and choose **Story Mode**. **Free Explore** stays available from the title and the Dimension Atlas. For an existing second-edition ticket, **Start over** asks for confirmation. Choose **Download ticket** in the confirmation or in the take log (**J**) to keep a backup. The production preview and the development server use different browser storage because the ports differ.
+## What it is
 
-The first edition lives at [98775a5](https://github.com/karolswdev/somewhereaboveus/tree/98775a51a3c827088d6d314090bb7aac2a3b15d2). Its ticket stays in `skymall.lastCall.v1`. Its progress cannot be mapped to this story. This build writes `skymall.lastCall.v2` and stores small stills of the rendered game in `skymall.lastCall.memories`. The ticket contains recorded paths. The local stills are separate and do not travel with a downloaded ticket.
+**Spoilers in this section.**
 
-## What changed and why
+1. You have left your body for one night. A cord of light ties you to where you really are, and it grows heavier through 34 rooms.
+2. Every room is somebody's copy of an ordinary place, recorded over the tape that still holds the original. The picture always keeps its VHS look.
+3. Your pulse (**E**) tears the tracking for a moment, and the older recording ghosts through: an ordinary object, two seconds of ordinary sound.
+4. The hooded residents let their cords go and forgot. One small one follows you and asks nine questions about your own life; you answer with one pulse, two, or none.
+5. At the World Disc you look down at an empty chair, a lit screen and a window at the real hour. In the maze you either walk on through a gold arch, which is staying, or walk back along the cord while the night rewinds, which is going home.
 
-The owner gave Claude Fable 5.2 creative and implementation control. Codex handled independent browser checks and delivery. The [production book](story-production.md) records the design, script rules, decisions and spoilers. The [earlier reviews and responses](https://github.com/karolswdev/somewhereaboveus/blob/98775a51a3c827088d6d314090bb7aac2a3b15d2/docs/story-feedback.md) preserve the Neon and Fable critiques of the retired build.
+## Play a clean game locally
 
-- The recordist needs one minute of silence. The impossible footsteps on her tape lead both her and the player. The stranger handoffs, inventory jobs and spoken synthetic lines are gone. Tape noises, pencil taps, footsteps and the written take log carry the story.
-- The six questions allow one knock, two or silence. The script brings earlier answers back. Five recalls revisit a specific line and a view from an earlier room. If the still is unavailable the room's Atlas image stands in.
-- The first path was entirely outside the default view. It now starts up the middle of the hall. The planner accounts for the recorder, case and listener. The child wears a headset attached to a socket driven by the hood’s actual motion. The extra accumulating turn was removed.
-- The complete ticket tracks 59 cards, 18 replies, 34 quiet ones, 114 directed crossings, both outcomes of take 60 and the leader. A route to one ending covers only part of that count.
+Use Node.js 22.12 or newer and Chrome.
 
-## Verification and limits
+```sh
+git switch story/silver-cord
+npm ci
+npm run dev
+```
 
-The isolated run started at take 1, advanced through 34 rooms, played both endings and restored the same saved ticket after a reload. This gave 33 kept cards, six replies and 17% completion. The automated run used accelerated text and skipped travel between rooms. The earlier timeout at World Disc did not recur with an isolated server and identical game sources. No underlying gameplay cause was confirmed.
+Open the address Vite prints and choose **Story Mode**. Wear headphones; the first seconds are black with sound only, and sound needs a first click or key.
 
-Use Chrome and `npm run dev -- --port 5187 --strictPort` for the checks below. These use disposable browser profiles. The audit interface is development-only.
+- The ticket is kept in the browser's storage for that address, so another port is another ticket. A private window is always a clean game.
+- To clear a ticket on the same address, open **Ticket** on the title or in the Dimension Atlas and choose **Start over**. **Download ticket** first if you want it back.
+- A ticket that ended by staying leaves one flag behind when it is erased (`skymall.silverCord.stayed`), and the next night shows it. Remove that key in the browser's storage for a night with no history at all.
+- The story reads the device's clock. The window at the World Disc follows the hour, and a ticket that stayed changes over the three later calendar days on which the game is opened.
+- `npm run build` and `npm run preview` give the production build. That build was not made or checked in this round.
 
-| Check | What it establishes |
+## Module map
+
+All of it is in `src/cord/`. The contract for each is in [story-engine.md](story-engine.md).
+
+| File | What it is |
 | --- | --- |
-| `node analysis/story-hood.mjs` | Captures post-shader vertices at 12 instants across a bow, two nods and a glance. The old resonance bow showed 67.94 mm of relative motion. The new peak was 1.88 mm. JPEGs go to `analysis/qa/story/hood/`. |
-| `node analysis/story-routes.mjs` | Checks the drawn paths in each world for collisions. The exit leg starts at the listening spot. All 34 main routes passed. On the undrawn walk to loose card 54 in Cloud, a straight segment grazed an obstacle. A 20 cm detour cleared it. All 26 loose cards had a clear approach. |
-| `node analysis/story-run.mjs` | Exercises progression with accelerated text and direct room loads. It places the player at the stations. The real-time ride checks are separate. |
-| `node analysis/story-rides.mjs` | Places the player near the bubble and boarding points, clicks a real bubble, then uses E to run the full Vertigo Chute and coaster. All three advanced the story. |
+| `script.ts` | Every word and every beat: the route, the lines, the questions, the recalls. |
+| `director.ts` | The story. Dresses each room, gives the pulse its meaning, stages the World Disc, and decides what changes after an ending. |
+| `scene.ts` | What the small one says and asks in the room the night has reached, and the one control letter. |
+| `passage.ts` | The last room: the gold arch, the walk back, the rewind, the way home, the last black. |
+| `state.ts` | The ticket: its fields, validation, storage, the count of days and of time away. |
+| `ticket.ts` | The Ticket panel: download, load, start over. |
+| `strip.ts` | The tape-over: the tear, how much of the older recording is through, the gilding. |
+| `ghost.ts` | The pass that photographs the older recording's things and plays them back under the dream. |
+| `thread.ts` | The cord as a string on the plan, and the pull along it. `burden` is the weight on flight. |
+| `drape.ts` | How the cord hangs: slack on the floor, or the shortest line when taut. |
+| `strand.ts` | What the cord is drawn with. |
+| `relief.ts` | The built floor of a room read from above, so the cord lies on stairs and kerbs. |
+| `listeners.ts` | The hooded ones: who dips, who turns, the small one, the tall one, the walk to the edge. |
+| `footing.ts` | Where anybody can be stood or walked in a room. |
+| `rounds.ts` | Two residents on a line of their own: the one in the Skymall's glass, the one in the Ochre Basin. |
+| `ways.ts` | The gold prints inward, the extra trail to somebody's feet, the blue prints out. |
+| `trail.ts` | The walkable floor and the print meshes the trails are made of. |
+| `below.ts` | The sound layer: heart, leaks, the deck's clunk. |
+| `below/sounds.ts` | One recipe for each of the thirty ordinary sounds. |
+| `below/voice.ts` | The small synth those recipes are written with. |
+| `leaks/index.ts` | `leakObject(room,w)`: the room's ordinary object, if the script gives it one. |
+| `leaks/one.ts` … `seven.ts`, `kit.ts` | Each object's primitives: its place, box and fallback. |
+| `leaks/real.ts` | Swaps in the photoreal `public/models/cord/leak-<room>.glb` when it arrives. |
+| `real.ts` | Loads and frees the other real models (`room-below.glb`, `lamp-desk.glb`). |
+| `disc.ts` | The room below the World Disc and the overlooks: real furniture on its own lit stage, laid into the dream. |
+| `lamp.ts` | The tall one's lamp in the observatory. |
+| `small.ts`, `glide.ts` | The small one as a being of its own, and how it moves. |
+| `speech.ts` | The small one's voice (`public/voice/small/`). |
+| `welcome.ts`, `wonder.ts`, `overlook.ts`, `pull.ts`, `shed.ts` | Staying's gold arch; the wonder rooms' bloom; the overlooks; the two pulls; the dropped cord and the stub. |
+| `abyss.ts` | Stars and dust under the horizon, so there is somewhere for that room to be. |
+| `slate.ts`, `slate.css` | Words on the picture: the counter, a line, a question, the one word, a letter, the last black. |
+| `recall.ts` | The stills kept for recalls, and laying one over a later room. |
+| `stops.ts` | Falling water that stops. |
 
-The production preview passed mode switching, title reset, cancellation, ticket download, journal reset and launch with an older save in isolated Chrome contexts. Separately, 216 first-edition test tickets survived starting, saving, reloading and erasing a second-edition ticket byte for byte. No personal save was opened.
+## Checks
 
-Desktop Chrome at 1440 × 900 averaged 60 fps during a 5.5 second opening sample. The 95th percentile frame took 18.9 ms. A 390 × 844 touch viewport on the same machine averaged 60.1 fps. These are short local samples. In a separate dev-server timing pass, story setup alone took up to 167 ms in a large room after caching the navigation tests. Measure transitions on physical phones before release.
+All of them drive the game in Chrome with Playwright. Start Vite on a port of your own and pass it as `SKY_URL`; the scripts open `?audit`, which exists only in development. The default port differs from script to script, so always pass it.
+
+```sh
+npx vite --port 5391 --strictPort
+SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
+```
+
+| Script | What it does | Writes to `analysis/qa/cord/` |
+| --- | --- | --- |
+| `cord-trails.mjs [room…]` | Walks every room's gold trail with the engine's own walker and reports whether it reaches the next arch. No rendering. A few minutes for all 34. | nothing |
+| `cord-run.mjs [walk\|disc\|home\|stay]…` | The first eight rooms on foot with real keys, then a ticket jumped to the World Disc and the maze for both endings, a later day and a new night. | `run/` |
+| `cord-run.mjs night` | One continuous night from an empty ticket through all 34 rooms at walking pace (`cord-night.mjs`). `ROOMS=`, `FROM=`, `STOP=` narrow it; `OUT=name` redirects it. About half an hour. | `night/`, with `night.json` |
+| `cord-run.mjs after` | Only the second ticket, which stays, and the days after. | `night/` |
+| `cord-run.mjs nopulse` | A visitor who never finds the pulse: when the letter appears. | `night/` |
+| `cord-strip.mjs tape\|dead\|zero` | The pulse frame by frame at fixed stations; the observatory's dead pulse; and that a room at level 0 draws the same frame before and after a pulse. `OUT=` redirects. | `tapeover/` |
+| `cord-leaks.mjs [room…]` | Every ordinary object seen from the prints: arrive, walk, glance, close, and contact sheets. `LOOK=solid\|ghost\|pulse`. | `leaks2/` |
+| `cord-disc.mjs [look\|hours\|play\|phone\|free]…` | The edge of the World Disc at four hours, played through to the word, on a phone viewport, and that nothing is left in Free Explore. `HOURS=` narrows it. | `disc2/` |
+| `cord-rewind.mjs [walk] [home] [stay]` | The last passage: the walk back, the way home to the black, and the gold arch. `FROM=`, `INTO=`, `OUT=`. | `rewind/` |
+| `cord-thread.mjs [room…]`, `cord-thread2.mjs [room…]` | The cord in several rooms and states, with measurements. | `thread/`, `thread2/` |
+| `cord-sounds.mjs [--wav dir] [--sheet file]` | Renders every sound offline and meters it. Needs no Vite. | `below/`, `below.png` |
+| `cord-probe.mjs`, `cord-probe-rooms.mjs` | Scratch probes for the cord. Not checks. | optional |
+
+The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
+
+## What has been verified
+
+Each line says who checked it and how. "This round" means the documentation pass of 21 December, against the working tree as it stood shortly after midnight, on a development server.
+
+**Checked this round**
+
+- `npx tsc --noEmit`: 0 errors.
+- `cord-trails.mjs`, all rooms: every trail could be walked through its arch. On the full pass the observatory reported no trail; run alone, twice, it passed. The script reads each room a quarter of a second after loading it, and that is probably too soon on a busy machine.
+- `cord-sounds.mjs`: 99 renders, all finite, none silent, none clipping, no nodes left wired. Nobody has listened to them in this round. A meter cannot say whether a kettle sounds like a kettle.
+- `cord-strip.mjs zero`: 22 of 34 rooms drew a byte-identical frame without the strip, with it at level 0, and after a pulse, a hold and a dead pulse. The other 12 animate without the clock, so their frames cannot be compared; in those the film uniforms, passes and renderer state were found as they were left. None wrong.
+- `cord-rewind.mjs` with `INTO=5`: the walk back took 40 seconds of effort, the answers the ticket held were said back over the picture, the way home passed through the six rooms to the black, and the ticket was `returned` with the time, `get up.` and the word. Through the gold arch the ticket was `stayed`. No page errors. Stills looked at: the rewind bars and double exposures lie over the dream's picture, which is never flattened.
+- With the script's default `INTO=9`, the walk-in went straight through the gold arch and the ticket stayed before the walk back began. The default needs lowering, or the walk-in needs to stop short of the arch.
+- The Story Mode half of `deploy/verify.mjs` was run once against the development server and passed: a fresh title, the Ticket panel, the opening to the counter reading Skymall, the switch to Free Explore, and **Continue** after a reload.
+
+**Recorded earlier, not repeated this round**
+
+- `analysis/qa/cord/night/night.json` (20 December, 23:13 to 23:42): one continuous night reached all 34 rooms with no page errors, every room's prints were on walkable floor, the small one was standing unobstructed near the door on arrival from the Processional Way on, and the night ended `returned` with `23:37 / get up. / anna`. The second ticket stayed and was opened on eight days. A visitor who never pulsed saw the letter after 36 seconds, and after 13 seconds of a standing question. `director.ts` and `slate.ts` were edited two minutes after that run ended. A shorter run (the opening, two rooms, the stay and the letter) is in `verify/`, made after those edits.
+- Stills in `tapeover/`, `leaks2/`, `disc2/`, `rewind/` and `thread2/` were made on 20 December. Three were looked at this round (a ghost held at the Fountain of Masks, the edge of the World Disc at dawn, Silver Pools on arrival) and all are in the dream's film. The rest were not reviewed here.
+
+**Not verified**
+
+- Nobody has played it through by hand, at their own pace, with sound. Every run above is scripted, and looking is steered by the script because a headless page has no pointer lock.
+- The production build. `npm run build` was not run, and `deploy/verify.mjs` was not run against any deployed site. Its Free Explore half is unchanged.
+- Free Explore being pixel-identical to the release. The zero check compares a story room at level 0 with the same room without the strip; it does not compare against the released build.
+- A physical phone, a controller, and typing the one word on a touch keyboard. `cord-disc.mjs phone` uses a touch viewport on a desktop.
+- The later days with real dates. They were lived only by overriding the date.
+- Downloading a ticket and loading it on another device.
+- Frame rate, in any room, on any device.
+- `cord-run.mjs` in its default parts, `cord-disc.mjs`, `cord-leaks.mjs` and `cord-thread*.mjs` were not run this round.
 
 ## Resume here
 
-1. Read the owner’s first uninterrupted playthrough notes. Check whether they can explain the recordist's problem, discover the first action and recognize the earlier rooms in the recalls without reading the guide. Watch especially for fatigue from returning to a microphone in successive rooms.
-2. Run a natural-speed journey with a controller and on a physical phone. Test mid-recall interruption, suspend/resume and restoring a ticket on another device. Record the room, take number and input method for each issue.
-3. Time the optional route with a real player. Nobody has verified weeks of play or a manual 100% run. Reaching both endings does not establish either.
-4. Keep production unchanged unless separately requested. The next creative pass should preserve the owner's direction on causal story logic, mystery, recall and in-world choice. The prior dialogue, synthetic speech and delivery loop were explicitly rejected.
+1. Play one night by hand from an empty ticket, with headphones, before changing anything. Note the room and the input for each thing that reads wrong.
+2. Re-run `cord-run.mjs night` on the tree as it stands, then replace the stills in `run/` (or delete that folder) so nothing of the rejected look is left in the repository.
+3. Fix the two check defects above: the wait in `cord-trails.mjs` and `INTO` in `cord-rewind.mjs`.
+4. Build, preview, and run the story half of `deploy/verify.mjs` against the preview before any release.
+
+## Round 5: integration (no browser)
+
+Five parts were built without a browser: the voice and the pulse letter, the real room below and lamp, the 25 real leak objects, the small one as a being, and the ending, title and rooms 16 to 20. `npx tsc --noEmit` is at 0 and `npm run build` succeeds (largest chunk 379 kB). `public/models/cord` is 20 MB (`room-below.glb` 4.9 MB, `lamp-desk.glb` 2.5 MB, 28 leak files 11 MB, three of them unused), `public/voice` 2.1 MB. Nothing is fetched at startup or in Free Explore. Renders: `analysis/qa/cord/r5-real-room/`, `r5-real-leaks/sheet.jpg`, `r5-small/`. **The one play-through that checks all of it in the game is [`analysis/qa/cord/FINAL-CHECKLIST.md`](../analysis/qa/cord/FINAL-CHECKLIST.md)**; the two sections below are its sources.
+
+## Round 5: the voice and the pulse letter (not yet heard or seen)
+
+Built without a browser; checked only by `npx tsc --noEmit` and `node --experimental-strip-types tools/voice/check.mjs` (139 lines, every one with a take and a file). In the final play-through, with headphones:
+
+- **The letter, first minute.** After the Skymall's bloom and the instruments' return: `E` in a key cap with `pulse` beside it, low and centred, as soon as you stand within 5.5 m of a hood, or 12 s after the bloom. It stays until the first E, and never comes back that night. Check it does not sit on the line or the stick on a phone (`double-tap  pulse`) and that it fades in, not pops.
+- **Processional Way.** With no pulse yet given, it comes back 8 s in, under `you still have yours.`, and goes on the first pulse. From then on no letter for the pulse.
+- **The voice.** Each line is heard about a quarter second after its words begin to come up, from the small one's side (turn your head: it should move), never lost at a distance, never over a ghost's sound (the room is drawn back only when no leak is playing). Level of the takes against the room (`LEVEL` in `speech.ts`, now 1.7) and the duck (`UNDER` .72) are guesses: set them by ear.
+- **Questions** are voiced when asked and again when the teach question is asked again; replies, recalls, the overlook, the lamp and the cloud lines; `keep it.` / `you’d know it if you saw it.` at the edge; never the typed name at the arch (`wait.` is voiced when there is none); the answers said back on the walk home; `you have been gone …` with the same words on screen as in the voice; `get up.` in the last black.
+- **Safari / iOS:** Ogg Opus decodes only on recent Safari. Where it does not, lines are text only and nothing else changes; confirm no error in the console.
+- **Free Explore** must fetch nothing from `/voice/` (network panel).
+
+## Round 5: the ending, the title and rooms 16 to 20 (not yet seen)
+
+Built without a browser; checked only by `npx tsc --noEmit`, by reading the code paths, and a node run of `Welcome`'s timeline. In the final play-through:
+
+- **Staying (maze).** Past the small one's line, after the name, the room's hour visibly slows. At 3.4 m from the arch the walk eases out on its own (never into the arch), the view turns round in about 2 s to the small one, which is whole in the picture, walks to the cord, lifts it, looks up, `let me hold it once.` is on screen (and voiced), and the light runs out of the cord in its hands. Then the view turns back to the arch and drifts in; the crossing dissolve plays. No key or stick does anything meanwhile, and a pulse does nothing. If the small one stood somewhere odd: the look-back must not stare at a wall (it aims at the small one's hands; with no small one it is about 3 s). The whole of it should be 12 to 17 s.
+- **Staying (Skymall).** You come out 3.6 m in, facing the arch: the opening is soft gold, brightest in the middle, and lights the floor and the surround. Over about 8 s it draws in and dims until the opening is the hall's own wall, with the hall's own plaster grain and colour, not a flat or brown panel; the surround still stands round it. Then the view turns to the hall (about 3 s) and the tall one is in the picture. The picture stays warm (gilded .35) after. Check the mirror floor reflects the gold, that no seam or z-fight shows between the fill and the wall, and that there is no hitch when the hall appears (the gold light is stood at load).
+- **Title after returning.** `you came back` under the name once; the Story Mode button's small line is only `Silver Cord`.
+- **Rooms 16 to 20.** On arrival, without a pulse: Cascade Gardens' water hangs for a breath and its sound dips; at Vesper Falls the hoods turn to you and back; in the Bubble Causeway the small one looks up at the bubbles; in the Spore Metropolis it looks up and every robe stirs; in the Ochre Basin the wave comes in once (and not again for 9 s). The gold in these five rooms runs straight where it can: check it never crosses water, a ledge, a wall corner or a hood, and still reaches the arch.
+- **Spore Metropolis pulse.** Should bloom as strongly gold as the Bubble Causeway's (lamps, a gold light from the visitor, gilding to full); compare the two side by side. If it is too much, lower `boost` in `director.ts` (`wonder.attach(...,id==='spores'?1:0)`).
+- **The counter.** It reads `Date.now()`; nothing in the code can make it run backwards. The 11:16 grove still against the 10:59 temple still was a harness artefact: `night/24-forest-*` was re-shot at 11:16 after the main run had passed the temple at 10:59. On day 3 after staying it is blank (no time, no room name).

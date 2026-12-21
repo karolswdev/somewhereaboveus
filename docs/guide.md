@@ -4,29 +4,25 @@
 
 ## Two ways in
 
-Choose **Free Explore** for an open visit. A link to a particular room brings you straight there, and **Enter** on the title also chooses it. Choose **Story Mode** for *Last Call*. Open the **Dimension Atlas** to switch at any time. Switching rebuilds the room, and Free Explore is never changed by the story.
+Choose **Free Explore** for an open visit. A link to a particular room brings you straight there, and **Enter** on the title also chooses it. Choose **Story Mode** for *Silver Cord*. Open the **Dimension Atlas** to switch at any time. Switching rebuilds the room, and Free Explore is never changed by the story.
 
-### Last Call
+### Silver Cord
 
-A sound recordist was hired for one minute of an empty mall. Her tape is still running at Lost & Found. Nothing in Story Mode speaks, and nothing tells you where to go. This is everything you need:
+Story Mode is one night that runs through all 34 rooms in Atlas order. Nothing in it speaks, and nothing tells you where to go. This is everything you need:
 
-- **Prints** appear on the floor ahead of you. They are not instructions. Follow them or don't.
-- **A microphone on a stand** is in each room, with two strips of white tape on the floor in front of it. Stand there and keep still.
-- **Her card** then reads out, a line at a time. Some cards say what the tape heard next. Then it is your move.
-- **Some cards ask a question.** Knock once, twice, or walk away. Knocking is the action control: **E**, a double tap, or **X** on a controller.
-- **J** opens the take log: every card you have read, with gaps where a number is missing.
+- **The controls are the same.** Walking, levitation, Dream Time, the organ and the rides all work as they do in Free Explore. Dream Drift is switched off, and the arches do not name where they lead.
+- **The pulse** is the one addition. It is the action control: **E**, a double tap, or **X** on a controller. Where that control would board a ride, it still boards the ride.
+- **Prints** appear on the floor. They are not instructions. Follow them or don't. No door is locked.
+- **The clock** in the corner of the picture is your own. Story Mode reads the time and the date from your device, and it knows when you come back on a later day.
+- **The night moves on** when you walk into the next room in Atlas order. If you have wandered off, **Go to** in the Dimension Atlas returns you to the room it has reached.
 
-If you have waited a long while on a card, one small letter appears under it. That is the only prompt in the story.
+If you have waited a long while, one small letter may appear low on the picture. That is the only prompt in the story.
 
-The take log also holds the claim ticket. **Download ticket** keeps a backup, **Load ticket** restores one, and **Start over** erases the story after asking. Start over is on the title too. Free Explore discoveries and Deck settings are never touched.
+Your place is kept as a ticket in this browser. Anything you type or answer stays on this device with it, and is not sent anywhere. **Ticket**, on the title and in the Dimension Atlas, holds three buttons. **Download ticket** keeps a backup file, **Load ticket** restores one, and **Start over** erases the story after asking. Free Explore discoveries and Deck settings are never touched. A few small stills of your own game are kept beside the ticket. They stay in this browser and are not part of the downloaded file.
 
-The Deck (**F**) has a **Tape** fader for the machine's own sound, separate from the score and the room.
+Once a night has begun, the Story Mode button on the title reads **Continue**. When the night is over the ticket is kept. Choose **Start over** for a new one.
 
-**If you played the first edition.** *Last Call* has been rewritten from the first line. The old ticket is still in your browser under its old name and is never changed or erased, but it belongs to a story that no longer exists and cannot be continued. The title says so when it finds one.
-
-### After the ending
-
-There are sixty takes. Thirty-three are on the route and one is the ending. The other twenty-six are loose cards she never clipped to a stand: nothing leads to them, but a card hisses when you are close, and the missing numbers in the log tell you which rooms to search. Each question has three replies, and after the ending you can stand at that microphone and be asked again. The ending can be recorded both ways on one ticket. After it, one hooded figure in every room has something on its card. The ticket also counts every arch you have walked through in Story Mode, in each direction: 114.
+**If you played *Last Call*.** That story has been replaced. Its ticket is still in your browser under its old name. It is never read, changed or erased, and it cannot be continued.
 
 ## Controls
 
@@ -35,12 +31,11 @@ There are sixty takes. Thirty-three are on the route and one is the ending. The 
 | WASD or arrows | Walk, hold Shift for a faster pace |
 | Mouse | Look around when captured. Esc releases the cursor. Drag the scene for free look or click to capture again. |
 | M or Tab after entering | Open Dimension Atlas. Select any location to travel there. M or Esc closes the panel. |
-| J | Take log in Story Mode |
 | C | Dream Drift in Free Explore. Ease onto the tour nearby. Press C, walk, tap the scene or open a panel to take over. |
 | H | Hide or restore the entire interface |
 | F | Analog Deck. Choose Worn VHS (default), 1970s Print or Clean. Adjust grain, bloom, halation, chroma and scanlines. Mix master, music and environment independently. |
 | L or double-tap Space | Toggle levitation. Hold Space to rise. Hold Q or Ctrl to descend, or glide forward while looking down. Switch off to settle gently. |
-| E | Knock in Story Mode, sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
+| E | Pulse in Story Mode, sound a chord, start the chute, use the sky lift, board the coaster or leave the train. Esc also ends the ride or cancels an ascent. |
 | T | Ease into Dream Time at 35% speed. Press again to resume. |
 | Hold Z or right-click | Zoom to a 24° field of view. Release to return to the wide lens. |
 | [ and ] | Cross directly to the previous or next realm |
@@ -50,7 +45,7 @@ There are sixty takes. Thirty-three are on the route and one is the ending. The 
 | ? | Show the controls |
 | Touch | Drag to look, use the left pad to move, tap the HUD for Atlas, Drift and Deck |
 
-On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. At the title, A starts Free Explore and X starts Story Mode. In the world, A plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y opens the take log in Story Mode or toggles Drift in Free Explore. Use the directional pad and A in the take log. X knocks. At the organ use left and right to select a key and A to play it. Start toggles the Atlas, X switches modes in the Atlas and B closes a dialog.
+On a standard controller, use the left stick to walk and the right to look. Either trigger or the left stick button makes you sprint. At the title, A starts Free Explore and X starts Story Mode. In the world, A plays the nearby console or pops a bubble in view. X sounds the chord or boards and leaves the train. Either bumper toggles levitation. Hold it to rise, then glide forward looking down to descend. Y opens the Ticket at the title and toggles Drift in Free Explore. Use the directional pad and A in the Ticket panel. In Story Mode, X sends the pulse. At the organ use left and right to select a key and A to play it. Start toggles the Atlas, X switches modes in the Atlas and B closes a dialog.
 
 The Deck remembers the film preset, sliders and selected movement on this browser. Auto follows the whole score. I loops Mallets, II loops Fanfare, III loops Rhodes, IV loops Celesta, V loops Emerge and VI loops Spires. A switch keeps the current beat and the decay of previous notes. Reset restores the defaults and preserves the current mute state. The address follows each arrival, so reloading returns you to that location.
 

@@ -47,9 +47,11 @@ void main(){
 // display-referred image so chroma cannot drag unbounded HDR peaks across edges.
 const develop=sample+/* glsl */`
 uniform sampler2D halo,wide;
-uniform float amount,bloom,halation,crossing,moisture,time,ascent;
+uniform float amount,bloom,halation,crossing,moisture,time,ascent,gild;
 uniform sampler2D pigment;
 uniform vec3 gain; uniform vec2 curve;
+uniform sampler2D reel; uniform float expose,wound;
+uniform sampler2D taped; uniform float through;
 vec3 shoulder(vec3 x){
   vec3 shoulder=max(x-.42,vec3(0));
   return min(x,vec3(.42))+.58*shoulder/(shoulder+.58);
@@ -76,8 +78,25 @@ void main(){
   exposed+=scatter*(bloom+crossing*.97)+warm*vec3(1.15,.42,.25)*halation*amount;
   exposed+=ascent*scatter*vec3(1.7,.94,1.56)+ascent*warm*vec3(.68,.35,.12);
   exposed+=sheen*vec3(.69,.85,1.1)+moisture*(scatter*.65+farfield.rgb*.47+warm*vec3(.6,.28,.19));
+  // Silver Cord gilds the print past its stock: the lights warmer, the shadows left cool, more scatter.
+  if(gild>0.)exposed=exposed*mix(vec3(1.),vec3(1.14,1.03,.84),gild*smoothstep(.02,.34,dot(exposed,vec3(.3,.5,.2))))+gild*(scatter*vec3(.55,.46,.34)+warm*vec3(1.15,.5,.25)*.7);
+  // Silver Cord, rewinding: an earlier room of the night exposed over this one on the same stock. It is added
+  // as light, a little gold, and draws away as it passes (wound, 0..1 through its time on the picture); the
+  // room under it gives way by as much as the older one comes, so that what passes can be known for what it was.
+  if(expose>0.){
+    vec3 older=texture2D(reel,.5+(v-.5)*(.84+.12*wound)+vec2(.012*sin(time*.7),.006*cos(time*.5))).rgb;
+    exposed=exposed*(1.-.82*expose*expose)+expose*older*vec3(1.13,1.,.83)*mix(.45+.9*dot(older,vec3(.3,.5,.2)),1.25,expose*expose);
+  }
   vec3 color=shoulder(exposed);
   vec3 encoded=sRGBTransferOETF(vec4(color,1.)).rgb;
+  // Silver Cord: the older recording under this one (cord/ghost.ts) comes through as signal, the way one tape
+  // shows under another: where it stands it holds the dream back (alpha) and adds its own picture, the more
+  // so where the dream is bright, or by day it would be lost; and the dye and the tape then take both alike.
+  if(through>0.){
+    vec4 old=texture2D(taped,v);
+    float day=smoothstep(.15,.6,dot(encoded,vec3(.299,.587,.114)));
+    encoded=encoded*(1.-min(old.a*(1.+.45*day),.92))+old.rgb*(1.+.22*day);
+  }
   float y=dot(encoded,vec3(.299,.587,.114));
   vec3 dye=mix(vec3(y),encoded,1.09);
   dye*=mix(vec3(.92,.93,.97),vec3(1.06,1.,.96),smoothstep(.17,.91,y));
@@ -88,8 +107,9 @@ void main(){
 }`
 const transfer=sample+/* glsl */`
 uniform sampler2D previous,pigment;
-uniform float time,amount,worn,grain,chroma,lines,crossing,dissolve,ascent,echo;
+uniform float time,amount,worn,grain,chroma,lines,crossing,dissolve,ascent,echo,tear,torn,hiss;
 uniform vec2 px,logical;
+uniform float rewind,spool;
 const vec3 Y=vec3(.299,.587,.114);
 vec2 iq(vec3 c){
   return vec2(dot(c,vec3(.596,-.274,-.322)),dot(c,vec3(.211,-.523,.312)));
@@ -111,6 +131,12 @@ float motes(vec2 p,float t){
 float lineNoise(float row,float phase){
   return texture2D(pigment,vec2(row,phase)).g-.5;
 }
+// Silver Cord: one fleck of tape snow.
+float fleck(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
 void main(){
   vec2 p=v-.5;
   float radius=dot(p,p);
@@ -123,6 +149,29 @@ void main(){
   uv.x+=px.x*(worn*drift+head*.035*sin(v.y*570.+time*.74));
   uv.x+=ascent*ascent*(.006*sin(v.y*19.+time*1.6)+.002*sin(v.y*46.-time*2.1));
   uv.x+=crossing*(.051*lineNoise(1.5*v.y,frame*.04)+.011*sin(v.y*92.+time*14.));
+  // Silver Cord: the heads lose the track at one line, and the line climbs the frame once (tear is where it
+  // has got to, torn how hard). At the line the picture is dragged sideways; under it, it is still settling.
+  float flutter=0.,switching=0.;
+  if(torn>0.){
+    float d=v.y-tear,coarse=lineNoise(v.y*.55,time*2.3),fine=lineNoise(v.y*9.,time*13.);
+    switching=exp(-d*d*1900.);
+    float wake=step(d,0.)*exp(d*9.),shear=step(d,0.)*exp(d*34.);
+    uv.x+=torn*(shear*(.035+.06*coarse)+switching*(.06*coarse+.02*fine)+wake*(.002+.016*coarse+.004*fine));
+    // The level hunts for a moment where the track has just been found again.
+    flutter=torn*(wake*(.1*sin(d*40.+time*47.)+.08*fine)-.1*step(0.,d)*exp(-d*26.));
+  }
+  // Silver Cord: the tape run backward with the picture up. Where the heads cross from one track to the next
+  // there is a bar, straight-edged, that travels down the screen; the faster the tape, the more of them. Each
+  // band between two bars was read on another pass of the heads, so it sits a little to one side of the next
+  // and leans. Nothing else is done to the picture. Past 1 the tape has run out: the bars close over it.
+  float bar=0.;
+  if(rewind>0.){
+    float wind=min(rewind,1.),bands=2.+2.*wind*wind,pass=v.y*bands+spool,lap=fract(pass);
+    float wide=(.01+.012*wind)*bands+.5*max(0.,rewind-1.);
+    bar=smoothstep(wide,wide*.6,min(lap,1.-lap));
+    uv.x+=wind*(.012*(lap-.5)+.0035*sin(floor(pass)*2.4))+bar*wind*(.026+.004*lineNoise(v.y*31.,frame*.37));
+    uv.y+=wind*.0014*sin(spool*11.);
+  }
   vec3 c=texture2D(source,uv).rgb;
   if(amount>.001){
     vec2 l=logical*vec2(.65+radius*2.7,.49+radius*2.9);
@@ -162,7 +211,34 @@ void main(){
     c+=head*(grit*.16+.018+.047*sin(v.y*723.+sin(time*.8)));
     c+=worn*vec3(.86,.64,.59)*lineNoise(v.y*2.41,time*.07)*.018;
   }
+  if(torn>0.){
+    // The switching point itself: a few lines of the picture dragged out into streaks, drawn afresh each
+    // field, some burnt in and some dropped out, in the film's own colour.
+    vec2 field=fract(floor(time*30.)*vec2(.7548777,.5698403));
+    float streak=texture2D(pigment,vec2(v.x*1.3,v.y*7.5)+field).g+.5*texture2D(pigment,vec2(v.x*4.1,v.y*23.)-field.yx).g-.25;
+    c*=1.+flutter;
+    c*=1.-torn*switching*.55*(1.-smoothstep(.36,.47,streak));
+    c+=torn*switching*(.03+.7*smoothstep(.6,.74,streak))*vec3(1.,.93,.82);
+  }
+  // Silver Cord: nothing under the tape here. A breath of fine snow over the picture, which stays as it is,
+  // let in behind the tear: short dashes drawn afresh each field, thicker in drifting bands.
+  if(hiss>0.){
+    float rows=min(480.,.414/px.y),field=floor(time*30.);
+    vec2 g=vec2(v.x*rows*logical.y/logical.x/2.7,v.y*rows),cell=floor(g)+mod(field,61.)*vec2(37.,17.);
+    float h=mix(fleck(cell),fleck(cell+vec2(1.,0.)),smoothstep(.15,.85,fract(g.x)));
+    float drift=.55+.9*lineNoise(v.y*1.9,time*.37);
+    float breath=hiss*(1.-smoothstep(tear-.06,tear+.015,v.y));
+    c+=breath*(.075*h*h+.15*pow(h,6.)*drift+.13*pow(h,30.))*vec3(.96,.95,1.)*(1.-.45*smoothstep(.08,.56,radius));
+  }
   if(dissolve>.0)c=mix(c,texture2D(previous,uv).rgb,dissolve);
+  if(bar>0.){
+    // Inside a bar the picture is still there, slipped sideways and thin, under fine dashes of snow thrown
+    // along its lines and drawn afresh each field.
+    float row=floor(v.y/logical.y*.5),f=frame*3.;
+    float dash=fleck(vec2(floor(v.x*52.+fleck(vec2(row,f))*37.),row+f)),snow=smoothstep(.78,.97,dash);
+    c=mix(c,mix(vec3(dot(c,Y)),c,.45)*.74+vec3(.82,.86,1.)*snow*.62,bar*min(1.,rewind*2.2));
+  }
+  if(rewind>1.)c*=1.-smoothstep(1.,2.,rewind);
   if(echo+ascent>.0001){
     // Re-expose a displaced positive at the edges of the original frame.
     vec2 shift=vec2(.036+.013*sin(.52*time),-.01+.021*cos(.34*time));
@@ -199,7 +275,11 @@ class PrintPass extends Pass{
     ascent:{value:0},echo:{value:0},moisture:{value:0},dissolve:{value:0},source:{value:null as T.Texture|null},stepSize:{value:new T.Vector2()},cutoff:{value:0},
     fine:{value:this.layers[0].texture},halo:{value:this.returns[0].texture},wide:{value:this.returns[2].texture},
     pigment:{value:pigmentMap},time:{value:0},amount:{value:1},worn:{value:0},bloom:{value:0},halation:{value:0},
-    grain:{value:0},chroma:{value:0},lines:{value:0},crossing:{value:0},px:{value:new T.Vector2()},logical:{value:new T.Vector2()}}
+    // Silver Cord's last passage (cord/passage.ts): the tape running back, and an earlier room exposed over this one.
+    rewind:{value:0},spool:{value:0},expose:{value:0},wound:{value:0},reel:{value:null as T.Texture|null},
+    // Silver Cord's pulse (cord/strip.ts, cord/ghost.ts): the older recording's plate, the tear climbing the frame, the hiss of a blank tape.
+    taped:{value:null as T.Texture|null},through:{value:0},
+    grain:{value:0},chroma:{value:0},lines:{value:0},crossing:{value:0},tear:{value:2},torn:{value:0},hiss:{value:0},gild:{value:0},px:{value:new T.Vector2()},logical:{value:new T.Vector2()}}
   preset(name:Stock){
     const settings=stocks[name]
     for(const k of Object.keys(settings) as (keyof typeof settings)[])this.u[k].value=settings[k]

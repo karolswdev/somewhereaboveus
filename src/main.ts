@@ -6,8 +6,8 @@ import {zones} from './world'
 import {Controller} from './gamepad'
 import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
-import {Story} from './story'
-import {journal} from './story/journal'
+import {Story} from './cord/director'
+import {ticket} from './cord/ticket'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 const engine=new Engine()
@@ -16,14 +16,18 @@ const canvas=renderer.domElement
 const audio=new Soundtrack()
 const buttons=new Set<string>()
 const controller=new Controller()
-const story=new Story(engine,audio,$('slate'),$('line'),$('objective'),()=>gamepadMode?'pad':touch?'touch':'keys',$('recall'),()=>{
+const story=new Story(engine,audio,$('cord'),()=>gamepadMode?'pad':touch?'touch':'keys',$('recall'),()=>{
   // A small still of the finished frame, for a later recall.
   engine.draw(time,0)
   const still=document.createElement('canvas')
   still.width=512;still.height=Math.round(512*canvas.height/canvas.width)
   still.getContext('2d')!.drawImage(canvas,0,0,still.width,still.height)
   return still.toDataURL('image/jpeg',.62)
-})
+},id=>travel(id))
+// One more day on which the place was opened. After staying, that is what wears it away.
+story.open()
+// The way up closed behind the visitor. It is open again once the night is over.
+const ascends=()=>!story.active||story.ended
 let quietUntil=0
 let gamepadMode=false
 const stick=new T.Vector2(),forward=new T.Vector3()
@@ -143,36 +147,34 @@ window.addEventListener('pointermove',e=>{
   if(document.body.classList.contains('veiled'))unveil()
   else if(veilAt<Infinity)veilAt=performance.now()+30_000
 },{capture:true,passive:true})
-const journalUI=journal(story,$('pages'),()=>{
-  // A ticket was replaced or erased from the log: dress the world again.
+const ticketUI=ticket(story,$('pages'),()=>{
+  // A ticket was replaced or erased: dress the world again.
   if(!entered||story.active)startStory()
   else renderStory()
 },dismiss)
-$('restart').onclick=()=>{
-  show('journal')
-  journalUI.restart(true)
+function openTicket(){
+  if(target||arc.active||engine.world.rides.active)return
+  if(panel?.id==='ticket'){dismiss();return}
+  ticketUI.render()
+  show('ticket')
 }
-function openJournal(){
-  if(!story.active||target||arc.active||engine.world.rides.active)return
-  if(panel?.id==='journal'){dismiss();return}
-  journalUI.render()
-  show('journal')
-}
-$('journalButton').onclick=$('atlasJournal').onclick=()=>openJournal()
+$('ticketButton').onclick=$('atlasTicket').onclick=openTicket
+const eyebrowLine=$('welcome').querySelector('.eyebrow em')!.textContent
 function renderStory(){
   const {active}=story
   if(!entered&&!active){
     $('story').querySelector('span')!.textContent=story.label
-    $('restart').hidden=!story.started
     $('storyHint').textContent=story.summary
-    $('earlier').hidden=!story.earlier||story.started
+    // The title's own line is Free Explore's. Only a night that has ended puts its own there, and staying puts none.
+    const eyebrow=$('welcome').querySelector('.eyebrow em')!
+    eyebrow.textContent=story.ended&&story.line||eyebrowLine
   }
   $('modeName').textContent=active?story.summary:'Free Explore'
   $('switchMode').textContent=active?'Free Explore':story.label
-  $('checkpoint').hidden=!active||engine.world.id===story.destination
-  $('checkpoint').textContent='Go to '+zone(story.destination).title
+  // A night is never sent on by a button: the way on is walked.
+  $('checkpoint').hidden=true
   $('chapter').hidden=!active||drift
-  $('journalButton').hidden=$('atlasJournal').hidden=!active
+  $('cord').hidden=!active
   $('drift').hidden=active
   $('playNotes').hidden=$('tool').hidden=true
   document.body.classList.toggle('story',active)
@@ -193,6 +195,8 @@ function startStory(){
 function freeExplore(){
   story.leave()
   dismiss()
+  // Caught in the second half of a crossing, the room that has just been built was dressed for the story too.
+  if(entered&&target&&transition>=.4){target='';film.u.crossing.value=film.u.dissolve.value=0}
   if(entered&&!target)travel(engine.world.id)
   renderStory()
   unveil()
@@ -498,7 +502,7 @@ function levitate(){
   if(arc.active){arc.cancel(engine);return}
   if(!target){
     engine.flight.toggle(engine.world)
-    if(engine.flight.active)arc.invite(engine,'levitate')
+    if(engine.flight.active&&ascends())arc.invite(engine,'levitate')
     if(arc.active)buttons.clear()
   }
 }
@@ -519,7 +523,7 @@ function resonate(){
     engine.align()
   }else if(!w.rides.active){
     w.resonance.send()
-    arc.invite(engine,'resonate')
+    if(ascends())arc.invite(engine,'resonate')
     if(arc.active)buttons.clear()
   }
 }
@@ -543,7 +547,6 @@ window.onkeydown=e=>{
     if(key==='Enter'&&!panel&&document.activeElement===document.body)enter()
     return
   }
-  if(story.active&&key==='KeyJ'){openJournal();return}
   if(key==='KeyF')show('deck')
   else if(key==='Slash')show('controls')
   else if(!panel){
@@ -584,7 +587,7 @@ function padPress(i:number){
     selectNote(0)
     if(story.active)renderStory()
   }
-  if(panel?.id==='journal'&&i!==1){
+  if(panel?.id==='ticket'&&i!==1){
     const controls=Array.from(panel.querySelectorAll<HTMLElement>('button,summary')).filter(b=>b.getClientRects().length)
     const at=controls.indexOf(document.activeElement as HTMLButtonElement)
     if(i===0)controls[Math.max(0,at)]?.click()
@@ -593,8 +596,7 @@ function padPress(i:number){
     }
     return
   }
-  if(i===3&&!entered&&!panel&&story.started)$('restart').click()
-  else if(i===3&&story.active)openJournal()
+  if(i===3&&!entered&&!panel)openTicket()
   else if(i===9)show('atlas')
   else if(i===2&&panel?.id==='atlas'&&entered)$('switchMode').click()
   else if(i===0&&panel?.id==='atlas'&&story.active&&!$('checkpoint').hidden)$('checkpoint').click()
@@ -618,6 +620,7 @@ window.onresize=()=>engine.resize(resolution)
 function animate(now:number){
   const elapsed=(now-previous)/1000,dt=T.MathUtils.clamp(elapsed,.0001,.06)
   previous=now;sinceLoad+=dt
+  if(story.active)story.always(dt,elapsed*1000)
   const dreaming=slow||story.slow
   const rate=arc.active?T.MathUtils.lerp(dreaming?.35:1,.4,arc.weight):dreaming?.35:1
   scale=T.MathUtils.damp(scale,rate,5.6,dt)
@@ -631,7 +634,7 @@ function animate(now:number){
     load(id)
   })
   const w=engine.world
-  if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
+  if(entered&&!panel&&!target&&!arc.active&&ascends())arc.listen(w,dt,drift,engine.flight.active,steering)
   $('whisper').style.opacity=String(arc.whisper)
   if(now>=veilAt&&!panel){
     veilAt=Infinity
@@ -669,14 +672,15 @@ function animate(now:number){
   }else if(!panel&&!target&&!arc.active){
     if(drift){
       if(engine.fly(dt))travel(w.next)
-    }else{
+    }else if(!story.carried){
       speed=engine.walk(dt,held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+stick.x+move.x,
         held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-stick.y-move.y,controller.sprint||!!held('ShiftLeft','ShiftRight'),
         Number(buttons.has('Space')||controller.rise)-Number(!!held('ControlLeft','ControlRight')||buttons.has('KeyQ')))
-      if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
+      if(ascends()&&!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
         arc.invite(engine,'torrent')
-      const gate=engine.nearby(3.2),chute=w.rides.chute
-      $('destination').textContent=w.rides.active||story.active&&story.listening?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
+      // A night in progress names nothing: no arch, no ride, no instrument.
+      const gate=engine.nearby(3.2),chute=w.rides.chute,named=ascends(),ride=named||story.offers('ride')
+      $('destination').textContent=w.rides.active||story.active?'':chute?.crest&&ride?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8&&ride?'Sky lift · '+useKey:gate&&named?'↗  '+zone(gate.target).title:w.rides.canBoard()&&ride?'Coaster · '+useKey:w.organ?.near()&&(named||story.offers('notes'))?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
       if(threshold){
         if(story.active)story.crossed(w.id,threshold.target)
@@ -687,7 +691,8 @@ function animate(now:number){
   }
   if(story.active&&entered&&!panel&&!target){
     story.frame(dt,drift||arc.active?0:speed)
-    $('playNotes').hidden=!(story.wantsNotes&&w.organ?.near())
+    // The organ's keys are drawn only for hands that have no number row.
+    $('playNotes').hidden=!(story.wantsNotes&&(touch||gamepadMode)&&w.organ?.near())
     const tool=story.tool
     $('tool').hidden=!touch||!tool
     if(tool&&$('tool').textContent!==tool)$('tool').textContent=tool
