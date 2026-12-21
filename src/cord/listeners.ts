@@ -21,7 +21,10 @@ interface Hood{actor:T.Group,robe:T.Mesh,motion:T.Vector3,key:number,
   ours:boolean,
   rest:number,bow:number,yaw:number,lean:number,down:number,from:number,until:number,
   /** Called to the edge: its place there, the way to it, where it stood before, and how the walk is going. */
-  slot?:T.Vector3,road?:Route,stood?:{at:T.Vector3,yaw:number,home:unknown},wait:number,pace:number,top:number,stall:number}
+  slot?:T.Vector3,road?:Route,stood?:{at:T.Vector3,yaw:number,home:unknown},wait:number,pace:number,top:number,stall:number,
+  /** Where it was last frame, and how fast it is going (m/s): one who walks (a procession, a round of its own) is
+   * where it will be in a few seconds as well as where it is. */
+  was?:T.Vector3,vx:number,vz:number}
 /** How the small one was going through an arch with the visitor (`carry`): metres it was behind them along its
  * breadcrumbs, which side of their way it was on (-1, 0 or 1), its speed (m/s), and whether it was in front of
  * them inside that passage. */
@@ -42,7 +45,25 @@ const dusk=['#7b6f9c','#a8617a','#5d74b8','#b98a5e','#6f8d93','#8c5a9e']
 const midnight='#0d1030'
 // How far a hood comes down: at rest, further for a pulse, at the edge, and when someone stands with it.
 const bowed=.3,dip=.15,gazing=.6,lowered=.74
+// Metres from the visitor it says anything from: where it makes for (nearest the middle of the band first), where it
+// may make for if nowhere in that band will do, and the most it ever stays at to speak. One range for all of it, inside
+// the stage's own reach (scene.ts), so that it never waits framed where nothing can be said.
+const talk=[3.7,3.45,3.95,3.2,4.2],talkWide=[4.4,3,2.9],speaks=4.4
+// The Processional Way, where yes and no are taught: 3.0 to 3.8 m off, and nobody within 0.8 m of the line between.
+const teachAt=[3.4,3.2,3.6,3,3.8],clearance=.8
+// The first meeting: where it waits, [metres ahead of the door, metres aside], nearest the review's 3.35 and 0.7 first.
+// (Where those are in the way of a procession, straight ahead between its files, or further aside.)
+const meeting=[[3.35,.7],[3.35,-.7],[3.35,.9],[3.35,-.9],[3.3,1.05],[3.3,-1.05],[3.35,0],[3.1,1.55],[3.1,-1.55]] as const
+// Where its hem may fall in the picture: as a rule above the foot of the frame by a tenth, and at the first meeting
+// almost to the foot of it, so that it can be close enough to be met at any reasonable pitch.
+const hemRule=-.9,hemMeet=-.97
 
+/** The way straight from `a` to (x,z) open by `ok`, looked at every quarter metre. */
+const straight=(a:{x:number,z:number},x:number,z:number,ok:(x:number,z:number)=>boolean)=>{
+  const n=Math.ceil(hypot(x-a.x,z-a.z)/.25)
+  for(let i=1;i<=n;i++)if(!ok(a.x+(x-a.x)*i/n,a.z+(z-a.z)*i/n))return false
+  return true
+}
 export class Listeners{
   /** Metres at which the tall one leaves. 0 and it stays where it is put. */
   shy=7
@@ -109,6 +130,24 @@ export class Listeners{
   private rounding=0
   /** What the small one is doing this moment (for the checks: analysis/qa/cord/r21/A). */
   doing=''
+  /** The ticket's `known` (Ticket.known), set by the director before `attach`. 'met' is put in it the moment the
+   * first thing the small one ever says is said; a room come back to, or a reload, is then no first meeting. */
+  known?:string[]
+  /** The first thing it ever said has been said (this night, or kept with the ticket). */
+  get met(){return this.greeted||!!this.known?.includes('met')}
+  private greeted=false
+  // The first meeting: where it waits (none once it has spoken, or the visitor has gone off), and when it began to
+  // look at their cord (scene.ts `gaze`, through `lower`).
+  private waits?:T.Vector2;private looked=-1
+  // Where its hem may fall in the picture (hemRule, hemMeet).
+  private hemLow=hemRule
+  // Its place in sight was given up: not looked for again before `retry`, and then on the other side first (`flip`).
+  private retry=0;private flip=0
+  // Behind the visitor and getting nowhere: how long; and the walkable way round to them it takes meanwhile, from where.
+  private slow=0;private road?:Route;private roadAt=new T.Vector3(Infinity,0,0);private roadWhen=-9;private via=new T.Vector2();private viaWhen=-9
+  // The Luminous Grove: the cord that was let go, its middle (found once, by name), and what the small one does about it:
+  // 0 not yet, 1 going to it, 2 looking down at it, 3 looking up at the visitor, 4 done.
+  private coil?:T.Vector3|null;private kneel=new T.Vector3();private mourn=0;private mourned=0
   // And its place in the visitor's sight: where that is (null: there is none here), where the visitor stood when
   // it was chosen, how long they have stood, and whether it was chosen to say something.
   private spot?:T.Vector2|null;private anchor=new T.Vector2();private stood=0;private asked=false
@@ -154,6 +193,8 @@ export class Listeners{
     this.turned=this.gone=this.heeding=-1
     this.mirrored=this.stirred=-9;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perchedAt.set(Infinity,Infinity)
     this.inbound=this.door=this.berth=undefined;this.first=this.came=false;this.lost=this.rounding=0
+    this.waits=undefined;this.looked=-1;this.hemLow=hemRule;this.retry=this.flip=this.slow=0;this.road=undefined;this.roadWhen=this.viaWhen=-9
+    this.coil=undefined;this.mourn=this.mourned=0;this.roadAt.set(Infinity,0,0)
     this.at.set(...w.start)
     // `deaf`: one the story stood here who answers nothing, ever.
     w.actors.forEach((actor,i)=>this.enrol(actor,i,!actor.userData.walking&&!actor.userData.deaf,actor.userData.walking?.2:bowed))
@@ -239,7 +280,9 @@ export class Listeners{
     const w=this.w,h=this.child
     this.door=arch
     if(!w||!h)return
-    this.first=w.id===route[7]&&!this.had
+    // (Once it has said its first thing, kept with the ticket, a reload there is no first meeting: it comes in behind them.)
+    this.first=w.id===route[7]&&!this.had&&!this.met
+    this.hemLow=this.first?hemMeet:hemRule
     if(this.first||!arch.gate)return
     // Come with them. (Somewhere behind them, if it had not yet been seen in the room they left.)
     if(ctx)this.through(arch.gate,ctx.alone?Infinity:ctx.ahead?.8:ctx.behind,ctx.side,ctx.speed)
@@ -299,7 +342,7 @@ export class Listeners{
     rest+=n>900?0:.07*(key-.5)
     // One the story stood with its head held otherwise.
     if(typeof actor.userData.up==='number')rest=-actor.userData.up
-    const h:Hood={actor,robe,motion,key,hears,ours,rest,bow:rest,yaw:0,lean:0,down:0,from:0,until:-1,wait:0,pace:0,top:0,stall:0}
+    const h:Hood={actor,robe,motion,key,hears,ours,rest,bow:rest,yaw:0,lean:0,down:0,from:0,until:-1,wait:0,pace:0,top:0,stall:0,vx:0,vz:0}
     this.hoods.push(h)
     return h
   }
@@ -376,7 +419,19 @@ export class Listeners{
   /** 0..1: this one's hood comes down and it looks at the floor. */
   lower(actor:T.Group,amount:number){
     const h=this.hoods.find(h=>h.actor===actor)
-    if(h)h.down=clamp(amount,0,1)
+    if(!h)return
+    h.down=clamp(amount,0,1)
+    // The first meeting (scene.ts `gaze`): it looks down at the visitor's cord for a second, then up, and says the first
+    // thing it ever says. Its head comes up for that, in the picture and near; or because it is no longer either, and
+    // nothing is said. The first is the meeting done: it is kept with the ticket.
+    if(h!==this.child||!this.first)return
+    if(amount>0){if(this.looked<0)this.looked=this.clock;return}
+    const a=actor.position,said=this.looked>=0&&this.clock-this.looked>.9&&this.framed&&hypot(a.x-this.at.x,a.z-this.at.z)<=3.5
+    this.looked=-1
+    if(!said||this.greeted)return
+    // (It stays where it was met, whole in the picture as it was, until it has said it.)
+    this.greeted=true
+    if(this.known&&!this.known.includes('met'))this.known.push('met')
   }
   /** The gold is laid once everybody is standing, and it may run where the small one is waiting. It does not wait
    * on the prints: whoever follows them would walk through it. */
@@ -384,6 +439,15 @@ export class Listeners{
     const h=this.child,ground=this.ground,w=this.w
     // Only where it waits for the visitor (the first meeting): anywhere else it came in behind them, and follows.
     if(!h||!ground||!w||!this.first)return
+    if(this.waits){
+      // At its own place to be met at: kept, unless the gold runs through it; then the next of those places off it.
+      const at=this.waits,[sx,,sz]=w.start,door=new T.Vector3(sx,0,sz)
+      if(off(at.x,at.y)>=.6)return
+      const ok=(x:number,z:number)=>this.outside(x,z)&&this.arrives(x,z)>0&&this.open(door,x,z,.6,0)
+      const better=this.meetings(ground,ok).sort(([ax,az],[bx,bz])=>Number(off(bx,bz)>=.6)-Number(off(ax,az)>=.6))[0]
+      if(better&&off(...better)>off(at.x,at.y)){this.waits=new T.Vector2(...better);this.berth=this.waits.clone()}
+      return
+    }
     // (A narrow picture has not that much room beside the gold: there it stands as far off it as can be seen whole.)
     const a=h.actor.position,[sx,,sz]=w.start,wish=this.wish(),room=min(1.3,max(.6,.85*min(...wish.map(([,side])=>abs(side)),9)))
     // Nor behind anybody who has been stood between it and the door.
@@ -402,12 +466,20 @@ export class Listeners{
     const small=this.child!.actor,[sx,,sz]=w.start,y=w.floor(sx,sz)
     let spot:[number,number]|undefined
     if(this.first){
-      // Off the gold before it is ever seen, and not behind anybody, so that it is never moved once it is.
+      // Its own place to be met at: a few steps ahead of the door and a little aside, near enough to be spoken from
+      // (scene.ts says the first thing within 3.5 m) and whole in the picture of whoever comes in, its hem allowed down
+      // almost to the foot of the frame. Not on the way through, nor behind anybody, so that it is never moved once seen.
       const next=route[route.indexOf(w.id as typeof route[number])+1]??w.next,off=ground.offFrom(w.gates.find(g=>g.target===next))
-      const wish=this.wish(),room=min(1.3,max(.6,.85*min(...wish.map(([,side])=>abs(side)),9)))
       const door=new T.Vector3(sx,0,sz),seen=(x:number,z:number)=>!this.hoods.some(({actor:b})=>b!==small&&b.visible&&this.hides(door,x,z,b))
-      const ok=(x:number,z:number)=>this.outside(x,z)&&this.arrives(x,z)>=0
-      spot=ground.seek((x,z)=>ok(x,z)&&off(x,z)>=room&&seen(x,z),wish)??ground.seek(ok,wish)
+      // (Between the files of a procession, nobody stands in front of it, though they pass beside the line to it.)
+      const ok=(x:number,z:number)=>this.outside(x,z)&&this.arrives(x,z)>0&&this.open(door,x,z,.6,0)
+      const places=this.meetings(ground,ok)
+      spot=places.find(([x,z])=>off(x,z)>=.6)??places[0]
+      if(!spot){
+        const wish=this.wish(),room=min(1.3,max(.6,.85*min(...wish.map(([,side])=>abs(side)),9)))
+        const fair=(x:number,z:number)=>this.outside(x,z)&&this.arrives(x,z)>=0
+        spot=ground.seek((x,z)=>fair(x,z)&&off(x,z)>=room&&seen(x,z),wish)??ground.seek(fair,wish)
+      }else this.waits=new T.Vector2(...spot)
     }else{
       const at=this.door?.at,fx=w.look[0]-sx,fz=w.look[2]-sz
       let bx=at?at.x-sx:-fx,bz=at?at.z-sz:-fz
@@ -428,6 +500,39 @@ export class Listeners{
     small.position.set(x,w.floor(x,z),z);small.rotation.y=atan2(sx-x,sz-z)
     this.flight.place(small.rotation.y)
     small.visible=true
+  }
+  /** The places to be met at (`meeting`), as [x,z], those it can stand at and `ok` allows, in order: with nobody
+   * near the line from the door to it first. */
+  private meetings(ground:Footing,ok:(x:number,z:number)=>boolean){
+    const w=this.w!,[sx,,sz]=w.start,y=w.floor(sx,sz),fx=w.look[0]-sx,fz=w.look[2]-sz,n=hypot(fx,fz)||1,door=new T.Vector3(sx,0,sz)
+    // Whoever is not a body standing in the room walks: a procession goes along the room's length, and the files it
+    // walks in, aside from the door's line, are kept clear of, and not looked across.
+    const files=this.hoods.filter(h=>h.hears&&h!==this.child&&h.actor.visible&&!h.actor.userData.home).map(({actor:{position:b}})=>(fx*(b.z-sz)-fz*(b.x-sx))/n)
+    const all=meeting.filter(([,side])=>!files.some(f=>abs(f-side)<.75||f*side>0&&abs(f)<abs(side)))
+      .map(([on,side])=>[sx+(fx*on-fz*side)/n,sz+(fz*on+fx*side)/n] as [number,number])
+      .filter(([x,z])=>ground.reach(x,z)<Infinity&&ground.fits(x,z,y)&&abs(w.floor(x,z)-y)<.3&&ground.bare(x,z,.4)&&ok(x,z))
+    return [...all.filter(([x,z])=>this.open(door,x,z)),...all.filter(([x,z])=>!this.open(door,x,z))]
+  }
+  /** A place it is making for is one it can speak from: near enough. (Who may come between was asked when it was chosen.) */
+  private within(p:T.Vector3,spot:T.Vector2,most:number){
+    return hypot(spot.x-p.x,spot.y-p.z)<=most+.2
+  }
+  /** Nobody within `room` of the line from `p` to a place (x,z), nor of the place itself just beyond it (a figure seen
+   * against somebody's robe, or half behind it, does not read); nor anybody walking (the Processional Way's own
+   * procession) who will be, any time in the next `until` seconds; nor who will walk through the place itself in the
+   * next half minute. Measured from the middle of each of them. */
+  private open(p:{x:number,z:number},x:number,z:number,room=clearance,until=10){
+    const lx=x-p.x,lz=z-p.z,l2=lx*lx+lz*lz||1
+    return !this.hoods.some(({actor:b,vx,vz})=>{
+      if(b===this.child?.actor||!b.visible)return false
+      const moving=until>0&&hypot(vx,vz)>.05
+      for(let s=0;s<=(moving?30:0);s+=1){
+        const bx=b.position.x+vx*s,bz=b.position.z+vz*s,u=((bx-p.x)*lx+(bz-p.z)*lz)/l2
+        if(s>until){if(hypot(bx-x,bz-z)<room)return true;continue}
+        if(u>.08&&u<1.3&&hypot(p.x+lx*min(u,1)-bx,p.z+lz*min(u,1)-bz)<room)return true
+      }
+      return false
+    })
   }
   /** It comes through the arch `g` behind the visitor: from the mist at the back of the passage (2.4 m in), over the sill
    * and out into the room to where the visitor came in, half a metre to the `side` it was on. Started as far along that
@@ -631,7 +736,7 @@ export class Listeners{
     if(top.z<.5||hem.z<.5)return top.z<.5&&hem.z<.5?0:-1
     // (Half a metre either side of it: turned, its train is that wide.)
     const wide=.5/(hem.z*Math.tan(c.fov*Math.PI/360)*c.aspect),across=abs(top.x)
-    if(across+wide<.95&&top.y<.92&&hem.y>-.9)return 1
+    if(across+wide<.95&&top.y<.92&&hem.y>this.hemLow)return 1
     return across-wide>1.02||hem.y>1.02||top.y<-1.02?0:-1
   }
   // The same, in the picture a visitor comes through the door with.
@@ -673,6 +778,10 @@ export class Listeners{
     for(const d of this.drifts)this.drift(d,dt)
     for(const h of this.hoods){
       const a=h.actor.position
+      if(h!==this.child&&dt>0){
+        if(h.was&&hypot(a.x-h.was.x,a.z-h.was.z)<1){h.vx=damp(h.vx,(a.x-h.was.x)/dt,3,dt);h.vz=damp(h.vz,(a.z-h.was.z)/dt,3,dt)}
+        ;(h.was??=new T.Vector3()).copy(a)
+      }
       let bow=h.rest+.014*sin(t*.37+h.key*40),yaw=0
       if(h===this.child){
         const x=a.x,z=a.z
@@ -853,16 +962,20 @@ export class Listeners{
     return !this.child!.actor.visible||this.fills(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)===0?1:0
   }
   // A hand above whatever floor is under it, eased; come down from somewhere high, it sinks slowly.
-  private keep(dt:number){
+  private keep(dt:number,fast=1){
     const a=this.child!.actor.position,f=this.w!.floor(a.x,a.z)
-    // (Down a flight of stairs at a run it may be a step or two behind its floor: it keeps on stepping, it does not float.)
-    a.y=this.flight.rise(dt,a.y,f,abs(a.y-f)>1.2)
+    // (Down a flight of stairs at a run it may be a step or two behind its floor: it keeps on stepping, it does not float.
+    // Keeping up with somebody, it steps as quickly as they do, down the steepest flight: `fast`.)
+    a.y=this.flight.rise(dt,a.y,f,abs(a.y-f)>1.2,fast)
   }
   /** Somewhere it may walk on to, a step from where it is: from its height, or from the floor under it (on stairs,
    * hurrying, it may be a step behind it). */
   private fits(x:number,z:number){
-    const a=this.child!.actor.position,g=this.ground!
-    return g.fits(x,z,a.y)||g.fits(x,z,this.w!.floor(a.x,a.z))
+    const a=this.child!.actor.position,g=this.ground!,w=this.w!,f=w.floor(a.x,a.z)
+    if(g.fits(x,z,a.y)||g.fits(x,z,f))return true
+    // (Further than a step down or up a steep flight, each half of the way there is a step: a ledge is not.)
+    const m=w.floor((a.x+x)/2,(a.z+z)/2)
+    return abs(m-f)<.5&&g.fits(x,z,m)
   }
   // How it holds its head to look up at the visitor: plainly up, as a child looks up at somebody taller, and a little
   // more the nearer it is.
@@ -905,39 +1018,43 @@ export class Listeners{
    * nothing between. It is short, and at their feet it is a hood at the foot of the frame: so it stands off along
    * their sightline, far enough that its hem is in the picture (and clear of the words, which lie low, when it has
    * something to say), and under a lowered gaze not so near that its hood leaves by the top. */
-  private ahead(p:T.Vector3,a:T.Vector3,close:boolean){
+  private ahead(p:T.Vector3,a:T.Vector3,close:boolean,strict=false){
     const w=this.w!,ground=this.ground!,c=this.e.camera,f=c.getWorldDirection(this.gaze),n=hypot(f.x,f.z)
     this.bearing.copy(f);this.chose=this.clock
     // Looking straight up or down, there is no floor in the picture to stand on.
     if(n<.2)return null
-    const fx=f.x/n,fz=f.z/n,y=w.floor(p.x,p.z),side=fx*(a.z-p.z)-fz*(a.x-p.x)>0?1:-1
+    const fx=f.x/n,fz=f.z/n,y=w.floor(p.x,p.z),side=this.flip||(fx*(a.z-p.z)-fz*(a.x-p.x)>0?1:-1)
+    this.flip=0
     const half=Math.tan(c.fov*Math.PI/360),eye=max(.6,p.y-y),tilt=atan2(-f.y,n)
-    // How near it may stand with its hem so far down the picture, under a gaze so far down.
-    const nearest=(down:number,edge:number)=>{const low=Math.atan(edge*half)+down;return low>.06?eye/Math.tan(low)+.25:99}
-    // Its hem above the words if it is to speak; lower, down to the foot of the frame, under a lifted gaze that leaves
-    // it nowhere nearer. Somebody looking right up at the room has no floor in their picture for it to stand on at
-    // all: it stands where they will find it whole when they look down again.
-    const edges=close?[.56,.74,.88]:[.74,.88],first=edges.findIndex(e=>nearest(tilt,e)<9.5),seen=first>=0
+    // How near it may stand with its hem at the foot of the frame, under a gaze so far down. Somebody looking right up
+    // at the room has no floor in their picture for it to stand on at all: it stands where they will find it whole when
+    // they look down again. And under a lowered gaze, not so near that its hood leaves by the top.
+    const low=Math.atan(.88*half)+tilt,seen=low>.06&&eye/Math.tan(low)+.25<9.5
     const down=seen?tilt:0,high=down-Math.atan(.84*half),most=min(9.5,high>.03?(eye-this.crown)/Math.tan(high):99)
     // Beside the words on a wide picture; inside the frame on a narrow one.
     const lean=min(close?.36:.48,(close?.5:.62)*c.aspect*half)
-    // Where there is nowhere at all that far off (somebody a few steps short of an arch and looking at it: all
-    // doorway, wall or the room beyond), nearer, with its hem lower in the picture, rather than not in it at all.
-    const nears=[...new Set((seen?edges.slice(first):[edges[0]]).map(e=>max(close?2.9:2.6,nearest(down,e))))]
-    // To one side first; then nearer their own line, where the sides are taken (a nave full of hoods, a narrow
-    // walk); and with somebody standing before it only if there is nowhere else.
+    // Somewhere it can stand, seen from where they stand, with nothing round a corner or behind a pillar between.
+    const can=(x:number,z:number,sill:boolean)=>{
+      const floor=w.floor(x,z)
+      // Its own floor may be a step or a flight below theirs, if they can see it whole on it.
+      if(abs(floor-y)>2.5||!(sill?ground.passes(x,z,floor,undefined,.9)&&abs(floor-y)<.5:ground.fits(x,z,floor))||ground.reach(x,z)===Infinity||!this.outside(x,z))return false
+      if(seen&&this.fills(p,f,x,floor,z)<=0)return false
+      return [.3,.55,.8].every(u=>{const qx=p.x+(x-p.x)*u,qz=p.z+(z-p.z)*u,f=w.floor(qx,qz);return ground.fits(qx,qz,f)||sill&&ground.passes(qx,qz,f)})
+    }
+    const hidden=(x:number,z:number)=>this.hoods.some(({actor:b})=>b!==this.child?.actor&&b.visible&&this.hides(p,x,z,b))
+    // As far off as it says things from (`talk`), whatever that leaves of its hem in the picture: so that, with nothing
+    // to say yet, it is already where it will be when it has. To one side first, then nearer their own line; a little
+    // nearer or further only where nothing in that band will do (and, with nothing to say, further still).
+    // Where yes and no are learnt (`strict`), 3.0 to 3.8 m, with nobody within 0.8 m of the line between, nor anybody
+    // walking who will be in the next few seconds; then less clear; then as anywhere.
     // Last of all, somebody stood a few steps short of an arch, looking at it, with nowhere else in their picture: it
     // stands in front of the arch, on the room's side of its threshold, never in its mouth.
-    // (There, nearer still if it must be: a hood low in the picture rather than nothing in it.)
-    const nearer=[...nears,...[3.4,3,2.7].filter(d=>d<min(...nears))]
-    for(const sill of [false,true])for(const least of sill?nearer:nears)for(const alone of [true,false])for(const part of [1,.5,.08])for(const k of [1.04,1.22,1.45,1.7])for(const turn of [side,-side]){
-      const far=least*k,off=far*lean*part*turn,x=p.x+fx*far-fz*off,z=p.z+fz*far+fx*off,floor=w.floor(x,z)
-      // Its own floor may be a step or a flight below theirs, if they can see it whole on it.
-      if(far>most||abs(floor-y)>2.5||!(sill?ground.passes(x,z,floor,undefined,.9)&&abs(floor-y)<.5:ground.fits(x,z,floor))||ground.reach(x,z)===Infinity||!this.outside(x,z))continue
-      if(seen&&this.fills(p,f,x,floor,z)<=0)continue
-      // Not round a corner or behind a pillar from them, and nobody standing in front of it.
-      if(![.3,.55,.8].every(u=>{const qx=p.x+(x-p.x)*u,qz=p.z+(z-p.z)*u,f=w.floor(qx,qz);return ground.fits(qx,qz,f)||sill&&ground.passes(qx,qz,f)}))continue
-      if(alone&&this.hoods.some(({actor:b})=>b!==this.child?.actor&&b.visible&&this.hides(p,x,z,b)))continue
+    const near=close&&this.first&&!this.met
+    const bands:[band:readonly number[],room:number][]=near?[[[3.3,3.1,3.45,2.95],0]]:strict?[[teachAt,clearance],[teachAt,.6],[talk,0],[talkWide,0]]:
+      close?[[talk,0],[talkWide,0]]:[[talk,0],[talkWide,0],[[5,5.6,6.2],0]]
+    for(const sill of [false,true])for(const alone of [true,false])for(const [band,room] of bands)for(const part of strict?[1,.5,.08,0]:[1,.5,.08])for(const d of band)for(const turn of [side,-side]){
+      const l=lean*part,far=d/hypot(1,l),off=far*l*turn,x=p.x+fx*far-fz*off,z=p.z+fz*far+fx*off
+      if(far>most||!can(x,z,sill)||alone&&(strict?!this.open(p,x,z,.45,0):hidden(x,z))||alone&&room&&!this.open(p,x,z,room))continue
       return new T.Vector2(x,z)
     }
     return null
@@ -978,21 +1095,48 @@ export class Listeners{
         return this.step>.35?.14:this.up(p,a,gap)
       }
     }
+    // The first meeting: it waits at its own place, turned to whoever has come in, until it has spoken; unless they go
+    // off from the door, or come right up to it.
+    if(this.met&&!this.speaking)this.hemLow=hemRule
+    if(this.waits){
+      const [sx,,sz]=w.start
+      // (Or the visitor, stood still, a step further back than the first line carries: it comes to them, `ahead`.)
+      if(live<=0||this.met&&!this.speaking||hypot(p.x-sx,p.z-sz)>2.5||gap<1.3||!this.met&&!this.speaking&&gap>3.46&&this.stood>1)this.waits=undefined
+      else{
+        this.waft(0,0,0,0,atan2(dx,dz),dt,clear);crumbs.length=0
+        this.keep(dt)
+        this.doing='meet'
+        return this.step>.35?.14:this.up(p,a,gap)
+      }
+    }
+    const grief=this.grieve(dt,p,live,clear)
+    if(grief!==undefined)return grief
     const says=(this.speaking||this.coax)&&this.speed<1.2,wants=live>0&&!this.shut&&w.altitude<.3&&!w.rides.active&&(says||this.stood>1.5)
+    const told=says||this.leads,strict=w.id===route[7]
+    // One range to speak from: no further than the stage will say anything from (the first thing it ever says, nearer
+    // still), and in the Processional Way, where yes and no are learnt, with nobody near the line between.
+    const most=this.first&&!this.met?3.48:speaks,heard=gap<=most&&(!strict||this.open(p,a.x,a.z))
+    // (Once it is there it is held there for the whole of it: only somebody actually come between moves it.)
+    const kept=gap<=most+.1&&(!strict||this.open(p,a.x,a.z,clearance*.6,0))
     // With something to say it is not left out of the picture: if the visitor has looked elsewhere since its place
-    // was chosen, another is.
-    const strayed=says&&this.clock-this.chose>.6&&this.e.camera.getWorldDirection(this.gaze).dot(this.bearing)<.975&&!this.faced
+    // was chosen, another is; and if it was staying where it was and has stopped being seen there (somebody came
+    // between), another is.
+    const strayed=says&&this.clock-this.chose>.6&&(this.e.camera.getWorldDirection(this.gaze).dot(this.bearing)<.975||this.spot===null)&&!this.faced
     // A place is kept for as long as the visitor stays where they were. It is looked for again when there is
-    // something to say and the visitor has turned from it.
-    if(!wants||hypot(p.x-this.anchor.x,p.z-this.anchor.y)>1.6||says&&!this.asked&&!this.faced||strayed)this.spot=undefined
+    // something to say and the visitor has turned from it, or it stands where it cannot be heard.
+    if(!wants||hypot(p.x-this.anchor.x,p.z-this.anchor.y)>1.6||says&&!this.asked&&!this.faced||strayed||told&&this.spot===null&&!kept&&this.clock-this.chose>.6||told&&this.spot&&this.clock-this.chose>.6&&!this.within(p,this.spot,most))this.spot=undefined
     this.asked=says
-    if(wants&&this.spot===undefined){
+    if(wants&&this.spot===undefined&&this.clock>=this.retry){
       this.anchor.set(p.x,p.z)
-      // Where it is will do, if it is whole in their picture: unless it has something to say and is a room away.
-      const told=says||this.leads,stays=this.faced&&!(told&&gap>7.5)
+      // Where it is will do, if it is whole in their picture: unless it has something to say and is not where that can
+      // be said from.
+      const stays=this.faced&&(!told||heard)
       // (The way they were looking is kept all the same: turned from where it stands, it comes round.)
       if(stays){this.e.camera.getWorldDirection(this.bearing);this.chose=this.clock}
-      this.spot=stays?null:this.ahead(p,a,told)
+      const to=stays?null:this.ahead(p,a,told,strict)
+      // Nowhere for it this moment: looked for again in a breath, not left for good.
+      if(!stays&&!to)this.retry=this.clock+.6
+      this.spot=to??(stays?null:undefined)
       this.stuck=0
     }
     const spot=wants?this.spot:undefined
@@ -1005,9 +1149,21 @@ export class Listeners{
         const k=sx*dz-sz*dx>0?-1:1,ox=-sz/left*k,oz=sx/left*k
         if(clear(p.x+ox*1.1,p.z+oz*1.1)){sx=p.x+ox*1.1-a.x;sz=p.z+oz*1.1-a.z}
       }
-      const moved=this.waft(sx,sz,going?3.4:0,max(left,1),atan2(dx,dz),dt,clear)
-      // Shut out of it: it stays where it is, and is not sent again until the visitor has moved on.
-      if(going&&moved<1e-4){if((this.stuck+=dt)>1.2)this.spot=null}
+      // (Held up on the way: round, by the way the room's plan knows, down a ledge if that is the way.)
+      const round2=going?this.detour(a,spot,clear,(x,z)=>hypot(x-p.x,z-p.z)>.6):undefined,from=this.soon.copy(a)
+      if(round2){sx=round2[0];sz=round2[1]}
+      // (Braking for the place itself, so that it comes to rest on it rather than past it and back.)
+      const moved=this.waft(sx,sz,going?3.4:0,left,atan2(dx,dz),dt,round2?.[2]??clear)
+      this.held(from,a,sx,sz,going&&left>.3,dt,!!round2&&straight(a,spot.x,spot.y,clear))
+      // Shut out of it (or edging along something at a crawl): it gives that place up, and another is looked for in
+      // a breath, on the visitor's other side first.
+      if(going&&moved<dt*.15){
+        if((this.stuck+=dt)>(round2?3:1.2)){
+          const f=this.e.camera.getWorldDirection(this.gaze)
+          this.flip=f.x*(spot.y-p.z)-f.z*(spot.x-p.x)>0?-1:1
+          this.spot=undefined;this.retry=this.clock+.6;this.stuck=0
+        }
+      }
       else if(moved>1e-4)this.stuck=0
       crumbs.length=0
       this.keep(dt)
@@ -1042,8 +1198,9 @@ export class Listeners{
       this.doing='leads'
       return this.step>.5?.14:this.up(p,a,gap)
     }
-    // Its words are up and it is in their picture: it has stopped, and turned to them, until they are past it.
-    if(this.speaking&&!this.leads&&live>0&&fore>.5&&this.framed){
+    // Its words are up and it is in their picture, near enough to be heard: it has stopped, and turned to them, until
+    // they are past it. (Further off than that it does not stand and wait: it comes round, nearer.)
+    if(this.speaking&&!this.leads&&live>0&&fore>.5&&this.framed&&kept){
       this.waft(0,0,0,0,atan2(dx,dz),dt,clear);crumbs.length=0
       this.keep(dt)
       this.doing='held'
@@ -1087,7 +1244,8 @@ export class Listeners{
     }
     if(!round)this.rounding=0
     // Up in the air after them (they slid, or flew): it floats after them, at their height, through nothing solid.
-    const up=a.y-w.floor(a.x,a.z)>.45,aloft=up||!w.rides.onCoaster&&!!crumbs[0]&&crumbs[0].y-w.floor(crumbs[0].x,crumbs[0].z)>.45
+    // (A step or a ledge of up to 0.8 m above its floor that it is still being let down from, not in the air.)
+    const up=a.y-w.floor(a.x,a.z)>.85,aloft=up||!w.rides.onCoaster&&!!crumbs[0]&&crumbs[0].y-w.floor(crumbs[0].x,crumbs[0].z)>.45
     // (And never into the visitor: come up behind somebody who has stopped, it stops behind them.)
     const near=(x:number,z:number)=>hypot(x-p.x,z-p.z)>.85||gap<.85
     const ok=aloft?(x:number,z:number)=>near(x,z)&&!w.blocked(x,a.y+1,z,true):(x:number,z:number)=>near(x,z)&&(this.fits(x,z)||ground.passes(x,z,a.y,this.door?.gate))
@@ -1114,19 +1272,113 @@ export class Listeners{
       if(moving){want=max(0,this.speed+(behind<0?.4:1.3)*behind);left=along+this.speed*1.5}
       else{want=behind>0?calm+1.3*max(0,behind-3):0;left=behind}
     }
+    // Getting nowhere behind them for a breath: the way round (`detour`).
+    const q0=crumbs[0]??p,round2=!aloft&&live>0&&want>.3&&gap>=1.4&&!w.rides.active?this.detour(a,p,ok,(x,z)=>near(x,z)):undefined
+    if(round2){tx=round2[0];tz=round2[1]}
+    const path=round2?.[2]??ok,from=this.soon.copy(a)
     const d=hypot(tx,tz)
-    if(want&&d<.3&&gap>=1.4&&crumbs.length)crumbs.shift()
-    const moved=this.waft(tx,tz,want,left,live>0?atan2(dx,dz):this.flight.yaw,dt,ok,chase)
+    if(want&&d<.3&&gap>=1.4&&crumbs.length&&!round2)crumbs.shift()
+    const moved=this.waft(tx,tz,want,left,live>0?atan2(dx,dz):this.flight.yaw,dt,path,chase)
     if(aloft){const q=crumbs[0];a.y=this.flight.rise(dt,a.y,max(w.floor(a.x,a.z),q?q.y:p.y-1.67),true,unseen?2.5:1)}
-    if(want>.5&&d>.3&&moved<dt*.3){if((this.stuck+=dt)>.5&&crumbs.length>1){crumbs.shift();this.stuck=.3}}
+    if(want>.5&&d>.3&&moved<dt*.3){if((this.stuck+=dt)>.5&&crumbs.length>1&&!round2){crumbs.shift();this.stuck=.3}}
     else if(moved>1e-4)this.stuck=0
+    this.held(from,a,tx,tz,want>.5&&d>.3&&!aloft&&gap>=1.4,dt,!!round2&&straight(a,q0.x,q0.z,ok))
     // Shut out for a long while, a long way behind, and nobody looking either where it is or where it would be: set
     // down on the visitor's own way, a few steps back along it. Nothing else ever moves it but its own going.
     this.lost=live>0&&along>12&&moved<dt*max(.5,this.speed*.5)?this.lost+dt:0
     if(this.lost>=4&&unseen&&!w.rides.active)this.recover(p)
-    if(!aloft)this.keep(dt)
+    if(!aloft)this.keep(dt,1.7)
     this.doing='follow'
     return this.step>.35?.14:live>0?this.up(p,a,gap):bowed
+  }
+  /** The Luminous Grove: a cord somebody let go lies coiled on the boards. Once, when the visitor has come within 4.5 m
+   * of it, the small one goes and stops beside it, 0.65 m off, looks down at it for 1.8 s, and then up at the visitor
+   * for 0.8 s. Nothing is said. Left more than 6 m behind on the way there it lets it be (and may go again); left once
+   * it is there, that was all of it. Returns how its head is held while it does this; nothing otherwise. */
+  private grieve(dt:number,p:T.Vector3,live:number,clear:(x:number,z:number)=>boolean){
+    const w=this.w!,a=this.child!.actor.position
+    if(this.mourn>=4||live<=0||this.mourn===0&&this.clock<this.mourned)return
+    if(this.coil===undefined){
+      if(w.id!=='forest'){this.coil=null;return}
+      // Laid after the room is dressed (shed.ts); its middle is that of its turns, the first part of it.
+      const m=w.scene.getObjectByName('A cord that was let go') as T.Mesh|undefined,at=m?.geometry.getAttribute('position')
+      if(!m||!at)return
+      const n=max(1,Math.floor(at.count*.4)),c=new T.Vector3()
+      for(let i=0;i<n;i++)c.x+=at.getX(i),c.y+=at.getY(i),c.z+=at.getZ(i)
+      this.coil=m.localToWorld(c.divideScalar(n))
+    }
+    const c=this.coil
+    if(!c)return
+    const gap=hypot(p.x-a.x,p.z-a.z),g=this.flight
+    if(this.mourn===0){
+      if(hypot(p.x-c.x,p.z-c.z)>4.5||this.speaking||this.coax||this.due!==''||this.inbound||gap>6)return
+      // Beside it, on whichever side it comes from, off the visitor's own line to it, on the boards it lies on.
+      const toward=atan2(p.x-c.x,p.z-c.z),from=wrap(atan2(a.x-c.x,a.z-c.z)-toward)>0?1:-1,y=w.floor(c.x,c.z)
+      const turns=[1,.6,1.6,2.2,3.14].flatMap(t=>[t*from,-t*from])
+      const t=turns.find(t=>{const x=c.x+sin(toward+t)*.65,z=c.z+cos(toward+t)*.65;return clear(x,z)&&abs(w.floor(x,z)-y)<.25&&hypot(x-p.x,z-p.z)>.9})
+      // (No room by it just now, the visitor over it: a breath later.)
+      if(t===undefined){this.mourned=this.clock+1;return}
+      this.kneel.set(c.x+sin(toward+t)*.65,y,c.z+cos(toward+t)*.65)
+      this.mourn=1;this.mourned=this.clock
+    }
+    // Left behind: on the way there, it lets it be for now; there, that was all of it.
+    if(gap>6||this.speaking){this.mourn=this.mourn===1?0:4;return}
+    const k=this.kneel,face=this.mourn===3?atan2(p.x-a.x,p.z-a.z):atan2(c.x-a.x,c.z-a.z)
+    this.crumbs.length=0;this.spot=undefined;this.doing='coil'
+    if(this.mourn===1){
+      const dx=k.x-a.x,dz=k.z-a.z,left=hypot(dx,dz)
+      // (Somewhere it cannot get to in a few seconds is somewhere it does not go.)
+      if(this.clock-this.mourned>9){this.mourn=4;return}
+      // (Come to rest by it, near enough where it meant to: there.)
+      if(left<.15||left<.45&&g.speed<.12){this.mourn=2;this.mourned=this.clock}
+      else{this.waft(dx,dz,calm,left,face,dt,clear);this.keep(dt);return g.speed>.35?.14:.3}
+    }
+    this.waft(0,0,0,0,face,dt,clear);this.keep(dt)
+    if(this.mourn===2){
+      // Down at it, as at something of its own.
+      if(this.clock-this.mourned>1.8){this.mourn=3;this.mourned=this.clock}
+      return .95
+    }
+    // Then up at the visitor; and that is all.
+    if(this.clock-this.mourned>.8)this.mourn=4
+    return this.up(p,a,gap)
+  }
+  /** Held up: making less than 0.3 m/s toward where it is going (tx,tz from `from`) when it means to go (`trying`), for
+   * long enough, sends it the way round (`detour`); round, with the way straight there clear again (`free`), it is not. */
+  private held(from:T.Vector3,a:T.Vector3,tx:number,tz:number,trying:boolean,dt:number,free:boolean){
+    const n=hypot(tx,tz)||1,along=((a.x-from.x)*tx+(a.z-from.z)*tz)/n
+    if(trying&&along<dt*.3)this.slow+=dt
+    else if(!trying||this.slow<=.45||free){this.slow=0;this.road=undefined;this.viaWhen=-9}
+  }
+  /** Getting nowhere for a breath (an edge it will not step off as it is, a rail, a bench, the boards of the Grove): the
+   * way round to `to` that the room's plan knows a walker can take (Footing.flood, toward), a metre at a time, until the
+   * way straight there is clear again; and on that way it steps down (or up) a ledge of up to 0.8 m, let down onto the
+   * floor below as it is anywhere (glide.ts `rise`), never dropped. Returns the way to go and where it may be, or
+   * nothing while it is not held up or there is no such way. */
+  private detour(a:T.Vector3,to:{x:number,y?:number,z?:number},ok:(x:number,z:number)=>boolean,clear:(x:number,z:number)=>boolean):[number,number,(x:number,z:number)=>boolean]|undefined{
+    if(this.slow<=.45)return
+    const ground=this.ground!,w=this.w!,x0=to.x,z0=to.z??to.y!
+    if(!this.road||this.clock-this.roadWhen>.4&&hypot(x0-this.roadAt.x,z0-this.roadAt.z)>1){this.road=ground.flood(x0,z0);this.roadAt.set(x0,0,z0);this.roadWhen=this.clock}
+    const road=this.road,path=(x:number,z:number)=>{
+      if(ok(x,z))return true
+      const f=w.floor(x,z)
+      return clear(x,z)&&abs(f-a.y)<=.8&&ground.reach(x,z,road)<Infinity&&ground.fits(x,z,f)
+    }
+    // Of the places of the plan within a couple of metres that it can go straight to from where it is, the one with
+    // least far left to go. (Not merely the nearest place of the plan: that may be on the far side of a rail.)
+    const c=ground.cell,clearTo=(x:number,z:number)=>straight(a,x,z,path)
+    if(hypot(x0-a.x,z0-a.z)<1.5&&clearTo(x0,z0))return [x0-a.x,z0-a.z,path]
+    // (Chosen again a few times a second, or once it is there.)
+    const v=this.via
+    if(this.clock-this.viaWhen<.25&&hypot(v.x-a.x,v.y-a.z)>.3)return [v.x-a.x,v.y-a.z,path]
+    let best=Infinity,bx=NaN,bz=NaN
+    for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+      const [x,z]=ground.at(ground.index(a.x+i*c,a.z+j*c)),far=road.far[ground.index(x,z)]+hypot(x-a.x,z-a.z)
+      if(far<best&&hypot(x-a.x,z-a.z)>.3&&clearTo(x,z)){best=far;bx=x;bz=z}
+    }
+    if(Number.isNaN(bx))return
+    v.set(bx,bz);this.viaWhen=this.clock
+    return [bx-a.x,bz-a.z,path]
   }
   // The last resort: a crumb 6 to 9 m back along the visitor's way, out of their picture, where it can stand.
   private recover(p:T.Vector3){
