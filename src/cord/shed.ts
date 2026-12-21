@@ -21,8 +21,8 @@ const ash='#959592'
 const dim='#565759'
 /** Half its thickness, in metres: about two millimetres across. */
 const half=.001
-/** The least it is ever drawn, in pixels either side of its middle. */
-const least=1.05
+/** The least it is ever drawn, in pixels either side of its middle: wide enough to be found from the walk. */
+const least=1.25
 const u={view:{value:720},least:{value:least}}
 let cloth:T.MeshLambertMaterial|undefined
 const dull=()=>cloth??=filament()
@@ -97,7 +97,7 @@ export function shed(w:World){
   // Three loose turns as it fell, none quite round nor on one centre, each lying a little over the last.
   const turns=3,n=200
   for(let i=0;i<=n;i++){
-    const t=i/n,a=.6+t*turns*2*PI,r=.25-.06*t+.02*sin(a*1.7+1)
+    const t=i/n,a=.6+t*turns*2*PI,r=.34-.08*t+.027*sin(a*1.7+1)
     pts.push(lie(cx+.06*sin(t*5.2)+cos(a)*r,cz+.05*cos(t*3.7)-.03+sin(a)*r*.9,.005*t))
   }
   // Then away from the coil, in across the walk and the gold down its middle, to where it gives out.

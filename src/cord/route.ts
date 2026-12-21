@@ -4,7 +4,7 @@ import * as T from 'three'
 // they came in by to where they stand. The newest crumbs settle for a moment (a thread finding where it lies) and
 // then lock; a locked crumb never moves again. Walking back along it reels it in; crossing an older stretch of it
 // on the same floor lets the loop between go. thread.ts decides what is recorded; drape.ts gives the floor heights.
-const {clamp}=T.MathUtils
+const {clamp,smoothstep}=T.MathUtils
 
 export type Kind='floor'|'air'|'gate'|'ride'
 /** One reading of the walk. `s`: metres from the tail when it was laid (a stable key: it never changes with the crumb).
@@ -14,7 +14,9 @@ export type Crumb={x:number,y:number,z:number,s:number,kind:Kind,level:number,lo
   /** Where it was first laid, so that settling never carries it far from the walk. */
   ox:number,oz:number,
   /** In the air: the height it sags toward once the flight it belongs to is over. NaN while it is still flying. */
-  sag:number}
+  sag:number,
+  /** Already part of a rounded turn (or a turn that could not be rounded): it is not rounded again. */
+  rounded:boolean}
 
 /** Readings taken along the route for drawing: the plan, the floor level walked there, the height carried (air),
  * 0 floor / 1 air / 2 in the arch, and the stable key (metres from the tail). */
@@ -25,6 +27,11 @@ export const most=320
 const pace=.2,flown=.3
 /** Crumbs younger than this settle; then they lock. */
 const young=1.2
+/** A turn sharper than this (55 degrees, measured over 0.35 m either side) is rounded before it locks: across 0.9 m of
+ * the walk where that is clear, else across 0.65 m, never carried more than 0.45 m off where it was walked. */
+const sharp=55*Math.PI/180,arm=.35,spans=[.45,.325],furthest=.45
+/** A walk turned back on itself by more than 145 degrees is reeled in from further off. */
+const reversal=Math.cos(145*Math.PI/180)
 
 /** Is the floor clear between two places: no wall, body or drop. thread.ts answers it. */
 export type Clear=(ax:number,az:number,bx:number,bz:number)=>boolean
@@ -33,7 +40,7 @@ export type Clear=(ax:number,az:number,bx:number,bz:number)=>boolean
 export type Fading={x:Float32Array,y:Float32Array,z:Float32Array,key:Float32Array,d:Float32Array,n:number,left:number,span:number}
 
 export class Route{
-  readonly c:Crumb[]=Array.from({length:most},()=>({x:0,y:0,z:0,s:0,kind:'floor' as Kind,level:0,locked:true,age:0,ox:0,oz:0,sag:NaN}))
+  readonly c:Crumb[]=Array.from({length:most},()=>({x:0,y:0,z:0,s:0,kind:'floor' as Kind,level:0,locked:true,age:0,ox:0,oz:0,sag:NaN,rounded:false}))
   n=0
   /** Bumped on any change at all, so the drawing knows when it must be rebuilt. */
   version=0
@@ -54,7 +61,7 @@ export class Route{
     // Never past the end, whatever the thinning could do: the newest crumb is laid again instead.
     if(this.n>=most)this.n=most-1
     const p=this.n?this.c[this.n-1]:undefined,k=this.c[this.n++]
-    k.x=k.ox=x;k.y=y;k.z=k.oz=z;k.kind=kind;k.level=level;k.locked=locked;k.age=0;k.sag=NaN
+    k.x=k.ox=x;k.y=y;k.z=k.oz=z;k.kind=kind;k.level=level;k.locked=locked;k.age=0;k.sag=NaN;k.rounded=false
     k.s=p?p.s+Math.hypot(x-p.x,y-p.y,z-p.z):0
     this.version++
     return k
@@ -84,10 +91,12 @@ export class Route{
     let moved=false
     const from=Math.max(1,n-60)
     for(let i=from;i<n;i++)if(!c[i].locked)c[i].age+=dt
+    // A sharp turn is laid as a thread would lie round it, not as an elbow.
+    if(this.corners())moved=true
     // Three light passes: the young part of the walk relaxes into bends of the better part of a metre.
     for(let pass=0;pass<3;pass++)for(let i=n-2;i>=from;i--){
       const k=c[i]
-      if(k.locked)continue
+      if(k.locked||k.rounded)continue
       if(k.kind!=='floor')continue
       const a=c[i-1],b=c[i+1]
       if(b.kind!=='floor'&&b.kind!=='gate'||a.kind!=='floor'&&a.kind!=='gate')continue
@@ -114,14 +123,20 @@ export class Route{
   retract(x:number,z:number,vx:number,vz:number){
     const c=this.c,v=Math.hypot(vx,vz)
     if(this.n<3||v<.02)return false
-    let best=.32,at=-1,f=0,run=0
-    for(let i=this.n-1;i>0&&run<3;i--){
+    // Turned right round on the way it was going (over 145 degrees from the newest 0.6 m of it): reeled in from up to
+    // 0.42 m off it, along the newest 4 m. Otherwise from 0.32 m, along 3 m.
+    const back=this.reversed(vx/v,vz/v)
+    let best=back?.42:.32,at=-1,f=0,run=0
+    const along=back?4:3
+    for(let i=this.n-1;i>0&&run<along;i--){
       const a=c[i-1],b=c[i]
       if(a.kind==='gate'||b.kind!=='floor'||a.kind!=='floor')break
       const ux=b.x-a.x,uz=b.z-a.z,l2=ux*ux+uz*uz,l=Math.sqrt(l2)
+      // No further back along it than the window: a long run left by the thinning is only searched as far as that.
+      const least=l>1e-4?clamp(1-(along-run)/l,0,1):0
       run+=l
       if(l<1e-4)continue
-      const t=clamp(((x-a.x)*ux+(z-a.z)*uz)/l2,0,1),d=Math.hypot(a.x+ux*t-x,a.z+uz*t-z)
+      const t=clamp(((x-a.x)*ux+(z-a.z)*uz)/l2,least,1),d=Math.hypot(a.x+ux*t-x,a.z+uz*t-z)
       // Going homeward: against the way it was laid.
       if(d<best&&-(ux*vx+uz*vz)/(l*v)>.3){best=d;at=i;f=t}
     }
@@ -131,8 +146,129 @@ export class Route{
     if(keep<this.n){
       this.n=Math.max(keep,this.door+1,1)
       if(this.loopAt>=this.n-1)this.loopAt=-1
+      // Where it was reeled in to, the walk may turn again: that turn is a new one.
+      this.c[this.n-1].rounded=false
       this.version++
     }
+    return true
+  }
+  // Is (dx, dz) turned back by more than 145 degrees from the way the newest 0.6 m of the walk was laid.
+  private reversed(dx:number,dz:number){
+    const c=this.c,k=this.last
+    if(!k||k.kind!=='floor')return false
+    let i=this.n-2,run=0
+    for(;i>0&&c[i].kind==='floor';i--){run+=Math.hypot(c[i+1].x-c[i].x,c[i+1].z-c[i].z);if(run>=.6)break}
+    if(i<0||c[i].kind!=='floor')return false
+    const ux=k.x-c[i].x,uz=k.z-c[i].z,l=Math.hypot(ux,uz)
+    return l>.15&&(ux*dx+uz*dz)/l<reversal
+  }
+  // The point `metres` along the walk from crumb `i`, forward (`way` 1) or back (-1), on the same floor, into `out`.
+  // Returns the last crumb passed on the way (`i` itself if none): -1 if the walk runs out or leaves the floor first,
+  // or (with `open`) if a crumb passed is locked.
+  // `walked`: along where it was walked, not where it has settled.
+  private reach(i:number,metres:number,way:1|-1,out:number[],open=false,walked=false){
+    const c=this.c
+    let left=metres,j=i
+    for(;;){
+      const k=j+way
+      if(k<0||k>=this.n)return -1
+      const a=c[j],b=c[k]
+      // (Only measured, it may run on into the arch: a walk laid again from where the visitor stands begins at the sill.)
+      if(b.kind!=='floor'&&(open||b.kind!=='gate')||Math.abs(b.level-c[i].level)>.25)return -1
+      const ax=walked?a.ox:a.x,az=walked?a.oz:a.z,bx=walked?b.ox:b.x,bz=walked?b.oz:b.z
+      const d=Math.hypot(bx-ax,bz-az)
+      if(d>=left){const f=d>0?left/d:0;out[0]=ax+(bx-ax)*f;out[1]=az+(bz-az)*f;return j}
+      if(open&&b.locked)return -1
+      left-=d;j=k
+    }
+  }
+  // How sharply the walk turns at crumb `i`, over `arm` metres either side, as it was walked (the settling must not
+  // hide a corner before it is rounded): radians, or -1 if it cannot be told.
+  // (`walked` false: as it lies now.)
+  private turn(i:number,p:number[],q:number[],walked=true){
+    const c=this.c[i],cx=walked?c.ox:c.x,cz=walked?c.oz:c.z
+    if(this.reach(i,arm,-1,p,false,walked)<0||this.reach(i,arm,1,q,false,walked)<0)return -1
+    const ax=cx-p[0],az=cz-p[1],bx=q[0]-cx,bz=q[1]-cz,la=Math.hypot(ax,az),lb=Math.hypot(bx,bz)
+    if(la<.05||lb<.05)return -1
+    return Math.acos(clamp((ax*bx+az*bz)/(la*lb),-1,1))
+  }
+  private p0=[0,0];private p2=[0,0]
+  // The sharp turns among the crumbs still settling: each is rounded once, as soon as enough of the walk lies past it.
+  private corners(){
+    const c=this.c,n=this.n,p=this.p0,q=this.p2
+    let first=n-1
+    while(first>Math.max(this.door+1,1)&&!c[first-1].locked)first--
+    let any=false
+    // (The crumb before the first still settling may be the corner: the walk reeled in to it and went off again.)
+    for(let i=Math.max(1,first-1);i<n-1;i++){
+      const k=c[i]
+      if(k.rounded||k.kind!=='floor'||k.locked&&i>=first)continue
+      const t=this.turn(i,p,q)
+      if(t<sharp)continue
+      // The sharpest crumb of the turn is its corner.
+      if(this.turn(i+1,p,q)>t||!c[i-1].rounded&&this.turn(i-1,p,q)>t)continue
+      // Not before as much of the walk lies past it as the rounding takes, unless it is about to lock.
+      // (Made from the new walk alone it takes 0.9 m of it.) Then it is rounded across what there is, or left.
+      if(this.reach(i,k.locked?2*spans[0]:spans[0],1,q)<0&&(k.locked?c[i+1].age:k.age)<young*.8)continue
+      // Already settled into a wider bend than the rounding would make: left to settle.
+      if(this.turn(i,p,q,false)<sharp)continue
+      // A turn that could not be rounded is tried once more when its corner has locked, from the new walk alone.
+      const done=this.fillet(i,t)
+      if(done)any=true
+      if(k.locked||done)k.rounded=true
+    }
+    return any
+  }
+  // The turn at crumb `i` laid as one curve, tangent to the walk either side, across 0.9 m (or 0.65 m), wherever all of
+  // it is clear floor and nothing is carried more than 0.45 m off where it was walked. A turn back on itself becomes a
+  // small rounded hairpin. Where the walk before the turn has already locked (it was reeled in to here, and the visitor
+  // went off again from it), the turn is made in the new walk alone: on from the corner the way the old walk was
+  // going, round, and onto the new.
+  private fillet(i:number,turn:number){
+    const c=this.c,C=c[i],p=this.p0,q=this.p2,cx=C.x,cz=C.z
+    for(const L of spans){
+      const a=this.reach(i,L,-1,p,true),b=this.reach(i,L,1,q,true)
+      if(b<0)continue
+      if(a>=0){
+        if(this.lay(a,b,L*2,Math.hypot(c[a].x-p[0],c[a].z-p[1]),t=>{const u=1-t;this.at[0]=u*u*p[0]+2*t*u*cx+t*t*q[0];this.at[1]=u*u*p[1]+2*t*u*cz+t*t*q[1]}))return true
+        continue
+      }
+      // One-sided: from the corner itself, which stays, to 2L along the new walk.
+      const e=this.reach(i,2*L,1,q,true),r=this.p1
+      if(e<0||this.reach(i,arm,-1,r)<0)continue
+      let ox=cx-r[0],oz=cz-r[1],l=Math.hypot(ox,oz)||1
+      ox/=l;oz/=l
+      const m=this.p3
+      if(this.reach(i,2*L-.2,1,m)<0)continue
+      let nx=q[0]-m[0],nz=q[1]-m[1]
+      l=Math.hypot(nx,nz)||1;nx/=l;nz/=l
+      // The further round it turns, the further on it goes before it comes round: a hairpin, not a kink.
+      const k=2*L*(.3+.25*smoothstep(turn,Math.PI/2,Math.PI*.95)),ax=cx+ox*k,az=cz+oz*k,bx=q[0]-nx*k,bz=q[1]-nz*k
+      if(this.lay(i+1,e,2*L,Math.hypot(c[i+1].x-cx,c[i+1].z-cz),t=>{
+        const u=1-t,w0=u*u*u,w1=3*u*u*t,w2=3*u*t*t,w3=t*t*t
+        this.at[0]=w0*cx+w1*ax+w2*bx+w3*q[0];this.at[1]=w0*cz+w1*az+w2*bz+w3*q[1]
+      }))return true
+    }
+    return false
+  }
+  private p1=[0,0];private p3=[0,0];private at=[0,0]
+  private nx=new Float64Array(most);private nz=new Float64Array(most)
+  // Crumbs `a`..`b` moved onto a curve `curve(t)` (into `at`), each at its distance along the walk (the first `s0` from
+  // the curve's start) over `total`; only if all of them can be.
+  private lay(a:number,b:number,total:number,s0:number,curve:(t:number)=>void){
+    const c=this.c,{nx,nz}=this
+    if(b<a)return false
+    let s=s0
+    for(let j=a;j<=b;j++){
+      if(j>a)s+=Math.hypot(c[j].x-c[j-1].x,c[j].z-c[j-1].z)
+      const k=c[j]
+      curve(clamp(s/total,0,1))
+      const x=this.at[0],z=this.at[1]
+      // Never further than 0.45 m from where it was walked (`ox`, `oz` are kept as walked).
+      if(k.locked||Math.hypot(x-k.ox,z-k.oz)>furthest||!this.spot(x,z,k.level))return false
+      nx[j-a]=x;nz[j-a]=z
+    }
+    for(let j=a;j<=b;j++){const k=c[j];k.x=nx[j-a];k.z=nz[j-a];k.rounded=true}
     return true
   }
   /** Taken up at (x, z): the walk is drawn in to the nearest place on its newest `back` metres, and ends there. */
@@ -154,17 +290,22 @@ export class Route{
   }
   /** Coming back onto an older stretch of it (older than the last 3 m), on the same floor (under 0.25 m between)
    * with nothing in the way, and still there 0.3 s on: the loop between fades over 0.45 s and is let go. */
-  cutLoop(x:number,y:number,z:number,dt:number,read:(i:number)=>number){
-    const c=this.c,n=this.n
+  cutLoop(x:number,y:number,z:number,dt:number,read:(i:number)=>number,vx=0,vz=0){
+    const c=this.c,n=this.n,v=Math.hypot(vx,vz)
     if(n<20){this.loopAt=-1;return false}
     let run=0,newest=n-1
     for(;newest>0&&run<3;newest--)run+=Math.hypot(c[newest].x-c[newest-1].x,c[newest].z-c[newest-1].z)
+    // The other leg of a turn back made in the newest 8 m is walked alongside, not crossed: that is a hairpin, kept
+    // (retract() reels it in if it is walked close enough). Older than that, coming back along it lets the loop go.
+    let near=newest
+    for(let r=run;near>0&&r<8;near--)r+=Math.hypot(c[near].x-c[near-1].x,c[near].z-c[near-1].z)
     // Near an older stretch: within 0.45 m of the line between two of its crumbs, on the same floor.
     let best=.45,at=-1,bx=0,bz=0
     for(let i=Math.max(this.door+1,1);i<newest-1;i++){
       const a=c[i],b=c[i+1]
       if(a.kind!=='floor'||b.kind!=='floor'||Math.abs(a.level-y)>.25)continue
       const ux=b.x-a.x,uz=b.z-a.z,l2=ux*ux+uz*uz||1e-9,t=clamp(((x-a.x)*ux+(z-a.z)*uz)/l2,0,1),px=a.x+ux*t,pz=a.z+uz*t,d=Math.hypot(px-x,pz-z)
+      if(i>=near&&v>.05&&(ux*vx+uz*vz)/(Math.sqrt(l2)*v)<-.85)continue
       if(d<best){best=d;at=i;bx=px;bz=pz}
     }
     // It has to stay on it, with nothing between, for the whole 0.3 s; a near miss lets nothing go.

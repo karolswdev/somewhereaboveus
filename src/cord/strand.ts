@@ -10,7 +10,7 @@ export const most=520
 const cordVertex=/* glsl */`
 attribute vec3 prev,next,mark,info;
 uniform float view,tm,heft;
-varying vec3 lay;varying vec2 rec;
+varying vec3 lay;varying vec2 rec;varying vec2 ndc;
 void main(){
   float d=mark.y,hang=mark.z,key=info.x,pin=info.z;
   vec3 p=position,t=next-prev;
@@ -37,10 +37,11 @@ void main(){
   // The ribbon is five pixels across: the core and its halo.
   c.xyz+=(l>1e-7?side/l:vec3(1.,0.,0.))*2.5*pixel*mark.x;
   gl_Position=projectionMatrix*c;
+  ndc=gl_Position.xy/max(1e-6,gl_Position.w);
 }`
 const cordFragment=/* glsl */`
-uniform float tm,glow,span,pace,drain;uniform vec2 haze,kick;uniform vec3 hue;
-varying vec3 lay;varying vec2 rec;
+uniform float tm,glow,span,pace,drain,held,wisp,loopEnd;uniform vec2 haze,kick;uniform vec3 hue;
+varying vec3 lay;varying vec2 rec;varying vec2 ndc;
 // Something comes up the cord from below, slowly, toward whoever it is tied to: a soft front with a long wake,
 // every eleven metres.
 float bead(float s){float f=fract((s-tm*pace)/11.),f2=f*f;return f2*f2*f*(1.-smoothstep(.94,1.,f));}
@@ -49,14 +50,19 @@ void main(){
   float v=lay.x,d=lay.y,sig=lay.z/(2.355*2.5),key=rec.x,far=span-d;
   float core=exp(-.5*(v/sig)*(v/sig)),halo=(1.-v*v)*(1.-v*v);
   // It comes out of the body over its first 0.6 m, dims along the walk, and is gone by 36 m; it leaves through the
-  // arch without its end showing. Let go, the light runs out of it from the body's end toward the arch.
+  // arch without its end showing. Let go, the light runs out of it from the body's end toward the arch. Held up in
+  // somebody's hands it is lit right up to them (over 4 cm), and the loop hanging from them (0.75 m of the chain, as
+  // much of the cord as that is now: loopEnd) is 45% brighter.
   float on=step(0.,drain),rush=on*exp(-max(0.,d-drain)/(1.+.06*span));
-  float lit=smoothstep(0.,.6,d)*exp(-.06*d)*(1.-smoothstep(22.,36.,d))*smoothstep(0.,1.25,far)*mix(1.,smoothstep(drain-.8,drain,d),on);
+  float lit=smoothstep(0.,mix(.6,.04,held),d)*(1.+.45*held*(1.-smoothstep(loopEnd-.05,loopEnd+.05,d)))*exp(-.06*d)*(1.-smoothstep(22.,36.,d))*smoothstep(0.,1.25,far)*mix(1.,smoothstep(drain-.8,drain,d),on);
   // A broad shimmer, barely there, coming in from the far end; the beads; and on the first pulse of the night one
   // bright bead that runs from the body all the way to the arch.
   float sh=1.+.08*sin((key-tm*.65)*1.05),b=bead(key),age=tm-kick.x;
   float q=(d-age*kick.y*.5)/.9,k=kick.x>-1e3&&age>=0.&&age<2.4?exp(-q*q)*(1.-smoothstep(1.9,2.4,age)):0.;
   float fog=air(),seen=lit*rec.y*fog;
+  // Swung out from the hip into the edge of the picture: a glimpse there, at about 15% of its light, never a line.
+  float edge=smoothstep(.78,.98,max(abs(ndc.x),abs(ndc.y)));
+  seen*=mix(1.,.15,wisp*edge*(1.-smoothstep(1.4,1.9,d)));
   float lum=seen*glow*sh*(1.+1.4*b+4.5*k+2.2*rush);
   // Premultiplied: the core covers what is behind it (a bright floor is not bleached by it), the halo only adds.
   vec3 rgb=hue*(core*lum+halo*.06*lum*(1.+3.*b+9.*k));
@@ -73,7 +79,7 @@ export class Strand{
   /** Per edge: where along the walk it lies (metres from the tail, never changing), how much of it is still lit
    * (a loop being let go fades), and 0 where it is pinned (in the arch) or 1. */
   readonly info=new Float32Array(most*6)
-  readonly u={tm:{value:0},view:{value:720},heft:{value:0},glow:{value:1},span:{value:1},pace:{value:1},drain:{value:-1},
+  readonly u={tm:{value:0},view:{value:720},heft:{value:0},glow:{value:1},span:{value:1},pace:{value:1},drain:{value:-1},held:{value:0},wisp:{value:0},loopEnd:{value:.75},
     haze:{value:new T.Vector2(60,300)},kick:{value:new T.Vector2(-1e4,1)},hue:{value:new T.Color(1.15,1.24,1.38)}}
   constructor(){
     const index=[]
