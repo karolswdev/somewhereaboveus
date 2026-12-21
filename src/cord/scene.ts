@@ -28,6 +28,20 @@ const unanswered=14,letter=20
 const reach=5.5,close=3.5,gazed=1
 /** Seconds the small one waits on the question nobody could say yes to before it answers it itself. */
 const unsure=6
+/** The two teaching questions at the Processional Way are asked, and the no is shown, from no further than `taught`
+ * metres and with no resident within `room` metres of the line from the visitor to it (or of it): this is where
+ * yes and no are learnt, and it has to read the first time. Waited for `fussy` seconds at most, then as any line. */
+const taught=3.8,room=.8,fussy=12
+/** Metres of give on `taught` for the second turn of the no it shows itself: it is already standing where it asked. */
+const drift=.3
+/** Seconds a turn of its face away takes (listeners.ts): no is kept as shown once the second has been seen whole. */
+const turning=2.2
+/** Vesper Falls: seconds after the bicycle and its bell have come through that its line may be said. */
+const rang=1.6
+/** The World Disc: seconds the room below is looked at, once it can be made out, before it is asked about; seconds
+ * left after a pulse given down to it for what answers to play; and seconds over the edge after which it is asked
+ * anyway, once the room has come near. */
+const watch=5,stirs=3,longest=40
 /** The pulse in the first minute: seconds after the Skymall has opened before it is shown to someone who has not stood
  * near the hoods yet, and how near that is; and seconds into the Processional Way before it is shown again. */
 const bloom=12,hoods=5.5,leads=8
@@ -41,7 +55,7 @@ export class Scene{
   /** An answer has been given. The small one gives it back first (listeners.ts), and then, `at`, says its line: or
    * asks again, where what it was teaching was not yet taken. Anything it says waits until it is seen saying it.
    * `turn`: it turns its face away (again) first. `stay`: the room's stage is not done with yet. */
-  private reply?:{at:number,text:string,again?:Ask,turn?:boolean,stay?:boolean,from?:T.Vector3}
+  private reply?:{at:number,text:string,again?:Ask,turn?:boolean,stay?:boolean,from?:T.Vector3,learn?:boolean}
   /** The yes has been taught in this room, the no shown; when the last pulse was given; and how long the small one
    * has been looking at the visitor's cord before the first thing it ever says. */
   private taught=false;private told=false;private knocked=-9;private gazing=0
@@ -70,7 +84,7 @@ export class Scene{
     if(this.reply)return this.reply.again?'ask':this.reply.text?'line':''
     switch(d.stage){
       case 0:return beat.line?'line':''
-      case 1:return beat.after&&(beat.verb?this.done(beat.verb,w):s.pulses>0)?'line':''
+      case 1:return beat.after&&(beat.verb?this.done(beat.verb,w):this.pulsed(w))?'line':''
       case 2:{
         const open=!!beat.ask&&!(beat.ask.id in d.answers)
         return open||beat.teach&&!this.taught||beat.teachNo&&!this.told?'ask':''
@@ -116,9 +130,11 @@ export class Scene{
     const r=this.reply
     // Nothing that was waiting to be said once nobody stayed for it is said after they have walked off.
     if(r?.from&&r.text&&p.distanceTo(r.from)>11&&!this.seen(p))r.text=''
-    if(r&&s.clock>=r.at&&(!r.again&&!r.text||this.seen(p))){
+    if(r&&s.clock>=r.at&&(r.turn?this.shows(p,taught+drift):r.again?this.shows(p):!r.text||this.seen(p))){
       this.reply=undefined;this.wanted=0
-      if(r.turn)s.listeners.mirror(2)
+      // The second turn of the no it shows itself is turned where it is seen, and then no has been shown.
+      if(r.turn){s.listeners.mirror(2);this.reply={at:s.clock+turning,text:'',learn:true};this.wanted=0;return}
+      if(r.learn)this.learnt('no')
       if(r.again){this.q={ask:r.again,kind:'teach',at:p.clone(),since:s.clock,knocks:0,last:0};slate.ask(r.again.q)}
       else{
         if(r.text)void slate.say(r.text)
@@ -142,9 +158,9 @@ export class Scene{
       case 1:{
         const v=beat.verb,need=v==='rise'||v==='slow'?v:!v&&beat.after?'pulse':undefined,waited=s.clock-this.mark
         s.tool=v==='rise'?'Levitate':v==='slow'?'Dream Time':''
-        if(v?this.done(v,w):!beat.after||s.pulses>0){
-          // Said once it is done, as soon as the small one can be seen saying it.
-          if(beat.after&&(s.age<this.lead(w)||!this.seen(p)))return
+        if(v?this.done(v,w):!beat.after||this.pulsed(w)){
+          // Said once it is done, as soon as the small one can be seen saying it. (At Vesper Falls, once the bell has rung.)
+          if(beat.after&&(s.age<this.lead(w)||w.id==='citadel'&&s.clock-s.leaked<rang||!this.seen(p)))return
           this.wanted=0
           if(beat.after)void slate.say(beat.after)
           if(this.hinted)slate.hint('')
@@ -167,7 +183,7 @@ export class Scene{
         const ask=kind==='ask'?beat.ask!:{id:kind,q:kind==='teach'?beat.teach!:beat.teachNo!,yes:'',no:'',none:'',held:['','']} as Ask
         // Not in the doorway: the room is seen first, and the small one is looked at when it asks. A breath is
         // left after whatever was said or done before it. The wait is only the earliest it can come.
-        if(s.clock-this.mark<(this.mark>1?2.5:0)||s.age<this.lead(w)||!this.seen(p))return
+        if(s.clock-this.mark<(this.mark>1?2.5:0)||s.age<this.lead(w)||!(kind==='ask'?this.seen(p):this.shows(p)))return
         this.wanted=0
         this.q={ask,kind,at:p.clone(),since:s.clock,knocks:0,last:0}
         slate.ask(ask.q)
@@ -208,6 +224,32 @@ export class Scene{
     const s=this.s,l=s.listeners,a=l.small
     this.wanted||=s.clock
     return !!a&&a.visible&&l.shown&&l.framed&&Math.hypot(a.position.x-p.x,a.position.z-p.z)<=most
+  }
+  // The teaching beats: seen, near, and with nobody standing in the way of it or beside it. Waited for a while at most.
+  private shows(p:T.Vector3,most=taught){
+    const s=this.s
+    if(!this.seen(p))return false
+    if(s.clock-this.wanted>fussy)return true
+    const a=s.listeners.small
+    if(!a||Math.hypot(a.position.x-p.x,a.position.z-p.z)>most)return false
+    return this.clear(p,a.position)
+  }
+  // Nobody within `room` metres of the line from the visitor to the small one, nor of the small one itself.
+  private clear(p:T.Vector3,a:T.Vector3){
+    const w=this.s.w,small=this.s.listeners.small
+    if(!w)return true
+    const lx=a.x-p.x,lz=a.z-p.z,ll=lx*lx+lz*lz||1
+    return !w.actors.some(b=>{
+      if(b===small||!b.visible)return false
+      // (Beside or behind the visitor is not in the way: at their shoulder, 0.8 m off the line is out of the picture.
+      // Beyond the small one, its nearness to it is what counts.)
+      const q=b.position,u=Math.min(1,((q.x-p.x)*lx+(q.z-p.z)*lz)/ll)
+      return u>=.1&&Math.abs(q.y-a.y)<3&&Math.hypot(p.x+lx*u-q.x,p.z+lz*u-q.z)<room
+    })
+  }
+  // A pulse has been given here that brings what the room's line waits on. At Vesper Falls, the bell: it rang.
+  private pulsed(w:World){
+    return w.id==='citadel'?this.s.leaked>=0:this.s.pulses>0
   }
   // The Processional Way, where it is met: close enough, and in the picture, it looks down at the cord where it
   // leaves the visitor's hip for a second, and then up at them to say it. Looked away from, it looks up again.
@@ -253,9 +295,12 @@ export class Scene{
     if(q.kind==='no'){
       // Asked something the visitor can see is not so. Two pulses: their no, given back as any no is. One, or none:
       // it answers it itself, the two muted taps and its face turned away, twice. (Only a crossing lets it go.)
-      this.learnt('no')
+      // (Kept as learnt once it has been shown whole: at once if it was theirs, after its second turn if not.)
+      this.told=true
+      if(a===2)this.learnt('no')
       s.below.answer(2);s.listeners.mirror(2)
       this.reply=a===2?{at:s.clock+2.3,text:''}:{at:s.clock+2.3,text:'',turn:true}
+      this.wanted=s.clock
       return
     }
     if(a)s.below.answer(a)
@@ -292,6 +337,9 @@ export class Scene{
     s.tool=s.down<0?'Levitate':''
     // Not before the room below has been looked at for a while, nor while anyone is still on the way (within reason).
     if(d.stage>=4||s.down<(s.listeners.settled?11:26)||this.wording||slate.busy)return
+    // And not before the room can be made out and has been looked at for a few seconds; nor while what a pulse sent
+    // down there is still answering. Over the edge long enough, it is asked anyway.
+    if((s.watched<watch||s.clock-s.sent<stirs)&&s.down<longest)return
     this.wording=true
     slate.ask(s.beat!.line!)
     void slate.word().then(typed=>{
