@@ -30,6 +30,17 @@ const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 const work=40
 /** Metres from the arch ahead at which the small one stops. */
 const line=6.5
+/** Answers said back on the way home, at the most. */
+const most=3
+/** Staying: seconds over which a visitor walking into the small one's line is brought to rest; after their word has
+ * been read, the breath before a step can count; and how long that fresh step toward the arch must be kept up. A step
+ * is fresh once they have let go of the way they were walking for `loose` seconds. */
+const rest=.6,ready=.8,step=.4,loose=.15
+/** Metres from the small one, all told, that it is seen taking up the cord; and back along the cord from where the
+ * visitor lets go, at least and at most, that it takes it up (their walk eases on past that, `own/ease` metres). */
+const holdAt=3.4,fetchFrom=1.8,fetchTo=3.5,ease=3
+/** Metres: however fast they came, nobody is brought to rest nearer the arch than this. */
+const nearest=line-2.5
 /** The rooms that pass over the picture once the cord has them, and the seconds each is given: faster and faster,
  * and the one the night began in last. That one is held while the tape runs out. */
 const homeward:[room:string,seconds:number][]=[['terrace',1.6],['park',1.35],['procession',1.1],['mall',2.05]]
@@ -58,6 +69,11 @@ export class Passage{
   private state:''|'open'|'home'|'woke'=''
   private effort=0
   private lines:{text:string,room:string}[]=[]
+  // Brought to rest at the line: since when (-1 not), how far from the arch they may come, when their word had been
+  // read (-1 not yet), the seconds they have not been pushing on, whether they let go since, and of a fresh push.
+  private clock=0;private halt=-1;private edge=0;private read=-1;private idle=0;private freed=false;private push=0
+  // The way the cord took them home, from where they stood to the arch: points, and the metres to each.
+  private way:T.Vector3[]=[];private ways:number[]=[]
   private said=0
   private named=false
   private t=0
@@ -113,8 +129,14 @@ export class Passage{
     this.ahead=g;this.guide=-1;this.past=false
     this.door=archTo(w,w.prev)
     this.state='open';this.effort=this.said=this.wind=this.hush=this.wait=0;this.back=this.named=false
-    // Only what they answered. A question left alone is not said back.
-    this.lines=asks.flatMap(a=>d.answers[a.id]?[{text:a.held[d.answers[a.id]-1],room:beats.find(b=>b.ask===a)!.room as string}]:[])
+    this.halt=this.read=-1;this.idle=this.push=0;this.freed=false
+    // Only what they answered, and never against them: a no that would be said back as "you said" is not said. The
+    // yeses first, in the order they were asked, and three at the most. A question left alone is not said back.
+    const said=asks.flatMap(a=>{
+      const k=d.answers[a.id],text=k?a.held[k-1]:''
+      return text&&!text.startsWith('you said')?[{text,room:beats.find(b=>b.ask===a)!.room as string,yes:k===1}]:[]
+    })
+    this.lines=[...said.filter(l=>l.yes),...said.filter(l=>!l.yes)].slice(0,most).map(({text,room})=>({text,room}))
     // The small one can come no nearer the arch ahead than this.
     this.listeners.bar=g&&{x:g.x,z:g.z,r:line}
     // The night as the directory keeps it, one small still to a room: the rooms an answer was given in, and the way out.
@@ -129,7 +151,7 @@ export class Passage{
   detach(){
     if(this.state==='open')this.phase=''
     this.listeners.fetch=undefined
-    this.thread.drag=0
+    this.thread.drag=0;this.halt=-1
     this.listeners.bar=undefined;this.listeners.company=''
     this.room=undefined;this.guide=-1
   }
@@ -168,15 +190,36 @@ export class Passage{
     this.below.heart(1+.5*Math.max(k,1-smoothstep(near,2.5,line+2)))
     // Walked home, the small one walks beside them where it can be seen, for as long as it can follow.
     listeners.company=this.wind>.06?'home':''
-    // A few steps past the line the small one cannot cross, it says the one thing it has of theirs. Once.
-    if(!this.named&&near<line-1.6&&listeners.small&&!slate.busy){
-      this.named=true
-      const name=this.night.data.word
-      // Their own word is read, never heard.
-      void slate.say(name?name+'.':passage.threshold,{hold:3,mute:!!name})
+    this.clock+=dt
+    // At the line the small one cannot cross the visitor is brought to rest beside it, the cord drawn tight behind
+    // them, and it says the one thing it has of theirs (once). Walked well back from it, the next time is the same.
+    if(this.halt>=0&&near>line+1.5){this.halt=-1;this.push=this.idle=0;this.freed=false}
+    if(this.halt<0&&near<line&&listeners.small){this.halt=this.clock;this.edge=near;this.push=this.idle=0;this.freed=false}
+    if(this.halt>=0){
+      if(!this.named&&!slate.busy){
+        this.named=true
+        const name=this.night.data.word
+        // Their own word is read, never heard.
+        void slate.say(name?name+'.':passage.threshold,{hold:3,mute:!!name})
+      }
+      if(this.named&&this.read<0&&!slate.busy)this.read=this.clock
+      // Eased to a stop: whatever they gain on the arch is given less and less, and after `rest` seconds none.
+      const give=1-smoothstep(this.clock-this.halt,0,rest)
+      if(near<this.edge&&g){
+        const r=Math.max(nearest,this.edge-(this.edge-near)*give),x=g.x+(p.x-g.x)*r/near,z=g.z+(p.z-g.z)*r/near
+        if(!e.world.blocked(x,p.y,z)){p.x=x;p.z=z;this.edge=r}
+      }
+      // Staying is a fresh step: once the word has been read, and a breath after, they let go of the way they were
+      // walking and push on toward the arch again. Holding on through all of it only stands them at the line, and
+      // a step taken while the word is still up does not count.
+      const toward=g&&own>.4?(v.x*(g.x-p.x)+v.z*(g.z-p.z))/(own*Math.max(near,1e-3)):0,pushing=toward>.5&&along<=.3
+      const armed=this.read>=0&&this.clock-this.read>=ready
+      this.idle=pushing?0:this.idle+dt
+      if(armed&&this.idle>loose)this.freed=true
+      this.push=pushing&&this.freed&&near<line?this.push+dt:0
+      // Gone on past it, into the light of the arch: the cord is let go of there, and nothing weighs anything.
+      if(this.push>=step&&this.wind<.06){this.let(p);return}
     }
-    // Gone on past it, into the light of the arch: the cord is let go of there, and nothing weighs anything.
-    if(this.named&&near<3.4&&along<=.3&&this.wind<.06){this.let(p);return}
     if(this.said<this.lines.length&&k>=(this.said+.5)/(this.lines.length+1)&&!slate.busy){
       // Each answer comes back over the room it was given in, and the tape is held for it.
       const answer=this.lines[this.said++]
@@ -189,18 +232,22 @@ export class Passage{
   }
   // The visitor has let go. The small one goes back to the cord, on its own side of the line, and takes it up.
   private let(p:T.Vector3){
-    const {thread,listeners}=this,g=this.gold!,dir=thread.home(this.dir),at=new T.Vector3(p.x,0,p.z)
-    for(let s=0;s<14&&Math.hypot(at.x-g.x,at.z-g.z)<line+.35;s+=.25)at.set(p.x+dir.x*s,0,p.z+dir.z*s)
+    const {thread,listeners}=this,g=this.gold!,at=new T.Vector3(),e=this.e,v=e.velocity,own=Math.min(3.55,Math.hypot(v.x,v.z))
+    // Back along the cord the way they really came, on its own side of the line: as far as leaves it a few steps from
+    // where their walk will ease out, seen whole, holding it.
+    let s=clamp(holdAt-(own>.2?own:.8)/ease,fetchFrom,fetchTo)
+    for(;s<fetchTo&&Math.hypot(thread.along(s,at).x-g.x,at.z-g.z)<line+.35;s+=.1);
+    thread.along(Math.min(s,fetchTo),at)
     thread.part(true)
     listeners.fetch=at;listeners.cradle=false
     this.letting=0;this.gripped=this.spoke=-1;this.owed=!!listeners.small;this.there=this.room
     this.stay()
     // The walk eases out from the way they were going, and they are turned to look back.
-    const e=this.e,v=e.velocity,own=Math.min(3.55,Math.hypot(v.x,v.z))
     if(own>.2)this.glide.set(v.x,0,v.z).setLength(own);else this.glide.set(g.x-p.x,0,g.z-p.z).setLength(.8)
     this.eye.set(e.yaw,e.pitch)
     const small=listeners.small?.position
     if(small)this.behind.set(small.x,small.y+.5,small.z);else this.behind.set(at.x,p.y-1.2,at.z)
+    this.halt=-1
     // Which side of the arch they let go on: the way in is from there, even once they are half through it.
     const a=this.ahead
     this.facing=a&&(p.x-a.x)*Math.sin(a.yaw)+(p.z-a.z)*Math.cos(a.yaw)<0?-1:1
@@ -217,7 +264,8 @@ export class Passage{
     if(this.gripped<0&&listeners.fetched)this.gripped=t
     if(this.gripped<0)return
     const a=small.position,yaw=small.rotation.y,k=t-this.gripped
-    thread.grip(this.hand.set(a.x+Math.sin(yaw)*.2,a.y+.52,a.z+Math.cos(yaw)*.2))
+    // Gathered against its chest, where the loop is seen against the robe as the light goes out of it.
+    thread.grip(this.hand.set(a.x+Math.sin(yaw)*.22,a.y+.9,a.z+Math.cos(yaw)*.22))
     if(this.spoke<0&&k>1.1&&!slate.busy){this.spoke=t;void slate.say(passage.hold,{hold:2.6})}
     const said=this.spoke<0?-1:t-this.spoke
     // Down at it in its hands, up to say it, and down again as the light goes out of it.
@@ -236,8 +284,8 @@ export class Passage{
     // Back round once the light has gone out of it (or it never came for it, or too long has passed).
     if(this.onwardAt<0&&(t>15||said>5.2||!small&&t>3||this.letting<0&&this.spoke>=0))this.onwardAt=t
     const turning=this.onwardAt>=0
-    // Their own way, slower and slower, never into the arch.
-    const run=Math.exp(-2.2*t)*dt,x=p.x+this.glide.x*run,z=p.z+this.glide.z*run
+    // Their own way, slower and slower, never into the arch: a step or so, no more (at a walk, 1.2 m).
+    const run=Math.exp(-ease*t)*dt,x=p.x+this.glide.x*run,z=p.z+this.glide.z*run
     if(!turning&&Math.hypot(x-a.x,z-a.z)>2.2&&!w.blocked(x,p.y,z)){p.x=x;p.z=z}
     if(small)this.behind.lerp(spot.set(small.x,small.y+.5,small.z),1-Math.exp(-dt*5))
     const b=this.behind,by=Math.atan2(p.x-b.x,p.z-b.z),bp=clamp(Math.atan2(b.y-p.y,Math.hypot(b.x-p.x,b.z-p.z)),-.5,.05)
@@ -271,19 +319,45 @@ export class Passage{
     // The small one can follow no further.
     this.listeners.company='left'
     this.from.copy(e.camera.position);this.turn.set(e.yaw,e.pitch)
+    this.trace()
     this.reel=homeward.map(([room,life])=>({room,life,peak:.92}))
     this.shown=undefined;this.wait=lead
     void slate.say(passage.gone.replace('{span}',span(this.night.data.awayMs)),{hold:2.6})
   }
-  // It has them by the hip: it turns them round and draws them out backward through the arch they came in by,
-  // eyes still on the room as it goes and on whoever is left standing in it, and the room falls away.
-  private carry(){
-    const {e}=this,c=e.camera,d=this.door,w=e.world,t=this.t,from=this.from
-    // Taken somewhere else on the way (a bracket key, the Atlas): the tape runs out wherever they are.
-    if(!d||w!==this.room)return
+  // The way out is the way the cord lies: from where they stand, back along it to the arch they came in by, and on
+  // into the arch. Read once, as the cord takes them.
+  private trace(){
+    const d=this.door,from=this.from,way=this.way,ways=this.ways
+    way.length=ways.length=0
+    if(!d)return
     const side=(from.x-d.x)*Math.sin(d.yaw)+(from.z-d.z)*Math.cos(d.yaw)>=0?1:-1,nx=side*Math.sin(d.yaw),nz=side*Math.cos(d.yaw)
-    const go=.74*smoothstep(t,0,3.3)+.26*smoothstep(t,2.4,total)
-    c.position.set(lerp(from.x,d.x-nx*into,go),lerp(from.y,d.y+1.67,smoothstep(t,0,1.7)),lerp(from.z,d.z-nz*into,go))
+    const add=(x:number,z:number)=>{
+      const b=way[way.length-1],gap=b?Math.hypot(x-b.x,z-b.z):0
+      if(b&&gap<.05)return
+      ways.push((ways[ways.length-1]??0)+gap);way.push(new T.Vector3(x,0,z))
+    }
+    add(from.x,from.z)
+    const q=new T.Vector3(),far=this.thread.paid+6
+    // Until it reaches the face of the arch.
+    for(let s=.5;s<far;s+=.5){
+      this.thread.along(s,q)
+      if((q.x-d.x)*nx+(q.z-d.z)*nz<.4)break
+      add(q.x,q.z)
+    }
+    add(d.x+nx*.4,d.z+nz*.4);add(d.x-nx*into,d.z-nz*into)
+  }
+  // It has them by the hip: it turns them round and draws them out backward through the arch they came in by, along
+  // the cord, eyes still on the room as it goes and on whoever is left standing in it, and the room falls away.
+  private carry(){
+    const {e}=this,c=e.camera,d=this.door,w=e.world,t=this.t,from=this.from,way=this.way,ways=this.ways
+    // Taken somewhere else on the way (a bracket key, the Atlas): the tape runs out wherever they are.
+    if(!d||w!==this.room||way.length<2)return
+    const side=(from.x-d.x)*Math.sin(d.yaw)+(from.z-d.z)*Math.cos(d.yaw)>=0?1:-1,nx=side*Math.sin(d.yaw),nz=side*Math.cos(d.yaw)
+    const go=.74*smoothstep(t,0,3.3)+.26*smoothstep(t,2.4,total),m=go*ways[ways.length-1]
+    let i=1
+    while(i<ways.length-1&&ways[i]<m)i++
+    const a=way[i-1],b=way[i],k=clamp((m-ways[i-1])/Math.max(1e-6,ways[i]-ways[i-1]),0,1)
+    c.position.set(lerp(a.x,b.x,k),lerp(from.y,d.y+1.67,smoothstep(t,0,1.7)),lerp(a.z,b.z,k))
     // Down the room, and a little toward the small one if it is standing there.
     const small=this.listeners.small?.position,near=small&&Math.hypot(small.x-d.x,small.z-d.z)<9?.72:0
     const ax=lerp(d.x+nx*16,small?.x??0,near),az=lerp(d.z+nz*16,small?.z??0,near),turn=smoothstep(t,.1,turned)

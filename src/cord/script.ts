@@ -34,11 +34,16 @@ export interface Beat{
   ask?:Ask,
   /** An earlier room returns as a second exposure, and one line is added. */
   recall?:{room:RoomId,then:string},
-  /** Something in this room stops while the visitor watches: on their first pulse here, not before. */
+  /** Something in this room stops while the visitor watches: on their first pulse here, not before. (No room does
+   * any more: a room's own water, spray and sound are the base game's and are never taken away. stops.ts is unused.) */
   stops?:boolean,
   /** The answer is taught, not explained: the small one asks something the visitor can check with their own eyes,
    * waits for one pulse, and dips its head. Never said back at the end. */
   teach?:string,
+  /** And then no is shown, not explained: it asks something the visitor can see is not so. Two pulses are their no;
+   * one, or none, and it answers it itself (two muted taps, its face turned away twice). Never said back, and not
+   * one of the answers. */
+  teachNo?:string,
   /** Act II's wonder rooms: nobody here grieves. A pulse bends the dream (a gold bloom, a hush) and brings nothing through. */
   wonder?:boolean,
   /** The place offers what the waking world holds back. Do the thing and the counter's hour stops; it jumps on when you leave it. */
@@ -63,7 +68,7 @@ export const beats:Beat[]=[
   b('suite',1,L('tick',true),false,{verb:'slow'}),
   b('wardrobe',1,L('hangers',true),false),
   // II · The Leak. The small one is the first to face the visitor.
-  b('procession',2,L('radio',true),true,{line:'you still have yours.',after:'again.',teach:'can you see the gold.'}),
+  b('procession',2,L('radio',true),true,{line:'you still have yours.',after:'again.',teach:'can you see the gold.',teachNo:'is it raining here.'}),
   b('curtain',2,L('car',true),true,{ask:ask('window','is there a window near you.','look out of it for me.','we have these. they don’t open.','look round.',
     ['there is a window near you.','there is no window near you.'])}),
   b('organ',2,L('cough',true),true,{verb:'notes',after:'close enough. i forgot the rest.'}),
@@ -76,7 +81,8 @@ export const beats:Beat[]=[
   b('valley',3,L('engine',true),true,{overlook:{stage:2,line:'it looks smaller from here.'},ask:ask('sky','did you look at the sky today.','ours doesn’t move.','it was there the whole time.','it’s all right.',
     ['you looked at the sky today.','you did not look at the sky today.'])}),
   b('reservoir',3,L('sprinkler'),true,{verb:'slow'}),
-  b('citadel',3,L('bell',true),true,{verb:'wade',stops:true,line:'it used to run.'}),
+  // Vesper Falls keeps running. A bicycle and its bell come through on the first pulse here, and nothing rings back.
+  b('citadel',3,L('bell',true),true,{after:'someone used to ring back.'}),
   b('bubbles',3,null,false,{verb:'pop',wonder:true}),
   b('spores',3,null,false,{verb:'rise',wonder:true}),
   b('desert',3,null,false),
