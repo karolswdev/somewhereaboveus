@@ -22,6 +22,16 @@ const slackBy=[.06,.06,.05,.03,.02,.02]
 const window=38
 /** The hip, from the eye: down, to the left, and behind, on the body's own heading. */
 const hipDown=.7,hipLeft=.22,hipBack=.05
+/** Held in somebody's hands (`hold`): the first 0.75 m hangs from the grip as one curve, out 0.25 m toward whoever is
+ * looking and 0.32 m down, and comes back up to the other hand, 0.3 m along (across the picture, so it reads as a loop
+ * and not as a line folded on itself). */
+const loop=.75,loopOut=.25,loopDown=.32,loopBack=.3
+/** The swing, in the first act: on the first steps taken in a room and on a sharp turn, for 0.7 s, the hanging stretch
+ * swings out and up from the hip to where it grazes the lower left of the picture of somebody looking ahead (0.4 m deep,
+ * across the corner of the frame, in from outside it and out again), and falls back: what a newcomer catches out of
+ * the corner of an eye, at about 15% of its light there (strand.ts).
+ * (Swung out only 0.12 to 0.18 m, as first asked, it never reaches the picture: the hip is 0.7 m below the eye.) */
+const swingFor=.7,swingDeep=.4,swingFrom=new T.Vector2(-1.12,-.5),swingTo=new T.Vector2(-.42,-1.12)
 
 /** The live end of the cord. Point 0 is held at the hip (or wherever the end is, let go), the last lies on the walk. */
 class Tether{
@@ -37,6 +47,8 @@ class Tether{
   readonly loose=new Float32Array(links)
   private acc=0
   private clock=0
+  /** Seconds into a swing (-1: none). */
+  swing=-1
   /** Straight to rest, still: a new room, or a jump. */
   snap(){this.x.set(this.rest);this.was.set(this.rest);this.v.fill(0);this.acc=0}
   step(dt:number,slack:number){
@@ -84,6 +96,8 @@ class Tether{
 
 /** The cord: a thread of light from the visitor back along the way they came to the arch they came in by. */
 export class Thread{
+  /** The night's cord, the last one made (rounds.ts reads it for the passer in the Skymall glass). */
+  static last?:Thread
   /** 0 slack, 1 taut. */
   taut=0
   /** Metres per second added to the visitor's motion, toward the arch along the cord. Zero unless the story sets `drag`.
@@ -107,7 +121,7 @@ export class Thread{
   private hung:Hung={x:new Float32Array(links),y:new Float32Array(links),z:new Float32Array(links),d:new Float32Array(links),
     hang:new Float32Array(links),key:new Float32Array(links),n:links}
   /** Where the visitor stands, as the last crumb of the walk (it is not kept). */
-  private foot:Crumb={x:0,y:0,z:0,s:0,kind:'floor',level:0,locked:false,age:0,ox:0,oz:0,sag:NaN}
+  private foot:Crumb={x:0,y:0,z:0,s:0,kind:'floor',level:0,locked:false,age:0,ox:0,oz:0,sag:NaN,rounded:false}
   // The body's end of the cord. Let go, it stays where it falls.
   private end=new T.Vector3()
   private pull=new T.Vector3()
@@ -120,6 +134,34 @@ export class Thread{
   // Let go but still lit, until `drain`. And where somebody else's hands have taken it up.
   private kept=false
   private hand?:T.Vector3
+  // Held up in those hands to be seen (`hold`), and how far into being held it has come (0..1).
+  private holding=false
+  private held=0
+  // Which side of the grip the other hand is: chosen when it is taken up to be held, and kept.
+  private loopSide=0
+  // The chain as it hangs: a cursor along the readings, and a point.
+  private cur=0
+  private o3=new Float32Array(3)
+  private toCam=new T.Vector3()
+  private fwd=new T.Vector3()
+  private bowed=new Float32Array(links)
+  // The first steps in a room (seconds walked) and whether they have swung it, for the swing.
+  private steps=0
+  private swung=false
+  // The body's heading every tenth of a second over the last half second.
+  private headings=new Float32Array(6)
+  private turnAt=0
+  private since=9
+  // The first pulse's bead: when it was sent, whether any of it was seen, and whether one more is owed for when the
+  // cord is first seen. `looking`: seconds it has been in sight so far.
+  private kicked=-1
+  private kickSeen=false
+  private owed=false
+  private owedSent=false
+  private looking=0
+  private probe=new T.Vector3()
+  // How fast the visitor went last frame, on the plan.
+  private speed=0
   /** The body's heading: the way it has been going, eased; held still when it is not going anywhere. */
   private body=0
   private at=new T.Vector3()
@@ -133,6 +175,7 @@ export class Thread{
   private count=0
   private snapped=true
   constructor(private e:Engine){
+    Thread.last=this
     this.walk.clear=(ax,az,bx,bz)=>this.clear(ax,az,bx,bz)
     this.walk.spot=(x,z,level)=>{const w=this.w;if(!w)return true;const h=this.floor(x,z);return Math.abs(h-level)<.3&&!w.blocked(x,h+1.67,z)}
   }
@@ -143,6 +186,7 @@ export class Thread{
   attach(w:World,arch:Arch){
     const p=this.e.camera.position
     this.w=w;this.gone=-1;this.fall=0;this.kept=false;this.hand=undefined;this.eye=p.y
+    this.holding=false;this.held=0;this.loopSide=0;this.steps=0;this.swung=false;this.since=9;this.tether.swing=-1;this.turnAt=0;this.headings.fill(this.e.yaw)
     this.mode='floor';this.pin=undefined;this.read=-1;this.moved=false
     this.drape.strand.u.kick.value.set(-1e4,1)
     this.body=this.e.yaw;this.at.copy(p)
@@ -178,19 +222,31 @@ export class Thread{
     if(!this.w)return out.copy(this.end)
     return this.back(this.end.x,this.end.z,metres,out)
   }
-  /** The first pulse of the night: one bright bead runs down the cord from the hip to the arch, over about two seconds. */
+  /** The first pulse of the night: one bright bead runs down the cord from the hip to the arch, over about two seconds.
+   * If none of it was in sight, one more is sent the first time the cord is in sight. */
   kick(){
+    this.bead()
+    // (The first pulse of a night: whatever was owed on an earlier one on this cord is forgotten.)
+    this.kicked=0;this.kickSeen=false;this.owed=false;this.owedSent=false
+  }
+  private bead(){
     const u=this.drape.strand.u
     u.kick.value.set(u.tm.value,Math.max(4,u.span.value))
   }
   /** Let go. The near end drops where it is, and over two seconds the light runs out of the cord toward the arch. */
-  part(keep=false){if(this.w&&this.gone<0){this.gone=0;this.kept=keep}}
+  part(keep=false){if(this.w&&this.gone<0){this.gone=0;this.kept=keep;this.tether.swing=-1;this.drape.strand.u.wisp.value=0}}
   /** Let go with `part(true)`, it is taken up: its near end is lifted to `at` and held there. */
   grip(at:T.Vector3){this.hand=at.clone()}
   /** And goes dark in those hands anyway: the light runs out of it toward the arch. */
   drain(){this.kept=false}
+  /** Held up to be seen, in the hands that took it up with `grip` (or wherever its end is): its light comes right up to
+   * the hands (it no longer fades in over its first 0.6 m but over 4 cm), its first 0.75 m hangs from the grip as one
+   * curve 0.25 m out toward the camera and 0.32 m down and back up to the other hand, and that stretch is 45% brighter;
+   * let go of with `drain`, its light runs out over 2.2 s. It eases in and out over a
+   * fifth of a second; `drain` still runs the light out of it while it is held. */
+  hold(on:boolean){this.holding=on}
   /** Story Mode is over, or the room is: no cord, and no pull left on the visitor. */
-  detach(){this.w=undefined;this.drape.detach();this.e.pull=undefined;this.e.camera.layers.disable(2)}
+  detach(){this.w=undefined;this.holding=false;this.held=0;this.drape.detach();this.e.pull=undefined;this.e.camera.layers.disable(2)}
   /** Once a frame, after the visitor has moved. `weight` 0..1 brightens the cord and thickens it a little. */
   update(dt:number,weight:number){
     const w=this.w,e=this.e,p=e.camera.position,free=this.gone>=0,{cord}=this.drape.strand
@@ -211,6 +267,7 @@ export class Thread{
         this.end.y=Math.max(this.drape.ground(this.end.x,this.end.z,this.end.y-.9),this.end.y-this.fall*dt)
       }
     }else{
+      this.speed=Math.hypot(p.x-this.at.x,p.z-this.at.z)/Math.max(dt,1e-4)
       this.heading(dt,p)
       // Tied at the hip: below the eye, a little to the left and behind, on the body's heading.
       const s=Math.sin(this.body),c=Math.cos(this.body)
@@ -223,8 +280,13 @@ export class Thread{
     // The act decides how it feels, never what shape it is.
     const goal=this.goal()
     this.tension=Math.abs(this.tension-goal)<.001?goal:damp(this.tension,goal,free?7:3.2,dt)
-    cord.visible=this.visible&&this.gone<2
+    this.held=clamp(this.held+(this.holding?dt:-dt)/.2,0,1)
+    this.drape.strand.u.held.value=this.held
+    if(!free)this.sway(dt)
+    // Held up to be seen, the light takes 2.2 s to run out of it rather than 1.85 s.
+    cord.visible=this.visible&&this.gone<(this.holding?2.4:2)
     if(cord.visible){this.draw(w,dt,weight);this.mood(weight)}
+    this.beads(dt)
     this.cost+=(performance.now()-t0-this.cost)*.1
   }
   // What it is to be at, by the act and by what the story has asked of it.
@@ -240,6 +302,55 @@ export class Thread{
     u.glow.value=(.8+.45*weight+.25*t)*glow
     u.pace.value=(1.25-.4*weight)*pace
   }
+  // The swing (first act only): on the first half second of walking in a room, and on a turn of the body of over 60
+  // degrees inside half a second while walking (no more than once every three seconds).
+  private sway(dt:number){
+    const t=this.tether,speed=this.speed,u=this.drape.strand.u
+    if(t.swing>=0){t.swing+=dt;if(t.swing>swingFor)t.swing=-1}
+    this.since+=dt
+    const walking=speed>.5&&this.mode==='floor'
+    this.steps=walking?this.steps+dt:0
+    const hs=this.headings
+    if((this.turnAt+=dt)>=.1){this.turnAt=0;hs.copyWithin(0,1);hs[5]=this.body}
+    const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
+    let turn=0
+    for(let i=0;i<5;i++)turn=Math.max(turn,Math.abs(wrap(this.body-hs[i])))
+    let go=false
+    if(walking&&!this.swung&&this.steps>.5){this.swung=true;go=true}
+    if(walking&&turn>Math.PI/3&&this.since>3){go=true;hs.fill(this.body)}
+    if(go&&t.swing<0&&this.act===1){t.swing=0;this.since=0}
+    if(this.act!==1)t.swing=-1
+    u.wisp.value=t.swing<0?0:Math.sin(Math.PI*t.swing/swingFor)
+  }
+  // The first pulse's bead: was any of it in the picture? If not, one more the first time the cord is seen.
+  private beads(dt:number){
+    const u=this.drape.strand.u
+    if(this.kicked>=0){
+      // On the room's clock, as the bead itself runs; and where it is drawn.
+      const age=u.tm.value-u.kick.value.x,d=age*u.kick.value.y*.5
+      if(!this.kickSeen&&this.inView(d-.6,d+.6,1))this.kickSeen=true
+      if(age>2.4||age<0){this.kicked=-1;if(!this.kickSeen&&!this.owedSent)this.owed=true}
+    }
+    if(!this.owed||this.gone>=0||this.paid<2){this.looking=0;return}
+    // Seen: a good stretch of it, lit, in the picture, for a moment.
+    if(!this.inView(.8,15,6)){this.looking=0;return}
+    if((this.looking+=dt)>.3){this.owed=false;this.owedSent=true;this.bead()}
+  }
+  // At least `need` of the drawn points between `d0` and `d1` metres along it from the body are in the picture.
+  private inView(d0:number,d1:number,need:number){
+    const S=this.drape.strand,c=this.e.camera,q=this.probe,n=S.cord.geometry.drawRange.count/6+1
+    if(!S.cord.visible||!S.cord.parent)return false
+    let got=0
+    for(let i=0;i<n&&i<S.mark.length/6;i++){
+      const d=S.mark[i*6+1]
+      if(d<d0||d>d1||!S.info[i*6+1])continue
+      q.set(S.line[i*6+6],S.line[i*6+7],S.line[i*6+8]).project(c)
+      if(q.z<1&&Math.abs(q.x)<.95&&Math.abs(q.y)<.95&&++got>=need)return true
+    }
+    return false
+  }
+  /** For the checks: the first pulse's bead was seen, one more is owed, it has been sent; the swing; how held it is. */
+  get state(){return {kickSeen:this.kickSeen,owed:this.owed,owedSent:this.owedSent,swing:this.tether.swing,held:this.held}}
   // The body's heading follows the way it is going, at no more than 4 rad/s, and is held below 0.2 m/s.
   private heading(dt:number,p:T.Vector3){
     const vx=(p.x-this.at.x)/Math.max(dt,1e-4),vz=(p.z-this.at.z)/Math.max(dt,1e-4)
@@ -342,7 +453,7 @@ export class Thread{
       // Over the edge of the world nothing is laid at all: the cord stays on the rim.
     }else if(mode==='floor'){
       if(!r.retract(p.x,p.z,vx,vz))r.record(p.x,level,p.z,level)
-      r.cutLoop(p.x,level,p.z,dt,i=>this.restY(i))
+      r.cutLoop(p.x,level,p.z,dt,this.readY,vx,vz)
     }else{
       // In the air it is laid where the hip goes.
       r.record(a.x,a.y,a.z,this.floor(p.x,p.z),mode)
@@ -411,6 +522,7 @@ export class Thread{
     for(let i=i0+1;i<r.n;i++)if((i-i0)%2===0||i===r.n-1){const t=c[w];c[w]=c[i];c[i]=t;w++}
     r.n=w;r.version++
   }
+  private readY=(i:number)=>this.restY(i)
   // Where the cord lies at crumb `i`, for a stretch being let go.
   private restY(i:number){const k=this.walk.c[i];return k.kind==='floor'?this.drape.ground(k.x,k.z,k.level):k.kind==='gate'?this.drape.sillY:k.y}
   // From (x, z), `metres` back along the walk, on the floor, into `out`.
@@ -471,31 +583,53 @@ export class Thread{
     const a=this.end,last=n-1,ex=R.x[last],ey=y[last],ez=R.z[last],flat=Math.hypot(a.x-ex,a.z-ez)
     const slack=slackBy[this.act]??.02,span=flat<.8?0:Math.hypot(a.x-ex,a.y-ey,a.z-ez)
     const length=span?Math.max(reach,span+.6):reach,land=clamp(1.4+12.5*(.06-slack)+.4*this.tension,1.2,2.2)
-    let j=last
-    const {rest,floor,loose,seg}=t
+    const {rest,floor,loose,seg}=t,o3=this.o3,held=this.held,cam=this.e.camera
+    this.cur=last
+    // Held up to be seen: from the grip, one curve out toward the eye and down and back up to the other hand 0.3 m
+    // along; from there it falls as it would, eased back onto the chain it was by the time it lands.
+    const toCam=this.toCam.set(cam.position.x-a.x,0,cam.position.z-a.z).normalize()
+    if(held>0&&!this.loopSide){
+      // The other hand is the one nearer the middle of the picture (nearer the body of whoever holds it, who is looked
+      // at), so the loop hangs out to the side of the robe and what runs on from that hand falls along the robe.
+      const look=cam.getWorldDirection(this.probe)
+      this.loopSide=(look.x*-toCam.z+look.z*toCam.x)>=0?1:-1
+    }else if(!held)this.loopSide=0
+    const sd=this.loopSide,hx=a.x-toCam.z*loopBack*sd,hz=a.z+toCam.x*loopBack*sd
+    let ox=0,oy=0,oz=0
+    if(held>0){this.hangAt(a.x,a.y,a.z,ex,ey,ez,span,slack,land,loop);ox=hx-o3[0];oy=a.y-o3[1];oz=hz-o3[2]}
+    // The swing (first act): the hanging stretch bowed out to a point at the lower left edge of the picture.
+    const sw=t.swing>=0?Math.sin(Math.PI*t.swing/swingFor):0
+    const fw=sw>0?cam.getWorldDirection(this.fwd):this.fwd
     for(let i=0;i<links;i++){
       const u=length*i/(links-1),o=i*3
-      let x:number,yy:number,z:number
-      if(span&&u<span){
-        // Too far from the walk to hang onto it (over the edge of the world, or in somebody's hands): across to it, sagging.
-        const q=u/span
-        x=a.x+(ex-a.x)*q;z=a.z+(ez-a.z)*q;yy=a.y+(ey-a.y)*q-span*(.05+slack)*4*q*(1-q)
-      }else{
-        const back=span?u-span:u,goal=s[last]-back
-        while(j>0&&s[j]>goal)j--
-        const k=Math.min(last,j+1),g=s[k]-s[j]||1,m=clamp((goal-s[j])/g,0,1)
-        x=R.x[j]+(R.x[k]-R.x[j])*m;yy=y[j]+(y[k]-y[j])*m;z=R.z[j]+(R.z[k]-R.z[j])*m
-        if(!span){
-          // Hung from the hip, it falls and lies down onto the walk `land` metres on.
-          const q=1-Math.min(1,u/land),h=q*q
-          x+=(a.x-ex)*h;z+=(a.z-ez)*h;yy+=(a.y-ey)*h
+      this.hangAt(a.x,a.y,a.z,ex,ey,ez,span,slack,land,u)
+      let x=o3[0],yy=o3[1],z=o3[2]
+      if(held>0){
+        let px:number,py:number,pz:number
+        if(u<=loop){
+          const q=u/loop,b=Math.sin(Math.PI*q)
+          px=a.x+(hx-a.x)*q+toCam.x*loopOut*b;pz=a.z+(hz-a.z)*q+toCam.z*loopOut*b;py=a.y-loopDown*b
+        }else{
+          const w=1-smoothstep(u,loop,loop+.9)
+          px=x+ox*w;py=yy+oy*w;pz=z+oz*w
         }
+        x+=(px-x)*held;yy+=(py-yy)*held;z+=(pz-z)*held
       }
+      if(sw>0&&u<land){
+        // (Most of the hanging stretch is carried all the way, so the bow lies along the edge rather than touching it.)
+        const b=Math.min(1,1.8*Math.sin(Math.PI*u/land))*sw,g=clamp((u/land-.12)/.76,0,1)
+        // Where along the corner this point of it goes: in from outside the frame, across, and out again.
+        const v=this.probe.set(swingFrom.x+(swingTo.x-swingFrom.x)*g,swingFrom.y+(swingTo.y-swingFrom.y)*g,.5).unproject(cam).sub(cam.position).normalize()
+        const k=swingDeep/Math.max(.2,v.dot(fw)),wx=cam.position.x+v.x*k,wy=cam.position.y+v.y*k,wz=cam.position.z+v.z*k
+        x+=(wx-x)*b;yy+=(wy-yy)*b;z+=(wz-z)*b
+        this.bowed[i]=b
+      }else this.bowed[i]=0
       rest[o]=x;rest[o+1]=yy;rest[o+2]=z
       this.hung.key[i]=R.key[last]-u
     }
     // Where the drawn walk meets the chain.
-    const junction=j
+    this.hangAt(a.x,a.y,a.z,ex,ey,ez,span,slack,land,length)
+    const junction=this.cur
     for(let i=0;i<links-1;i++){const o=i*3;seg[i]=Math.hypot(rest[o+3]-rest[o],rest[o+4]-rest[o+1],rest[o+5]-rest[o+2])}
     for(let i=0;i<links;i++){
       const o=i*3,fl=D.ground(rest[o],rest[o+2],onFoot?f.level:R.lv[last])
@@ -509,6 +643,9 @@ export class Thread{
       if(far>1.5)t.snap()
       t.step(dt,slack)
     }
+    // Where it is swung out, it is where the swing puts it: the edge of the picture moves with the eye, faster than the
+    // chain can follow.
+    if(sw>0)for(let i=1;i<links;i++){const b=this.bowed[i],o=i*3;for(let k=0;k<3;k++)t.x[o+k]+=(rest[o+k]-t.x[o+k])*b}
     const h=this.hung
     let d=0
     for(let i=0;i<links;i++){
@@ -517,7 +654,32 @@ export class Thread{
       if(i)d+=Math.hypot(t.x[o]-t.x[o-3],t.x[o+1]-t.x[o-2],t.x[o+2]-t.x[o-1])
       h.d[i]=d;h.hang[i]=t.x[o+1]-floor[i]
     }
-    D.write(h,junction,0,d,r.fading,weight,this.kept?-1:this.gone)
+    // How far along it the loop held up ends, as it is now: the brighter stretch is that far.
+    this.drape.strand.u.loopEnd.value=h.d[Math.min(links-1,Math.round(loop/length*(links-1)))]
+    D.write(h,junction,0,d,r.fading,weight,this.kept?-1:this.holding?this.gone*1.85/2.2:this.gone)
+  }
+  // The chain from an end at (ax, ay, az) onto the walk ending at (ex, ey, ez): where the point `u` metres along it
+  // rests, into `o3`. Points are asked in order along it: the cursor into the readings only goes back.
+  private hangAt(ax:number,ay:number,az:number,ex:number,ey:number,ez:number,span:number,slack:number,land:number,u:number){
+    const D=this.drape,R=D.r,{s,y}=D,o3=this.o3,last=this.count-1
+    if(span&&u<span){
+      // Too far from the walk to hang onto it (over the edge of the world, or in somebody's hands): across to it, sagging.
+      const q=u/span
+      o3[0]=ax+(ex-ax)*q;o3[2]=az+(ez-az)*q;o3[1]=ay+(ey-ay)*q-span*(.05+slack)*4*q*(1-q)
+      return
+    }
+    const goal=s[last]-(span?u-span:u)
+    let j=this.cur
+    if(j>last||s[j]<goal)j=last
+    while(j>0&&s[j]>goal)j--
+    this.cur=j
+    const k=Math.min(last,j+1),g=s[k]-s[j]||1,m=clamp((goal-s[j])/g,0,1)
+    o3[0]=R.x[j]+(R.x[k]-R.x[j])*m;o3[1]=y[j]+(y[k]-y[j])*m;o3[2]=R.z[j]+(R.z[k]-R.z[j])*m
+    if(!span){
+      // Hung from the hip, it falls and lies down onto the walk `land` metres on.
+      const q=1-Math.min(1,u/land),h=q*q
+      o3[0]+=(ax-ex)*h;o3[2]+=(az-ez)*h;o3[1]+=(ay-ey)*h
+    }
   }
   // The robed residents who are walking: the cord is pushed round their hems, 8 cm clear, and lies back once they pass.
   private moving:{x:number,z:number,r:number,lo:number,hi:number}[]=[]

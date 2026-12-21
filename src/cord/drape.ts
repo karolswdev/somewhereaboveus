@@ -154,15 +154,37 @@ export class Drape{
       points++
     }
     const hang=(v:number)=>smoothstep(v,.03,.22)
-    for(let i=0;i<h.n;i++)put(h.x[i],h.y[i],h.z[i],h.d[i],hang(h.hang[i]),h.key[i],1,1)
+    // The hung stretch, curved between its points (a Catmull-Rom through them, three more between each two), so that a
+    // chain of a few links reads as a thread where it bends: a loop in somebody's hands, a turn close to the body.
+    const cr=(p0:number,p1:number,p2:number,p3:number,t:number)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t)
+    for(let i=0;i<h.n;i++){
+      put(h.x[i],h.y[i],h.z[i],h.d[i],hang(h.hang[i]),h.key[i],1,1)
+      if(i===h.n-1)break
+      const a=Math.max(0,i-1),b=i+1,c=Math.min(h.n-1,i+2)
+      for(let k=1;k<4;k++){
+        const t=k/4
+        // (Never lower than the lower of the two it lies between: the curve does not dip through the floor.)
+        put(cr(h.x[a],h.x[i],h.x[b],h.x[c],t),Math.max(Math.min(h.y[i],h.y[b]),cr(h.y[a],h.y[i],h.y[b],h.y[c],t)),cr(h.z[a],h.z[i],h.z[b],h.z[c],t),
+          h.d[i]+(h.d[b]-h.d[i])*t,hang(h.hang[i]+(h.hang[b]-h.hang[i])*t),h.key[i]+(h.key[b]-h.key[i])*t,1,1)
+      }
+    }
     // The readings that keep the shape: close together where it bends or climbs, far apart on open floor.
     let e=to,total=d0
     const at=(i:number)=>d0+s[to]-s[i]
     for(let i=to-1;i>from&&points<most-40;i--){
       const o=i-1,run=s[e]-s[o]
-      let keep=run>Math.min(.9,.1+.045*at(i))||kd[i]!==kd[e]
+      if(run<1e-6)continue
+      // Short of points (a long, winding walk), it is kept coarser the fewer are left, rather than cut short.
+      const spare=Math.max(1,(points-(most-160))/30)
+      let keep=run>Math.min(.9*spare,(.1+.045*at(i))*spare)||kd[i]!==kd[e]
       if(!keep){
-        const slack=.004+Math.min(.016,.002*at(i))
+        // Nor does it turn by more than a few degrees between two of them: a rounded turn seen from a step or two away
+        // shows its facets otherwise. (Further off, where a degree is less than a pixel, more.)
+        const fx=x[e-1]-x[e],fz=z[e-1]-z[e],gx=x[o]-x[e],gz=z[o]-z[e],fl=Math.hypot(fx,fz),gl=Math.hypot(gx,gz)
+        keep=fl>1e-4&&gl>1e-4&&(fx*gx+fz*gz)/(fl*gl)<1-.5*(Math.min(1.2,(3+Math.max(0,at(i)-6)*.6)*spare*Math.PI/180))**2
+      }
+      if(!keep){
+        const slack=(.004+Math.min(.016,.002*at(i)))*spare
         for(let k=e-1;k>o&&!keep;k--){
           const t=(s[e]-s[k])/run
           keep=Math.abs(y[k]-y[e]-(y[o]-y[e])*t)>slack||Math.abs(x[k]-x[e]-(x[o]-x[e])*t)>slack||Math.abs(z[k]-z[e]-(z[o]-z[e])*t)>slack
