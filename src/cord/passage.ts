@@ -264,8 +264,10 @@ export class Passage{
     if(this.gripped<0&&listeners.fetched)this.gripped=t
     if(this.gripped<0)return
     const a=small.position,yaw=small.rotation.y,k=t-this.gripped
-    // Gathered against its chest, where the loop is seen against the robe as the light goes out of it.
-    thread.grip(this.hand.set(a.x+Math.sin(yaw)*.22,a.y+.9,a.z+Math.cos(yaw)*.22))
+    // Gathered against its chest, where the loop is seen against the robe as the light goes out of it. A little to
+    // one side of its middle: the cord it took up runs straight back from it along the walk, so from where the visitor
+    // was turned round to look, a cord held dead centre hangs behind its own robe and is not seen.
+    thread.grip(this.hand.set(a.x+Math.sin(yaw)*.22+Math.cos(yaw)*.42,a.y+.9,a.z+Math.cos(yaw)*.22-Math.sin(yaw)*.42))
     if(this.spoke<0&&k>1.1&&!slate.busy){this.spoke=t;void slate.say(passage.hold,{hold:2.6})}
     const said=this.spoke<0?-1:t-this.spoke
     // Down at it in its hands, up to say it, and down again as the light goes out of it.

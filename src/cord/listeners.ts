@@ -7,6 +7,7 @@ import {route} from './script'
 import {Small,crown,prepare} from './small'
 import {Glide,calm,hurry,flee} from './glide'
 import type {Arch} from './ways'
+import {warm} from './ghost'
 import type {Gate} from '../world'
 
 // The hooded ones. In a story room every head is bowed, and stays bowed:
@@ -165,7 +166,7 @@ export class Listeners{
       const being=this.being=new Small(()=>{
         if(this.being!==being)return
         const seen=actor.visible;actor.visible=true
-        void this.e.renderer.compileAsync(actor,this.e.camera,w.scene).catch(()=>{})
+        warm(this.e,actor,w.scene,()=>this.being===being&&this.w===w&&this.e.world===w)
         actor.visible=seen
       }),actor=being.group
       // The warmth in its hood is one of the room's lights from the start (small.ts says why).

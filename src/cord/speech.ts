@@ -17,7 +17,7 @@ type Take={bytes:Promise<ArrayBuffer|null>,buffer?:Promise<AudioBuffer|null>}
 
 /** Everything the small one may say in a room: the beat's own lines, and at the World Disc and in the last passage, theirs. */
 export function heard(beat:Beat,answers:Record<string,Answer>,extra:string[]=[]){
-  const a=beat.ask,out=[beat.line,beat.after,beat.teach,beat.recall?.then,beat.pull?.line,beat.overlook?.line,beat.tall,...extra]
+  const a=beat.ask,out=[beat.line,beat.after,beat.teach,beat.teachNo,beat.recall?.then,beat.pull?.line,beat.overlook?.line,beat.tall,...extra]
   if(a)out.push(a.q,a.yes,a.no,a.none)
   if(beat.room==='disc')out.push(word.kept,word.empty)
   if(beat.room==='maze'){
