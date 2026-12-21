@@ -117,8 +117,9 @@ export class Glide{
    * step by step. Either way it never changes how fast it is rising all at once. Returns where it is. */
   rise(dt:number,y:number,to:number,free:boolean,fast=1){
     if(dt<=0)return y
-    // (`fast`: floating free a long way after somebody, out of their sight, it may rise or sink faster than it drifts.)
-    const [gain,most,push]=free?[.85,1.6*fast,gather*fast]:[7,2.6,14],want=clamp((to-y)*gain,-most,most)
+    // (`fast`: floating free a long way after somebody, out of their sight, it may rise or sink faster than it drifts;
+    // stepping after somebody down a steep flight, it steps as fast as they do.)
+    const [gain,most,push]=free?[.85,1.6*fast,gather*fast]:[7,2.6*fast,14*fast],want=clamp((to-y)*gain,-most,most)
     this.vy+=clamp(want-this.vy,-push*dt,push*dt)
     return y+this.vy*dt
   }
