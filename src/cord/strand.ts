@@ -1,131 +1,112 @@
 import * as T from 'three'
 
-// What the cord is drawn with: a ribbon turned to the lens along the string
-// (see thread.ts for where the string lies), and under it a second ribbon laid
-// flat on the floor, which is the light the cord throws down.
+// What the cord is drawn with: one silver filament. A ribbon turned to the lens carries it (thread.ts says where the
+// cord lies, drape.ts how it hangs); across that ribbon there is one thin core of light, two pixels or less however
+// near or far, and around it a breath of its own glow. Nothing is laid on the floor under it, and it is never two.
 
-/** The most points either ribbon is rebuilt from. */
+/** The most points the ribbon is rebuilt from. */
 export const most=520
 
 const cordVertex=/* glsl */`
-attribute vec3 prev,next,mark;
-uniform float girth,view,hum;
-varying vec4 lay;varying vec2 ply;
+attribute vec3 prev,next,mark,info;
+uniform float view,tm,heft;
+varying vec3 lay;varying vec2 rec;
 void main(){
-  vec4 c=modelViewMatrix*vec4(position,1.);
-  vec3 side=cross((modelViewMatrix*vec4(next-prev,0.)).xyz,c.xyz);
+  float d=mark.y,hang=mark.z,key=info.x,pin=info.z;
+  vec3 p=position,t=next-prev;
+  float hl=length(t.xz);
+  vec3 n=hl>1e-5?vec3(-t.z,0.,t.x)/hl:vec3(1.,0.,0.);
+  // Alive while it lies still: a slow drift keyed to where it lies along the walk, not to where the visitor is, so
+  // walking drags no wave along it. A centimetre or two where it hangs, a few millimetres on the floor, none at the
+  // hip or where the arch holds it.
+  float env=smoothstep(.12,.6,d)*pin;
+  float lat=.6*sin(key*1.26-tm*.9)+.4*sin(key*1.9+tm*.7+1.7);
+  float amp=mix(.003,.008+.01*(.5+.5*sin(key*.37+tm*.31)),hang);
+  p+=n*lat*amp*env;
+  p.y+=.007*hang*env*sin(key*.95-tm*1.1+.4);
+  vec4 c=modelViewMatrix*vec4(p,1.);
+  vec3 side=cross((modelViewMatrix*vec4(t,0.)).xyz,c.xyz);
   float l=length(side);
-  // Drawn tight it hums between the places it is held: still at each node, and
-  // between them moving too fast to be seen as anything but the two ends of its swing.
-  float swing=hum*mark.z*sin(mark.y*1.9)*(1.-.45*cos(mark.y*.53));
-  // Close to the eye its glow draws in, and far off it never falls under five
-  // pixels across: a thread thinner than that crawls on tape.
-  float pixel=-c.z*2./(projectionMatrix[1][1]*view),w=max(min(girth,-c.z*.015),2.5*pixel)+abs(swing);
-  lay=vec4(mark.x,mark.y,w,w/pixel);
-  ply=vec2(swing/w,mark.z);
-  c.xyz+=(l>1e-7?side/l:vec3(1.,0.,0.))*w*mark.x;
+  // A pixel at this depth, in metres, in whatever picture is being drawn.
+  float pixel=max(1e-6,-c.z*2./(projectionMatrix[1][1]*view));
+  // The thread itself: 0.6 mm across its half at the hip, a millimetre a step and a half on, under half a millimetre
+  // far off. On screen its core is never thinner than 1.4 pixels (thinner crawls on tape) nor wider than 2.2.
+  float phys=(d<1.5?mix(.0006,.001,d/1.5):mix(.001,.00045,smoothstep(1.5,12.,d)))*(1.+.3*heft);
+  lay=vec3(mark.x,d,clamp(2.*phys/pixel,1.4,2.2));
+  rec=info.xy;
+  // The ribbon is five pixels across: the core and its halo.
+  c.xyz+=(l>1e-7?side/l:vec3(1.,0.,0.))*2.5*pixel*mark.x;
   gl_Position=projectionMatrix*c;
 }`
-// Shared by both ribbons: s is metres from the far end, d metres from the body.
-const light=/* glsl */`
-uniform float tm,glow,span,pace,drain;uniform vec2 haze;
-// Something comes up the cord from below, slowly, toward whoever it is tied to:
-// a soft front with a long wake, every eleven metres.
-float bead(float s){float f=fract((s-tm*pace)/11.);return pow(f,5.)*smoothstep(1.,.94,f);}
-// It leaves through the arch, and leaves the body, without either end showing.
-// Let go, the light runs out of it from the body's end toward the arch.
-float lit(float s,out float rush){
-  float d=span-s,on=step(0.,drain);
-  rush=on*exp(-max(0.,d-drain)/(1.+.06*span));
-  return smoothstep(0.,1.25,s)*smoothstep(0.,.16,d)*mix(1.,smoothstep(drain-.8,drain,d),on)*glow;
-}
-float air(){return 1.-.9*smoothstep(haze.x,haze.y,1./gl_FragCoord.w);}`
 const cordFragment=/* glsl */`
-uniform float girth,strand;uniform vec3 hue;
-varying vec4 lay;varying vec2 ply;
-${light}
+uniform float tm,glow,span,pace,drain;uniform vec2 haze,kick;uniform vec3 hue;
+varying vec3 lay;varying vec2 rec;
+// Something comes up the cord from below, slowly, toward whoever it is tied to: a soft front with a long wake,
+// every eleven metres.
+float bead(float s){float f=fract((s-tm*pace)/11.),f2=f*f;return f2*f2*f*(1.-smoothstep(.94,1.,f));}
+float air(){return 1.-.9*smoothstep(haze.x,haze.y,1./gl_FragCoord.w);}
 void main(){
-  float v=lay.x,s=lay.y,px=1./lay.w,fine=strand/lay.z,rush,on=lit(s,rush);
-  // One bright strand, never under a pixel wide, in a soft sleeve of its own light.
-  // Thinner than a pixel it dims; held close to the eye it is a thing with a surface, not a glare.
-  float wide=max(fine,.8*px),dim=mix(1.,fine/wide,.68)*pow(min(1.,1.5*px/fine),.8);
-  // From a hand's breadth away it is two strands laid round one another.
-  float reach=abs(ply.x),now=ply.x*sin(tm*69.);
-  float turn=s*44.,open=smoothstep(1.6,3.4,fine*lay.w)*(1.-smoothstep(.5,1.5,fwidth(turn)));
-  float off=1.3*fine*sin(turn)*open,a1=(v-now-off)/wide,a2=(v-now+off)/wide,e1=(v-reach)/wide,e2=(v+reach)/wide;
-  float core=.5*(exp(-.5*a1*a1)+exp(-.5*a2*a2))*dim;
-  // Humming, it leaves the two ends of its swing faintly in the air, and a little of itself between.
-  float ghost=(.1*(exp(-.5*e1*e1)+exp(-.5*e2*e2))+.03*smoothstep(reach,reach-wide,abs(v)))*smoothstep(0.,2.*wide,reach)*dim;
-  float halo=exp(-v*v*3.4)*(1.-v*v);
-  float grain=.5+.5*sin(s*9.1-tm*2.3)*sin(s*3.7+tm*.9),b=bead(s);
-  float a=((core+ghost)*(.32+.14*grain+1.5*b+2.2*rush)+halo*(.035+.32*b+.5*rush))*on;
-  gl_FragColor=vec4(hue,a*air());
-}`
-const poolVertex=/* glsl */`
-attribute vec3 mark;
-varying vec3 lay;
-void main(){lay=mark;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
-const poolFragment=/* glsl */`
-uniform vec3 hue;uniform float shine;
-varying vec3 lay;
-${light}
-void main(){
-  float v=lay.x,rush,on=lit(lay.y,rush);
-  float a=exp(-v*v*3.8)*(1.-v*v)*lay.z*(.55+.8*bead(lay.y)+.7*rush)*on*shine;
-  gl_FragColor=vec4(hue*vec3(.78,.9,1.),a*air());
+  float v=lay.x,d=lay.y,sig=lay.z/(2.355*2.5),key=rec.x,far=span-d;
+  float core=exp(-.5*(v/sig)*(v/sig)),halo=(1.-v*v)*(1.-v*v);
+  // It comes out of the body over its first 0.6 m, dims along the walk, and is gone by 36 m; it leaves through the
+  // arch without its end showing. Let go, the light runs out of it from the body's end toward the arch.
+  float on=step(0.,drain),rush=on*exp(-max(0.,d-drain)/(1.+.06*span));
+  float lit=smoothstep(0.,.6,d)*exp(-.06*d)*(1.-smoothstep(22.,36.,d))*smoothstep(0.,1.25,far)*mix(1.,smoothstep(drain-.8,drain,d),on);
+  // A broad shimmer, barely there, coming in from the far end; the beads; and on the first pulse of the night one
+  // bright bead that runs from the body all the way to the arch.
+  float sh=1.+.08*sin((key-tm*.65)*1.05),b=bead(key),age=tm-kick.x;
+  float q=(d-age*kick.y*.5)/.9,k=kick.x>-1e3&&age>=0.&&age<2.4?exp(-q*q)*(1.-smoothstep(1.9,2.4,age)):0.;
+  float fog=air(),seen=lit*rec.y*fog;
+  float lum=seen*glow*sh*(1.+1.4*b+4.5*k+2.2*rush);
+  // Premultiplied: the core covers what is behind it (a bright floor is not bleached by it), the halo only adds.
+  vec3 rgb=hue*(core*lum+halo*.06*lum*(1.+3.*b+9.*k));
+  gl_FragColor=vec4(rgb,.6*core*min(1.,seen));
 }`
 
-/** The two ribbons and what they are lit by. Thread fills the arrays and calls `show`. */
+/** The ribbon and what it is lit by. Thread fills the arrays and calls `show`. */
 export class Strand{
   readonly cord:T.Mesh
-  readonly pool:T.Mesh
   /** Each point twice, once per edge; one point extra at either end for the way the ribbon leaves. */
   readonly line=new Float32Array((most+2)*6)
-  /** Per edge: side, metres from the far end, and how far off the floor it is (0..1). */
+  /** Per edge: side, metres along the cord from the body, and how far off the floor it hangs (0..1). */
   readonly mark=new Float32Array(most*6)
-  /** The light on the floor: its two edges, and per edge side, metres from the far end, brightness. */
-  readonly bed=new Float32Array(most*6)
-  readonly cast=new Float32Array(most*6)
-  readonly u={tm:{value:0},view:{value:720},girth:{value:.03},strand:{value:.003},glow:{value:1},span:{value:1},pace:{value:1},
-    drain:{value:-1},hum:{value:0},shine:{value:.4},haze:{value:new T.Vector2(60,300)},hue:{value:new T.Color(1.5,1.66,2)}}
+  /** Per edge: where along the walk it lies (metres from the tail, never changing), how much of it is still lit
+   * (a loop being let go fades), and 0 where it is pinned (in the arch) or 1. */
+  readonly info=new Float32Array(most*6)
+  readonly u={tm:{value:0},view:{value:720},heft:{value:0},glow:{value:1},span:{value:1},pace:{value:1},drain:{value:-1},
+    haze:{value:new T.Vector2(60,300)},kick:{value:new T.Vector2(-1e4,1)},hue:{value:new T.Color(1.15,1.24,1.38)}}
   constructor(){
     const index=[]
-    for(let i=0;i<most;i++){
-      this.mark[i*6]=this.cast[i*6]=-1;this.mark[i*6+3]=this.cast[i*6+3]=1
-    }
+    for(let i=0;i<most;i++){this.mark[i*6]=-1;this.mark[i*6+3]=1}
     for(let i=0;i<most-1;i++)index.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2)
-    const g=new T.BufferGeometry(),b=new T.BufferGeometry()
+    const g=new T.BufferGeometry()
     g.setAttribute('prev',new T.BufferAttribute(this.line.subarray(0,most*6),3))
     g.setAttribute('position',new T.BufferAttribute(this.line.subarray(6,most*6+6),3))
     g.setAttribute('next',new T.BufferAttribute(this.line.subarray(12),3))
     g.setAttribute('mark',new T.BufferAttribute(this.mark,3))
-    b.setAttribute('position',new T.BufferAttribute(this.bed,3))
-    b.setAttribute('mark',new T.BufferAttribute(this.cast,3))
-    for(const geometry of [g,b]){
-      for(const a of Object.values(geometry.attributes))(a as T.BufferAttribute).setUsage(T.DynamicDrawUsage)
-      geometry.setIndex(index)
-      // One cord for the whole night: a room being torn down must not take it along.
-      geometry.userData.shared=true
-    }
-    const base={transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,polygonOffset:true,uniforms:this.u}
-    this.cord=new T.Mesh(g,new T.ShaderMaterial({...base,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:cordVertex,fragmentShader:cordFragment}))
-    this.pool=new T.Mesh(b,new T.ShaderMaterial({...base,polygonOffsetFactor:-3,polygonOffsetUnits:-3,vertexShader:poolVertex,fragmentShader:poolFragment}))
-    this.cord.name='Cord';this.pool.name='Cord light'
-    this.cord.renderOrder=2;this.pool.renderOrder=1
-    for(const m of [this.cord,this.pool]){
-      m.frustumCulled=false;m.visible=false
-      // It is tied to below: whatever is laid over the room leaves it as it is (the mark relief.ts looks for).
-      m.userData.plain=true
-    }
-    // The mirror floors draw it too, into a smaller picture.
+    g.setAttribute('info',new T.BufferAttribute(this.info,3))
+    for(const a of Object.values(g.attributes))(a as T.BufferAttribute).setUsage(T.DynamicDrawUsage)
+    g.setIndex(index)
+    // One cord for the whole night: a room being torn down must not take it along.
+    g.userData.shared=true
+    this.cord=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
+      blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+      blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:this.u,vertexShader:cordVertex,fragmentShader:cordFragment}))
+    this.cord.name='Cord'
+    this.cord.renderOrder=2
+    this.cord.frustumCulled=false;this.cord.visible=false
+    // It is tied to below: whatever is laid over the room leaves it as it is (the mark relief.ts looks for).
+    this.cord.userData.plain=true
+    // Drawn only by the visitor's own eye (thread.ts turns that layer on): the mirror floors and the water see the
+    // room without it.
+    this.cord.layers.set(2)
     this.cord.onBeforeRender=r=>{this.u.view.value=r.getRenderTarget()?.height??r.domElement.height}
   }
   /** `count` points have been written. */
   show(count:number){
-    for(const m of [this.cord,this.pool]){
-      const g=m.geometry
-      for(const attribute of Object.values(g.attributes))attribute.needsUpdate=true
-      g.setDrawRange(0,Math.max(0,count-1)*6)
-    }
+    const g=this.cord.geometry
+    for(const attribute of Object.values(g.attributes))attribute.needsUpdate=true
+    g.setDrawRange(0,Math.max(0,count-1)*6)
   }
 }
