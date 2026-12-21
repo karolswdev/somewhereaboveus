@@ -77,6 +77,21 @@ export class Footing{
       return Math.abs(dx*c-dz*s)<g.width*.5+.5&&Math.abs(dx*s+dz*c)<2
     })
   }
+  /** Floor someone small could pass over from height y, though `fits` refuses it: an arch's threshold, and, for the
+   * one arch `gate` (the one it is coming through), the passage behind it as far as its mist. Inside the arch's
+   * width less a hand either side, level with y, and nothing in the way. */
+  passes(x:number,z:number,y:number,gate?:{x:number,z:number,yaw:number,width:number},least=0){
+    const w=this.w
+    return w.gates.some(g=>{
+      const dx=x-g.x,dz=z-g.z,c=Math.cos(g.yaw),s=Math.sin(g.yaw),across=dx*c-dz*s,into=dx*s+dz*c
+      const mine=!!gate&&Math.abs(gate.x-g.x)<.01&&Math.abs(gate.z-g.z)<.01
+      // (`least`: no nearer the arch's mouth than that, on the room's side of it.)
+      if(Math.abs(across)>=g.width*.5-.25||into>2.1||into<(mine?-2.6:least))return false
+      // Behind the sill there is no room's floor to ask: the passage is level with the sill.
+      const f=into<0?g.y:w.floor(x,z)
+      return Math.abs(f-y)<.5&&(into<0||!w.blocked(x,f+.9,z))
+    })
+  }
   /** Floor someone small could step onto from height y: no wall, no ledge, no doorway. */
   fits(x:number,z:number,y:number){
     const w=this.w,f=w.floor(x,z)
@@ -87,6 +102,11 @@ export class Footing{
    * seen whole (at three metres a small figure is a hood at the foot of the frame). Failing those, beside the door
    * or just behind it. `free` may refuse any of them. */
   entry(free?:(x:number,z:number)=>boolean,wish:[ahead:number,side:number][]=[]):[x:number,z:number]{
+    const w=this.w,[sx,,sz]=w.start,fx=w.look[0]-sx,fz=w.look[2]-sz,n=Math.hypot(fx,fz)||1
+    return this.seek(free,wish)??[sx+fx/n*2,sz+fz/n*2]
+  }
+  /** The same, but nowhere at all where none of those will do: never the unchecked place two metres in. */
+  seek(free?:(x:number,z:number)=>boolean,wish:[ahead:number,side:number][]=[]):[x:number,z:number]|undefined{
     const w=this.w,[sx,,sz]=w.start,fx=w.look[0]-sx,fz=w.look[2]-sz,n=Math.hypot(fx,fz)||1,y=w.floor(sx,sz)
     const near=[[4,1.8],[4,-1.8],[2.6,1.5],[2.6,-1.5],[3.4,1.7],[3.4,-1.7],[2.2,1.9],[2.2,-1.9],[1.2,1.6],[1.2,-1.6],[1.2,.9],[1.2,-.9],[3.2,1.5],[3.2,-1.5],[.2,1.8],[.2,-1.8],
       [.4,2.6],[.4,-2.6],[-.6,2],[-.6,-2],[-1.4,1.5],[-1.4,-1.5]]
@@ -96,13 +116,17 @@ export class Footing{
       const x=sx+(fx*ahead-fz*side)/n,z=sz+(fz*ahead+fx*side)/n
       if(this.reach(x,z)<Infinity&&this.fits(x,z,y)&&Math.abs(w.floor(x,z)-y)<level&&(!bare||this.bare(x,z,.4))&&(!free||free(x,z)))return [x,z]
     }
-    return [sx+fx/n*2,sz+fz/n*2]
   }
   /** The way through: as the room was drawn to be walked, and as the gold will be worn from the door to `to`. */
   private way(to?:{x:number,z:number}){
     const door=this.door,way=new T.CatmullRomCurve3(this.w.path.map(p=>new T.Vector3(...p))).getSpacedPoints(96).map(p=>[p.x,p.z])
     if(to)for(let k=this.join(door,to.x,to.z),n=0;k>=0&&n<4000;k=door.via[k],n++)way.push(this.at(k))
     return way
+  }
+  /** How far places are from the way through to `to`: the way is worked out once, for many places. */
+  offFrom(to?:{x:number,z:number}){
+    const way=this.way(to)
+    return (x:number,z:number)=>way.reduce((least,[qx,qz])=>Math.min(least,Math.hypot(qx-x,qz-z)),Infinity)
   }
   /** How far a place is from the way through to `to`. */
   off(x:number,z:number,to?:{x:number,z:number}){

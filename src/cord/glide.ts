@@ -9,10 +9,14 @@ const wrap=(a:number)=>atan2(sin(a),cos(a))
 const clamp=(v:number,a:number,b:number)=>v<a?a:v>b?b:v
 const ease=(v:number,a:number,b:number)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 
-/** Metres a second: an unhurried walk, and the most it ever drifts at, when it has fallen a long way behind. */
-export const calm=1.3,hurry=3.7
+/** Metres a second: an unhurried walk, and the most it ever drifts at in anybody's sight, when it has fallen a long way
+ * behind. Wholly out of the picture, keeping up with somebody (`pursue`), it may go as fast as `flee`. */
+export const calm=1.3,hurry=3.7,flee=7
 // m/s²: the most it gathers speed by, sheds it by, and is swung round a bend by. Seconds a change of mind takes.
 const gather=1,shed=1.4,swing=1.2,settle=.8,brake=.62
+// The same, keeping up with somebody: it gathers and sheds speed harder, and brakes for where it stops harder too, so
+// that a follower is never held below the walk of whoever it follows. Seconds the cap takes to change, seen or unseen.
+const chaseGather=3.5,chaseShed=4,chaseSwing=3,chaseBrake=1.6,chaseSettle=.35,blend=.4
 // Its body turns at most this fast (rad/s), and gathers that turn this slowly (rad/s²). Its hood goes first.
 const spin=1.1,twist=2.2,lead=.62
 
@@ -27,36 +31,70 @@ export class Glide{
   ahead=0
   /** How high it hangs above its floor (m), and how fast that is changing. A hand's width at rest. */
   lift=.1;private rising=0
+  /** 0..1: how wholly it has been out of the picture, eased over `blend` seconds; with it the most it may go. */
+  private unseen=0
+  // Asked to keep up this frame (pursue): how wholly unseen it is, and the most it may go while seen.
+  private chasing=false;private hidden=0;private seenCap=hurry;private seenWant=hurry
+  /** Turned back over its shoulder, its hood alone, for this many seconds more, by `back` (rad). */
+  private glancing=0;private back=0
   get speed(){return hypot(this.vx,this.vz)}
+  /** The most it may go this moment: `hurry` in sight, `flee` wholly out of it, blended. */
+  get limit(){return this.seenCap+(flee-this.seenCap)*this.unseen}
+  /** For the next `steer` only: it is keeping up with somebody. `scale` 1 while it is wholly out of the picture, 0
+   * while any of it is in it; `seen` the most it may go while seen (hurry, unless what it keeps beside goes faster). */
+  pursue(scale:number,seen=hurry){this.chasing=true;this.hidden=clamp(scale,0,1);this.seenWant=max(hurry,seen)}
+  /** Its hood (only) turns back over its shoulder by `by` rad for `seconds`, and comes round again. */
+  glance(by:number,seconds:number){this.back=by;this.glancing=seconds}
+  /** Carried along a way already known to be clear, at (vx,vz) m/s: nothing is steered, but its body and hood come
+   * round, and it rises and settles, as they would. */
+  ride(dt:number,vx:number,vz:number,face:number){
+    if(dt<=0)return
+    this.ax=(vx-this.vx)/dt;this.az=(vz-this.vz)/dt;this.vx=vx;this.vz=vz
+    // However fast it was carried, it is let down from that over a breath once it is steered again.
+    const v=this.speed,cap=this.seenCap
+    if(v>cap)this.unseen=max(this.unseen,clamp((v-cap)/(flee-cap),0,1))
+    this.face(dt,face);this.float(dt)
+  }
   /** Put somewhere, facing `yaw`, already going at (vx,vz) if it is put behind somebody walking. Only where nobody is looking. */
-  place(yaw:number,vx=0,vz=0){this.vy=this.ax=this.az=this.turn=this.ahead=this.rising=0;this.vx=vx;this.vz=vz;this.yaw=yaw}
+  place(yaw:number,vx=0,vz=0){this.vy=this.ax=this.az=this.turn=this.ahead=this.rising=this.unseen=this.glancing=0;this.vx=vx;this.vz=vz;this.yaw=yaw}
   /** One frame across the floor. (ux,uz) the way it would go (a unit, or nothing), `want` how fast the room would have
    * it go, `left` metres from where it would stop (catching up, how far it has fallen behind), `face` the way it
    * would face once it has slowed. Returns the step it takes this frame. */
   steer(dt:number,ux:number,uz:number,want:number,left:number,face:number):[number,number]{
     if(dt<=0)return [0,0]
-    // Calm unless it has a long way to make up; and slowing all the way to where it stops.
-    const room=max(0,left),top=min(want,calm+(hurry-calm)*ease(room,2.6,9),sqrt(2*brake*max(0,room-.04)))
+    const chasing=this.chasing;this.chasing=false
+    // Seen or unseen, the most it may go changes over a breath, never at once.
+    this.unseen+=clamp((chasing?this.hidden:0)-this.unseen,-dt/blend,dt/blend)
+    if(!chasing)this.seenWant=hurry
+    this.seenCap+=clamp(this.seenWant-this.seenCap,-(flee-hurry)*dt/blend,(flee-hurry)*dt/blend)
+    const limit=this.limit,[up,down,round,stop]=chasing?[chaseGather,chaseShed,chaseSwing,chaseBrake]:[gather,shed,swing,brake]
+    // Calm unless it has a long way to make up; and slowing all the way to where it stops. Keeping up with somebody,
+    // as fast as that takes.
+    const room=max(0,left),top=min(want,chasing?limit:calm+(hurry-calm)*ease(room,2.6,9),sqrt(2*stop*max(0,room-.04)))
     const n=hypot(ux,uz)||1,tx=ux/n*top,tz=uz/n*top
-    let ax=(tx-this.vx)/settle,az=(tz-this.vz)/settle
+    const lag=chasing?chaseSettle:settle
+    let ax=(tx-this.vx)/lag,az=(tz-this.vz)/lag
     const v=this.speed
     if(v>.15){
       // Along the way it is going, and across it, each held to what a floating thing could do.
-      const fx=this.vx/v,fz=this.vz/v,along=clamp(ax*fx+az*fz,-shed,gather),across=clamp(az*fx-ax*fz,-swing,swing)
+      const fx=this.vx/v,fz=this.vz/v,along=clamp(ax*fx+az*fz,-down,up),across=clamp(az*fx-ax*fz,-round,round)
       ax=along*fx-across*fz;az=along*fz+across*fx
-    }else{const a=hypot(ax,az);if(a>gather){ax*=gather/a;az*=gather/a}}
+    }else{const a=hypot(ax,az);if(a>up){ax*=up/a;az*=up/a}}
     // And no push comes all at once.
-    const k=1-exp(-dt*4.2)
+    const k=1-exp(-dt*(chasing?9:4.2))
     this.ax+=(ax-this.ax)*k;this.az+=(az-this.az)*k
     this.vx+=this.ax*dt;this.vz+=this.az*dt
     const now=this.speed
-    if(now>hurry){this.vx*=hurry/now;this.vz*=hurry/now}
+    if(now>limit){this.vx*=limit/now;this.vz*=limit/now}
     if(top<=0&&now<.012){this.vx=this.vz=this.ax=this.az=0}
     this.face(dt,face)
-    // It rises a little when it drifts fast, and sinks back to a hand's width as it slows: a spring, a little soft.
+    this.float(dt)
+    return [this.vx*dt,this.vz*dt]
+  }
+  // It rises a little when it drifts fast, and sinks back to a hand's width as it slows: a spring, a little soft.
+  private float(dt:number){
     const high=.1+.22*ease(this.speed,calm*.95,hurry)
     this.rising+=((high-this.lift)*9-this.rising*3.6)*dt;this.lift+=this.rising*dt
-    return [this.vx*dt,this.vz*dt]
   }
   /** Something is in the way along x or z: that way it stops, not quite at once. */
   halt(x:boolean,z:boolean,dt:number){
@@ -70,14 +108,17 @@ export class Glide{
     const err=wrap(aim-this.yaw)
     this.turn+=clamp(clamp(err*1.7,-spin,spin)-this.turn,-twist*dt,twist*dt)
     this.yaw=wrap(this.yaw+this.turn*dt)
-    const want=clamp(wrap(aim-this.yaw),-lead,lead)
-    this.ahead+=clamp((want-this.ahead)*(1-exp(-dt*3.4)),-1.4*dt,1.4*dt)
+    // Glancing back, the hood goes further round than it ever leads, and quicker.
+    const back=this.glancing>0,want=back?this.back:clamp(wrap(aim-this.yaw),-lead,lead),most=back?3.4:1.4
+    if(back)this.glancing-=dt
+    this.ahead+=clamp((want-this.ahead)*(1-exp(-dt*(back?6:3.4))),-most*dt,most*dt)
   }
   /** Up or down toward `to`, from `y`: floating free (up to an overlook, down from one), or keeping to its floor,
    * step by step. Either way it never changes how fast it is rising all at once. Returns where it is. */
-  rise(dt:number,y:number,to:number,free:boolean){
+  rise(dt:number,y:number,to:number,free:boolean,fast=1){
     if(dt<=0)return y
-    const [gain,most,push]=free?[.85,1.6,gather]:[7,2.6,14],want=clamp((to-y)*gain,-most,most)
+    // (`fast`: floating free a long way after somebody, out of their sight, it may rise or sink faster than it drifts.)
+    const [gain,most,push]=free?[.85,1.6*fast,gather*fast]:[7,2.6,14],want=clamp((to-y)*gain,-most,most)
     this.vy+=clamp(want-this.vy,-push*dt,push*dt)
     return y+this.vy*dt
   }

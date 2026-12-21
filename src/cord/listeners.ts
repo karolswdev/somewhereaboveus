@@ -5,8 +5,9 @@ import {pilgrim} from '../materials/drapery'
 import {Footing,roll,type Route} from './footing'
 import {route} from './script'
 import {Small,crown,prepare} from './small'
-import {Glide,calm,hurry} from './glide'
+import {Glide,calm,hurry,flee} from './glide'
 import type {Arch} from './ways'
+import type {Gate} from '../world'
 
 // The hooded ones. In a story room every head is bowed, and stays bowed:
 // nobody glances at a passing visitor any more. A hood moves only for a pulse.
@@ -23,7 +24,9 @@ interface Hood{actor:T.Group,robe:T.Mesh,motion:T.Vector3,key:number,
 /** How the small one was going through an arch with the visitor (`carry`): metres it was behind them along its
  * breadcrumbs, which side of their way it was on (-1, 0 or 1), its speed (m/s), and whether it was in front of
  * them inside that passage. */
-export type Carry={behind:number,side:number,speed:number,ahead:boolean}
+export type Carry={behind:number,side:number,speed:number,ahead:boolean,
+  /** There was no small one going with them: none in that room, or not yet in it. */
+  alone?:boolean}
 /** One crossing, kept by the director until the next room is dressed: the arch gone through (in the room left),
  * the room left, and the small one's `carry` at that moment. */
 export type Crossing=Carry&{from:string,gate:{x:number,y:number,z:number,yaw:number,width:number}}
@@ -32,6 +35,8 @@ export type Due=''|'line'|'ask'|'recall'
 
 const {sin,cos,atan2,hypot,abs,min,max,exp}=Math,{damp,clamp,smoothstep}=T.MathUtils
 const wrap=(a:number)=>atan2(sin(a),cos(a))
+// Where it makes for, coming round a walking visitor: [metres on, metres out] past their shoulder, then before them.
+const shoulder=[[1.6,1.4],[1.6,1.1],[1.4,.95],[1.4,.7]] as const,before=[[3.2,1.2],[3.2,.95],[2.7,.9],[2.7,.7]] as const
 const dusk=['#7b6f9c','#a8617a','#5d74b8','#b98a5e','#6f8d93','#8c5a9e']
 const midnight='#0d1030'
 // How far a hood comes down: at rest, further for a pulse, at the edge, and when someone stands with it.
@@ -89,8 +94,20 @@ export class Listeners{
   private clock=0;private turned=-1;private placed=false
   // The visitor: where, how fast, which way.
   private at=new T.Vector3();private speed=0;private way=new T.Vector2()
-  // The small one: where the visitor has walked, how fast it is going, how long it has been held up.
-  private crumbs:T.Vector2[]=[];private step=0;private stuck=0
+  // The small one: where the visitor has walked (x, their feet, z), how fast it is going, how long it has been held up,
+  // and how long it has been a long way behind, unseen and getting no nearer.
+  private crumbs:T.Vector3[]=[];private step=0;private stuck=0;private lost=0
+  // Coming through the arch behind the visitor (arrive): the way it comes, from the passage's mist over the sill and out
+  // into the room to where the visitor came in; how far along that it is (below 0: still in the dark behind the mist,
+  // unseen), how fast, where the sill is along it, which side of the arch it keeps to, and whether it has looked back.
+  private inbound?:{pts:T.Vector3[],at:number[],s:number,v:number,sill:number,side:number,glanced:boolean}
+  /** The room it was last in had it (the first meeting is in a room come to without it), the arch this room was come
+   * in by, the first meeting itself, and where it would rather wait than where it was found (aside). */
+  private had=false;private door?:Arch;private first=false;private berth?:T.Vector2;private came=false
+  // Coming round in front of a walking visitor for something it has to say: which side of them it comes round.
+  private rounding=0
+  /** What the small one is doing this moment (for the checks: analysis/qa/cord/r21/A). */
+  doing=''
   // And its place in the visitor's sight: where that is (null: there is none here), where the visitor stood when
   // it was chosen, how long they have stood, and whether it was chosen to say something.
   private spot?:T.Vector2|null;private anchor=new T.Vector2();private stood=0;private asked=false
@@ -105,7 +122,7 @@ export class Listeners{
   // What it is (small.ts), and how it is carried (glide.ts): it has no feet.
   private being?:Small;private flight=new Glide()
   // Up at an overlook with the visitor: where it hangs there, where they stood when that was chosen, and whether it is up.
-  private perch=new T.Vector3();private perched=new T.Vector2(Infinity,Infinity);private high=false
+  private perch=new T.Vector3();private perchedAt=new T.Vector2(Infinity,Infinity);private high=false
   // How the tall one held its head when it was first stood in this room, and how far it leans with what it does since.
   private poise=NaN;private tilt=0
   // The tall one: which way is out, how far it has gone, how fast, and its hover.
@@ -134,7 +151,8 @@ export class Listeners{
     this.clock=this.speed=this.step=this.stuck=this.glide=this.lift=this.sway=this.stood=this.watched=this.chose=0
     this.spot=undefined;this.asked=this.placed=this.paired=this.fetched=this.cradle=false;this.drifts.length=0;this.fetch=undefined;this.skyward=0
     this.turned=this.gone=this.heeding=-1
-    this.mirrored=this.stirred=-9;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perched.set(Infinity,Infinity)
+    this.mirrored=this.stirred=-9;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perchedAt.set(Infinity,Infinity)
+    this.inbound=this.door=this.berth=undefined;this.first=this.came=false;this.lost=this.rounding=0
     this.at.set(...w.start)
     // `deaf`: one the story stood here who answers nothing, ever.
     w.actors.forEach((actor,i)=>this.enrol(actor,i,!actor.userData.walking&&!actor.userData.deaf,actor.userData.walking?.2:bowed))
@@ -182,14 +200,9 @@ export class Listeners{
     const settle=()=>{
       if(this.placed)return
       if(!ground.ready)return pose()
-      const small=this.child?.actor
-      if(small){
-        const [x,z]=ground.entry((x,z)=>this.outside(x,z)&&this.arrives(x,z)>=0,this.wish())
-        small.position.set(x,w.floor(x,z),z);small.rotation.y=atan2(sx-x,sz-z)
-        this.flight.place(small.rotation.y)
-        small.visible=true
-      }
+      // Whoever stands is stood first: the small one is not put where somebody stands between it and the door.
       if(options.turns||this.crowd)this.people(w,ground)
+      if(this.child&&!this.came)this.meet(w,ground)
       w.gaits.push(pose)
       this.placed=true
       this.e.renderer.shadowMap.needsUpdate=true
@@ -201,22 +214,50 @@ export class Listeners{
   get present(){return this.placed}
   /** What the room's stage will have it say next. Set by the director every frame, before `update`. */
   due:Due=''
-  /** The small one is in the room and may be seen: placed, or come out of the passage behind the visitor.
-   * (Stream A keeps it apart from `present`; until then it is the same.) */
-  get shown(){return this.present}
-  /** How the small one is going with the visitor this moment, for the crossing they are making. (Stream A measures
-   * `behind` along its breadcrumbs.) */
+  /** The small one is in the room and may be seen: placed, or come out of the passage's mist behind the visitor.
+   * Still in the dark of the passage it is not (`present` may be true all the same: the room is dressed on time). */
+  get shown(){return this.placed&&(!this.child||this.child.actor.visible)}
+  /** How the small one is going with the visitor this moment, for the crossing they are making: how far behind them it
+   * is along the way they walked (its breadcrumbs), which side of their way it is on, how fast it is going, and
+   * whether it is in front of them, in the arch itself. */
   carry():Carry{
-    const h=this.child
-    if(!h||!this.placed)return {behind:0,side:0,speed:0,ahead:false}
-    const a=h.actor.position,dx=a.x-this.at.x,dz=a.z-this.at.z
-    return {behind:hypot(dx,dz),side:Math.sign(dx*this.way.y-dz*this.way.x),speed:this.pace.length(),ahead:false}
+    const h=this.child,b=this.inbound
+    if(!h||!this.placed&&!b)return {behind:0,side:0,speed:0,ahead:false,alone:true}
+    const a=h.actor.position,p=this.at,dx=a.x-p.x,dz=a.z-p.z
+    // Still coming through from the room before: as far behind as it still has to come.
+    if(b)return {behind:this.inGap(b,p),side:b.side,speed:b.v,ahead:false}
+    const side=Math.sign(dx*this.way.y-dz*this.way.x),fore=dx*this.way.x+dz*this.way.y
+    return {behind:this.trail(a,p),side,speed:this.pace.length(),ahead:fore>.3&&!!this.ground?.doorway(a.x,a.z)}
   }
   /** The next room is dressed: `ctx` is the crossing that led into it (none after a checkpoint, the atlas or a
-   * reload), `arch` the arch it came in by, the same one the cord is tied to. Called after `attach`. (Stream A.) */
-  arrive(_ctx:Crossing|undefined,_arch:Arch){}
-  /** Every frame of the second half of a crossing, once the next room is up. (Stream A.) */
-  entering(_dt:number){}
+   * reload), `arch` the arch it came in by, the same one the cord is tied to. Called after `attach`.
+   * It is never simply put in a room it has come to with the visitor: it comes through the arch behind them, as far
+   * behind as it was, out of the mist they came out of. Only the first time, in the Processional Way, is it already
+   * there: that is where it lives. */
+  arrive(ctx:Crossing|undefined,arch:Arch){
+    const w=this.w,h=this.child
+    this.door=arch
+    if(!w||!h)return
+    this.first=w.id===route[7]&&!this.had
+    if(this.first||!arch.gate)return
+    // Come with them. (Somewhere behind them, if it had not yet been seen in the room they left.)
+    if(ctx)this.through(arch.gate,ctx.alone?Infinity:ctx.ahead?.8:ctx.behind,ctx.side,ctx.speed)
+  }
+  /** Every frame of the second half of a crossing, once the next room is up: it is already coming through. */
+  entering(dt:number){
+    const h=this.child
+    if(!this.w||!h||!this.inbound)return
+    this.enter(h,dt,this.at,1-clamp(this.options.fade,0,1))
+    h.actor.rotation.y=this.flight.yaw
+    this.being?.pose(dt,h.bow=damp(h.bow,.14,5,dt),h.yaw,this.flutter,this.flight,0)
+  }
+  /** Up at an overlook it has come up beside the visitor (and is not still on its way up). True where there is none. */
+  get perched(){
+    const a=this.child?.actor.position
+    if(!this.aloft||!a)return true
+    const p=this.e.camera.position,d=hypot(p.x-a.x,p.z-a.z)
+    return this.high&&hypot(this.perch.x-a.x,this.perch.z-a.z)<.9&&abs(this.perch.y-a.y)<.6&&d>.5&&d<3.5&&abs(p.y-1.67-a.y)<1.2
+  }
   /** Give the room back as it was built. */
   detach(){
     const w=this.w
@@ -239,6 +280,8 @@ export class Listeners{
       h.motion.set(0,0,0)
     }
     this.hoods=[];this.gaits=[];this.crumbs.length=0
+    this.had=!!this.child
+    this.inbound=this.door=this.berth=undefined
     this.w=this.ground=this.chosen=this.child=this.elder=this.aloft=undefined
     this.e.renderer.shadowMap.needsUpdate=true
   }
@@ -338,15 +381,151 @@ export class Listeners{
    * on the prints: whoever follows them would walk through it. */
   aside(off:(x:number,z:number)=>number){
     const h=this.child,ground=this.ground,w=this.w
-    if(!h||!ground||!w)return
+    // Only where it waits for the visitor (the first meeting): anywhere else it came in behind them, and follows.
+    if(!h||!ground||!w||!this.first)return
     // (A narrow picture has not that much room beside the gold: there it stands as far off it as can be seen whole.)
     const a=h.actor.position,[sx,,sz]=w.start,wish=this.wish(),room=min(1.3,max(.6,.85*min(...wish.map(([,side])=>abs(side)),9)))
     // Nor behind anybody who has been stood between it and the door.
     const door=new T.Vector3(sx,0,sz),seen=(x:number,z:number)=>!this.hoods.some(({actor:b})=>b!==h.actor&&b.visible&&this.hides(door,x,z,b))
     if(off(a.x,a.z)>=room&&seen(a.x,a.z))return
-    const [x,z]=ground.entry((x,z)=>off(x,z)>=room&&this.outside(x,z)&&this.arrives(x,z)>=0&&seen(x,z),wish)
-    if(off(x,z)<room)return
-    a.set(x,w.floor(x,z),z);h.actor.rotation.y=atan2(sx-x,sz-z);this.flight.place(h.actor.rotation.y)
+    const spot=ground.seek((x,z)=>off(x,z)>=room&&this.outside(x,z)&&this.arrives(x,z)>=0&&seen(x,z),wish)
+    if(!spot)return
+    // Never moved where it stands: it drifts over to the better place, as anybody waiting steps aside.
+    this.berth=new T.Vector2(...spot)
+  }
+  /** Where the small one is found in a room it did not come into behind the visitor, once the floor has been read:
+   * the first meeting, waiting where whoever comes through the door sees all of it, off the way through; or (a
+   * checkpoint, the atlas, a reload) just out of the picture, beside or behind where the visitor stands, toward the
+   * arch their cord is tied to, as if it had been there a moment already. Failing that, it comes out of the passage. */
+  private meet(w:World,ground:Footing){
+    const small=this.child!.actor,[sx,,sz]=w.start,y=w.floor(sx,sz)
+    let spot:[number,number]|undefined
+    if(this.first){
+      // Off the gold before it is ever seen, and not behind anybody, so that it is never moved once it is.
+      const next=route[route.indexOf(w.id as typeof route[number])+1]??w.next,off=ground.offFrom(w.gates.find(g=>g.target===next))
+      const wish=this.wish(),room=min(1.3,max(.6,.85*min(...wish.map(([,side])=>abs(side)),9)))
+      const door=new T.Vector3(sx,0,sz),seen=(x:number,z:number)=>!this.hoods.some(({actor:b})=>b!==small&&b.visible&&this.hides(door,x,z,b))
+      const ok=(x:number,z:number)=>this.outside(x,z)&&this.arrives(x,z)>=0
+      spot=ground.seek((x,z)=>ok(x,z)&&off(x,z)>=room&&seen(x,z),wish)??ground.seek(ok,wish)
+    }else{
+      const at=this.door?.at,fx=w.look[0]-sx,fz=w.look[2]-sz
+      let bx=at?at.x-sx:-fx,bz=at?at.z-sz:-fz
+      const n=hypot(bx,bz)
+      if(n<.5){bx=-fx;bz=-fz}
+      const m=hypot(bx,bz)||1;bx/=m;bz/=m
+      look:for(const turn of [0,.5,-.5,1,-1,1.5,-1.5,2,-2])for(const far of [2.6,3.2,2.1,3.5]){
+        const ux=bx*cos(turn)+bz*sin(turn),uz=bz*cos(turn)-bx*sin(turn),x=sx+ux*far,z=sz+uz*far
+        if(ground.reach(x,z)<Infinity&&ground.fits(x,z,y)&&abs(w.floor(x,z)-y)<.5&&this.outside(x,z)&&this.arrives(x,z)===0&&ground.bare(x,z,.4)){spot=[x,z];break look}
+      }
+    }
+    if(!spot&&this.door?.gate){
+      // Nowhere to have been waiting: it comes out of the mist of the arch behind them, as they did.
+      this.through(this.door.gate,Infinity,0,0)
+      return
+    }
+    const [x,z]=spot??ground.entry((x,z)=>this.outside(x,z)&&this.arrives(x,z)>=0,this.wish())
+    small.position.set(x,w.floor(x,z),z);small.rotation.y=atan2(sx-x,sz-z)
+    this.flight.place(small.rotation.y)
+    small.visible=true
+  }
+  /** It comes through the arch `g` behind the visitor: from the mist at the back of the passage (2.4 m in), over the sill
+   * and out into the room to where the visitor came in, half a metre to the `side` it was on. Started as far along that
+   * as it is `behind` them, going at `speed`: if that is still behind the mist, it is unseen until it has come that far. */
+  private through(g:Gate,behind:number,side:number,speed:number){
+    const w=this.w!,[sx,,sz]=w.start,fy=w.floor(sx,sz)
+    let nx=sin(g.yaw),nz=cos(g.yaw)
+    // The room is on the arch's +z side; whichever side the visitor was put, that is the way in.
+    if((sx-g.x)*nx+(sz-g.z)*nz<0){nx=-nx;nz=-nz}
+    const o=(side||0)*clamp(g.width/2-.3,0,.5),px=nz*o,pz=-nx*o,depth=hypot(sx-g.x,sz-g.z)
+    // (From behind the passage's far veil, 2.5 m in, with room for all of it: it is never seen to appear.)
+    const pts=[new T.Vector3(g.x-nx*2.9+px,g.y,g.z-nz*2.9+pz),new T.Vector3(g.x+px,g.y,g.z+pz)]
+    // Straight out of the arch first, as the visitor came; then round to where they stand (the apex's arch is to one
+    // side of it).
+    const out=min(1.6,depth-.6)
+    if(out>.3){const x=g.x+nx*out+px,z=g.z+nz*out+pz;pts.push(new T.Vector3(x,w.floor(x,z),z))}
+    pts.push(new T.Vector3(sx+px*1.2,fy,sz+pz*1.2))
+    const at=[0]
+    for(let i=1;i<pts.length;i++)at.push(at[i-1]+hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z))
+    const total=at[at.length-1]
+    // Never at the visitor's heels on arrival, never so far back that it is a long wait, and never part-way along: it
+    // comes the whole way through the passage.
+    const s=clamp(total-max(behind,1.6),-6,0)
+    this.inbound={pts,at,s,v:clamp(speed,.8,flee),sill:2.9,side:side||(roll(w.id,77)>.5?1:-1),glanced:false}
+    this.came=true
+    this.crumbs.length=0;this.crumbs.push(new T.Vector3(sx,fy,sz))
+    const small=this.child!.actor
+    this.flight.place(atan2(nx,nz),nx*this.inbound.v,nz*this.inbound.v)
+    small.visible=false
+    this.go(this.inbound)
+  }
+  // Where it is along its way in.
+  private go(b:NonNullable<typeof this.inbound>){
+    const a=this.child!.actor.position,{pts,at}=b,s=clamp(b.s,0,at[at.length-1])
+    let i=1
+    while(i<at.length-1&&at[i]<s)i++
+    const u=(s-at[i-1])/((at[i]-at[i-1])||1),p=pts[i-1],q=pts[i]
+    a.x=p.x+(q.x-p.x)*u;a.z=p.z+(q.z-p.z)*u
+    // Level with the sill in the passage; then its own floor, eased.
+    if(s<=b.sill+.05)a.y=p.y+(q.y-p.y)*u
+    return atan2(q.x-p.x,q.z-p.z)
+  }
+  /** How far it still is behind the visitor while it comes in: the rest of its way in, then the way they walked. */
+  private inGap(b:NonNullable<typeof this.inbound>,p:T.Vector3){
+    const end=b.pts[b.pts.length-1],a=this.child!.actor.position,rest=b.at[b.at.length-1]-b.s
+    const along=rest+this.walked(end,p)
+    return b.s>b.sill?min(along,hypot(p.x-a.x,p.z-a.z)):along
+  }
+  // Metres from a place to the visitor along their breadcrumbs.
+  private walked(from:{x:number,z:number},p:T.Vector3){
+    const c=this.crumbs
+    if(!c.length)return hypot(p.x-from.x,p.z-from.z)
+    let d=hypot(c[0].x-from.x,c[0].z-from.z)
+    for(let i=1;i<c.length;i++)d+=hypot(c[i].x-c[i-1].x,c[i].z-c[i-1].z)
+    return d+hypot(p.x-c[c.length-1].x,p.z-c[c.length-1].z)
+  }
+  /** How far behind the visitor it is: along their breadcrumbs, and never less than the straight distance. */
+  private trail(a:T.Vector3,p:T.Vector3){
+    const straight=hypot(p.x-a.x,p.z-a.z)
+    return this.crumbs.length?max(straight,min(this.walked(a,p),straight*3)):straight
+  }
+  // The visitor's own way across the floor, a crumb every 0.4 m, for it to come after.
+  private record(p:T.Vector3){
+    const c=this.crumbs,last=c[c.length-1]
+    if(!last||hypot(p.x-last.x,p.z-last.z)>.4){c.push(new T.Vector3(p.x,p.y-1.67,p.z));if(c.length>160)c.shift()}
+  }
+  /** One frame of coming in through the arch behind the visitor, at the pace it takes to keep up with them (as fast
+   * as `flee` while wholly out of their picture, no faster than `hurry` while any of it is in it). Once it is out of
+   * the arch and up with them, it follows as it does anywhere. Returns how its head is held. */
+  private enter(h:Hood,dt:number,p:T.Vector3,live:number){
+    const b=this.inbound!,actor=h.actor,a=actor.position,g=this.flight,c=this.e.camera
+    this.record(p)
+    const gap=this.inGap(b,p),unseen=!actor.visible||this.fills(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)===0
+    g.pursue(unseen?1:0)
+    // How fast it would go: as fast as they walk, and more the further behind it is; braking only for its own place behind them.
+    // (Never stopped short of the room's side of the threshold, from where it can walk on: see `clear` in follow.)
+    const want=clamp(this.speed+1.3*(gap-2.3),b.s<b.sill+1?.8:0,unseen?flee:hurry)
+    b.v+=clamp(want-b.v,-4*dt,3.5*dt)
+    // (A long frame is not a long step: nothing it does is ever more than a short step at once.)
+    b.s+=min(b.v*dt,.28)
+    if(b.s<0){actor.visible=false;return h.rest}
+    if(!actor.visible){
+      // It steps out of the mist the way the visitor did.
+      actor.visible=true
+      this.e.renderer.shadowMap.needsUpdate=true
+    }
+    const yaw=this.go(b)
+    if(b.s>b.sill+.05)a.y=g.rise(dt,a.y,this.w!.floor(a.x,a.z),false)
+    g.ride(dt,sin(yaw)*b.v,cos(yaw)*b.v,yaw)
+    // Over the sill it looks back once, at the passage, as anyone does at a door they have just come through.
+    if(!b.glanced&&b.s>=b.sill){b.glanced=true;g.glance(1.35*b.side,.6)}
+    this.step=g.speed
+    const end=b.at[b.at.length-1],close=hypot(p.x-a.x,p.z-a.z)
+    if(b.s>=end||b.s>b.sill+1&&close<2.6||live<=0&&b.s>b.sill+1){
+      // Through, and up with them: from here it follows, already going the way it was.
+      this.inbound=undefined
+      this.stuck=this.lost=0
+    }
+    return this.step>.35?.14:h.rest
   }
   /** Something only a body does happened at `point` (a ripple, a car that really goes somewhere): for `seconds`
    * every hood within `reach` of it turns its head that way. Call it for as long as it goes on. */
@@ -431,7 +610,7 @@ export class Listeners{
   get framed(){
     const a=this.child?.actor.position,c=this.e.camera
     if(!a)return true
-    if(!this.placed||hypot(a.x-this.at.x,a.z-this.at.z)>11||this.fills(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)<=0)return false
+    if(!this.placed||!this.child!.actor.visible||hypot(a.x-this.at.x,a.z-this.at.z)>11||this.fills(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)<=0)return false
     // With nobody standing, or passing, between.
     return !this.hoods.some(({actor:b})=>b!==this.child!.actor&&b.visible&&this.hides(c.position,a.x,a.z,b,true))
   }
@@ -496,7 +675,9 @@ export class Listeners{
       let bow=h.rest+.014*sin(t*.37+h.key*40),yaw=0
       if(h===this.child){
         const x=a.x,z=a.z
-        if(this.placed)bow=this.soar(h,dt,p,live)??(h.slot?this.beside(h,dt,p,live):this.last(h,dt,p,live)??this.follow(h,dt,p,live))
+        this.doing=''
+        if(this.inbound){bow=this.enter(h,dt,p,live);this.doing='inbound'}
+        else if(this.placed)bow=this.soar(h,dt,p,live)??(h.slot?this.beside(h,dt,p,live):this.last(h,dt,p,live)??this.follow(h,dt,p,live))
         h.actor.rotation.y=this.flight.yaw
         if(dt>0)this.pace.set((a.x-x)/dt,(a.z-z)/dt)
       }
@@ -633,25 +814,54 @@ export class Listeners{
   }
   /** The small one is carried, never walked: toward (dx,dz) at up to `want` m/s, `left` metres short of where it would
    * stop, wherever `ok` lets it be, turning to `face` as it slows (glide.ts eases all of it). Returns how far it went. */
-  private waft(dx:number,dz:number,want:number,left:number,face:number,dt:number,ok:(x:number,z:number)=>boolean){
-    const g=this.flight,a=this.child!.actor.position,d=hypot(dx,dz)
-    // Something in the way a little ahead: it slows before it, rather than stopping at it.
-    const blocked=g.speed>.3&&!ok(a.x+g.vx*.45,a.z+g.vz*.45)
-    const [sx,sz]=g.steer(dt,d>1e-4?dx/d:0,d>1e-4?dz/d:0,blocked?min(want,.4):want,left,face)
+  private waft(dx:number,dz:number,want:number,left:number,face:number,dt:number,ok:(x:number,z:number)=>boolean,chase?:number,seen?:number){
+    const g=this.flight,a=this.child!.actor.position,d=hypot(dx,dz),v=g.speed
+    // Something in the way a little ahead: it slows before it, rather than stopping at it. (Looked for no further than
+    // a short way on: going fast, a bend is not a wall.)
+    const ahead=v>.3?min(.45,1.2/v):0,blocked=v>.3&&!ok(a.x+g.vx*ahead,a.z+g.vz*ahead)
+    if(chase!==undefined)g.pursue(chase,seen)
+    let [sx,sz]=g.steer(dt,d>1e-4?dx/d:0,d>1e-4?dz/d:0,blocked?min(want,.4):want,left,face)
     let moved=0
-    if(sx||sz){
-      if(ok(a.x+sx,a.z+sz)){a.x+=sx;a.z+=sz;moved=hypot(sx,sz)}
-      else if(ok(a.x+sx,a.z)){a.x+=sx;moved=abs(sx);g.halt(false,true,dt)}
-      else if(ok(a.x,a.z+sz)){a.z+=sz;moved=abs(sz);g.halt(true,false,dt)}
-      else g.halt(true,true,dt)
+    // (A long frame is not a long step: nothing it does is ever more than a short step at once.)
+    const most=hypot(sx,sz);if(most>.28){sx*=.28/most;sz*=.28/most}
+    // Somebody's robe has drifted onto it where it stood: for as long as it is inside one, robes do not hold it, or it
+    // could never come out.
+    const inside=(sx||sz)&&!ok(a.x,a.z)?this.hoods.filter(h=>h.actor.userData.home&&h!==this.child).map(h=>[h.actor,h.actor.userData.home] as const):[]
+    for(const [b] of inside)b.userData.home=undefined
+    // A long step is taken a quarter metre at a time, each tried: nothing is passed through for being gone past fast.
+    const n=Math.ceil(hypot(sx,sz)/.25)||1,ux=sx/n,uz=sz/n
+    for(let i=0;i<n&&(ux||uz);i++){
+      if(ok(a.x+ux,a.z+uz)){a.x+=ux;a.z+=uz;moved+=hypot(ux,uz)}
+      else if(ok(a.x+ux,a.z)){a.x+=ux;moved+=abs(ux);g.halt(false,true,dt);break}
+      else if(ok(a.x,a.z+uz)){a.z+=uz;moved+=abs(uz);g.halt(true,false,dt);break}
+      else{
+        // Square against something (a robe, a pillar): it edges round it, half a step aside, rather than stopping dead.
+        const l=min(.25,max(hypot(ux,uz)*.6,dt*.9)),head=atan2(ux,uz),turn=[.8,-.8,1.4,-1.4].find(t=>ok(a.x+sin(head+t)*l,a.z+cos(head+t)*l))
+        if(turn!==undefined){a.x+=sin(head+turn)*l;a.z+=cos(head+turn)*l;moved+=l}
+        else g.halt(true,true,dt)
+        break
+      }
     }
+    for(const [b,home] of inside)b.userData.home=home
     this.step=g.speed
     return moved
+  }
+  // 1 while the small one is wholly out of the visitor's picture, 0 while any of it is in it.
+  private unseen(a:T.Vector3){
+    const c=this.e.camera
+    return !this.child!.actor.visible||this.fills(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)===0?1:0
   }
   // A hand above whatever floor is under it, eased; come down from somewhere high, it sinks slowly.
   private keep(dt:number){
     const a=this.child!.actor.position,f=this.w!.floor(a.x,a.z)
-    a.y=this.flight.rise(dt,a.y,f,abs(a.y-f)>.45)
+    // (Down a flight of stairs at a run it may be a step or two behind its floor: it keeps on stepping, it does not float.)
+    a.y=this.flight.rise(dt,a.y,f,abs(a.y-f)>1.2)
+  }
+  /** Somewhere it may walk on to, a step from where it is: from its height, or from the floor under it (on stairs,
+   * hurrying, it may be a step behind it). */
+  private fits(x:number,z:number){
+    const a=this.child!.actor.position,g=this.ground!
+    return g.fits(x,z,a.y)||g.fits(x,z,this.w!.floor(a.x,a.z))
   }
   // How it holds its head to look up at the visitor: plainly up, as a child looks up at somebody taller, and a little
   // more the nearer it is.
@@ -659,8 +869,11 @@ export class Listeners{
   /** Up at an overlook it is beside the visitor, in the air if there is no floor there: a little to one side and
    * ahead, looking down with them, and up at them when it has something to say. Nothing is returned elsewhere. */
   private soar(h:Hood,dt:number,p:T.Vector3,live:number){
-    const o=this.aloft,w=this.w!,a=h.actor.position,g=this.flight,c=this.e.camera
-    const near=!!o&&live>0&&!w.rides.active&&hypot(p.x-o.x,p.z-o.z)<7&&p.y>o.y-4.5
+    const o=this.aloft,w=this.w!,a=h.actor.position,g=this.flight
+    // It goes up as soon as they do: from the moment their feet leave the floor anywhere near the place, not once
+    // they are up there.
+    const off=p.y-1.67-w.floor(p.x,p.z)>.5||this.e.flight.active
+    const near=!!o&&live>0&&!w.rides.active&&(hypot(p.x-o.x,p.z-o.z)<7&&p.y>o.y-4.5||off&&hypot(p.x-o.x,p.z-o.z)<18)
     if(!near){
       if(!this.high)return
       // Come away again: it sinks back to the floor under it, slowly, and follows from there.
@@ -671,22 +884,20 @@ export class Listeners{
     this.high=true
     const yaw=this.e.yaw,fx=-sin(yaw),fz=-cos(yaw),y=p.y-1.67
     // Its place up there, beside them on whichever side is open; chosen again only when they move.
-    if(hypot(p.x-this.perched.x,p.z-this.perched.y)>1.2){
-      this.perched.set(p.x,p.z)
+    if(hypot(p.x-this.perchedAt.x,p.z-this.perchedAt.y)>1.2||abs(y-this.perch.y)>.8&&this.perch.y<y){
+      this.perchedAt.set(p.x,p.z)
       const spots=[[1.15,.45],[-1.15,.45],[1.3,-.3],[-1.3,-.3],[.9,1.1],[-.9,1.1]].map(([side,fore])=>[p.x+fx*fore-fz*side,p.z+fz*fore+fx*side])
       const [x,z]=spots.find(([x,z])=>!w.blocked(x,y+.3,z,true)&&!w.blocked(x,y+1,z,true))??spots[0]
       this.perch.set(x,max(y,w.floor(x,z)),z)
     }
-    const q=this.perch,dx=q.x-a.x,dz=q.z-a.z,dy=q.y-a.y,left=hypot(dx,dz),f=c.getWorldDirection(this.gaze)
-    const face=this.speaking?atan2(p.x-a.x,p.z-a.z):atan2(fx,fz)
-    // Still a long way below and out of their picture, where it is going too: it is simply there.
-    if(hypot(left,dy)>4&&this.fills(c.position,f,a.x,a.y,a.z)===0&&this.fills(c.position,f,q.x,q.y,q.z)===0){
-      a.copy(q);g.place(face)
-    }else{
-      // Up first, then across: it rises beside whatever it is beside rather than through it.
-      this.waft(dx,dz,hurry*(1-clamp((dy-.4)/2.5,0,1)),left+max(0,dy),face,dt,()=>true)
-      a.y=g.rise(dt,a.y,q.y,true)
-    }
+    // While they are still rising, it rises beside them, at their own height, not to where they will stop.
+    if(this.perch.y>y+.3)this.perch.y=max(y,w.floor(this.perch.x,this.perch.z))
+    const q=this.perch,dx=q.x-a.x,dz=q.z-a.z,dy=q.y-a.y,left=hypot(dx,dz)
+    const face=this.speaking?atan2(p.x-a.x,p.z-a.z):atan2(fx,fz),unseen=this.unseen(a)
+    // Up first, then across: it rises beside whatever it is beside rather than through it. Never put there: carried,
+    // faster while it is out of their picture.
+    this.waft(dx,dz,flee*(1-clamp((dy-.4)/2.5,0,1)),left+max(0,dy),face,dt,()=>true,unseen)
+    a.y=g.rise(dt,a.y,q.y,true,unseen?2.5:1)
     return this.speaking?this.up(p,a,hypot(p.x-a.x,p.z-a.z)):gazing
   }
   /** A place in the visitor's sight for the small one: ahead of them and to one side, on their own floor, with
@@ -714,13 +925,17 @@ export class Listeners{
     const nears=[...new Set((seen?edges.slice(first):[edges[0]]).map(e=>max(close?2.9:2.6,nearest(down,e))))]
     // To one side first; then nearer their own line, where the sides are taken (a nave full of hoods, a narrow
     // walk); and with somebody standing before it only if there is nowhere else.
-    for(const least of nears)for(const alone of [true,false])for(const part of [1,.5,.08])for(const k of [1.04,1.22,1.45,1.7])for(const turn of [side,-side]){
+    // Last of all, somebody stood a few steps short of an arch, looking at it, with nowhere else in their picture: it
+    // stands in front of the arch, on the room's side of its threshold, never in its mouth.
+    // (There, nearer still if it must be: a hood low in the picture rather than nothing in it.)
+    const nearer=[...nears,...[3.4,3,2.7].filter(d=>d<min(...nears))]
+    for(const sill of [false,true])for(const least of sill?nearer:nears)for(const alone of [true,false])for(const part of [1,.5,.08])for(const k of [1.04,1.22,1.45,1.7])for(const turn of [side,-side]){
       const far=least*k,off=far*lean*part*turn,x=p.x+fx*far-fz*off,z=p.z+fz*far+fx*off,floor=w.floor(x,z)
       // Its own floor may be a step or a flight below theirs, if they can see it whole on it.
-      if(far>most||abs(floor-y)>2.5||!ground.fits(x,z,floor)||ground.reach(x,z)===Infinity||!this.outside(x,z))continue
+      if(far>most||abs(floor-y)>2.5||!(sill?ground.passes(x,z,floor,undefined,.9)&&abs(floor-y)<.5:ground.fits(x,z,floor))||ground.reach(x,z)===Infinity||!this.outside(x,z))continue
       if(seen&&this.fills(p,f,x,floor,z)<=0)continue
       // Not round a corner or behind a pillar from them, and nobody standing in front of it.
-      if(![.3,.55,.8].every(u=>{const qx=p.x+(x-p.x)*u,qz=p.z+(z-p.z)*u;return ground.fits(qx,qz,w.floor(qx,qz))}))continue
+      if(![.3,.55,.8].every(u=>{const qx=p.x+(x-p.x)*u,qz=p.z+(z-p.z)*u,f=w.floor(qx,qz);return ground.fits(qx,qz,f)||sill&&ground.passes(qx,qz,f)}))continue
       if(alone&&this.hoods.some(({actor:b})=>b!==this.child?.actor&&b.visible&&this.hides(p,x,z,b)))continue
       return new T.Vector2(x,z)
     }
@@ -748,9 +963,20 @@ export class Listeners{
   private follow(h:Hood,dt:number,p:T.Vector3,live:number){
     const w=this.w!,ground=this.ground!,{actor}=h,a=actor.position,{crumbs,way}=this
     const dx=p.x-a.x,dz=p.z-a.z,gap=hypot(dx,dz)||1,moving=live>0&&this.speed>.3
-    // Round the visitor, never through them.
-    const clear=(x:number,z:number)=>ground.fits(x,z,a.y)&&hypot(x-p.x,z-p.z)>.85
+    // Round the visitor, never through them. (Past their elbow in a narrow walk, as a child slips by.)
+    const clear=(x:number,z:number)=>(this.fits(x,z)||ground.passes(x,z,a.y,undefined,.9))&&hypot(x-p.x,z-p.z)>.6
     this.stood=this.speed>.3?0:this.stood+dt
+    // A better place to wait than where it was found (aside): it drifts over to it, unless the visitor is coming on.
+    if(this.berth){
+      const bx=this.berth.x-a.x,bz=this.berth.y-a.z,bl=hypot(bx,bz)
+      if(bl<.15||moving&&gap<6||!this.first||live<=0)this.berth=undefined
+      else{
+        this.waft(bx,bz,calm,bl,atan2(dx,dz),dt,clear);crumbs.length=0
+        this.keep(dt)
+        this.doing='berth'
+        return this.step>.35?.14:this.up(p,a,gap)
+      }
+    }
     const says=(this.speaking||this.coax)&&this.speed<1.2,wants=live>0&&!this.shut&&w.altitude<.3&&!w.rides.active&&(says||this.stood>1.5)
     // With something to say it is not left out of the picture: if the visitor has looked elsewhere since its place
     // was chosen, another is.
@@ -770,22 +996,34 @@ export class Listeners{
     }
     const spot=wants?this.spot:undefined
     if(spot){
-      const sx=spot.x-a.x,sz=spot.y-a.z,left=hypot(sx,sz),going=left>.15
-      const moved=this.waft(sx,sz,going?3.4:0,left,atan2(dx,dz),dt,clear)
+      let sx=spot.x-a.x,sz=spot.y-a.z
+      const left=hypot(sx,sz),going=left>.15
+      // (With the visitor on the way there, round them: past their elbow, on the side it is on, first.)
+      const u=left>.3?clamp((dx*sx+dz*sz)/(left*left),0,1):0
+      if(u>0&&u<1&&hypot(a.x+sx*u-p.x,a.z+sz*u-p.z)<1){
+        const k=sx*dz-sz*dx>0?-1:1,ox=-sz/left*k,oz=sx/left*k
+        if(clear(p.x+ox*1.1,p.z+oz*1.1)){sx=p.x+ox*1.1-a.x;sz=p.z+oz*1.1-a.z}
+      }
+      const moved=this.waft(sx,sz,going?3.4:0,max(left,1),atan2(dx,dz),dt,clear)
       // Shut out of it: it stays where it is, and is not sent again until the visitor has moved on.
       if(going&&moved<1e-4){if((this.stuck+=dt)>1.2)this.spot=null}
       else if(moved>1e-4)this.stuck=0
       crumbs.length=0
       this.keep(dt)
+      this.doing='spot'
       return this.step>.35?.14:this.up(p,a,gap)
     }
-    const fore=(a.x-p.x)*way.x+(a.z-p.z)*way.y
+    const fore=(a.x-p.x)*way.x+(a.z-p.z)*way.y,unseen=this.unseen(a)
     // With something to say to somebody on the move, and before them already: it goes on before them along the gold,
     // off to the side it is on, and is there to turn round when the time comes.
     const line=this.leads&&moving&&fore>.5&&gap<16&&w.altitude<.3&&!w.rides.active?this.route?.():undefined
-    if(line&&line.length>2){
-      let near=0,best=Infinity,end=line.length-1,i=0,run=0
-      line.forEach((q,k)=>{const d=hypot(q.x-p.x,q.z-p.z);if(d<best){best=d;near=k}})
+    let nearest=0,best=Infinity
+    if(line)for(let k=0;k<line.length;k++){const d=hypot(line[k].x-p.x,line[k].z-p.z);if(d<best){best=d;nearest=k}}
+    // (Only with the gold near enough to go before them along: off it, it comes round in front of them as for anything.)
+    const leading=!!line&&line.length>2&&best<5
+    if(leading){
+      const near=nearest
+      let end=line.length-1,i=0,run=0
       // Never into the arch the gold leaves by.
       for(let back=0;end>near&&back<2.4;end--)back+=hypot(line[end].x-line[end-1].x,line[end].z-line[end-1].z)
       for(i=near;i<end&&run<7;i++)run+=hypot(line[i+1].x-line[i].x,line[i+1].z-line[i].z)
@@ -793,56 +1031,120 @@ export class Listeners{
       // (A narrow picture has not a metre to spare beside the gold.)
       const c=this.e.camera,side=((a.x-q.x)*uz-(a.z-q.z)*ux>0?1:-1)*min(1,2.3*Math.tan(c.fov*Math.PI/360)*c.aspect)
       let tx=q.x+uz*side-a.x,tz=q.z-ux*side-a.z
-      if(best<5&&!ground.fits(a.x+tx,a.z+tz,a.y)){tx=q.x-a.x;tz=q.z-a.z}
+      if(!ground.fits(a.x+tx,a.z+tz,a.y)){tx=q.x-a.x;tz=q.z-a.z}
       // Further on already than it need be, it waits for them to come up.
       // (Going before somebody walking, the place it makes for goes on ahead as fast as they come.)
-      const d=hypot(tx,tz),on=best<5&&d>.3&&tx*way.x+tz*way.y>0
-      this.waft(tx,tz,on?4.6:0,on?d+this.speed*1.5:0,atan2(dx,dz),dt,clear)
+      const d=hypot(tx,tz),on=d>.3&&tx*way.x+tz*way.y>0
+      this.waft(tx,tz,on?4.6:0,on?d+this.speed*1.5:0,atan2(dx,dz),dt,clear,unseen,this.speed+1)
       crumbs.length=0;this.stuck=0
       this.keep(dt)
+      this.doing='leads'
       return this.step>.5?.14:this.up(p,a,gap)
     }
     // Its words are up and it is in their picture: it has stopped, and turned to them, until they are past it.
     if(this.speaking&&!this.leads&&live>0&&fore>.5&&this.framed){
       this.waft(0,0,0,0,atan2(dx,dz),dt,clear);crumbs.length=0
       this.keep(dt)
+      this.doing='held'
       return this.up(p,a,gap)
     }
-    const last=crumbs[crumbs.length-1]
+    // Something to say to somebody walking on, with it behind them or beside them: it comes round, past their shoulder
+    // on the side it is on and well clear of their way, and on until it is a few steps in front of them, off the
+    // gold, turned to them. (Then, where it goes before them, it goes before them along the gold, above.)
     // It walks where the visitor walked, so it never tries a wall the visitor went round.
     if(gap<2.1)crumbs.length=0
-    else if(!last||hypot(p.x-last.x,p.z-last.y)>.4){crumbs.push(new T.Vector2(p.x,p.z));if(crumbs.length>120)crumbs.shift()}
-    let tx=0,tz=0,want=0,left=0
-    if(gap<1.4&&live>0){
-      // In the visitor's way: it drifts aside and back.
-      const side=(way.y*dx-way.x*dz>0?1:-1)*min(1,this.speed)
-      tx=-dx/gap*.5-way.y*side;tz=-dz/gap*.5+way.x*side;want=calm;left=1.5
-    }else if(crumbs.length&&live>0){
-      tx=crumbs[0].x-a.x;tz=crumbs[0].y-a.z
-      // A little further back each day the place forgets the visitor. Stopped, they are drifted up to, and no nearer.
-      const behind=gap-2.3-4*(1-live)
-      want=moving?clamp(this.speed+behind*1.6,0,4.4):behind>0?calm:0;left=moving?behind+this.speed*1.5:behind
-    }
-    const d=hypot(tx,tz)
-    if(want&&d<.3&&gap>=1.4)crumbs.shift()
-    const moved=this.waft(tx,tz,want,left,live>0?atan2(dx,dz):this.flight.yaw,dt,(x,z)=>ground.fits(x,z,a.y))
-    if(want&&d>0&&moved<1e-4){if((this.stuck+=dt)>.5&&crumbs.length>1){crumbs.shift();this.stuck=.3}}
-    else if(moved>1e-4)this.stuck=0
-    // Left far behind, or shut out: it is behind the visitor again when nobody is looking. (It drifts no faster than
-    // somebody walks, so it is a long way behind sooner than it used to be.)
-    if(moving&&(gap>8.5||this.stuck>2&&gap>5)&&w.altitude<.3&&!w.rides.active&&this.fills(p,this.e.camera.getWorldDirection(this.gaze),a.x,a.y,a.z)===0){
-      const f=this.e.camera.getWorldDirection(new T.Vector3()),n=hypot(f.x,f.z)||1,y=w.floor(p.x,p.z)
-      for(const [back,side] of [[2.8,.9],[2.8,-.9],[3.4,0],[2.3,1.7],[2.3,-1.7]]){
-        const x=p.x-(f.x*back+f.z*side)/n,z=p.z-(f.z*back-f.x*side)/n
-        if(!ground.fits(x,z,y))continue
-        a.set(x,w.floor(x,z),z);crumbs.length=0;this.stuck=this.step=0
-        // Already going their way, as if it had been all along.
-        this.flight.place(atan2(way.x,way.y),way.x*min(this.speed,calm),way.y*min(this.speed,calm))
-        break
+    else this.record(p)
+    const round=(this.due!==''||this.speaking)&&moving&&!this.shut&&gap<16&&w.altitude<.3&&!w.rides.active&&(!this.coax||this.due!=='')
+    const roundOk=(x:number,z:number)=>(this.fits(x,z)||ground.passes(x,z,a.y))&&hypot(x-p.x,z-p.z)>.6
+    // (A long way behind, it catches up along their way first: round the shoulder is from a step or two back.)
+    if(round&&(fore<.5||!this.leads||!leading)&&(fore>-2.6||gap<3)&&this.stuck<.4){
+      const rx=-way.y,rz=way.x
+      if(!this.rounding)this.rounding=(a.x-p.x)*rx+(a.z-p.z)*rz>0?1:-1
+      const gold=this.route?.(),off=(x:number,z:number)=>gold?.reduce((m,q)=>min(m,hypot(q.x-x,q.z-z)),Infinity)??Infinity
+      // Past the shoulder first, a little more than an arm's length out; then a few steps on, in front, off the gold.
+      // Its own side first; then nearer their line, where the way is narrow (tables, a balustrade); then the other side.
+      const at=(on:number,out:number,k:number)=>[p.x+way.x*on+rx*out*k,p.z+way.y*on+rz*out*k] as const
+      const open=(x:number,z:number)=>[.25,.5,.75,1].every(u=>roundOk(a.x+(x-a.x)*u,a.z+(z-a.z)*u))
+      const tries=fore<1?shoulder:before
+      let tx=NaN,tz=NaN
+      pick:for(const k of [this.rounding,-this.rounding])for(const gilt of fore>=1?[true,false]:[false])for(const [on,out] of tries){
+        const [x,z]=at(on,out,k)
+        if(gilt&&off(x,z)<.8||!open(x,z))continue
+        tx=x;tz=z;this.rounding=k
+        break pick
+      }
+      // (Only where the way round is open: otherwise it comes on along the visitor's own way, below, until it is.)
+      if(!Number.isNaN(tx)){
+        const d=hypot(tx-a.x,tz-a.z)
+        const moved=this.waft(tx-a.x,tz-a.z,this.speed+1.3*d,d+this.speed*1.5,fore>2?atan2(dx,dz):atan2(way.x,way.y),dt,roundOk,unseen,this.speed+1.2)
+        // (Getting nowhere, at a crawl along a wall, is being held up all the same.)
+        this.stuck=moved<dt*.4&&d>.3?this.stuck+dt:0;this.lost=0
+        this.keep(dt)
+        this.doing='round'
+        return this.step>.5&&fore<2?.14:this.up(p,a,gap)
       }
     }
-    this.keep(dt)
+    if(!round)this.rounding=0
+    // Up in the air after them (they slid, or flew): it floats after them, at their height, through nothing solid.
+    const up=a.y-w.floor(a.x,a.z)>.45,aloft=up||!w.rides.onCoaster&&!!crumbs[0]&&crumbs[0].y-w.floor(crumbs[0].x,crumbs[0].z)>.45
+    // (And never into the visitor: come up behind somebody who has stopped, it stops behind them.)
+    const near=(x:number,z:number)=>hypot(x-p.x,z-p.z)>.85||gap<.85
+    const ok=aloft?(x:number,z:number)=>near(x,z)&&!w.blocked(x,a.y+1,z,true):(x:number,z:number)=>near(x,z)&&(this.fits(x,z)||ground.passes(x,z,a.y,this.door?.gate))
+    // Looked for a few crumbs on, where the way there is clear: it does not trace every step of a straight walk.
+    let k=0
+    for(let i=min(2,crumbs.length-1);i>0;i--){
+      const q=crumbs[i]
+      if([.25,.5,.75,1].every(u=>ok(a.x+(q.x-a.x)*u,a.z+(q.z-a.z)*u))){k=i;break}
+    }
+    if(k)crumbs.splice(0,k)
+    let tx=0,tz=0,want=0,left=0,chase:number|undefined
+    const along=this.trail(a,p),behind=along-2.3-4*(1-live)
+    if(gap<1.4&&live>0&&!(moving&&fore<-.3)){
+      // In the visitor's way: it drifts aside and back. (Behind somebody walking off, it is in nobody's way.)
+      const side=(way.y*dx-way.x*dz>0?1:-1)*min(1,this.speed)
+      tx=-dx/gap*.5-way.y*side;tz=-dz/gap*.5+way.x*side;want=calm;left=1.5
+    }else if(live>0&&(crumbs.length||gap>2.3||moving)){
+      const q=crumbs[0]??p
+      tx=q.x-a.x;tz=q.z-a.z
+      // Keeping up: as fast as they go, and faster the further behind; out of their picture as fast as `flee`.
+      // A little further back each day the place forgets the visitor. Stopped, they are drifted up to, and no nearer.
+      chase=unseen
+      // (Nearer than its place behind them, it still sets off as they do, only a little slower.)
+      if(moving){want=max(0,this.speed+(behind<0?.4:1.3)*behind);left=along+this.speed*1.5}
+      else{want=behind>0?calm+1.3*max(0,behind-3):0;left=behind}
+    }
+    const d=hypot(tx,tz)
+    if(want&&d<.3&&gap>=1.4&&crumbs.length)crumbs.shift()
+    const moved=this.waft(tx,tz,want,left,live>0?atan2(dx,dz):this.flight.yaw,dt,ok,chase)
+    if(aloft){const q=crumbs[0];a.y=this.flight.rise(dt,a.y,max(w.floor(a.x,a.z),q?q.y:p.y-1.67),true,unseen?2.5:1)}
+    if(want>.5&&d>.3&&moved<dt*.3){if((this.stuck+=dt)>.5&&crumbs.length>1){crumbs.shift();this.stuck=.3}}
+    else if(moved>1e-4)this.stuck=0
+    // Shut out for a long while, a long way behind, and nobody looking either where it is or where it would be: set
+    // down on the visitor's own way, a few steps back along it. Nothing else ever moves it but its own going.
+    this.lost=live>0&&along>12&&moved<dt*max(.5,this.speed*.5)?this.lost+dt:0
+    if(this.lost>=4&&unseen&&!w.rides.active)this.recover(p)
+    if(!aloft)this.keep(dt)
+    this.doing='follow'
     return this.step>.35?.14:live>0?this.up(p,a,gap):bowed
+  }
+  // The last resort: a crumb 6 to 9 m back along the visitor's way, out of their picture, where it can stand.
+  private recover(p:T.Vector3){
+    const crumbs=this.crumbs,a=this.child!.actor.position,ground=this.ground!,w=this.w!,c=this.e.camera,f=c.getWorldDirection(this.gaze)
+    let back=hypot(p.x-crumbs[crumbs.length-1]?.x,p.z-crumbs[crumbs.length-1]?.z)||0
+    for(let i=crumbs.length-1;i>=0;i--){
+      if(i<crumbs.length-1)back+=hypot(crumbs[i+1].x-crumbs[i].x,crumbs[i+1].z-crumbs[i].z)
+      if(back<6)continue
+      if(back>9)break
+      const q=crumbs[i],y=w.floor(q.x,q.z)
+      // (Out of their picture, and behind them besides: a figure's edge is not all of it.)
+      if(!ground.fits(q.x,q.z,y)||this.fills(c.position,f,q.x,y,q.z)!==0||(q.x-p.x)*f.x+(q.z-p.z)*f.z>-1)continue
+      a.set(q.x,y,q.z)
+      const n=crumbs[i+1]??p,yaw=atan2(n.x-q.x,n.z-q.z)
+      this.flight.place(yaw,sin(yaw)*min(this.speed,calm),cos(yaw)*min(this.speed,calm))
+      crumbs.splice(0,i+1)
+      this.lost=this.stuck=this.step=0
+      return
+    }
   }
   /** The last room. Past the line it cannot cross, the small one stops on it, a step to one side of the way the
    * visitor went, turned to them and looking up. Walked home, it walks beside them and a little ahead, where it
@@ -854,7 +1156,7 @@ export class Listeners{
     if(fetch&&live>0){
       // Sent for the cord the visitor let go of: it walks to where it lies, on its own side of the line, and takes it up.
       const ground=this.ground!,dx=fetch.x-a.x,dz=fetch.z-a.z,left=hypot(dx,dz),going=left>.3&&this.stuck<1.5,gx=p.x-a.x,gz=p.z-a.z
-      const moved=this.waft(dx,dz,going?1.8:0,left-.25,atan2(gx,gz),dt,(x,z)=>ground.fits(x,z,a.y))
+      const moved=this.waft(dx,dz,going?1.8:0,left-.25,atan2(gx,gz),dt,(x,z)=>this.fits(x,z))
       if(going&&moved<1e-4)this.stuck+=dt
       else if(moved>1e-4)this.stuck=0
       this.fetched=!going&&this.step<.2
@@ -884,7 +1186,7 @@ export class Listeners{
     // Never over the line, through the visitor, or onto floor that is not there. (Beside somebody walking, the place it
     // keeps goes on as fast as they do.)
     const moved=this.waft(dx,dz,going?top:0,left+(mode==='home'?this.speed*1.5:0),atan2(gx,gz),dt,
-      (x,z)=>ground.fits(x,z,a.y)&&hypot(x-p.x,z-p.z)>.8&&!(bar&&off(x,z)<bar.r-.02&&off(x,z)<now))
+      (x,z)=>this.fits(x,z)&&hypot(x-p.x,z-p.z)>.8&&!(bar&&off(x,z)<bar.r-.02&&off(x,z)<now))
     // A tree in its way: it comes round to the visitor's other side. A doorway in its way: it can follow no further.
     if(going&&moved<1e-4){if(!ground.doorway(tx,tz)&&(this.stuck+=dt)>.6&&!held){this.flank=-this.flank;this.stuck=0}}
     else if(moved>1e-4)this.stuck=0
