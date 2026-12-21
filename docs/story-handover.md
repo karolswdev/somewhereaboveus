@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, uncommitted work on top of `89ce621`. Story Mode is now *Silver Cord*. *Last Call* and its files (`src/story.ts`, `src/story/`, `analysis/story-*.mjs`, the production plan) are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 21 merged (streams A to E on top of the item-0 seams `31669e8`, plus an integration commit), never pushed. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
 
 ## What it is
 
@@ -46,8 +46,9 @@ All of it is in `src/cord/`. The contract for each is in [story-engine.md](story
 | `ticket.ts` | The Ticket panel: download, load, start over. |
 | `strip.ts` | The tape-over: the tear, how much of the older recording is through, the gilding. |
 | `ghost.ts` | The pass that photographs the older recording's things and plays them back under the dream. |
-| `thread.ts` | The cord as a string on the plan, and the pull along it. `burden` is the weight on flight. |
-| `drape.ts` | How the cord hangs: slack on the floor, or the shortest line when taut. |
+| `thread.ts` | The cord's live end: the 2.4 m chain from the hip, flight, rides, the pull along the walk, `along`, `kick`. `burden` is the weight on flight. |
+| `route.ts` | The walk as a record: crumbs laid, smoothed, locked, reeled in, loops let go, thinned, sampled. |
+| `drape.ts` | Floor heights for the cord and stair spans, written to the ribbon. |
 | `strand.ts` | What the cord is drawn with. |
 | `relief.ts` | The built floor of a room read from above, so the cord lies on stairs and kerbs. |
 | `listeners.ts` | The hooded ones: who dips, who turns, the small one, the tall one, the walk to the edge. |
@@ -70,7 +71,7 @@ All of it is in `src/cord/`. The contract for each is in [story-engine.md](story
 | `abyss.ts` | Stars and dust under the horizon, so there is somewhere for that room to be. |
 | `slate.ts`, `slate.css` | Words on the picture: the counter, a line, a question, the one word, a letter, the last black. |
 | `recall.ts` | The stills kept for recalls, and laying one over a later room. |
-| `stops.ts` | Falling water that stops. |
+| `stops.ts` | Falling water that stops. Unused since round 21 (Vesper Falls keeps running). |
 
 ## Checks
 
@@ -97,6 +98,37 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 | `cord-probe.mjs`, `cord-probe-rooms.mjs` | Scratch probes for the cord. Not checks. | optional |
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
+
+## Round 21 (21 December 2026, evening): merged and played through
+
+Plan: `analysis/qa/cord/r20/PLAN.md`. Five streams merged in order B, A, C, D, E with no conflicts; `npx tsc --noEmit` 0 after each. Stream reports and evidence: `analysis/qa/cord/r21/{A,B,C,D,E}/` (untracked, images ignored by git).
+
+- **A, the small one comes through with you** (`listeners.ts`, `glide.ts`, `footing.ts`, `overlook.ts`).
+- **B, the cord as a record of the walk** (`route.ts` new, `thread.ts`, `drape.ts`, `strand.ts`).
+- **C, story** (`scene.ts`, `passage.ts`, `script.ts`): speak only in frame, the deliberate stay step, Vesper Falls keeps running with `someone used to ring back.`, teach-no `is it raining here.`, at most three said back.
+- **D, props and bugs** (`shed.ts`, `rounds.ts`, `ghost.ts`, `analysis/cord-night.mjs`): the Grove's dead cord across the gold, the mirror-floor passer looks at the cord, the `compileAsync` race ended (`warm`).
+- **E, the room below is readable** (`disc.ts`).
+- **Voice:** two new takes in the small one's voice, `someone-used-to-ring-back.ogg` and `is-it-raining-here.ogg`, in the manifest (141 lines).
+- **Integration fixes:** `listeners.ts` uses `warm` instead of `compileAsync` (D's hand-off); `speech.ts` `heard()` lists `teachNo`; the stay ending's grip moved to one side of the small one so the held cord is not hidden behind its robe.
+
+**Merged play-through** (`analysis/qa/cord/r21/playthrough/`, harness `cord-run.mjs` + `cord-night.mjs` there, Vite on 5930 via `serve.mjs`): `OUT=r21/playthrough/night node analysis/qa/cord/r21/playthrough/cord-run.mjs night after`. One fresh night through all 34 rooms at walking pace, home ending, then a second ticket that stays, three later days and a new night, in about 31 minutes. Page and console errors: 0. Every room was reached on foot. The harness also turned round on every arrival (six frames over 1.5 s), walked backward along the gold looking at the cord near and far, watched the small one every frame for jumps over 0.3 m and for being made visible while in view, and logged every take the voice actually played. Contact sheets per act and for the look-backs and the cord are in `sheets/`; the beat log is `beats.txt`, the raw measures `night/night.json`, the console `run.log`.
+
+- On every arrival from the curtain to the World Disc the small one was behind, in the passage or just out of it, and came on toward the visitor; it was never made visible while in view except at the first meeting, where it is shown during the dissolve on purpose.
+- 38 lines were put up, 34 with the small one in frame and within 5.5 m. The four others are said out of frame by design (overlook, City Above Clouds look-up, the name at the gold arch, `you have been gone …`). 37 were voiced, including both new takes; the typed name is never voiced.
+- 19 of 27 waits for a line or question were met with the visitor standing still and the small one coming into view by itself within 10 s; the other 8 the harness had to turn to it.
+- Teach-no: one pulse, it answered itself with two turns of the head (yaw to -1.25 twice), answers unchanged. Vesper Falls ran through the pulse; the bell came through, then the new line, framed at 5.5 m. Walk home: three answers said back. Stay: halted 6.3 m from the arch, nothing on holding for 4.5 s more, a fresh step stayed in 0.44 s, `let me hold it once.` with the small one 3.4 m away.
+- Jumps over 0.3 m: two last-resort recoveries in the Luminous Grove (26 m and 12 m, out of view) after the visitor went down off the boardwalk to the one who turns, and three 2.6 m moves out of view at crossings.
+
+**Still open after round 21**
+
+- The Grove: the small one cannot follow the visitor down off the boardwalk to the one who turns, and is recovered twice (out of view). It also showed outside the railing once.
+- The four out-of-frame lines above are by design; if the owner wants them in frame too, the overlook and look-up lines need a different staging.
+- A4 is not perfect: eight waits needed the harness to turn to the small one after 10 s of standing (procession line at 3.5 m by design, the organ, Valley, Evapopark, Sea of Pyramids, Chromatic Spires recall, Fountain of Masks question, Terrace).
+- The peripheral wisp of the cord (B4) is not in: with the hip 0.7 m below the eye the cord never reaches the forward view. The passer's look is aimed 1.5 m behind the visitor, not at the real cord.
+- The procession first meeting is a flag in memory: a reload in the Processional Way treats it as the first meeting again.
+- Long stairs and slopes: the small one can trail by up to 8 to 10 m (Terrace, Apex) before it catches up. A sprinting visitor (about 6 m/s) can leave lines unasked.
+- Scripts that call `thread.attach(w,{x,y,z})` (`analysis/cord-probe*.mjs`, `cord-thread*.mjs`) break at runtime; they were not updated.
+- Not done this round: Neon review of the contact sheets, a hand play-through with sound, a production build.
 
 ## What has been verified
 
