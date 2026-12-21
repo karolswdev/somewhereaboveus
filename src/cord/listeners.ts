@@ -6,6 +6,7 @@ import {Footing,roll,type Route} from './footing'
 import {route} from './script'
 import {Small,crown,prepare} from './small'
 import {Glide,calm,hurry} from './glide'
+import type {Arch} from './ways'
 
 // The hooded ones. In a story room every head is bowed, and stays bowed:
 // nobody glances at a passing visitor any more. A hood moves only for a pulse.
@@ -19,6 +20,15 @@ interface Hood{actor:T.Group,robe:T.Mesh,motion:T.Vector3,key:number,
   rest:number,bow:number,yaw:number,lean:number,down:number,from:number,until:number,
   /** Called to the edge: its place there, the way to it, where it stood before, and how the walk is going. */
   slot?:T.Vector3,road?:Route,stood?:{at:T.Vector3,yaw:number,home:unknown},wait:number,pace:number,top:number,stall:number}
+/** How the small one was going through an arch with the visitor (`carry`): metres it was behind them along its
+ * breadcrumbs, which side of their way it was on (-1, 0 or 1), its speed (m/s), and whether it was in front of
+ * them inside that passage. */
+export type Carry={behind:number,side:number,speed:number,ahead:boolean}
+/** One crossing, kept by the director until the next room is dressed: the arch gone through (in the room left),
+ * the room left, and the small one's `carry` at that moment. */
+export type Crossing=Carry&{from:string,gate:{x:number,y:number,z:number,yaw:number,width:number}}
+/** What the room's stage will have the small one say next (scene.ts `due`). */
+export type Due=''|'line'|'ask'|'recall'
 
 const {sin,cos,atan2,hypot,abs,min,max,exp}=Math,{damp,clamp,smoothstep}=T.MathUtils
 const wrap=(a:number)=>atan2(sin(a),cos(a))
@@ -105,7 +115,7 @@ export class Listeners{
   // What everyone was called to the edge to look at.
   private focus=new T.Vector3()
   // Something a body did, where, how far it carries and until when.
-  private heard=new T.Vector3();private carry=0;private heeding=-1
+  private heard=new T.Vector3();private hearing=0;private heeding=-1
   // How the small one last answered back (1 its head dips, 2 its face turns away) and when; and until when every
   // robe in the room stirs.
   private mirrored=-9;private reply:0|1|2=0;private stirred=-9;private flutter=0
@@ -189,6 +199,24 @@ export class Listeners{
   }
   /** Everybody the story stands in this room is standing in it. */
   get present(){return this.placed}
+  /** What the room's stage will have it say next. Set by the director every frame, before `update`. */
+  due:Due=''
+  /** The small one is in the room and may be seen: placed, or come out of the passage behind the visitor.
+   * (Stream A keeps it apart from `present`; until then it is the same.) */
+  get shown(){return this.present}
+  /** How the small one is going with the visitor this moment, for the crossing they are making. (Stream A measures
+   * `behind` along its breadcrumbs.) */
+  carry():Carry{
+    const h=this.child
+    if(!h||!this.placed)return {behind:0,side:0,speed:0,ahead:false}
+    const a=h.actor.position,dx=a.x-this.at.x,dz=a.z-this.at.z
+    return {behind:hypot(dx,dz),side:Math.sign(dx*this.way.y-dz*this.way.x),speed:this.pace.length(),ahead:false}
+  }
+  /** The next room is dressed: `ctx` is the crossing that led into it (none after a checkpoint, the atlas or a
+   * reload), `arch` the arch it came in by, the same one the cord is tied to. Called after `attach`. (Stream A.) */
+  arrive(_ctx:Crossing|undefined,_arch:Arch){}
+  /** Every frame of the second half of a crossing, once the next room is up. (Stream A.) */
+  entering(_dt:number){}
   /** Give the room back as it was built. */
   detach(){
     const w=this.w
@@ -328,7 +356,7 @@ export class Listeners{
   /** For `seconds` every robe in the room stirs, as cloth does in a rush of air. No head lifts for it. */
   stir(seconds=2.4){this.stirred=Math.max(this.stirred,this.clock+seconds)}
   heed(point:T.Vector3,reach=14,seconds=1.6){
-    this.heard.copy(point);this.carry=reach;this.heeding=this.clock+seconds
+    this.heard.copy(point);this.hearing=reach;this.heeding=this.clock+seconds
   }
   /** Every standing resident comes to the edge that faces `point`, on either side of the visitor who is looking at
    * it, and looks down with them. The way from the visitor to the edge is left open; the small one stands nearest. */
@@ -480,7 +508,7 @@ export class Listeners{
         yaw=k*clamp(wrap(atan2(p.x-a.x,p.z-a.z)-h.actor.rotation.y),-.35,.35)
         bow-=.16*k
       }
-      if(t<this.heeding&&h.hears&&h!==this.child&&!h.slot&&hypot(a.x-this.heard.x,a.z-this.heard.z)<this.carry){
+      if(t<this.heeding&&h.hears&&h!==this.child&&!h.slot&&hypot(a.x-this.heard.x,a.z-this.heard.z)<this.hearing){
         yaw=live*clamp(wrap(atan2(this.heard.x-a.x,this.heard.z-a.z)-h.actor.rotation.y),-.6,.6)
         bow-=.1*live
       }

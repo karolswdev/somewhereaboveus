@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {Engine} from '../engine'
 import type {World} from '../world'
 import {Drape} from './drape'
+import type {Arch} from './ways'
 
 // The cord is kept as a string, not as a trail. It is tied to the arch, runs
 // straight wherever the floor between is clear, and is knotted only where the
@@ -63,14 +64,14 @@ export class Thread{
   constructor(private e:Engine){}
   /** The ribbon itself, for whoever needs to know whether it is drawn. */
   get mesh(){return this.drape.strand.cord}
-  /** The cord enters the room at `from` (the arch the visitor came in by). */
-  attach(w:World,from:T.Vector3){
-    const p=this.e.camera.position,d=Math.hypot(p.x-from.x,p.z-from.z)
+  /** The cord enters the room at `arch` (the arch the visitor came in by, as ways.ts `archFrom` resolves it). */
+  attach(w:World,arch:Arch){
+    const from=arch.at,p=this.e.camera.position,d=Math.hypot(p.x-from.x,p.z-from.z)
     this.w=w;this.gone=-1;this.fall=0;this.kept=false;this.hand=undefined;this.tension=clamp(this.taut,0,1);this.stale=true;this.eye=p.y
     this.door.copy(from);this.tail.copy(from);this.half=0
     // An arch stands on the room's edge, and behind it a short passage goes dark. Carry the cord in
     // through it to where the dark is whole, so that it leaves the room instead of ending on the sill.
-    const gate=w.gates.find(g=>Math.hypot(g.x-from.x,g.z-from.z)<2.5)
+    const gate=arch.gate??w.gates.find(g=>Math.hypot(g.x-from.x,g.z-from.z)<2.5)
     let sill=from.y
     if(gate){
       const nx=Math.sin(gate.yaw),nz=Math.cos(gate.yaw),near=(p.x-gate.x)*nx+(p.z-gate.z)*nz>=0?1:-1
@@ -97,6 +98,25 @@ export class Thread{
     const k=this.knots[this.knots.length-1]
     return k?out.set(k.x-this.foot.x,0,k.z-this.foot.z).normalize():out.set(0,0,0)
   }
+  /** The point `metres` back along the cord from the hip, on the floor, into `out`: past its far end, that end (in
+   * the dark of the arch). The walk home, the stay search and the small one's `carry` all follow the cord by it. */
+  along(metres:number,out:T.Vector3){
+    const w=this.w,k=this.knots,a=this.end
+    if(!w)return out.copy(a)
+    const pts:[number,number][]=[[a.x,a.z]]
+    for(let i=k.length-1;i>=0;i--)pts.push([k[i].x,k[i].z])
+    if(this.half)pts.push([this.door.x,this.door.z],[this.tail.x,this.tail.z])
+    let left=Math.max(0,metres)
+    for(let i=1;i<pts.length;i++){
+      const [ax,az]=pts[i-1],[bx,bz]=pts[i],d=Math.hypot(bx-ax,bz-az)
+      if(d>=left&&d>0){const x=ax+(bx-ax)*left/d,z=az+(bz-az)*left/d;return out.set(x,this.floor(x,z),z)}
+      left-=d
+    }
+    const [x,z]=pts[pts.length-1]
+    return out.set(x,this.half?this.door.y:this.floor(x,z),z)
+  }
+  /** The first pulse of the night: one bright bead runs down the cord from the hip to the arch. (Stream B fills it.) */
+  kick(){}
   /** Let go. The near end drops where it is, and over two seconds the light runs out of the cord toward the arch. */
   part(keep=false){if(this.w&&this.gone<0){this.gone=0;this.kept=keep}}
   /** Let go with `part(true)`, it is taken up: its near end is lifted to `at` and held there. */

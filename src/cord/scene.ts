@@ -3,6 +3,7 @@ import type {World} from '../world'
 import type {Story} from './director'
 import {word,type Ask,type Answer,type Verb} from './script'
 import {archTo} from './ways'
+import type {Due} from './listeners'
 
 // What the small one says and asks in the room the night has reached. A room
 // is taken in order: its line, the thing only a body can do there (or the
@@ -38,23 +39,41 @@ export class Scene{
   private taught=false;private knocked=-9
   private rode=false;private did=false;private hinted=false;private wording=false
   /** When the small one was first wanted in sight for what comes next (0: it is not), and whether the pulse's letter is up. */
-  private due=0;private lettered=false
+  private wanted=0;private lettered=false
   /** Seconds the Skymall has been open to the visitor. */
   private opened=0
   constructor(private s:Story){}
   /** A question stands, or the one word is being typed. */
   get asking(){return !!this.q||!!this.reply||this.wording}
   /** The small one has something to say and is coming round to say it. */
-  get calling(){return this.due>0}
+  get calling(){return this.wanted>0}
   /** The small one has something to say in this room that waits on nothing the visitor does. */
   get pending(){
     const s=this.s,d=s.data,beat=s.beat
     if(!beat||!s.here||this.q||s.slate.busy||s.passage.phase)return false
     return d.stage===0?!!beat.line&&!beat.stops:d.stage===2?!!beat.ask&&!(beat.ask.id in d.answers):d.stage===3&&!!beat.recall&&!d.recalls.includes(beat.recall.room)
   }
+  /** What the current stage will have the small one say next, read without changing anything: '' when nothing
+   * is coming (or a question already stands), 'line' for a line, 'ask' for a question, 'recall' for an earlier room.
+   * Listeners comes round in front of a walking visitor for it (stream A); scene.ts keeps it true (stream C). */
+  get due():Due{
+    const s=this.s,d=s.data,beat=s.beat,w=s.w
+    if(!beat||!w||!s.here||s.passage.phase||w.id==='disc'||this.q||this.wording)return ''
+    if(this.reply)return this.reply.again?'ask':this.reply.text?'line':''
+    switch(d.stage){
+      case 0:return beat.line?'line':''
+      case 1:return beat.after&&(beat.verb?this.done(beat.verb,w):s.pulses>0)?'line':''
+      case 2:{
+        const open=!!beat.ask&&!(beat.ask.id in d.answers)
+        return open||beat.teach&&!this.taught?'ask':''
+      }
+      case 3:return beat.recall&&!d.recalls.includes(beat.recall.room)?'recall':''
+    }
+    return ''
+  }
   /** A room has been built. */
   enter(){
-    this.notes=this.popped=this.mark=this.due=0
+    this.notes=this.popped=this.mark=this.wanted=0
     this.q=this.reply=undefined
     this.rode=this.did=this.hinted=this.wording=this.lettered=this.taught=false
     this.knocked=-9;this.opened=0
@@ -165,7 +184,7 @@ export class Scene{
   }
   private step(){
     this.s.data.stage++
-    this.mark=this.s.clock;this.due=0
+    this.mark=this.s.clock;this.wanted=0
     this.s.save()
   }
   // It comes round to where the visitor is looking before it says a thing (listeners.ts), and it is waited for
@@ -173,10 +192,10 @@ export class Scene{
   // has stood `limit` seconds where it cannot come into their picture is told anyway.
   private faced(limit=round,passing=false){
     const s=this.s,l=s.listeners
-    this.due||=s.clock
-    const waited=s.clock-this.due
+    this.wanted||=s.clock
+    const waited=s.clock-this.wanted
     if(!(passing?l.framed:l.faced)&&waited<(passing?limit:3*limit)&&(waited<limit||s.still<limit))return false
-    this.due=0
+    this.wanted=0
     return true
   }
   // Seconds a room is looked at before it is asked about. Less where the way on is only a few steps off, so that

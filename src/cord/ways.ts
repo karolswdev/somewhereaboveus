@@ -15,11 +15,15 @@ const taut=new Set(['reservoir','citadel','bubbles','spores','desert'])
 export function archTo(w:World,to:string){
   return w.gates.find(g=>g.target===to&&Math.abs(g.y-w.floor(g.x,g.z))<1.5)??w.gates.find(g=>g.target===to)
 }
-/** The arch the visitor has just come in by: the one from the room they left if it stands by the door, or the nearest. */
-export function archFrom(w:World,from:string):T.Vector3{
+/** The arch the visitor came in by, as the cord and the small one both take it: where it stands, and the gate itself
+ * where there is one (none: the room's start, on its floor). */
+export type Arch={at:T.Vector3,gate?:Gate}
+/** The arch the visitor has just come in by: `gate` if it is given (one of this room's own); otherwise the one from
+ * the room they left if it stands by the door, or the nearest. The one resolver for the cord and the small one. */
+export function archFrom(w:World,from:string,gate?:Gate):Arch{
   const [sx,,sz]=w.start,far=(g:Gate)=>Math.hypot(g.x-sx,g.z-sz)
-  const back=w.gates.find(g=>g.target===from&&far(g)<12)??[...w.gates].sort((a,b)=>far(a)-far(b))[0]
-  return back?new T.Vector3(back.x,back.y,back.z):new T.Vector3(sx,w.floor(sx,sz),sz)
+  const back=gate??w.gates.find(g=>g.target===from&&far(g)<12)??[...w.gates].sort((a,b)=>far(a)-far(b))[0]
+  return back?{at:new T.Vector3(back.x,back.y,back.z),gate:back}:{at:new T.Vector3(sx,w.floor(sx,sz),sz)}
 }
 
 /** The height a room is read from for gold that leads to `to`. An arch on a landing: the room is read from up

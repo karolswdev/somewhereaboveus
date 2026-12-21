@@ -285,6 +285,8 @@ function goTo(id:string){
   audio.resume(true)
   dismiss()
   if(!entered)enter()
+  // Sent, not walked: no crossing is carried into the room.
+  story.forget()
   if(!target)travel(id)
   else if(transition<.4)target=id
   else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(id)}
@@ -683,7 +685,7 @@ function animate(now:number){
       $('destination').textContent=w.rides.active||story.active?'':chute?.crest&&ride?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8&&ride?'Sky lift · '+useKey:gate&&named?'↗  '+zone(gate.target).title:w.rides.canBoard()&&ride?'Coaster · '+useKey:w.organ?.near()&&(named||story.offers('notes'))?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
       if(threshold){
-        if(story.active)story.crossed(w.id,threshold.target)
+        if(story.active)story.crossed(w.id,threshold.target,threshold)
         travel(threshold.target)
       }
       else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)
@@ -707,8 +709,11 @@ function animate(now:number){
       load(target)
       film.u.dissolve.value=1
     }
-    if(transition>=.4)film.u.dissolve.value=1-T.MathUtils.smoothstep(transition,.4,.96)
-    else film.freeze=true
+    if(transition>=.4){
+      film.u.dissolve.value=1-T.MathUtils.smoothstep(transition,.4,.96)
+      // The new room is up: the cord and the small one are already coming through it.
+      if(story.active)story.between(dt)
+    }else film.freeze=true
     film.u.crossing.value=Math.sin(Math.PI*Math.min(transition,1))**3
     if(transition>=1){target='';film.u.crossing.value=0}
   }else film.u.crossing.value=engine.world.recall*.14
