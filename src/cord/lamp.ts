@@ -99,7 +99,7 @@ export class Elder{
     // Through long enough that the lamp is still there, lit, when the small one says what it says of it (from 7.2 s).
     s.strip.pulse(12,1)
     // Its sound is the visitor's own: the room the night began in.
-    s.below.leak('room',12.5,.8,.3)
+    s.below.through('room',12.5,.8,.3)
     return true
   }
   update(dt:number){

@@ -529,7 +529,7 @@ export class Story extends Progress{
     if(!d.leaks.includes(w.id)){d.leaks.push(w.id);this.save()}
     if(w.id==='apex'){
       // Built by the one who remembers nothing: there is no picture under this one.
-      this.strip.dead(seconds);this.below.leak(l.sound,seconds+.5,gain)
+      this.strip.dead(seconds);this.below.through(l.sound,seconds+.5,gain)
       return true
     }
     // The first time, it is the hum of the room the night began in. (Not at Vesper Falls: there it is the bell.)
@@ -548,13 +548,13 @@ export class Story extends Progress{
     }
     else{
       if(this.leaked<0)this.leaked=this.clock
-      this.below.leak(first?'room':l.sound,span,gain,w.id==='park'?.8:.32)
+      this.below.through(first?'room':l.sound,span,gain,w.id==='park'?.8:.32)
     }
     if(held)this.strip.hold(light)
     else this.strip.pulse(seconds,light)
     const o=this.object
-    if(o&&w.altitude>1.4&&!o.grown){
-      // From the air it is the size of the room.
+    if(o&&w.altitude>1.4&&!o.grown&&this.strip.level<.02){
+      // From the air it is the size of the room. (Already there to be seen, it stays the size it is.)
       o.grown=true
       o.group.scale.setScalar(o.grow)
       o.group.position.copy(o.at).sub(o.pivot).multiplyScalar(o.grow).add(o.pivot)

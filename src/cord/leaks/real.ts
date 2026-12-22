@@ -10,6 +10,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {World} from '../../world'
 import type {RoomId} from '../script'
+import {wipe} from './wipers'
 
 const loader=new GLTFLoader()
 
@@ -110,6 +111,7 @@ export function photograph(room:RoomId,w:World,group:T.Group):Promise<boolean>{
     }
     group.add(scene)
     if(room==='suite')keep(w,group,scene)
+    if(room==='gallery')wipe(w,scene)
     return true
   },()=>false)
 }

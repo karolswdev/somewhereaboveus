@@ -2,6 +2,7 @@ import type {Soundtrack} from '../audio'
 import type {Sound} from './script'
 import {R,Voice,type Kit} from './below/voice'
 import {loadSamples,playSample,preloadSample,loading} from './below/samples'
+import {Turn} from './below/turn'
 
 // Below is everything the score is not: one channel, dry, band-limited, made
 // of noise and plain tones. Nothing here is tuned to the dream's key, nothing
@@ -22,6 +23,10 @@ export class Below{
   private humming=0
   private next=0
   private ducked=0
+  /** The tape turning over under a pulse (below/turn.ts), and seconds over which the room comes back from what holds it down. */
+  private turned?:Turn;private easing=.35
+  /** Until when a pulse has the room leaning back (the audio clock). And a sound `ring` has begun, that is not heard yet. */
+  private leaning=0;private coming?:{at:number,rung:(heard:boolean)=>void}
   // The warm hush: how much is wanted, how much there is, and its air.
   private calmed=0;private calming=0;private air?:{gain:GainNode,stop(at:number):void}
   constructor(private audio:Soundtrack){}
@@ -59,12 +64,14 @@ export class Below{
       return b
     }
     void loadSamples(c)
+    this.turned=new Turn(c,out,key=>this.audio['score']?.pitch(key))
     return this.chain={c,noise,duck,dust,out,lofi,pulse,nodes,voices:new Set(),leaks:new Set(),closed:false}
   }
   private forget(){
     this.chain=this.drone=undefined
     this.level=this.humming=this.next=this.ducked=this.calming=0
-    this.air=undefined
+    this.air=this.turned=this.coming=undefined
+    this.leaning=0;this.easing=.35
   }
   /** A warm hush: the room and the score drawn down, and under them a soft low air, for as long as it is wanted. 0 lets it go. */
   calm(level:number){this.calmed=Math.round(Math.min(Math.max(level,0),1)*64)/64}
@@ -83,6 +90,20 @@ export class Below{
   /** Two seconds of somewhere ordinary, with the dream pulled down about 10 dB under it.
    *  `under` is what is left of the dream meanwhile: 0 when the tape has not started, 1 where the fair is its own sound. */
   leak(sound:Sound,seconds:number,gain=1,under=.32){this.play(sound,seconds,gain,under)}
+  /** A pulse lets the older recording through: the tape turns over, and `sound` comes up behind it for `seconds` and
+   * sinks. The room only leans back for it (`under` is asked for as in `leak`, and most of the way is not gone), slowly,
+   * and comes slowly forward again. `turn` false: it has turned already (`ring`, waiting). When the object is heard, on the
+   * audio clock; nothing where it cannot be. */
+  through(sound:Sound,seconds:number,gain=1,under=.32,turn=true){
+    const ch=seconds>0&&gain>0?this.open():undefined
+    if(!ch)return
+    const {from,end}=this.turned!.play(sound,Math.min(Math.max(seconds,.5),60),gain,turn)
+    if(!turn&&from===undefined)return
+    ch.duck(Math.min(1-(1-under)*.6,this.bed),.25)
+    this.ducked=Math.max(this.ducked,end-.7);this.leaning=end
+    this.easing=.7
+    return from
+  }
   /** A sound that will be needed in this room is fetched now, ahead of the rest. */
   preload(sound:Sound){
     preloadSample(sound)
@@ -97,12 +118,17 @@ export class Below{
     if(waited&&now>=by-20){rung(false);return}
     // (A context that is not running would take it and play it whenever it next is.)
     const c=this.open()?.c,live=c?.state==='running'
-    if(live&&this.play(sound,seconds,gain,under)){rung(true);return}
+    const at=live?this.through(sound,seconds,gain,under,!waited):undefined
+    if(at!==undefined){this.coming={at,rung};return}
     if(!c||gain<=0||live&&!loading(c,sound)){rung(false);return}
     this.due={sound,seconds,gain,under,rung,by}
   }
   /** Whatever was still being waited for is not wanted any more. */
-  unring(){this.due=undefined}
+  unring(){
+    // (Begun and not yet heard: it is not to be heard in the next room.)
+    if(this.coming)this.turned?.hush()
+    this.due=this.coming=undefined
+  }
   private due?:{sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void,by:number}
   private play(sound:Sound,seconds:number,gain:number,under:number){
     const ch=seconds>0&&gain>0?this.open():undefined
@@ -118,14 +144,15 @@ export class Below{
   private played=new Set<{stop(at:number):void}>()
   /** Whatever is leaking stops inside a quarter of a second: the visitor has stepped away from it. The heart goes on. */
   hush(){
-    const due=this.due
-    this.due=undefined
+    const due=this.due??this.coming
+    this.due=this.coming=undefined
     due?.rung(false)
     const ch=this.chain
-    if(!ch||!ch.leaks.size&&!this.played.size)return
+    if(!ch||!ch.leaks.size&&!this.played.size&&!(this.leaning>ch.c.currentTime))return
     const now=ch.c.currentTime
     for(const h of this.played)h.stop(now)
     this.played.clear()
+    this.turned?.hush();this.leaning=0
     for(const v of ch.leaks){
       const g=v.bus.gain
       if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now)
@@ -171,9 +198,9 @@ export class Below{
   hum(gain:number){this.want=gain>0?Math.round(Math.min(gain,1)*128)/128:0}
   /** Everything stops, quickly and without a click, and stays stopped until it is asked for again. */
   silence(){
-    this.due=undefined
+    this.due=this.coming=undefined
     const ch=this.chain,ducked=this.ducked
-    if(ch){const now=ch.c.currentTime;this.drone?.stop(now);this.air?.stop(now);for(const h of this.played)h.stop(now);this.played.clear()}
+    if(ch){const now=ch.c.currentTime;this.drone?.stop(now);this.air?.stop(now);for(const h of this.played)h.stop(now);this.played.clear();this.turned?.silence()}
     this.drone=undefined
     this.weight=-1;this.want=0
     this.forget()
@@ -192,8 +219,9 @@ export class Below{
     if(d)this.ring(d.sound,d.seconds,d.gain,d.under,d.rung)
     const w=this.weight,ch=w<0&&!this.want&&!this.calmed&&!this.calming?this.chain:this.open()
     if(!ch)return
-    const now=ch.c.currentTime
-    if(this.ducked&&now>=this.ducked){this.ducked=0;ch.duck(this.bed,.35)}
+    const now=ch.c.currentTime,k=this.coming
+    if(k&&now>=k.at){this.coming=undefined;k.rung(true)}
+    if(this.ducked&&now>=this.ducked){this.ducked=0;ch.duck(this.bed,this.easing);this.easing=.35}
     if(this.calmed!==this.calming){
       if(!this.air){
         // Air in a warm room: noise with everything bright taken out of it.

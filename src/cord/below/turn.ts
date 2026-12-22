@@ -34,8 +34,9 @@ const apart=4.5
 const steady=new Set(['hum','mower','car','brushes','engine','tyres','kettle','cabin','tubes','tap','room','platform'])
 /** An empty tape. Nothing is under it, and nothing is what is heard. */
 const blank=new Set(['static'])
-/** Seconds the object is heard past what was asked for: it sinks with the picture (strip.ts, `release`). */
-const linger=.7
+/** Seconds the object is heard past what was asked for: it sinks with the picture, and is gone as the last of the thing
+ * itself goes (strip.ts: a pulse's `rise` and `linger`, then `cues.tone`). */
+const linger=1.05
 
 /** `from`, `up`: when it is first heard, and when it is fully there. `sinks`: over how long it goes. */
 interface Through{name:string,src:AudioBufferSourceNode,gain:GainNode,level:number,from:number,up:number,sinks:number,until:number,free():void}
