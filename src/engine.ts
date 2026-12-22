@@ -4,6 +4,7 @@ import {Ascendancy} from './ascendancy'
 import {Levitation} from './levitation'
 import {grade} from './postprocessing/grade'
 import {deck} from './postprocessing'
+import {primeNext} from './prime'
 import {spires} from './scenes/spires'
 import {masks} from './scenes/masks'
 import {apex} from './scenes/apex'
@@ -48,6 +49,8 @@ export class Engine {
   pull?:T.Vector3
   private join?:{origin:T.Vector3,elapsed:number,seconds:number}
   private shadowTime=-1
+  /** Nothing of this room has been drawn yet. */
+  private cold=false
   constructor(){
     const r=this.renderer
     r.shadowMap.enabled=true
@@ -84,12 +87,35 @@ export class Engine {
     this.gaze=w.gaze.length?spline(w.gaze):undefined
     this.distance=0
     this.shadowTime=-1
+    this.cold=true
     this.deck.base.scene=w.scene
     this.deck.film.banks=w.banks
     const [r,g,b,power,toe]=grade[id]
     this.deck.film.u.gain.value.set(r,g,b)
     this.deck.film.u.curve.value.set(power,toe)
     this.renderer.shadowMap.needsUpdate=true
+  }
+  /** Start every program the room will ask for at once, before its first frame: the driver then links them side by
+   * side, instead of one after another as each is first drawn, and nothing that shows itself later (a door's motes,
+   * a room's answer to a note) stops the picture to be compiled. The programs are the ones the draw would have made.
+   * Done in the room's first draw: it is dressed by then (the lamps standing in it are part of every lit surface's
+   * program), and the sound has already been moved into it. */
+  private warm(){
+    const r=this.renderer,w=this.world,{scene,flares}=w,all=scene.children,target=r.getRenderTarget(),lit=flares.map(l=>l.visible)
+    try{
+      // Whatever is under the dream (cord/ghost.ts) is never drawn in it, and is made ready by its own hands.
+      scene.children=all.filter(o=>o.visible||!o.userData.plain)
+      r.setRenderTarget(this.deck.composer.readBuffer)
+      // A lamp that comes and goes changes how many the lit surfaces count: ready with it, then as the room opens.
+      for(const on of flares.length?[true,false]:[false]){
+        for(const l of flares)l.visible=on
+        r.compile(scene,this.camera)
+      }
+    }finally{
+      flares.forEach((l,i)=>l.visible=lit[i])
+      scene.children=all
+      r.setRenderTarget(target)
+    }
   }
   align(){
     this.join=undefined
@@ -207,12 +233,16 @@ export class Engine {
       this.renderer.shadowMap.needsUpdate=true
       this.shadowTime=t
     }
-    w.render(this.renderer,w.scene,this.camera,resting)
+    if(this.cold){this.cold=false;this.warm()}
+    // The mirror has just stood everything where it is: the picture need not work it all out again.
+    const stood=w.render(this.renderer,w.scene,this.camera,resting)
     const u=this.deck.film.u
     u.ascent.value=w.ascendancy
     u.echo.value=Math.max(this.arc.echo,w.recall*1.9,u.crossing.value*T.MathUtils.smoothstep(w.attunement,.39,.87))
     this.deck.film.u.moisture.value=w.rides.moisture
     this.deck.film.u.time.value=t
-    this.deck.composer.render(dt)
+    w.scene.matrixWorldAutoUpdate=!stood
+    try{this.deck.composer.render(dt)}finally{w.scene.matrixWorldAutoUpdate=true}
+    primeNext(this.renderer,w.scene,this.camera,w.flares)
   }
 }

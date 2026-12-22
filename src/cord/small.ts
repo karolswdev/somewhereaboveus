@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import type {Glide} from './glide'
 import {Cloth,rig,W as across,rows} from './cloth'
+import {prime} from '../prime'
 
 // THE SMALL ONE. Not a resident cut down: a being of its own, the one precious thing in the place. The height of a
 // child of seven: an antique lace hood, fine as frost, pale ivory with a little gold in it, whose edge falls into a
@@ -91,8 +92,9 @@ export class Small{
   private u={time:{value:0},drift:{value:new T.Vector3()},stir:{value:0},warm:{value:0},folds:{value:this.cloth.texture}}
   private velvet:T.MeshPhysicalMaterial;private lace:T.MeshPhysicalMaterial;private edge:T.MeshPhysicalMaterial;private veil:T.MeshPhysicalMaterial
   private lining:T.MeshStandardMaterial;private brooch:T.MeshStandardMaterial
-  /** Each lace's drawn layer (`weave`): the lace materials above only stand its threads in depth. */
-  private sheer=new Map<T.Material,T.MeshPhysicalMaterial>()
+  /** Each lace's drawn layer (`weave`): the lace materials above only stand its threads in depth. Its back, then its
+   * front: one two-sided blended material is drawn as the same two, but has its program looked up again for each, every frame. */
+  private sheer=new Map<T.Material,T.MeshPhysicalMaterial[]>()
   private wisps:T.Sprite[]=[];private shade:T.ShaderMaterial
   private stub?:T.Object3D;private from=new T.Vector3();private dressed=false;private gone=false
   private motes:{at:T.Vector3,home:T.Vector3,k:number,phase:number}[]=[];private dust:T.Points
@@ -178,11 +180,14 @@ export class Small{
       }
     }
     for(const [{m,more},key] of [[shawl,'lace'],[border,'edge'],[hood,'veil']] as const){
-      const sheer=m.clone()
-      Object.assign(sheer,{transparent:true,depthWrite:false,alphaTest:0,polygonOffset:true,polygonOffsetUnits:-2})
+      const sheers=[T.BackSide,T.FrontSide].map(side=>{
+        const sheer=m.clone()
+        Object.assign(sheer,{transparent:true,depthWrite:false,alphaTest:0,polygonOffset:true,polygonOffsetUnits:-2,side})
+        sway(sheer,key+'-sheer',more);weave(sheer,false)
+        return sheer
+      })
       sway(m,key,more);weave(m,true);m.colorWrite=false
-      sway(sheer,key+'-sheer',more);weave(sheer,false)
-      this.sheer.set(m,sheer)
+      this.sheer.set(m,sheers)
     }
     // The hood's lining: outside, dark cloth seen through the lace; inside, a warm dusk with wisps in it (the model's
     // vertex colours, brightest low and deep, sharpened so it fades to warm dark under the brow), in the lace's shadow
@@ -231,7 +236,7 @@ export class Small{
     this.dust.frustumCulled=false
     this.group.add(robe,contact,this.dust)
     this.group.scale.setScalar(size)
-    void prepare().then(gltf=>{if(!this.gone){this.dress(gltf);ready?.()}}).catch(()=>{})
+    void prepare().then(gltf=>{if(!this.gone){this.dress(gltf);ready?.();prime(this.group)}}).catch(()=>{})
   }
   /** The model's cloth on its own frame: the robe's shape is the robe, the shawl and the star ride on it, and the
    * hood's three layers (lace, lining, border) ride on the head. Geometry and pictures are shared, never freed. */
@@ -257,10 +262,14 @@ export class Small{
       mesh.castShadow=to!==this.lining
       ;(part==='hood'?this.head:this.robe).add(mesh)
       const sheer=this.sheer.get(to)
-      if(sheer)(part==='hood'?this.head:this.robe).add(new T.Mesh(m.geometry,sheer))
+      if(sheer){
+        // (The groups are read only by a mesh with more than one material: this one.)
+        if(!m.geometry.groups.length)sheer.forEach((_,i)=>m.geometry.addGroup(0,Infinity,i))
+        ;(part==='hood'?this.head:this.robe).add(new T.Mesh(m.geometry,sheer))
+      }
     }
     // The drawn lace wears the same pictures; its threads are sampled at a slant too, so they stay whole.
-    for(const [from,to] of this.sheer){
+    for(const [from,pair] of this.sheer)for(const to of pair){
       const f=from as T.MeshPhysicalMaterial
       Object.assign(to,{map:f.map,emissiveMap:f.emissiveMap,normalMap:f.normalMap,metalnessMap:f.metalnessMap,roughnessMap:f.roughnessMap,metalness:f.metalness,roughness:f.roughness})
       if(f.map)f.map.anisotropy=8
@@ -277,8 +286,10 @@ export class Small{
     const t=this.t+=dt,u=this.u,{robe,head,group}=this
     u.time.value=t;u.stir.value=stir
     // Springs, not snaps: a nod gathers and settles.
-    const spring=(x:number,v:number,to:number,w:number)=>{v+=((to-x)*w*w-2*.88*w*v)*dt;return [x+v*dt,v]}
-    if(dt>0&&dt<.25){[this.nod,this.nodding]=spring(this.nod,this.nodding,bow,6.5);[this.turn,this.turning]=spring(this.turn,this.turning,yaw,4.5)}
+    if(dt>0&&dt<.25){
+      this.nodding+=((bow-this.nod)*6.5*6.5-2*.88*6.5*this.nodding)*dt;this.nod+=this.nodding*dt
+      this.turning+=((yaw-this.turn)*4.5*4.5-2*.88*4.5*this.turning)*dt;this.turn+=this.turning*dt
+    }
     else{this.nod=bow;this.turn=yaw;this.nodding=this.turning=0}
     // Its own way across the floor, in its own frame (m/s): the cloth trails it and it leans a little into the going.
     const c=cos(-g.yaw),s=sin(-g.yaw),lx=g.vx*c+g.vz*s,lz=-g.vx*s+g.vz*c,d=u.drift.value
@@ -296,8 +307,8 @@ export class Small{
     else this.cloth.reset()
     // Its warmth breathes with it, and comes up a little while it has something to say.
     this.warm+=(says-this.warm)*(1-exp(-dt*1.6));u.warm.value=this.warm
-    for(const [i,w] of this.wisps.entries()){
-      const m=w.material;m.rotation=(i?-.11:.07)*t+i*2
+    for(let i=0;i<this.wisps.length;i++){
+      const m=this.wisps[i].material;m.rotation=(i?-.11:.07)*t+i*2
       m.opacity=(i?.4:.55)*(.9+.08*sin(t*1.05+1.2+i)+.3*this.warm)
     }
     this.shade.uniforms.o.value=.5*clamp(1-(high-.08)*2.6,.15,1)
@@ -315,8 +326,8 @@ export class Small{
   // The motes keep their places about it in the room, not on it: they lag when it goes and catch up after.
   private drift(dt:number){
     const {group:{position:o,rotation:{y}},motes}=this,c=cos(y),s=sin(y),t=this.t,attr=this.dust.geometry.attributes.position as T.BufferAttribute
-    for(const [i,m] of motes.entries()){
-      const a=t*.11*(m.k-.3)+m.phase,h=m.home,r=hypot(h.x,h.z)
+    for(let i=0;i<motes.length;i++){
+      const m=motes[i],a=t*.11*(m.k-.3)+m.phase,h=m.home,r=hypot(h.x,h.z)
       const hx=sin(a)*r+.05*sin(t*.5+m.phase),hz=cos(a)*r,hy=h.y+.08*sin(t*.4+m.phase*3)
       const wx=o.x+(hx*c+hz*s)*size,wy=o.y+hy*size,wz=o.z+(-hx*s+hz*c)*size
       if(!this.placed||dt>.25||hypot(m.at.x-wx,m.at.z-wz)>3)m.at.set(wx,wy,wz)
@@ -330,7 +341,7 @@ export class Small{
   dispose(){
     this.gone=true
     this.light.removeFromParent();this.light.dispose()
-    for(const m of [this.velvet,this.lace,this.edge,this.veil,this.lining,this.brooch,this.shade,...this.sheer.values(),...this.wisps.map(w=>w.material)])m.dispose()
+    for(const m of [this.velvet,this.lace,this.edge,this.veil,this.lining,this.brooch,this.shade,...[...this.sheer.values()].flat(),...this.wisps.map(w=>w.material)])m.dispose()
     this.cloth.texture.dispose()
     this.dust.geometry.dispose();(this.dust.material as T.Material).dispose()
   }

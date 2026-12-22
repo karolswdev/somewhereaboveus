@@ -52,6 +52,8 @@ export class World extends Surfaces {
   walls:number[][]=[]
   ticks:Tick[]=[]
   actors:T.Group[]=[]
+  /** Lamps a room lights only for a moment (Engine.warm). */
+  flares:T.Light[]=[]
   readonly rides=new Rides(this)
   readonly resonance=new Resonance(this)
   readonly presence=new Presence(this)
@@ -80,9 +82,14 @@ export class World extends Surfaces {
     if(!air&&(this.voidAt?.(x,z)||y<=this.underpass))return true
     const [l,r,b,f]=this.bounds
     if(x<l||x>r||z<b||z>f)return true
-    for(const [a,c,w,d,lo,hi,round] of this.walls){
-      if(y<lo||y>hi)continue
-      if(round?Math.hypot(x-a,z-c)<w+.25:Math.abs(x-a)<w+.25&&Math.abs(z-c)<d+.25)return true
+    // Asked hundreds of times a frame. Nothing nearer than `w` along either axis is nearer than `w`, so most of the
+    // round ones are settled without the distance.
+    const walls=this.walls
+    for(let i=0;i<walls.length;i++){
+      const s=walls[i]
+      if(y<s[4]||y>s[5])continue
+      const dx=x-s[0],dz=z-s[1],w=s[2]+.25
+      if(s[6]?Math.abs(dx)<w&&Math.abs(dz)<w&&Math.hypot(dx,dz)<w:Math.abs(dx)<w&&Math.abs(dz)<s[3]+.25)return true
     }
     // Pilgrims who are standing where they were placed are bodies: a walker
     // goes round them, a floater over. Those a scene moves (the procession,
@@ -295,6 +302,8 @@ export class World extends Surfaces {
         if(!obj.geometry.userData.shared)obj.geometry.dispose()
         for(const m of [obj.material].flat()){m.map?.dispose();m.dispose()}
       }
+      // (Every sprite shares one shape, which three keeps.)
+      if(obj instanceof T.Sprite){obj.material.map?.dispose();obj.material.dispose()}
       if(obj instanceof T.DirectionalLight)obj.shadow.dispose()
     })
     this.banks.dispose()
