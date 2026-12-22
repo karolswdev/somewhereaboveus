@@ -56,9 +56,8 @@ export interface Beat{
 }
 
 /** A no, said back on the way home: plainly, in the visitor's own terms, never as "you said". One to a question.
- * DRAFTS: the recommended wording of analysis/qa/cord/r23/WALK-HOME-LINES.md, not approved by the owner and not
- * recorded. Until then each is read and not heard. The approved text goes here, and nowhere else; its take goes in
- * public/voice/small/, with the same text (curly apostrophe and all) as its key in manifest.json. */
+ * The owner's approved wording (analysis/qa/cord/r23/WALK-HOME-LINES.md). Each has a take in public/voice/small/, with
+ * the same text (curly apostrophe and all) as its key in manifest.json. */
 export const plainNo:Record<string,string>={
   window:'there’s no window near you.',
   cold:'it’s not cold where you are.',
@@ -134,7 +133,7 @@ export const asks=beats.flatMap(x=>x.ask?[x.ask]:[])
  * they are in. (Everything before the window and the cold is of Acts III and IV.) */
 const weighs=['face','hear','next','eaten','laugh','sky','off','window','cold']
 /** And which no is said, where there are several: the first of these. Lightest first, because it is said alone, to
- * somebody who has just chosen to go home. (The order recommended with the drafts above; the owner's to confirm.) */
+ * somebody who has just chosen to go home. (The owner's order.) */
 const spares=['sky','eaten','window','cold','next','off','laugh','face','hear']
 /** What is said back on the way home, in the order it was asked: two yeses at the most and one no at the most. A
  * question left alone is never said back, and neither is a line with no words. */

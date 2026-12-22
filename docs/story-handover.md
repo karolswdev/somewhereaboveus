@@ -110,14 +110,11 @@ Items 1 to 10 of `analysis/qa/cord/r22/REVIEW.md`, the owner's four story decisi
 - **P, performance:** a room's programs compile side by side; the small one is drawn once unseen; less garbage a frame.
 - **Integration:** the Pyramids' own wait (`stands`), a rise that still counts once landed (`rose`), the Terrace's and the tall one's lines on `speakable`, the bead and rewind wired in `passage.ts`, P's patches for `ghost.ts` and `route.ts`, and the walk-home no lines. A codex review of the merge (`r23/merge/codex.txt`) found six defects; five are fixed: the tall one's line can no longer come after its lamp has gone (looked away from, nothing is said and another pulse brings it back), the rewind waits up to 0.8 s for its sound, the small one looks home exactly when the bead goes, sitting no longer shortens the speaking range, and the first-pulse rehearsal draws what is out of the picture too.
 
-**The nine walk-home no lines: where the approved text goes**
+**The nine walk-home no lines: approved and recorded**
 
-1. Text: `plainNo` in `src/cord/script.ts`, one entry to a question id (`window cold sky laugh off next hear face eaten`). It now holds the recommended drafts of `analysis/qa/cord/r23/WALK-HOME-LINES.md`.
-2. Which no is said when there are several: `spares`, just below it. It now holds the recommended order (sky, eaten, window, cold, next, off, laugh, face, hear), also the owner's to confirm. (Stream S had the reverse idea, the weightiest first.)
-3. Takes: `public/voice/small/<slug of the text>.ogg`, and in `manifest.json` a line whose key is the same text with the curly apostrophe (’).
-4. `node --experimental-strip-types tools/voice/check.mjs` lists exactly these nine as `NO TAKE` until then, and exits 1. Twelve takes of replaced lines show as `UNUSED` and can go when the wording is final.
-
-Until recorded, a no is read at the normal pace and not heard; nothing waits for it.
+- Text: `plainNo` in `src/cord/script.ts`, the Recommended column of `analysis/qa/cord/r23/WALK-HOME-LINES.md`, approved by the owner. Which one is said when there are several: `spares`, just below it, the owner's order.
+- Takes: nine files in `public/voice/small/`, keyed in `manifest.json` by the same text with the curly apostrophe (’). Every treated take was transcribed and scored against the same words with the "n’t" or the "d" lost (`r23/V/judge-nine.py`); all nine keep them, "you’d" included. Nobody has listened to them yet: `r23/V/audition-nine.m4a`, details in `r23/V/TAKES-NINE.txt`.
+- `node --experimental-strip-types tools/voice/check.mjs`: 0 missing. Thirteen takes of replaced lines show as `UNUSED`.
 
 **Focused checks on the merge** (no full night; 0 page errors)
 
@@ -130,7 +127,7 @@ Until recorded, a no is read at the normal pace and not heard; nothing waits for
 | Violet Rift | `it’s still there.` once, 11.03 m from where it was asked, the small one out of the picture |
 | Spores | `you don’t weigh anything here.` while risen, and after landing |
 | Three confessions | each said, framed, in its room |
-| Walk home | a drafted no read without a take, then two voiced yeses, 10 s apart; the stills were those kept at the questions |
+| Walk home (before the nos were recorded) | a no read without a take, then two voiced yeses, 10 s apart; the stills were those kept at the questions |
 | Falls, observatory | the bell, then the line; `it left the lamp on.` framed |
 | Cord | villa and Neon Spires turns round; the hold one U, drained 3.16 s after the line, view leaves at 6.62 s; one bead, 39 m in 2.0 s |
 
