@@ -20,6 +20,7 @@ The story reaches the rest of the game through a few named hooks, each inert whe
 | --- | --- |
 | `src/main.ts` | Builds one `Story`, calls its surface (below), draws the title from `label`, `summary` and `line`, opens the Ticket panel, and switches off Drift, arch names and Ascendancy while a night is in progress. In Story Mode there are no ride, organ or arch labels, the Atlas's "Go to" button is hidden, and the title eyebrow reads `titles.returned` after a return and Free Explore's own line otherwise. |
 | `src/engine.ts` | `pull?:Vector3`, metres per second the cord draws the visitor by. Unset, walking is what it was. |
+| `src/loading.ts`, `src/met.ts` | Not the story's, but shown in it: see "Round 24" at the end of this file. |
 | `src/levitation.ts` | `flight.sink` (m/s), `flight.low` (0..1) and `flight.seat` (metres the eye is lowered on foot, for sitting). All 0 outside the story. |
 | `src/postprocessing/index.ts` | Film uniforms `tear`, `torn`, `hiss`, `gild`, `rewind`, `spool`, `expose`, `wound`, `reel`, and the ghost plate mixed under the dream in `develop`. All zero outside the story. |
 | `src/audio/index.ts` | `still(level,seconds)`: the falls of the standing room are turned down, or run again. |
@@ -336,3 +337,21 @@ As built:
 ## Checks
 
 Scripts are `analysis/cord-*.mjs`; how to run them and what they have shown is in [story-handover.md](story-handover.md). Stills go under `analysis/qa/cord/`. The audit interface (`?audit`, development only) exposes `story`, `engine`, `load` and `travel` to them.
+
+## Round 24
+
+**Words are judged when they come up.** `Slate.ready` (nothing up, nothing queued, no field open and the 0.35 s gap over) is what `Scene`, the overlooks, `pull.ts` and the tall one's lamp (`lamp.ts`) wait for, not `!busy`, so `speakable()` is asked in the frame the words appear. A line of the last passage is the exception: it waits for `Passage.meets()` and `!busy`.
+
+**Where it goes to be seen** (`listeners.ts`). After 1.5 s of not being able to be seen (`vainly`) it goes nearer (`talkNear`, down to 1.2 m), rises off its floor (`stretch`, 1.21 m at most) or sinks toward it (`stoop` 0.35 m; `sat` 0.5 m for somebody seated). At the Terrace, `pull.ts` raises the look to the chair opposite as the visitor sits; any look of their own ends that.
+
+**Speaking on the move.** `Glide.regard()`, asked for each frame, turns the body to the visitor however fast it goes; `Glide.minds` says it is doing so. `escort()` uses it for a question met walking, `last()` for the walk home, where the small one keeps 3.2 m ahead (less to the side on a narrow screen) and may draw back from somebody who walks into it. `Passage` begins the turn 3 s before a line and waits at most 1.5 s more, and only while the visitor walks. The walk stops 5.5 m short of the arch while lines remain and closes that in its last 9 s.
+
+**One small one** (`recall.ts`). `Album.moments` holds canvases (it held URLs before round 24). The small one, its glow and its reflection are cut from each and the colours round it blended in.
+
+**The cord.** `Drape.turns()`/`step()` carry a turn made beside a step (0.2 m high at most, within 0.48 m) at the step's height, eased over 0.7 m each side. `Route.wheel()` gives turns over 80° a radius of 0.22 m or more wherever one fits. `Thread.beckon()` leaves an unseen first bead owed; it goes after the bead home. `director.ts` keeps the time of the first failed bell at Vesper Falls. The last black reloads once.
+
+**The loading display** (`src/loading.ts`, `src/met.ts`, `src/engine.ts`, `src/main.ts`, `#loading` in `src/style.css`; every mode).
+- `Met` writes every shader program and every room (`id`, or `id+` when dressed for the story) this browser has drawn to `localStorage` `skymall.met.v1`. Another browser version starts empty.
+- `load` arms the display about 0.1 s before a room not on that list is built; it stays unseen 0.21 s. If fewer than three programs are new it is dropped.
+- `Engine.stage()` does all of a frame but the picture, and begins the programs. `Engine.unmade()` counts the unfinished ones without waiting. `animate` polls it, at most 9 s, until about a third are left, then draws: to draw sooner stops Chrome's whole display, this one included.
+- Only `transform` and `opacity` may be animated in it, on the compositor. Hidden interface (H) hides it.

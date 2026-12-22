@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 23 merged (streams T, L, S, V and P on top of round 22, plus integration commits) and played through in full, both endings, never pushed. The nine walk-home no lines are approved, recorded and in. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 24 merged (streams T, L, H and X on top of round 23), checked in short targeted runs and as a local production build. No full night has been played on the merge: the owner asked for none. Never pushed. The nine walk-home no lines are approved, recorded and in. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
 
 ## What it is
 
@@ -30,7 +30,7 @@ Open the address Vite prints and choose **Story Mode**. Wear headphones; the fir
 - To clear a ticket on the same address, open **Ticket** on the title or in the Dimension Atlas and choose **Start over**. **Download ticket** first if you want it back.
 - A ticket that ended by staying leaves one flag behind when it is erased (`skymall.silverCord.stayed`), and the next night shows it. Remove that key in the browser's storage for a night with no history at all.
 - The story reads the device's clock. The window at the World Disc follows the hour, and a ticket that stayed changes over the three later calendar days on which the game is opened.
-- `npm run build` and `npm run preview` give the production build. That build was not made or checked in this round.
+- `npm run build` and `npm run preview` give the production build. In round 24 it was made and opened locally (`r24/playthrough/built.mjs`), and Story Mode begun on it.
 
 ## Module map
 
@@ -98,6 +98,41 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 | `cord-probe.mjs`, `cord-probe-rooms.mjs` | Scratch probes for the cord. Not checks. | optional |
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
+
+## Round 24 (22 December 2026): merged, focused checks only
+
+The ranked fixes of `analysis/qa/cord/r23/REVIEW.md` and the loading display (`r23/OWNER-DECISIONS.md`, whose last section says: no full night in this merge). Merged T, L, H, X without conflicts, `npx tsc --noEmit` 0 after each. Then wired: H's patch to `Listeners.last()`, `regard()` called directly, the lamp's line on `Slate.ready`. What each stream built is in [story-engine.md](story-engine.md), "Round 24". Evidence: `analysis/qa/cord/r24/{T,L,H,X}/` and, for the merge, `r24/playthrough/` (Vite on 6021 by `serve.mjs`, the build on 6020). 0 page errors.
+
+| What | On the merge |
+| --- | --- |
+| Walk home, mixed ticket (started from three rooms, then the maze) | 3 lines, each 68 of 68 samples whole in the picture, face at most 0.15 rad off, 2.75 to 3.25 m, no extra wait; one small one in the stills |
+| Walk home, all-no ticket (set up the same way) | 1 line, 66 of 66, 0 rad off |
+| Terrace, sat looking at the table and at the floor | `it can stay this hour.` 5.0 and 4.9 s after the chair, unaided |
+| Looking at the floor (-0.62): first meeting, Spores, Masks | 5.8, 4.5 and 6.2 s, unaided |
+| Chromatic Spires, walked to the steps, looking up or level | said in 5 of 5; 3.5 s after stopping at the slowest |
+| Questions and recalls walked straight through (6) | 5 said, facing within 0.7 rad, framed for all of the 1.8 s after; Silver Pools not asked |
+| Villa, six recorded look-backs | nothing cut |
+| Bead owed, Falls line under failed bells | still sent after the bead home; 1.63 and 2.77 s |
+| The last black | a key at 15.5 s answered at 17.0 s; two at once, one navigation |
+| Lunar Rotunda | the harness caught on the stair post, stepped back and crossed on foot |
+| Loading, on the production build | shown for three rooms new to it, not for the same three after a reload; longest still moment 17 ms |
+| Loading, every program made new (dev) | shown throughout in Masks, and in Sanctum and Masks as the story dresses them; longest still moment 367 ms, before it is up |
+
+**The harness** (`r24/playthrough/cord-run.mjs`, `cord-night.mjs`): when it is stuck on the gold it steps back and goes round (logged in `backs`); distance, framing and facing are logged when words come up (`up`); the Terrace wait is counted; the walk home is logged frame by frame. The step back was run in the Rotunda only, so 33 of 33 crossings is still unproven.
+
+**Not checked on the merge:** a whole night, a night of noes from the start, the stay ending, Apex's bend, portrait screens, and anything by ear.
+
+**Still open**
+
+- Someone who never stops walking is not asked at Silver Pools (and, from stream L, in the Valley). At Vesper Falls and the Terrace the small one can leave the picture just after it asks (L).
+- Seated and looking down more than about 0.55 rad, the Terrace line waits. Pressed against the organ's keys there is nowhere to be seen (L).
+- On a phone-shaped screen the Valley's and the Villa's questions did not come within 45 s in stream H's try. Not traced.
+- The World Disc: it asks with its back turned (staged apart, left).
+- Setting off for home the moment the name has gone, the visitor mostly walks past the small one's glance home (in the picture 6% of it on the merge).
+- Backward from the maze's entrance can reach the arch before the first all-no line (codex, older).
+- A room's first entry takes 3 to 9% longer (X). Private windows and new browser versions count as new. Safari and Firefox were not run.
+
+**The owner's verdict after playing round 23, for round 25** (full text in `r23/OWNER-DECISIONS.md`): yes and no are never taught, and a question must be asked again until it is answered; the ordinary objects look like cheap low-poly assets; the effect that brings them through looks bad; its hiss and warble are hated and are to be replaced (the objects' own sounds stay).
 
 ## Round 23, the full night (22 December 2026)
 
