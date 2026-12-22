@@ -25,7 +25,7 @@ const unanswered=14,letter=20
 /** Metres: nothing is said, asked or brought back unless the small one is in the visitor's picture and this near
  * them. Nothing is ever said out of frame: a visitor who never looks is simply not told. The first thing it ever
  * says is said nearer still, once it has looked a second at their cord (`gazed`, seconds). */
-const reach=5.5,close=3.5,gazed=1
+const reach=4.5,close=3.5,gazed=1
 /** Seconds the small one waits on the question nobody could say yes to before it answers it itself. */
 const unsure=6
 /** The two teaching questions at the Processional Way are asked, and the no is shown, from no further than `taught`

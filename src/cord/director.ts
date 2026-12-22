@@ -360,7 +360,7 @@ export class Story extends Progress{
     // One more hood, on a night begun after somebody stayed. It answers nothing.
     const pale=left?stayer(w,archTo(w,route[i+1]??w.next)):undefined
     // Two who keep a line of their own: one in the glass of the Skymall while the night is young, one in the Ochre Basin.
-    if(id==='mall'&&!d.ending&&d.at<7)passer(w,this.e)
+    if(id==='mall'&&!d.ending&&d.at<7)passer(w,this.e,this.thread)
     if(id==='desert')spiral(w)
     if(id==='wardrobe')this.hung=rail(w)
     // Where nobody grieves, the dream itself is what answers.
@@ -374,6 +374,8 @@ export class Story extends Progress{
     this.listeners.by=this.object?.pivot;this.listeners.span=this.object?.span
     // Serene while the night is young, longing later; and the cord with them.
     this.listeners.act=this.thread.act=d.ending?0:beat.act
+    // Where the small one keeps that it has met the visitor ('met'), with the rest of what the ticket knows.
+    this.listeners.known=d.known
     this.listeners.attach(w,{turns:beat.turns&&d.at>=7&&d.ending!=='stayed',small:d.at>=7&&d.ending!=='stayed',tall:gone||glimpse||id in tall&&d.at>=14,fade:this.fade})
     // The tall one, where it is not at an arch: just inside the wall that was one, where the hall opens over it; and in
     // the observatory under the open roof, where it is come right up to and does not know.

@@ -155,7 +155,7 @@ export class Passage{
   detach(){
     if(this.state==='open')this.phase=''
     this.listeners.fetch=undefined
-    if(this.letting>=0&&this.gripped>=0)(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
+    if(this.letting>=0&&this.gripped>=0)this.thread.hold(false)
     this.thread.drag=0;this.halt=-1
     this.listeners.bar=undefined;this.listeners.company=''
     this.room=undefined;this.guide=-1
@@ -266,14 +266,14 @@ export class Passage{
   private holding(dt:number){
     const {listeners,thread,slate}=this,small=listeners.small,t=this.letting+=dt
     if(this.e.world!==this.there||!small){
-      if(this.gripped>=0){(thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false);this.gripped=-1}
+      if(this.gripped>=0){thread.hold(false);this.gripped=-1}
       if(this.owed&&t>3.2){this.owed=false;this.letting=-1;void slate.say(passage.hold,{hold:2.6})}
       return
     }
     if(this.gripped<0&&listeners.fetched){
       this.gripped=t
       // Held, the cord is seen to be: its end is not faded into the hands, and it hangs toward the visitor, brighter.
-      ;(thread as unknown as {hold?:(on:boolean)=>void}).hold?.(true)
+      thread.hold(true)
     }
     if(this.gripped<0)return
     const a=small.position,yaw=small.rotation.y,k=t-this.gripped
@@ -292,7 +292,7 @@ export class Passage{
   // Done with: the cord is let go of by the story too.
   private unhold(){
     this.letting=-1
-    ;(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
+    this.thread.hold(false)
   }
   // Let go: time slows, the walk eases, and the visitor is turned gently round to see the small one lift the cord,
   // say so, and the light run out of it in its hands. Then back round to the arch, and drawn on into its light.
@@ -439,7 +439,7 @@ export class Passage{
   }
   /** Story Mode is left, the night started over or another ticket put in its place: nothing of a hold is carried on. */
   cancel(){
-    if(this.letting>=0&&this.gripped>=0)(this.thread as unknown as {hold?:(on:boolean)=>void}).hold?.(false)
+    if(this.letting>=0&&this.gripped>=0)this.thread.hold(false)
     this.letting=this.guide=this.gripped=this.spoke=-1;this.owed=false;this.there=undefined;this.listeners.fetch=undefined
   }
   /** Every frame, whatever else is going on: the tape and the last black keep their own time, behind a panel too. */

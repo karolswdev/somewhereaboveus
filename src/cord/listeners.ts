@@ -143,6 +143,12 @@ export class Listeners{
   private hemLow=hemRule
   // Its place in sight was given up: not looked for again before `retry`, and then on the other side first (`flip`).
   private retry=0;private flip=0
+  // A place it reached with something to say and was still not seen from (somebody between, or its hem below the
+  // words): seconds it has stood there so, and the places given up for that until the visitor moves on.
+  private unseenAt=0;private shunned:T.Vector2[]=[]
+  // On the way to a place: the nearest it has come to it, and when it last came nearer (pushed to and fro by those it
+  // works past, it can keep moving and never arrive).
+  private nearest=Infinity;private gained=0
   // Behind the visitor and getting nowhere: how long; and the walkable way round to them it takes meanwhile, from where.
   private slow=0;private road?:Route;private roadAt=new T.Vector3(Infinity,0,0);private roadWhen=-9;private via=new T.Vector2();private viaWhen=-9
   // The Luminous Grove: the cord that was let go, its middle (found once, by name), and what the small one does about it:
@@ -193,7 +199,7 @@ export class Listeners{
     this.turned=this.gone=this.heeding=-1
     this.mirrored=this.stirred=-9;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perchedAt.set(Infinity,Infinity)
     this.inbound=this.door=this.berth=undefined;this.first=this.came=false;this.lost=this.rounding=0
-    this.waits=undefined;this.looked=-1;this.hemLow=hemRule;this.retry=this.flip=this.slow=0;this.road=undefined;this.roadWhen=this.viaWhen=-9
+    this.waits=undefined;this.looked=-1;this.hemLow=hemRule;this.retry=this.flip=this.slow=this.unseenAt=0;this.shunned.length=0;this.road=undefined;this.roadWhen=this.viaWhen=-9
     this.coil=undefined;this.mourn=this.mourned=0;this.roadAt.set(Infinity,0,0)
     this.at.set(...w.start)
     // `deaf`: one the story stood here who answers nothing, ever.
@@ -1054,7 +1060,7 @@ export class Listeners{
       close?[[talk,0],[talkWide,0]]:[[talk,0],[talkWide,0],[[5,5.6,6.2],0]]
     for(const sill of [false,true])for(const alone of [true,false])for(const [band,room] of bands)for(const part of strict?[1,.5,.08,0]:[1,.5,.08])for(const d of band)for(const turn of [side,-side]){
       const l=lean*part,far=d/hypot(1,l),off=far*l*turn,x=p.x+fx*far-fz*off,z=p.z+fz*far+fx*off
-      if(far>most||!can(x,z,sill)||alone&&(strict?!this.open(p,x,z,.45,0):hidden(x,z))||alone&&room&&!this.open(p,x,z,room))continue
+      if(far>most||this.shunned.some(b=>hypot(b.x-x,b.y-z)<.7)||!can(x,z,sill)||alone&&(strict?!this.open(p,x,z,.45,0):hidden(x,z))||alone&&room&&!this.open(p,x,z,room))continue
       return new T.Vector2(x,z)
     }
     return null
@@ -1127,6 +1133,8 @@ export class Listeners{
     if(!wants||hypot(p.x-this.anchor.x,p.z-this.anchor.y)>1.6||says&&!this.asked&&!this.faced||strayed||told&&this.spot===null&&!kept&&this.clock-this.chose>.6||told&&this.spot&&this.clock-this.chose>.6&&!this.within(p,this.spot,most))this.spot=undefined
     this.asked=says
     if(wants&&this.spot===undefined&&this.clock>=this.retry){
+      // (Walked on from where it was not seen: those places may do again.)
+      if(hypot(p.x-this.anchor.x,p.z-this.anchor.y)>1.6)this.shunned.length=0
       this.anchor.set(p.x,p.z)
       // Where it is will do, if it is whole in their picture: unless it has something to say and is not where that can
       // be said from.
@@ -1137,7 +1145,7 @@ export class Listeners{
       // Nowhere for it this moment: looked for again in a breath, not left for good.
       if(!stays&&!to)this.retry=this.clock+.6
       this.spot=to??(stays?null:undefined)
-      this.stuck=0
+      this.stuck=0;this.nearest=Infinity;this.gained=this.clock
     }
     const spot=wants?this.spot:undefined
     if(spot){
@@ -1165,6 +1173,23 @@ export class Listeners{
         }
       }
       else if(moved>1e-4)this.stuck=0
+      // Kept moving for two and a half seconds without coming a third of a metre nearer: that place is given up too, the
+      // visitor's other side first.
+      if(left<this.nearest-.3){this.nearest=left;this.gained=this.clock}
+      else if(going&&left>.3&&this.clock-this.gained>2.5&&this.spot===spot){
+        const f=this.e.camera.getWorldDirection(this.gaze)
+        this.flip=f.x*(spot.y-p.z)-f.z*(spot.x-p.x)>0?-1:1
+        this.shunned.push(spot.clone());if(this.shunned.length>6)this.shunned.shift()
+        this.spot=undefined;this.retry=this.clock+.3;this.stuck=0
+      }
+      // Come to its place with something to say, and still not seen from there for a second and a half: that place
+      // is given up for another, and not chosen again while the visitor stays where they are.
+      if(told&&!going&&!this.framed){
+        if((this.unseenAt+=dt)>1.5){
+          this.unseenAt=0;this.shunned.push(spot.clone());if(this.shunned.length>6)this.shunned.shift()
+          this.spot=undefined;this.retry=this.clock+.3
+        }
+      }else this.unseenAt=0
       crumbs.length=0
       this.keep(dt)
       this.doing='spot'

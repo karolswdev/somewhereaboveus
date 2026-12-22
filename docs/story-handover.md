@@ -1,8 +1,8 @@
-# Silver Cord handover · 21 December 2026
+# Silver Cord handover · 22 December 2026
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 21 merged (streams A to E on top of the item-0 seams `31669e8`, plus an integration commit), never pushed. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 22 merged (streams T, L and S on top of round 21, plus an integration commit), never pushed. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
 
 ## What it is
 
@@ -98,6 +98,36 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 | `cord-probe.mjs`, `cord-probe-rooms.mjs` | Scratch probes for the cord. Not checks. | optional |
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
+
+## Round 22 (22 December 2026): merged and played through
+
+Plan: items 1 to 10 of the ranked fixes in `analysis/qa/cord/r21/REVIEW.md` (item 11 waits for the owner, see `analysis/qa/cord/r22/OWNER-DECISIONS.md`). Three streams merged in order T, L, S with `git merge --no-ff` and no conflicts; `npx tsc --noEmit` 0 after each. Stream reports and evidence: `analysis/qa/cord/r22/{T,L,S}/` (untracked, images ignored by git).
+
+- **T, the cord** (`thread.ts`, `strand.ts`, `route.ts`, `drape.ts`, `rounds.ts`, `shed.ts`): `Thread.hold()` (the held loop), rounded corners and hairpins, the Act I passer looking at the real cord, the corner swing, the owed second bead, the coil at radius 0.34 m.
+- **L, the small one** (`listeners.ts`, `glide.ts`): one speaking range (3.2 to 4.4 m), the first meeting's fixed place, the clear teach-no place, routing round and down ledges, the coil recognised (`grieve`).
+- **S, story timing** (`director.ts`, `scene.ts`, `passage.ts`): quick no-pairs heard during a question, the hold timed (lit 3.2 s, drain 2.2 s, 0.8 s dark) and fetched nearer, teach-no staged clear, the goodbye's `lead` 2.95 s, the Falls' bell on the first pulse, the Disc's 5 s of looking.
+- **Integration:** `passage.ts` calls `thread.hold()` directly (the streams' guard removed); `director.ts` sets `listeners.known=d.known` before `attach`, so `'met'` is kept with the ticket; `scene.ts` `reach` 5.5 → 4.5 m, the one speaking range; `passer(w,e,this.thread)`. Two fixes found in the play-through, both in `listeners.ts` `follow()`: a place reached with something to say but not framed from for 1.5 s is given up and not chosen again until the visitor moves 1.6 m (it had stood at the Sea of Pyramids and the Terrace in its place, framed-false, for ever); and a place it has kept moving toward for 2.5 s without coming 0.3 m nearer is given up too (it was pushed to and fro behind the Fountain of Masks' colonnade).
+
+**Merged play-through** (`analysis/qa/cord/r22/playthrough/`, round-21 harness copied there with port 5950, Vite via `serve.mjs`): `OUT=r22/playthrough/night FULL=1 node analysis/qa/cord/r22/playthrough/cord-run.mjs night after`. Three full runs were made; `night/` and `run.log` are the third (fresh ticket, all 34 rooms on foot, home ending, a second ticket that stays, three later days, a new night, about 35 minutes, 0 page or console errors). `night-run1/` (before the two `follow()` fixes) and `night-run2/` (the World Disc's edge not reached, below) are kept. Contact sheets per act and of the look-backs and the cord are in `sheets/` (title, ticket panel and typed-word frames left out). `subset/` is a re-run of 14 rooms after the last `follow()` change. Also: `taps.mjs` (answers), `meet.mjs` (first meeting and reload), `stand-probe.mjs` and `disc-probe.mjs` (diagnostics).
+
+- **Answers (item 1):** real E double-taps while `is there a window near you.` stood, 97, 197, 299, 648 and 1099 ms apart, all recorded no; 1299 ms recorded yes (`taps/taps.json`).
+- **Speaking range (item 2):** every framed line and question was at 4.5 m or less (35 of 39; max 4.50 m; the four others are said out of frame by design). Waits needing help: 3 of 27 in the third run (the Prism Chapel's line at the organ, the Chromatic Spires recall, the Fountain of Masks question), down from 8 in round 21 and 5 in the first run of this round. The organ and the Chromatic Spires are geometry: at the organ console there is no floor in the picture for it to stand on, and in the Chromatic Spires the visitor is risen 7.8 m above it. The masks wait was the small one caught behind the colonnade with the visitor stopped just inside the door; the second `follow()` fix came after this run. The re-run of 14 rooms with it (`subset/`): 2 of 20 waits needed help (the organ and the Chromatic Spires again), every framed line at 4.27 m or less.
+- **First meeting (item 3):** `you still have yours.` at 5.75 s for a visitor standing still, 3.35 m, framed; after a reload in the Processional Way `first` is false and the ticket's `known` has `'met'` (`meet/out.json`).
+- **The hold (item 4):** `let me hold it once.` with the small one 3.25 m away, framed; the lit loop reads beside the robe, and 5.4 s after the line the cord is dark in its hands with the view still on it (`night/35-second-ticket-06..07`).
+- **Teach-no (item 5):** both teaching questions at 3.38 m, both head turns in clear view, answers unchanged.
+- **Vesper Falls, the Disc, the goodbye (item 10):** the bell and bicycle on the first pulse and `someone used to ring back.` framed at 4.29 m; `who’s down there.` at 3.11 m after the room had come up; the small one alone at the sill before the first room comes over.
+- **The cord (item 6):** T's F1/F2 test re-run on the merge (`accept/`): far cord mean deviation 0.031 m (max 0.112 m), turn 97.3° laid against 97.4° walked; spinning, strafing and the whole walk moved no crumb (worst 0).
+- **Jumps:** none over 0.3 m in view except the first meeting's placement during the dissolve (by design); three 2.6 m moves out of view at crossings. No last-resort recoveries anywhere, the Grove included.
+
+**Still open after round 22**
+
+- The organ and Chromatic Spires waits (above): a player at the organ or high in the Chromatic Spires has to look round or come down before the line comes. It is never said out of frame.
+- At the Fountain of Masks, a visitor who stops just inside the door can have the small one caught behind the right-hand colonnade; with the round-22 give-ups it finds another place, but it took 14 to 16 s in the stand-still probe.
+- The World Disc's edge test (`disc.ts` `seen`) is strict: standing 0.55 m short of the last gold print at the rim, the room below does not come up until the visitor steps on or rises (run 2: the harness stopped 0.9 m short, nothing was asked, and the home ending could not run). The harness now walks to within 0.35 m. Left as it is; judge by hand whether a player stops short there.
+- L's Grove stair gap p95 is 4.14 m (target 4 m) and Apex 5.19 m; T's swing bows about 0.4 m, not 0.12 to 0.18 m (the small swing cannot reach the picture); hairpins of 150 to 165° stay tight (radius 0.07 to 0.1 m); the Neon Spires corner keeps some kinks; points of the cord in the air still move (T's notes).
+- The held cord still makes a W (the loop and the drop to the floor), not one clean loop.
+- Item 11 (new lines and takes) and item 12 (human voice, production build) are for round 23.
+- Two harness-only oddities, not reproduced: in run 2 the walk stalled once on the Lunar Rotunda stair (the harness then travelled on); in run 3, after staying, the visitor rose only 1.3 m beside the tall one in the Skymall (a repeat of the stay rose to 9.6 m as in round 21).
 
 ## Round 21 (21 December 2026, evening): merged and played through
 
