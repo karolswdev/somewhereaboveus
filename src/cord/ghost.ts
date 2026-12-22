@@ -95,6 +95,8 @@ void main(){
     // (Broadly: all of it is on its way at once, or it would come in pieces.)
     float in_=.28*q+.16*h,out_=.38*q+.1*(1.-h);
     k=mix(smoothstep(in_,in_+.56,tone),1.-smoothstep(out_,out_+.52,1.-tone),leaving);
+    // (Bright water shows through the least gap in it: that is closed sooner, and opened later.)
+    if(parts.w!=0.)k=1.-(1.-k)*(1.-k)*(1.-k);
     // Held back a little until it is all there; and going, what is left of it is warm, as paper is.
     col*=mix(mix(.84,1.,tone),mix(.7,1.,tone),leaving);
     y=dot(col,Y);
@@ -379,6 +381,22 @@ export class Ghosts{
     if(on===this.on)return
     this.on=on
     for(const o of [this.ground,...this.veneers])o.visible=on
+    this.falls(on)
+  }
+  /** While a thing stands in a sheet of falling water, that sheet is drawn just before it, so that it comes and goes over
+   * the water evenly: hidden by it in grains, bright water is sparks. The rest of the time the room draws as it always has. */
+  private sheets:[o:T.Object3D,order:number][]=[]
+  private falls(on:boolean){
+    for(const [o,order] of this.sheets)o.renderOrder=order
+    this.sheets=[]
+    const {x,y,z,w}=this.u.parts.value,b=this.u.breadth.value
+    if(!on||!w||!this.w)return
+    this.w.scene.traverse(o=>{
+      const m=(o as T.Mesh).material as T.Material|undefined,at=this.v
+      if(!m||Array.isArray(m)||!m.transparent||m.depthWrite||o.userData.plain)return
+      at.setFromMatrixPosition(o.matrixWorld)
+      if(Math.abs(at.x*x+at.y*y+at.z*z+w)<.25&&at.x>b.x&&at.x<b.y){this.sheets.push([o,o.renderOrder]);o.renderOrder=-2.05}
+    })
   }
   private rehearse(){
     const r=this.e.renderer,target=r.getRenderTarget(),c=this.e.camera
