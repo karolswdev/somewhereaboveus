@@ -67,19 +67,22 @@ def cloud(P,N):
     return f
 def hood(n):
     q=SPEC[n];P=np.load(f'wardrobe_{n}.npy').astype(float);C=Coat(P,q['L']);m=72;th=np.arange(m)/m*2*pi;x=th/(2*pi)*GIRTH;fr=np.cos(th);ctr=P[0].mean(0);big=1. if n=='parka' else .92
-    down=lambda k:np.interp(fr,[-1,-.4,.3,1],k)
-    R=[C.at(np.full(m,.004),x,.004)[0],C.at(down([.020,.030,.050,.065]),x,.014)[0],C.at(down([.040,.062,.110,.150])*big,x,down([.020,.030,.034,.030]))[0],C.at(down([.052,.080,.135,.185])*big,x,down([.026,.040,.054,.052]))[0]]
-    rad=lambda r,dz,dy=0.:np.c_[ctr[0]+np.sin(th)*r*1.06,np.minimum(ctr[1]+dy-np.cos(th)*r*.80,WALL-.004),ctr[2]+dz]
-    R+=[C.at(down([.048,.066,.110,.150])*big,x,down([.030,.060,.080,.082]))[0],rad(.094*big,down([.040,.030,.004,-.030])),rad(.074*big,down([.052,.040,.012,-.022]),-.004),rad(.052,down([.030,.016,-.010,-.045]),-.004),rad(.030,down([.004,-.010,-.030,-.055]),-.002)]
-    R=np.array(R);G=np.stack([spline(R[:,j],34) for j in range(m)],1);g=np.random.default_rng(q['seed']+20)
-    a=smooth(np.arange(34)/33,.10,.35)*(1-smooth(np.arange(34)/33,.80,1))
-    for i in range(34):
-        c=G[i]-ctr;c[:,2]*=.2;c/=np.linalg.norm(c,axis=1)[:,None];G[i]+=c*(a[i]*(.0060*np.sin(5*th+1.2+i*.10)+.0040*np.sin(11*th+2+i*.07)))[:,None]
-    S_,H,B=grid_springs(34,m,True);E=G.reshape(-1,3);r=lambda e:np.linalg.norm(E[e[:,0]]-E[e[:,1]],axis=1);top=int(np.argmax(G[:,m//2,2]));pins=[*range(m),*[33*m+j for j in range(m)],*[top*m+(m//2+k)%m for k in(-2,-1,0,1,2)]]
-    f=cloud(C.P.reshape(-1,3),C.N.reshape(-1,3));Q=relax(E,[(S_,r(S_)*1.035,3e-8),(H,r(H)*1.03,2e-6),(B,r(B),q['bend']*.35)],pins=pins,solid=join(wall(1,WALL,-1),f),frames=24,sub=12,damp=6,gap=.005,mu=.5).reshape(G.shape);np.save(f'wardrobe_{n}_hood.npy',Q.astype(np.float32));print(n,'hood',Q.reshape(-1,3).min(0).round(3),Q.reshape(-1,3).max(0).round(3),flush=True)
+    # It has fallen back on itself: off the neck, out over the shoulders, low in front, its mouth open and looking up; at the
+    # back it still stands, where the loop holds it.
+    down=lambda k:np.interp(fr,[-1,-.5,.1,.6,1],k);rim=lambda r,dz,dy:np.c_[ctr[0]+np.sin(th)*r*1.10,np.minimum(ctr[1]+dy-np.cos(th)*r*.86,WALL-.004),ctr[2]+dz]
+    R=[C.at(np.full(m,.006),x,.004)[0],C.at(down([.024,.036,.060,.080,.090])*big,x,.010)[0],C.at(down([.046,.066,.104,.140,.160])*big,x,down([.018,.020,.024,.026,.026]))[0],C.at(down([.052,.072,.112,.152,.178])*big,x,down([.026,.032,.040,.046,.048]))[0],
+     rim(down([.080,.096,.112,.116,.116])*big,down([.004,-.012,-.040,-.080,-.104]),down([0,0,0,-.012,-.022])),rim(down([.066,.082,.098,.104,.104])*big,down([.050,.030,-.006,-.050,-.076]),down([0,0,0,-.010,-.020])),
+     rim(down([.056,.070,.086,.092,.092])*big,down([.050,.030,-.008,-.054,-.080]),down([0,0,0,-.008,-.016])),rim(down([.050,.056,.062,.062,.060])*big,down([.018,.000,-.030,-.066,-.092]),down([0,0,0,-.004,-.008])),rim(np.full(m,.030),down([-.020,-.026,-.044,-.070,-.090]),0.)]
+    R=np.array(R);R+=np.arange(len(R))[:,None,None]*np.array([0,-4e-4,3e-4]);G=np.stack([spline(R[:,j],36) for j in range(m)],1);n_=np.arange(36)/35
+    # Folds run round it in slack swags, deepest in front and at the sides.
+    g=np.random.default_rng(q['seed']+20);ph=g.random(6)*6;a=smooth(n_,.10,.34)*(1-smooth(n_,.86,1))
+    for i in range(36):
+        c=G[i]-ctr;c[:,2]=c[:,2]*.25+.02;c/=np.linalg.norm(c,axis=1)[:,None];u=n_[i];w=.0062*np.sin(u*24+ph[0]+1.5*np.sin(th+ph[1])+.7*np.sin(2*th+ph[2]))*smooth(fr,-.7,.3)+.0048*np.sin(4*th+ph[3]+u*7)+.0026*np.sin(9*th+ph[4]-u*9);G[i]+=c*(a[i]*w)[:,None]
+    G[...,1]=np.minimum(G[...,1],WALL-.002);G=soft(soft(G,1),1,False,0);G[:,:,0]+=.006*np.sin(ph[5])*smooth(n_,.2,.6)[:,None]
+    np.save(f'wardrobe_{n}_hood.npy',G.astype(np.float32));print(n,'hood',G.reshape(-1,3).min(0).round(3),G.reshape(-1,3).max(0).round(3),flush=True)
 def scarf():
     n='overcoat';q=SPEC[n];C=Coat(np.load(f'wardrobe_{n}.npy').astype(float),q['L']);f=cloud(np.vstack([C.at(np.linspace(0,q['L'],200)[:,None],np.linspace(-.5,.5,130)[None],.008)[0].reshape(-1,3)]),C.at(np.linspace(0,q['L'],200)[:,None],np.linspace(-.5,.5,130)[None])[1].reshape(-1,3))
-    for nm,x0,x1,L in(('sl',-.092,-.088,.60),('sr',.090,.070,.75)):
+    for nm,x0,x1,L in(('sl',-.104,-.118,.46),('sr',.094,.078,.60)):
         a,b=64,14;d=np.linspace(0,1,a);v=np.linspace(-1,1,b);w=np.interp(d,[0,.08,.25,1],[.035,.037,.040,.041]);G=np.zeros((a,b,3))
         for i in range(a):
             dn=-.012+d[i]*L;p0,nn=C.at(np.array([max(dn+.012,0.)]),np.array([x0+(x1-x0)*d[i]]),.034);G[i]=p0+np.array([1.,0,0])*(v*w[i])[:,None]+np.array([0,-1,0])*(.006*np.sin(v*4+d[i]*5)*(1-.5*d[i])+.004*(1-v*v))[:,None]

@@ -30,19 +30,20 @@ def shoe(side=1,seed=1,atlas=0,lace_=True,lod=0):
     H=M_[:,2]-B[:,2]
     for u in U:
         # Up the wall first, then in: how soon it turns in is what makes a toe a toe and a heel a heel.
-        c1=B+np.c_[outd[:,:2]*(.0030*sd+.0010*toe-.0010*heel)[:,None],(H*(.55*sd+.62*toe+.62*heel))];c2=M_+np.c_[-(M_[:,:2]-B[:,:2])*(.16*sd+.46*toe+.05*heel)[:,None],-H*(.22*sd+.02*toe+.30*heel)]
+        c1=B+np.c_[outd[:,:2]*(.0030*sd+.0010*toe-.0010*heel)[:,None],(H*(.55*sd+.50*toe+.62*heel))];c2=M_+np.c_[-(M_[:,:2]-B[:,:2])*(.16*sd+.46*toe+.05*heel)[:,None],-H*(.22*sd+.02*toe+.30*heel)]
         P.append(((1-u)**3)[...,None]*B+3*((1-u)**2*u)*c1+3*((1-u)*u*u)*c2+(u**3)*M_ if 0 else (1-u)**3*B+3*(1-u)**2*u*c1+3*(1-u)*u*u*c2+u**3*M_)
     P=np.array(P);N=gridn(P,False,True);N=np.where(((P-A(0,0,.04))*N).sum(-1)[...,None].mean()<0,-N,N)
     x,y,z=P[...,0],P[...,1],P[...,2];UU=U[:,None]*np.ones(n)
     # Bent at the ball of the foot a thousand times: creases across the vamp; slack in the side.
-    r=np.random.default_rng(seed);cr=np.exp(-((x-.072-.10*np.abs(y)*0)/.018)**2)*smooth(z,.032,.05);d=.0017*np.sin((x+.18*np.abs(y-.002))/.0085*2*pi*.62+.6+seed)*cr;d+=.0010*noise3(P.reshape(-1,3)*A(1,1,.6),.045,seed+3).reshape(x.shape)*smooth(UU,.05,.3)*(1-smooth(UU,.85,1));d-=.0022*np.exp(-((x+.045)/.035)**2)*np.exp(-((UU-.55)/.25)**2)
+    r=np.random.default_rng(seed);cr=np.exp(-((x-.072-.10*np.abs(y)*0)/.018)**2)*smooth(z,.032,.05);d=.0017*np.sin((x+.18*np.abs(y-.002))/.0085*2*pi*.62+.6+seed)*cr;d+=.0021*noise3(P.reshape(-1,3)*A(1,1,.6),.040,seed+3).reshape(x.shape)*smooth(UU,.05,.3)*(1-smooth(UU,.85,1));d-=.0026*np.exp(-((x+.040)/.034)**2)*np.exp(-((UU-.55)/.26)**2);d+=.0016*np.sin((x*.8+z*1.1)/.017*2*pi*.6+seed)*np.exp(-((x+.02)/.045)**2)*smooth(UU,.15,.4)*(1-smooth(UU,.75,.95))
+    d=np.where(x<.04,np.maximum(d,-.0014),d)   # (Its lining stands behind it.)
     # The cap of the toe, the stays by the lacing, the strip up the heel: each a layer more.
     tc=smooth(x+.35*(y-ax(x))**2/.05*.8,.0985,.0997);d=d*(1-tc)+.0013*tc
     dm=np.linalg.norm((P-M_[None]),axis=2);st_=smooth(-dm,-.0168,-.0155)*(x>-.012)*(x<.080)*(1-tc);hl=smooth(-np.abs(y),-.0100,-.0088)*(x<-.09);d+=.0011*st_+.0010*hl
     P2=P+N*d[...,None];L=np.stack([P[...,0],P[...,1],P[...,2]],-1);L2=L.copy();g+=grid('canvas',P2,True,loc=L2,out=N,name='upper',cut=.40,dens=1.25,opt=dict(side=side),**KW)
     # --- the lining, down to the dark it was stepped out of
     top=P2[-1];G=[]
-    for k,(q,dz) in enumerate(((.0020,-.0004),(.0030,-.006),(.0036,-.018),(.0040,-.035))):
+    for k,(q,dz) in enumerate(((.0020,-.0004),(.0034,-.006),(.0062,-.018),(.0076,-.035))):
         c=np.c_[unit(np.c_[M_[:,0]-np.clip(M_[:,0],-.09,.03),M_[:,1]-ax(M_[:,0])]),np.zeros(n)];zz=np.maximum(top[:,2]+dz,.032);G.append(np.c_[top[:,:2]-c[:,:2]*q,zz])
     b=outline(.0075,n);G.append(np.c_[b,np.full(n,.0300)+lift(b[:,0])]);G=np.array(G);g+=grid('lining',G,True,out=A(0,0,.05)-G*A(.2,1,0),loc=G,name='lining',cut=.40,dens=.6,**KW)
     b0=np.c_[b,np.full(n,.0300)+lift(b[:,0])];cc=np.c_[np.clip(b[:,0],-.10,.09),ax(b[:,0])*1,np.full(n,.0290)];rows=np.array([b0*(1-k)+cc*k for k in(0,.5,1)]);g+=grid('insole',rows,True,out=A(0,0,1),loc=rows,name='insole',dens=.7,uv=rows[...,:2] if 0 else None,kind='turn',**KW)
@@ -50,7 +51,7 @@ def shoe(side=1,seed=1,atlas=0,lace_=True,lod=0):
     i0=[i for i in range(n) if M_[i,0]<.012];order=sorted(i0,key=lambda i:(i+n//2)%n);rl=top[order]+A(0,0,.0004);rl=spline(np.vstack([rl[:1],rl[2:-2:3],rl[-1:]]),84);g+=tube('canvas',rl,lambda u:.0026*(.55+.45*smooth(u,0,.05)*smooth(1-u,0,.05)),8,name='collar',opt=dict(bind=1,side=side),**KW)
     # --- the tongue
     def tongue(U,V):
-        x=.074-.098*U;hz=np.interp(x,[-.024,-.005,.015,.045,.074],[.1080,.0975,.0880,.0755,.0590]);w=np.interp(x,[-.024,-.018,0,.04,.074],[.0165,.0215,.0220,.0190,.0140]);v=(V-.5)*2;return np.stack([x-.006*v*v*(U>.6),v*w+ax(x),hz-.0075*np.abs(v)**2.2-.004],-1)
+        x=.084-.108*U;hz=np.interp(x,[-.024,-.005,.015,.045,.074,.084],[.1080,.0975,.0885,.0775,.0625,.0560]);w=np.interp(x,[-.024,-.020,-.012,.0,.04,.074,.084],[.0125,.0190,.0232,.0245,.0225,.0190,.0150]);v=(V-.5)*2;return np.stack([x-.006*v*v*(U>.6),v*w+ax(x),hz-.0075*np.abs(v)**2.2-.004],-1)
     g+=sheet('canvas',tongue,18,10,.0026,None,name='tongue',opt=dict(tongue=1,side=side),**KW)
     if not lace_:return g
     # --- eyelets, five a side, set in the stays; the lace through them
@@ -58,10 +59,10 @@ def shoe(side=1,seed=1,atlas=0,lace_=True,lod=0):
     for sg,k in((1,0),(-1,1)):
         for xe in xs:
             c=[i for i in range(n) if np.sign(M_[i,1]-ax(M_[i,0]))==sg];i=min(c,key=lambda i:abs(M_[i,0]-xe)+(0 if M_[i,2]>.05 else 9));row=P2[:,i];dd=np.linalg.norm(row-row[-1],axis=1);j=int(np.argmin(np.abs(dd-.0070)));q=row[j];nn=N[j,i];tx=unit(np.cross(nn,A(0,1,0) if abs(nn[1])<.9 else A(1,0,0)));fr_=(q+nn*.0002,tx,np.cross(nn,tx),nn);T_[k].append((q+nn*.0010,nn))
-            g+=lay(turn('eyelet',[(.0044,-.0004),(.0044,.0006),(.0036,.0013),(.0027,.0010),(.0024,-.0006)],14,name='eyelet',out=(0,0,1),dens=1.4,**KW)+turn('plain',[(.0026,-.0002),(0,-.0002)],10,name='hole',out=(0,0,1),dens=.4,opt=dict(col='#17110e',rough=.9),**KW),fr_)
-    def lace(p,nrm,w=.0062,th=.0016,**k):
-        p=np.asarray(p,float);N_=np.asarray(nrm,float);T=unit(np.gradient(p,axis=0));N_=unit(N_-T*(N_*T).sum(1)[:,None]);S=np.cross(T,N_);t=np.arange(6)/6*2*pi;ca,sa=np.cos(t),np.sin(t);W_=np.full(len(p),w) if np.isscalar(w) else w
-        R=p[:,None]+S[:,None]*(W_[:,None]/2*np.sign(ca)*np.abs(ca)**.6)[...,None]+N_[:,None]*(th/2*np.sign(sa)*np.abs(sa)**.8)[None,:,None];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];Lc=np.stack(np.broadcast_arrays(s[:,None],W_[:,None]/2*ca,th/2*sa),2);return grid('lace',R,True,loc=Lc,name='lace',**KW)+cap('lace',R[0],-T[0],Lc[0],name='lace',**KW)+cap('lace',R[-1],T[-1],Lc[-1],name='lace',**KW)
+            g+=lay(turn('eyelet',[(.0044,-.0004),(.0044,.0006),(.0036,.0013),(.0027,.0010),(.0024,-.0006)],14,name='eyelet',out=(0,0,1),dens=1.4,**KW)+turn('plain',[(.0026,-.0002),(0,-.0002)],10,name='hole',out=(0,0,1),dens=.4,opt=dict(col='#3a2e24',rough=.9),**KW),fr_)
+    def lace(p,nrm,w=.0064,th=.0027,**k):
+        p=np.asarray(p,float);N_=np.asarray(nrm,float);T=unit(np.gradient(p,axis=0));N_=unit(N_-T*(N_*T).sum(1)[:,None]);S=np.cross(T,N_);t=np.arange(8)/8*2*pi;ca,sa=np.cos(t),np.sin(t);W_=np.full(len(p),w) if np.isscalar(w) else w
+        R=p[:,None]+S[:,None]*(W_[:,None]/2*np.sign(ca)*np.abs(ca)**.85)[...,None]+N_[:,None]*(th/2*np.sign(sa)*np.abs(sa)**.95)[None,:,None];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];Lc=np.stack(np.broadcast_arrays(s[:,None],W_[:,None]/2*ca,th/2*sa),2);return grid('lace',R,True,loc=Lc,name='lace',**KW)+cap('lace',R[0],-T[0],Lc[0],name='lace',**KW)+cap('lace',R[-1],T[-1],Lc[-1],name='lace',**KW)
     def over(a,b,na,nb,h,n_=8):
         u=np.linspace(0,1,n_)[:,None];return a*(1-u)+b*u+A(0,0,1)*(h*np.sin(u*pi)**.8)+unit(na+nb)*0,na*(1-u)+nb*u+A(0,0,.8)*np.sin(u*pi)
     q,nq=over(T_[0][0][0],T_[1][0][0],T_[0][0][1],T_[1][0][1],.0030);g+=lace(q,nq)
@@ -83,9 +84,9 @@ def rubber(c,sole=0):
     x,y,z=c.L.T;n=fbm(c.P,.02,701,4);g=noise(c.L,max(.0006,c.px),702);col=hx('#d5c5a2')*(1+.05*n+.02*g)[:,None];h=.00002*g;bm=st(x,.0665,.0675)
     if sole:return (hx('#b59f7c')*(1+.08*n)[:,None]).astype(np.float32),full(c,.8),full(c,0),(.0005*np.sign(np.sin(x/.004*2*np.pi)*np.sin(y/.004*2*np.pi))).astype(np.float32)
     # A blue-black line round the band; the bumper is embossed, like cane.
-    zl=z-.0060*st(x,.075,.1425)**1.5;ln=st(-np.abs(zl-.0178),-.0017,-.0012)*(1-bm);col=mix(col,hx('#3d4046')*(1+.12*n)[:,None],ln*st(n+.6*g,-1.9,-1.1)*.92);h=h-.0002*ln
-    a=np.arctan2(y,x-.06)*.075;b=np.abs(np.sin(a/.0030*np.pi))*np.abs(np.sin((zl/.0032+.5*(np.floor(a/.0030)%2))*np.pi));em=st(b,.10,.6)*bm*st(zl,.0030,.0045)*st(-zl,-.0245,-.0230);h=h+.00060*em;col=col*(1-.16*(bm-em)*(bm>0))[:,None]
-    low=st(-z,-.013,-.001);col=mix(col,hx('#8d7c5e'),np.clip(.50*low+.16*st(n,.1,1.4),0,1));gr=st(n+.8*low+.25*g,1.15,1.7)*st(-z,-.014,-.006);col=mix(col,hx('#6e7040'),.60*gr);col=col*(1-.40*(1-st(c.ao,.08,.6)))[:,None]
+    zl=z-.0060*st(x,.075,.1425)**1.5;ln=st(-np.abs(zl-.0178),-.0017,-.0012)*(1-bm);col=mix(col,hx('#3d4046')*(1+.12*n)[:,None],ln*st(n+.6*g,-2.9,-1.9)*.88);h=h-.0002*ln
+    a=np.arctan2(y,x-.06)*.075;b=np.abs(np.sin(a/.0022*np.pi))*np.abs(np.sin((zl/.0026+.5*(np.floor(a/.0022)%2))*np.pi));em=st(b,.10,.6)*bm*st(zl,.0030,.0045)*st(-zl,-.0245,-.0230);h=h+.00042*em*(.55+.45*st(n+.5*g,-1.2,.6));col=col*(1-.16*(bm-em)*(bm>0))[:,None]
+    low=st(-z,-.013,-.001);col=mix(col,hx('#8d7c5e'),np.clip(.62*low+.26*st(n,-.1,1.2),0,1));gr=st(n+.8*low+.25*g,1.15,1.7)*st(-z,-.014,-.006);col=mix(col,hx('#6e7040'),.60*gr);col=col*(1-.40*(1-st(c.ao,.08,.6)))[:,None]
     sc=st(noise(c.P,(.004,.004,.0016),703),1.7,2.3);col=mix(col,hx('#5e5a55'),.30*sc);return col.astype(np.float32),np.clip(.52+.06*n+.15*low,.2,.95).astype(np.float32),full(c,0),h.astype(np.float32)
 def canvas(c,side=1,bind=0,tongue=0):
     from mats import fbm,noise,cells,st,hx,mix,full
@@ -104,14 +105,14 @@ def canvas(c,side=1,bind=0,tongue=0):
             return e,s
         q=.0520+.55*np.abs(yy)-.10*(z-.03);e1,s1=seam(q-x+.004,(tc<.5)*(z<.085));mz=curve([-.129,-.113,-.085,-.050,-.018,.002,.020,.042,.0675],[.1130,.1060,.0935,.0860,.0880,.0915,.0885,.0790,.0640])(x);dw=(mz-z)+.55*np.maximum(np.abs(yy)-np.interp(x,[-.02,0,.02,.042,.06,.0675],[.0245,.0185,.015,.0125,.010,.002]),0);e2,s2=seam(.0205-dw,(x>-.012)*(x<.062)*(tc<.5));e3,s3=seam(.0094-np.abs(y),x<-.10,.0030);e=np.maximum(np.maximum(e1,e2),e3);s=np.maximum(np.maximum(s1,s2),s3)*(1-e)
         col=col*(1-.45*e)[:,None];col=mix(col,hx('#e6d8bb')*(1+.1*g)[:,None],.95*s);h=h-.0005*e+.00045*s
-        rb=hx('#e0d0ac')*(1+.035*n)[:,None];sc=st(noise(c.P,(.0040,.0018,.0018),714)+.5*g,1.7,2.5);rb=mix(rb,hx('#77716a'),.45*sc);rb=mix(rb,hx('#a8946d'),.25*st(n,.2,1.4));col=np.where(tc[:,None]>.5,rb,col);h=np.where(tc>.5,.00001*g-.00005*sc,h);el=st(-np.abs(tl-.0988),-.0010,-.0002);col=col*(1-.42*el)[:,None];h=h-.0004*el;r=np.where(tc>.5,.50+.08*n+.1*sc,.95)
+        rb=hx('#e0d0ac')*(1+.035*n)[:,None];sc=st(noise(c.P,(.0040,.0018,.0018),714)+.5*g,1.7,2.5);rb=mix(rb,hx('#77716a'),.45*sc);rb=mix(rb,hx('#a08a5e'),.40*st(n+.3*noise(c.P,.006,715),.0,1.4));col=np.where(tc[:,None]>.5,rb,col);h=np.where(tc>.5,.00001*g-.00005*sc,h);el=st(-np.abs(tl-.0988),-.0010,-.0002);col=col*(1-.42*el)[:,None];h=h-.0004*el;r=np.where(tc>.5,.50+.08*n+.1*sc,.95)
     else:
         r=full(c,.95)
         if bind:col=mix(col,hx('#ab997a'),.35*st(n,-.2,1.2));s=(np.sin(c.L[:,0]/.0024*2*np.pi)>-.3)*st(-np.abs(c.L[:,2]+.0014),-.0007,-.0002);col=mix(col,hx('#e6d8bb')*np.ones((c.n,3),np.float32),.6*s)
     col=col*(1-.55*(1-st(c.ao,.08,.62)))[:,None];return np.clip(col,0,1).astype(np.float32),np.clip(r,.2,1).astype(np.float32),full(c,0),h.astype(np.float32)
 def lace(c):
     from mats import fbm,noise,st,hx,mix,full
-    s,w,t=c.L.T;b=np.sin((s/.0034+np.abs(w)/.0034)*np.pi)*np.sign(1)*.5+.5;n=fbm(c.P,.02,721,3);g=noise(c.L,.0007,722);col=hx('#e6d7b8')*(.74+.32*b+.05*n+.07*g)[:,None];col=mix(col,hx('#a39379'),.35*st(n,.3,1.6));col=col*(1-.5*(1-st(c.ao,.1,.65)))[:,None];return np.clip(col,0,1).astype(np.float32),full(c,.95),full(c,0),(.00022*b+.00004*g).astype(np.float32)
+    s,w,t=c.L.T;b=np.sin((s/.0021+np.abs(w)/.0021)*np.pi)*np.sign(1)*.5+.5;n=fbm(c.P,.02,721,3);g=noise(c.L,.0007,722);col=hx('#e6d7b8')*(.74+.32*b+.05*n+.07*g)[:,None];col=mix(col,hx('#a39379'),.35*st(n,.3,1.6));col=col*(1-.5*(1-st(c.ao,.1,.65)))[:,None];return np.clip(col,0,1).astype(np.float32),full(c,.95),full(c,0),(.00022*b+.00004*g).astype(np.float32)
 def lining(c):
     from mats import fbm,noise,st,hx,mix,full
     n=fbm(c.P,.02,731,3);g=noise(c.L,.0011,732);col=hx('#a5927a')*(1+.06*n+.06*g)[:,None];col=mix(col,hx('#4b3f36')*np.ones((c.n,3),np.float32),st(-c.L[:,2],-.085,-.040));return (col*(1-.5*(1-st(c.ao,.05,.5)))[:,None]).astype(np.float32),full(c,.95),full(c,0),(.00006*g).astype(np.float32)

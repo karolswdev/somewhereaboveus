@@ -1,7 +1,7 @@
 # The telephone table from a hall. x along it, its front to -y (the game's +z).
 from kit import *
-SIZE={0:2048,1:2048};EDGE=.004;QUALITY=88;REACH=.35;ALPHA={2:.30}
-T=.741;P_=Set();TK=dict(light='#86552f',dark='#4a2c18',ring=.0019,knots=0,contrast=.6,pores=.9,ray=.15,far=[.06,.16],rough=.38,bare='#b17a48',worn=.55)
+SIZE={0:2048,1:2048};EDGE=.004;QUALITY=88;REACH=.35;ALPHA={2:.46}
+T=.741;P_=Set();TK=dict(light='#86552f',dark='#4a2c18',ring=.0014,knots=0,contrast=.42,pores=.9,ray=.15,calm=.35,far=[.08,.2],rough=.38,bare='#b17a48',worn=.55)
 W=dict(feet=0,**TK)
 # --- the table
 o=round_poly([(-.40,-.18),(.40,-.18),(.40,.18),(-.40,.18)],.014,5);P_+=slab('varnished',o,T-.021,T,.0085,.0075,seg=5,name='top',dens=1.35,dens2=.35,opt=W)
@@ -27,14 +27,14 @@ def directory(at,a):
     def cover(U,V):
         # Round the back, over the top; the near right corner has been turned up and pressed down again.
         s=U*(W_*2+h+.004);x=np.where(s<W_,W_/2-s,np.where(s<W_+h,-W_/2-.0042*np.sin(np.clip((s-W_)/h,0,1)*pi),-W_/2+(s-W_-h)));z=np.where(s<W_,.0002,np.where(s<W_+h,(s-W_),h+.0004));y=(V-.5)*D
-        P=np.stack([x,y,z],-1);B=j(P.reshape(-1,3)).reshape(P.shape);B[...,2]=np.maximum(B[...,2],.0003);top=s>W_+h+.01;e=np.clip((x-W_/2+.052)+(-y-D/2+.052),0,None)*top;B[...,2]+=.0015*noise3(P.reshape(-1,3),.08,5).reshape(U.shape)**2*top+2.6*e**1.6*.32;B[...,0]-=.5*e*.5;B[...,1]+=.5*e*.5;return B
+        P=np.stack([x,y,z],-1);B=j(P.reshape(-1,3)).reshape(P.shape);B[...,2]=np.maximum(B[...,2],.0003);top=s>W_+h+.01;e=np.clip((x-W_/2+.034)+(-y-D/2+.034),0,None)*top;B[...,2]+=.0015*noise3(P.reshape(-1,3),.08,5).reshape(U.shape)**2*top+2.6*e**1.6*.32;B[...,0]-=.5*e*.5;B[...,1]+=.5*e*.5;return B
     g+=sheet('cover',cover,44,24,.0011,None,name='cover',dens=1.15,opt=dict());return g.rot('z',a).move(*at)
 SET+=directory((.075,-.005,.2202),pi/2*0+.10)
 # --- a pad for messages, its top sheet curling; a pencil
 def pad(at,a):
     w,d=.105,.145;g=slab('pages',[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)],0,.0072,.0004,seg=1,name='pad',dens=1.3,opt=dict(col='#e6d8bf',lines=.5))
     def top(U,V):
-        x=(U-.5)*w;y=(V-.5)*d;e=np.clip((x-w/2+.055)+(-y-d/2+.075),0,None);k=11.;an=np.minimum(e*k,2.2);l=1/k;return np.stack([x-.62*(e-l*np.sin(an)),y+.62*(e-l*np.sin(an)),.0078+l*(1-np.cos(an))],-1)
+        x=(U-.5)*w;y=(V-.5)*d;e=np.clip((x-w/2+.030)+(-y-d/2+.036),0,None);k=19.;an=np.minimum(e*k,1.7);l=1/k;return np.stack([x-.62*(e-l*np.sin(an)),y+.62*(e-l*np.sin(an)),.0078+l*(1-np.cos(an))],-1)
     g+=sheet('pages',top,20,26,.0003,(w,d),edge=0,name='sheet',dens=1.3,opt=dict(col='#eadec8',lines=0));g+=slab('plain',[(-w/2-.0005,d/2-.013),(w/2+.0005,d/2-.013),(w/2+.0005,d/2+.0006),(-w/2-.0005,d/2+.0006)],.0003,.0084,.0006,seg=1,name='binding',opt=dict(col='#7d4a3a',rough=.8));return g.rot('z',a).move(*at)
 SET+=pad((.200,-.025,T+.0002),.16)
 def pencil(a,b,r=.0037):
@@ -76,19 +76,19 @@ def phone(at,a):
     t=np.arange(16)/16*2*pi;hs=[]
     for i in range(10):
         an=np.radians(62+i*29.);hs.append(A(.0445*np.cos(an),.0445*np.sin(an)))
-    t48=np.arange(56)/56*2*pi;out=np.c_[np.cos(t48),np.sin(t48)];wh=plate('acryl',out*.0590,[out[::2]*.0287]+[np.c_[h[0]+.0088*np.cos(t),h[1]+.0088*np.sin(t)] for h in hs],.0052,.0078,.0007,1,name='wheel');wh.set(atlas=2);D+=wh
+    t48=np.arange(56)/56*2*pi;out=np.c_[np.cos(t48),np.sin(t48)];wh=plate('acryl',out*.0590,[out[::2]*.0287]+[np.c_[h[0]+.0088*np.cos(t),h[1]+.0088*np.sin(t)] for h in hs],.0048,.0086,.0010,2,name='wheel');wh.set(atlas=2);D+=wh
     # The stop, bent over the edge of the wheel at the lower right.
     an=np.radians(-38);st_=lambda r,z,a_=0:(r*np.cos(an+a_),r*np.sin(an+a_),z);D+=loft('steel',spline([st_(.0650,.0020),st_(.0635,.0100),st_(.0590,.0122),st_(.0520,.0112),st_(.0445,.0098)],12),lambda i,u:rrect(.0105-.003*u,.0020,.0009,2),up=(0,0,1) if 0 else tuple(A(np.cos(an),np.sin(an),.35)),end=.0008,name='stop',dens=1.6,opt=dict(tone='#b3ada4',rough=.22,tarnish=.4))
     g+=lay(D,fr)
     # The handset lies across: one moulding, thickest where it is spoken into and heard.
-    q=np.array([(-.1010,0,-.0235),(-.1015,0,-.0120),(-.1010,0,.0010),(-.0945,0,.0145),(-.0800,0,.0245),(-.0580,0,.0300),(-.0300,0,.0325),(0,0,.0333)]);q=np.vstack([q,(q[:-1]*A(-1,1,1))[::-1]]);n_=46;hp=spline(q,n_);L=np.linspace(-1,1,n_);k=np.abs(L);ry=curve([0,.35,.55,.70,.80,.88,.96,1],[.0148,.0155,.0185,.0270,.0330,.0352,.0345,.0320]);rx=curve([0,.35,.55,.70,.80,.88,.96,1],[.0125,.0130,.0150,.0215,.0285,.0335,.0345,.0320])
+    q=np.array([(-.1010,0,-.0205),(-.1015,0,-.0110),(-.1010,0,.0010),(-.0945,0,.0145),(-.0800,0,.0245),(-.0580,0,.0300),(-.0300,0,.0325),(0,0,.0333)]);q=np.vstack([q,(q[:-1]*A(-1,1,1))[::-1]]);n_=46;hp=spline(q,n_);L=np.linspace(-1,1,n_);k=np.abs(L);ry=curve([0,.35,.55,.70,.80,.88,.96,1],[.0148,.0155,.0185,.0270,.0330,.0352,.0345,.0320]);rx=curve([0,.35,.55,.70,.80,.88,.96,1],[.0125,.0130,.0155,.0225,.0295,.0340,.0350,.0325])
     T_=unit(np.gradient(hp,axis=0));N_=np.cross(T_,A(0,1,0));t=np.arange(26)/26*2*pi;H=np.array([hp[i]+N_[i][None]*(rx(k[i])*np.cos(t))[:,None]*1.+A(0,1,0)[None]*(ry(k[i])*np.sin(t))[:,None] for i in range(n_)]);S_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(hp,axis=0),axis=1))];h=grid('bakelite',H,True,loc=H,name='handset',dens=1.35)
     for i,s in((0,-1),(-1,1)):
-        c=hp[i];z=T_[i]*(-1 if i==0 else 1);x=unit(np.cross(A(0,1,0),z));h+=lay(turn('bakelite',[(.0322,-.0030),(.0312,.0000),(.0325,.0010),(.0335,.0024),(.0332,.0056),(.0310,.0082),(.0270,.0094),(.0240,.0088),(.0225,.0072),(.0,.0066)],36,name='cap',dens=1.2,opt=dict(holes=1)),(c,x,np.cross(z,x),z))
+        c=hp[i];z=T_[i]*(-1 if i==0 else 1);x=unit(np.cross(A(0,1,0),z));h+=lay(turn('bakelite',[(.0322,-.0040),(.0308,-.0008),(.0308,.0004),(.0336,.0014),(.0352,.0034),(.0352,.0096),(.0338,.0128),(.0300,.0146),(.0262,.0142),(.0240,.0122),(.0,.0114)],36,name='cap',dens=1.2,opt=dict(holes=1)),(c,x,np.cross(z,x),z))
     g+=h.move(0,.036,.1400)
     # The lead: a tight curl from the cap at the left, down on to the table and round into the case.
-    ld=spline([(-.1290,.036,.1190),(-.1400,.034,.1040),(-.1440,.026,.0750),(-.1470,.010,.0400),(-.1560,-.014,.0135),(-.1600,-.050,.0098),(-.1420,-.078,.0098),(-.1150,-.072,.0098),(-.1010,-.050,.0100),(-.0930,-.034,.0120)],420);T2=unit(np.gradient(ld,axis=0));u=unit(np.cross(T2,A(.2,.1,1)));v=np.cross(T2,u);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ld,axis=0),axis=1))];w_=s/.0066*2*pi;am=.0072*smooth(s,0,.012)*smooth(-s,-s[-1],-s[-1]+.012);coil=ld+u*(am*np.cos(w_))[:,None]+v*(am*np.sin(w_))[:,None];g+=tube('cord',coil,.00215,5,name='lead',cutlong=.55,dens=.8)
-    for p_,q_ in(((-.121,.036,.1215),(-.133,.0350,.1130)),):g+=tube('cord',[p_,A(*p_)*.5+A(*q_)*.5,q_],lambda x:.0046-.0012*x,10,name='relief')
+    ld=spline([(-.1290,.036,.1190),(-.1400,.034,.1040),(-.1440,.026,.0750),(-.1470,.010,.0400),(-.1560,-.014,.0135),(-.1600,-.050,.0098),(-.1420,-.078,.0098),(-.1150,-.072,.0098),(-.1010,-.050,.0100),(-.0930,-.034,.0120)],420);T2=unit(np.gradient(ld,axis=0));u=unit(np.cross(T2,A(.2,.1,1)));v=np.cross(T2,u);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ld,axis=0),axis=1))];w_=s/.0084*2*pi*1.+.9*np.sin(s*17);am=.0084*smooth(s,0,.012)*smooth(-s,-s[-1],-s[-1]+.012);coil=ld+u*(am*np.cos(w_))[:,None]+v*(am*np.sin(w_))[:,None];g+=tube('cord',coil,.0029,6,name='lead',cutlong=.55,dens=.8)
+    for p_,q_ in(((-.121,.036,.1215),(-.133,.0350,.1130)),):g+=tube('cord',[p_,A(*p_)*.5+A(*q_)*.5,q_],lambda x:.0056-.0012*x,10,name='relief')
     return g.rot('z',a).move(*at)
 def dense_top(s):
     """The flat of a slab as a grid, so that it can be bent."""
@@ -102,7 +102,7 @@ def dense_top(s):
 SET+=phone((-.150,.010,T+.0002),0)
 # --- the line: out of the back, along behind the pad, off the end, and over the floor to nothing
 ln=spline([(-.112,.112,T+.013),(-.108,.128,T+.009),(-.085,.146,T+.0026),(.02,.150,T+.0022),(.18,.140,T+.0022),(.335,.105,T+.0022),(.392,.082,T+.0022),(.4075,.076,T-.0035),(.4110,.072,T-.030),(.4130,.060,T-.16),(.424,.040,.42),(.440,.005,.16),(.455,-.040,.045),(.490,-.110,.0065),(.570,-.205,.0022),(.672,-.305,.0022),(.722,-.440,.0022),(.680,-.585,.0022),(.575,-.690,.0022),(.505,-.800,.0022),(.515,-.930,.0022),(.560,-1.040,.0045)],230)
-P_+=loft('cord',ln,oval(.0060,.0034,8),up=(0,0,1) if 0 else (.03,.02,1),end=0,name='line',dens=.8,cutlong=.75,opt=dict(flat=1))
+P_+=loft('cord',ln,oval(.0086,.0052,8),up=(0,0,1) if 0 else (.03,.02,1),end=0,name='line',dens=.8,cutlong=.75,opt=dict(flat=1))
 def plug(p,d):
     z=unit(A(*d));x=unit(np.cross(A(0,0,1),z));g=turn('bakelite',[(.0040,-.020),(.0052,-.019),(.0048,-.0165),(.0056,-.0145),(.0052,-.012),(.0062,-.010),(.0105,-.006),(.0140,.000),(.0152,.008),(.0152,.0165),(.0145,.0180),(0,.0182)],28,name='plug',dens=1.3,warp=lambda P:P*A(1,1,1))
     for s in(-1,1):g+=turn('brass',[(.0025,.017),(.0025,.0350),(.0018,.0368),(0,.0372)],12,name='pin',dens=1.4,opt=dict(tone='#a9854f')).move(s*.0070,0,0)
@@ -116,13 +116,13 @@ for p in parts:
 SIZE[2]=512
 def bakelite(c,holes=0):
     from mats import fbm,noise,cells,st,hx,mix,full
-    n=fbm(c.P,.05,601,3);f=noise(c.P,.0016,602);col=hx('#dbc08e')*(1+.030*n+.012*f)[:,None];k=st(fbm(c.P,.075,603,3),.1,1.6);col=mix(col,hx('#c59f62'),.40*k)
-    d,w=cells(c.P,.0075,604);s=st(-d,-(.05+.05*w),-.02)*(w>.62);col=mix(col,hx('#9c7a4c'),.75*s);cav=1-st(c.ao,.06,.55);col=col*(1-.46*cav[:,None]*np.array([.75,1,1.25],np.float32));sc=st(np.abs(noise(c.P@np.array([[.8,.6,0],[-.6,.8,0],[0,0,1]],np.float32),(.03,max(c.px,.0004),.03),605)),2.4,3.);col=col*(1-.05*sc)[:,None];h=.000006*f-.00001*sc;r=full(c,.22)+.05*n+.10*sc+.16*cav
+    n=fbm(c.P,.05,601,3);f=noise(c.P,.0016,602);col=hx('#dbc08e')*(1+.030*n+.012*f)[:,None];k=st(fbm(c.P,.075,603,3)+.35*st(c.edge,.1,.5),.0,1.4);col=mix(col,hx('#c59f62'),.40*k)
+    d,w=cells(c.P,.0075,604);s=st(-d,-(.05+.05*w),-.02)*(w>.45);col=mix(col,hx('#94703f'),.70*s);cav=1-st(c.ao,.06,.55);col=col*(1-.46*cav[:,None]*np.array([.75,1,1.25],np.float32));sc=st(np.abs(noise(c.P@np.array([[.8,.6,0],[-.6,.8,0],[0,0,1]],np.float32),(.03,max(c.px,.0004),.03),605)),2.4,3.);col=col*(1-.05*sc)[:,None];h=.000006*f-.00001*sc;r=full(c,.22)+.05*n+.10*sc+.16*cav
     if holes:
         x,y,z=c.L.T;R=np.hypot(x,y);q=np.zeros(c.n,np.float32)
         for R0,m in((0,1),(.0065,6),(.0130,12)):
             for i in range(m):a=i/m*2*np.pi;q=np.maximum(q,st(-np.hypot(x-R0*np.cos(a),y-R0*np.sin(a)),-.00175,-.00125))
-        q=q*(z>.0055)*(c.N@c.N.mean(0)>.0 if False else 1);col=col*(1-.85*q)[:,None];h=h-.0008*q;gr=st(-np.abs(z-.0004),-.0007,-.0002);col=col*(1-.45*gr)[:,None]
+        q=q*(z>.0095)*(c.N@c.N.mean(0)>.0 if False else 1);col=col*(1-.85*q)[:,None];h=h-.0008*q;gr=st(-np.abs(z-.0004),-.0007,-.0002);col=col*(1-.45*gr)[:,None]
     return col.astype(np.float32),np.clip(r,.1,.8),full(c,0),h.astype(np.float32)
 def dialring(c):
     from mats import fbm,st,hx,mix,full,noise
@@ -132,7 +132,7 @@ def dialring(c):
         if os.path.exists(f):F=ImageFont.truetype(f,92);break
     for i in range(10):
         a=np.radians(62+i*29.);x,y=k/2+.0445/.062*k/2*np.cos(a),k/2-.0445/.062*k/2*np.sin(a);d.text((x,y),str((i+1)%10),255,F,anchor='mm')
-    T_=np.asarray(im).astype(np.float32)/255;u=np.clip(((c.L[:,0]/.062+1)/2*k),0,k-1);v=np.clip(((1-c.L[:,1]/.062)/2*k),0,k-1);m=nd_map(T_,v,u);n=fbm(c.L,.02,611,3);R=np.hypot(c.L[:,0],c.L[:,1]);col=hx('#d9c39a')*(1+.04*n)[:,None];col=mix(col,hx('#33291f'),m*(.86+.1*(n>-1)));col=col*(1-.40*st(R,.054,.061)-.35*st(-R,-.034,-.029))[:,None];return col.astype(np.float32),full(c,.45),full(c,0),full(c,0)
+    T_=np.asarray(im).astype(np.float32)/255;u=np.clip(((c.L[:,0]/.062+1)/2*k),0,k-1);v=np.clip(((1-c.L[:,1]/.062)/2*k),0,k-1);m=nd_map(T_,v,u);n=fbm(c.L,.02,611,3);R=np.hypot(c.L[:,0],c.L[:,1]);col=hx('#b89c6a')*(1+.04*n)[:,None];col=mix(col,hx('#1f1812'),m*(.86+.1*(n>-1)));col=col*(1-.40*st(R,.054,.061)-.35*st(-R,-.034,-.029))[:,None];return col.astype(np.float32),full(c,.45),full(c,0),full(c,0)
 def nd_map(T_,v,u):
     from scipy import ndimage as nd
     return nd.map_coordinates(T_,[v,u],order=1)

@@ -8,10 +8,10 @@ g_=np.random.default_rng(5)
 P2=lambda x,y:((x-508)/955,(798-y)/955)
 T=.74
 # --- the table
-K=[[*P2(*q),r] for q,r in(((212,477),.0062),((782,494),.0045),((690,606),.0030),((178,737),.0052),((778,760),.0060),((185,845),.0048),((208,957),.0075),((805,964),.0066),((195,1028),.0048),((805,1067),.0085),((690,1090),.0030))]
+K=[[*P2(*q),r] for q,r in(((236,490),.0060),((700,612),.0028),((181,742),.0046),((796,775),.0068),((222,968),.0040),((812,1072),.0088),((690,1100),.0026))]
 out=round_poly([(-.37,-.37),(.37,-.37),(.37,.37),(-.37,.37)],.021,6)
-tab=slab('varnished',out,T-.028,T,.0085,.004,seg=5,atlas=FUR,name='top',dens=1.75,dens2=.3,seed=11,opt=dict(seams=[-.041,.127],K=K,light='#c67d3b',dark='#8d5325',ring=.0021,contrast=.62,stain=.8,worn=.5,feet=0))
-W=dict(light='#c1783a',dark='#855022',ring=.0019,contrast=.6,far=[.10,.22])
+tab=slab('varnished',out,T-.028,T,.0085,.004,seg=5,atlas=FUR,name='top',dens=1.75,dens2=.3,seed=11,opt=dict(seams=[-.041,.127],K=K,light='#c67d3b',dark='#8d5325',ring=.0018,contrast=.55,calm=.7,stain=.8,worn=.5,feet=0))
+W=dict(light='#c1783a',dark='#855022',ring=.0017,contrast=.5,far=[.12,.22],calm=.3)
 for sx in(-1,1):
     for sy in(-1,1):
         x,y=sx*.310,sy*.310
@@ -34,8 +34,8 @@ def chair(k):
         c+=bar('painted',(s*.166,-.146,.396),(s*.164,.135,.396),.017,.045,.002,end=.0005,atlas=FUR,name='rail',opt=dict(paint='#e8cfa6',feet=0))
     c+=bar('painted',(-.144,.156,.396),(.144,.156,.396),.017,.045,.002,end=.0005,atlas=FUR,name='rail',opt=dict(paint='#e8cfa6',feet=0));c+=bar('painted',(-.163,-.163,.396),(.163,-.163,.396),.017,.045,.002,end=.0005,atlas=FUR,name='rail',opt=dict(paint='#e8cd9c',feet=0))
     # The seat, let round the posts.
-    n=.0205;o=round_poly([(-W_/2-.004,D/2),(-W_/2-.004,-.142),(-W_/2+n,-.142),(-W_/2+n,-D/2+.002),(W_/2-n,-D/2+.002),(W_/2-n,-.142),(W_/2+.004,-.142),(W_/2+.004,D/2)][::-1],[.004,.001,.001,.004,.004,.001,.001,.004] if 0 else [.012,.003,.0015,.004,.004,.0015,.003,.012],3)
-    c+=slab('varnished',o,.4205,.4405,.0085,.003,seg=4,grain=pi/2,dens2=.35,dens=1.35,atlas=FUR,name='seat',opt=dict(light='#b36d33',dark='#7a461e',feet=0,knots=.25,worn=.8,ring=.0020,contrast=.55,far=[.05,.12]))
+    n=.0198;o=round_poly([(-W_/2-.004,D/2),(-W_/2-.004,-.142),(-W_/2+n,-.142),(-W_/2+n,-D/2+.002),(W_/2-n,-D/2+.002),(W_/2-n,-.142),(W_/2+.004,-.142),(W_/2+.004,D/2)][::-1],[.004,.001,.001,.004,.004,.001,.001,.004] if 0 else [.012,.003,.0015,.004,.004,.0015,.003,.012],3)
+    c+=slab('varnished',o,.4205,.4405,.0085,.003,seg=4,grain=pi/2,dens2=.35,dens=1.35,atlas=FUR,name='seat',opt=dict(light='#b36d33',dark='#7a461e',feet=0,knots=.25,worn=.8,ring=.0016,contrast=.45,far=[.06,.14],calm=.5))
     # The back: one bowed rail between the posts.
     t=np.linspace(-1,1,13);z=.752;y0=curve([0,.42,.62,.82],[-.205,-.163,-.180,-.226])(z);pth=np.c_[t*.172,y0-.026*(1-t*t)+.002,np.full(13,z)]
     c+=loft('painted',pth,rrect(.017,.080,.004),up=(0,-.14,1),end=.0005,atlas=FUR,name='back',dens=1.2,opt=dict(paint='#ead2ab',feet=0,brush=1.2,chips=1.25))
@@ -48,7 +48,7 @@ far=chair(1).rot('z',pi-.33).move(-.04,.60,0)
 # --- the cloth
 def mat_(cx,cy,w,d,s):
     f=lambda U,V:np.stack([cx+(U-.5)*w+.0016*np.sin(V*19+s)*(np.abs(U-.5)>.49)+.0012*np.sin(V*7+s*2),cy+(V-.5)*d+.0016*np.sin(U*23+s)*(np.abs(V-.5)>.49)+.0014*np.sin(U*9+s),T+.0018+.0007*(1+np.sin(U*11+s)*np.sin(V*8+s*3))*smooth(np.maximum(np.abs(U-.5),np.abs(V-.5)),.42,.5)],2)
-    m=sheet('weave',f,20,14,.003,(w,d),atlas=SET,name='mat',seed=40+s,opt=dict(pitch=.0036,wob=.55,fl=.10,a='#62756c',b='#50635b',fleck='#94937e'));g=np.random.default_rng(s);n=0
+    m=sheet('weave',f,20,14,.003,(w,d),atlas=SET,name='mat',seed=40+s,opt=dict(pitch=.0036,wob=.55,fl=.05,a='#62756c',b='#50635b',fleck='#84876f'));g=np.random.default_rng(s);n=0
     per=[(np.array([cx-w/2+x,cy+q*d/2]),A(0,q)) for q in(-1,1) for x in np.arange(.004,w,.0062)]+[(np.array([cx+q*w/2,cy-d/2+x]),A(q,0)) for q in(-1,1) for x in np.arange(.004,d,.0062)]
     for p,o in per:
         # Whipped edge: a loop of yarn over the hem.
@@ -89,7 +89,7 @@ def egg(at):
     jag=.0412+.0012*np.sin(t*2+1)+.0009*np.sin(t*5+2)+.0005*np.sin(t*11)+g.uniform(-.0004,.0004,n)-.0020*(np.abs((t-2.1))<.16)-.0014*(np.abs((t-4.4))<.11)
     zs=np.linspace(0,1,15)**1.25;rows=[np.c_[r_(np.maximum(.0002,z*jag))*np.cos(t),r_(np.maximum(.0002,z*jag))*np.sin(t),z*jag] for z in zs];rows[0][:,:2]=0
     e+=grid('shell',np.array(rows),True,out=rows_out(rows),kind='turn',atlas=SET,name='shell',dens=1.3).move(0,0,.0345)
-    ri=r_(jag);w=[(ri,jag),(ri-.0005,jag+.0001),(ri-.0008,jag+.0004),(ri-.0022,jag+.0011+g.uniform(-.0002,.0003,n)),(ri-.0044,jag+.0002+g.uniform(-.0003,.0003,n)),(ri-.0062,jag*.5+.0180),(ri*.58,np.full(n,.0372)),(ri*.42,np.full(n,.0381)),(ri*.0,np.full(n,.0386))]
+    ri=r_(jag);w=[(ri,jag),(ri-.0005,jag+.0001),(ri-.0008,jag+.0004),(ri-.0022,jag+.0011+g.uniform(-.0002,.0003,n)),(ri-.0044,jag+.0002+g.uniform(-.0003,.0003,n)),(ri-.0062,jag*.5+.0180),(ri*.58,np.full(n,.0372)),(ri*.42,np.full(n,.0389)),(ri*.0,np.full(n,.0402))]
     rows=[np.c_[a*np.cos(t),a*np.sin(t),z] for a,z in w];e+=grid('eggwhite',np.array(rows[:6]),True,out=(0,0,1),kind='turn',atlas=SET,name='white',dens=1.4).move(0,0,.0345);e+=grid('yolk',np.array(rows[5:]),True,out=(0,0,1),kind='turn',atlas=SET,name='yolk',dens=1.4).move(0,0,.0345)
     return e.rot('z',.6).move(*at)
 def rows_out(rows):
@@ -103,7 +103,7 @@ def toast(at,a):
     # The top rises a little to its crust.
     c=A(0,.022)
     for k,z in((.86,.0131),(.70,.0122),(.45,.0119),(.2,.0121),(0,.0122)):q=c+(rows[5][:,:2]-c)*k;rows.append(np.c_[q,z+.0006*noise3(np.c_[q,q[:,:1]*0],.02,3)])
-    P=np.array(rows);P[:,:,2]+=.0010*noise3(P.reshape(-1,3)*[1,1,.2],.03,9).reshape(P.shape[:2])*smooth(P[:,:,2],.002,.012);P[:,:,:2]+=(.0015*noise3(P.reshape(-1,3),.013,12).reshape(P.shape[:2]))[...,None]*(P[:,:,2:]>.001);g=grid('toast',P,True,kind='turn',atlas=SET,name='toast',dens=1.5)+cap('toast',P[0],(0,0,-1),dens=.4,atlas=SET,name='toast')
+    P=np.array(rows);P[:,:,2]+=.0022*noise3(P.reshape(-1,3)*[1,1,.2],.026,9).reshape(P.shape[:2])*smooth(P[:,:,2],.002,.012);P[:,:,:2]+=(.0015*noise3(P.reshape(-1,3),.013,12).reshape(P.shape[:2]))[...,None]*(P[:,:,2:]>.001);g=grid('toast',P,True,kind='turn',atlas=SET,name='toast',dens=1.5)+cap('toast',P[0],(0,0,-1),dens=.4,atlas=SET,name='toast')
     return g.rot('z',a).move(*at)
 tp=P2(414,1008);laid+=toast((tp[0]+.012,tp[1]-.008,M0+.0074),pi/2+.55-.62+.55)
 def crumbs(at,r,n,s,far=.05):
@@ -121,7 +121,7 @@ def spoon(at,a,tilt=0.,L=.130):
     for q in x:
         W_,D,H,t=float(w(q)),float(d(q)),float(z(q)),float(th(q));top=np.c_[np.full(11,q),W_*s,H-D*(1-s*s)];crown=0 if D>.0004 else .0007*(1-s*s);top[:,2]+=crown;bot=np.c_[np.full(9,q),W_*s[::-1][1:-1]*.93,H-D*(1-s[::-1][1:-1]**2)-t*(1-.35*s[::-1][1:-1]**2)];rows.append(np.vstack([top,bot]))
     P=np.array(rows);L_=np.stack([P[...,0],P[...,1],P[...,2]],2);g=grid('steel',P,True,loc=L_,atlas=SET,name='spoon',dens=1.1,opt=dict(rough=.22,tarnish=.5));return g.rot('y',tilt).rot('z',a).move(*at)
-q0=P2(660,898);q1=P2(657,1012);laid+=spoon((q0[0]+.002,q0[1]+.004,M0+.0065),np.arctan2(q1[1]-q0[1],q1[0]-q0[0]),-.02)
+q0=P2(660,898);q1=P2(657,1012);laid+=spoon((q0[0]+.002,q0[1]+.004,M0+.0105),np.arctan2(q1[1]-q0[1],q1[0]-q0[0]),-.035)
 q0=P2(338,588);laid+=spoon((q0[0],q0[1],M0+.0095),.045,-.02)
 def knife(at,a):
     x=np.r_[np.linspace(0,.112,20),np.linspace(.1135,.120,5),np.linspace(.124,.190,12)];rows=[]
@@ -182,11 +182,11 @@ def yolk(c):
     n=fbm(c.L,.007,135,3);r=np.hypot(c.L[:,0],c.L[:,1]);return mix(hx('#f0920f')*np.ones((c.n,3),np.float32),hx('#f4b64c'),st(r+.0012*n,.0085,.0125))*(1+.05*n)[:,None],full(c,.12),full(c,0),.00030*n
 def toast_(c):
     from mats import fbm,noise,cells,st,hx,mix,full
-    n=fbm(c.L,.012,136,4);d,w=cells(c.L*np.array([1,1.25,1.1],np.float32)+.0010*np.stack([noise(c.L,.004,1),noise(c.L,.004,2),noise(c.L,.004,3)],1),.0050,137);r=.12+.42*w*w;hole=st(-d,-r,-r*.45)*(w>.25);d2,w2=cells(c.L,.0021,138);h2=st(-d2,-.34,-.12)*(w2>.3)
+    n=fbm(c.L,.012,136,4);d,w=cells(c.L*np.array([1,1.25,1.1],np.float32)+.0010*np.stack([noise(c.L,.004,1),noise(c.L,.004,2),noise(c.L,.004,3)],1),.0050,137);r=.12+.42*w*w;hole=st(-d,-r,-r*.45)*(w>.25);d2,w2=cells(c.L,.0021,138);h2=st(-d2,-.42,-.12)*(w2>.15)
     L=c.L;R=np.hypot(L[:,0]/.060,L[:,1]/.056);side=np.abs(c.N[:,2])<.55;cut=side&(L[:,1]<.0025);cr=st(R,.80,.99)
-    n3=fbm(c.L*np.array([1,.45,1],np.float32),.0075,140,4);col=mix(hx('#d79a4e')*np.ones((c.n,3),np.float32),hx('#8a4517'),np.clip(.38+.42*n+.42*n3+.75*cr,0,1));col=mix(col,hx('#e0b066'),np.clip(hole*.8*(w<.7),0,1)*(1-cr));col=col*(1-.30*hole*(w>.7)-.14*h2)[:,None]
+    n3=fbm(c.L*np.array([1,.45,1],np.float32),.0075,140,4);col=mix(hx('#dda455')*np.ones((c.n,3),np.float32),hx('#8a4517'),np.clip(.38+.42*n+.42*n3+.75*cr,0,1));col=mix(col,hx('#e0b066'),np.clip(hole*.8*(w<.7),0,1)*(1-cr));col=col*(1-.30*hole*(w>.7)-.14*h2)[:,None]
     crumb=hx('#f3dfb0')*(1-.22*h2-.30*hole+.05*n)[:,None];rim=st(np.abs(L[:,2]-.0068)+.0012*n,.0036,.0066);crumb=mix(crumb,hx('#b8742f'),rim*.7);col=np.where(cut[:,None],crumb,np.where(side[:,None],hx('#8f4c1c')*(1+.22*n+.12*n3)[:,None],col));col=col*(1-.4*(1-st(c.ao,.1,.6)))[:,None]
-    return col.astype(np.float32),full(c,.86),full(c,0),(-.0011*hole-.00035*h2+.00035*n).astype(np.float32)
+    return col.astype(np.float32),full(c,.86),full(c,0),(-.0016*hole-.0006*h2+.0006*n+.0004*n3).astype(np.float32)
 def butter(c):
     from mats import fbm,st,hx,full
     n=fbm(c.L,.012,139,3);return (hx('#f5d684')*(1+.03*n-.10*(1-st(c.ao,.1,.6)))[:,None]).astype(np.float32),full(c,.33)+.08*n,full(c,0),(.00030*n+.00012*np.sin(c.L[:,1]/.0021+n)).astype(np.float32)

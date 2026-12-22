@@ -52,7 +52,7 @@ def fixwind(g):
 P_+=side(-1)+side(1)
 # --- the seat and its rails
 O=dict(feet=0)
-P_+=loft('oak',[(-L/2,0,0),(L/2,0,0)],[(-.200,-.004),(-.196,-.0195),(-.188,-.020),(.196,-.020),(.203,-.015),(.205,-.004),(.2045,.008),(.199,.0165),(.190,.020),(-.200,.020)][::1],up=(0,0,1),end=0,name='seat',dens=1.0,opt=dict(worn=1.2,**O)).rot('z',pi if 0 else 0).move(0,-.035,.440)
+P_+=loft('oak',[(-L/2-.004,0,0),(L/2+.004,0,0)],[(-.200,-.004),(-.196,-.0195),(-.188,-.020),(.196,-.020),(.203,-.015),(.205,-.004),(.2045,.008),(.199,.0165),(.190,.020),(-.200,.020)][::1],up=(0,0,1),end=0,name='seat',dens=1.0,opt=dict(worn=1.2,**O)).move(0,-.035,.440)
 P_+=bar('oak',(-L/2,-.185,.370),(L/2,-.185,.370),.030,.100,.004,end=.0005,name='rail',opt=O)+bar('oak',(-L/2,.150,.370),(L/2,.150,.370),.030,.100,.004,end=.0005,name='rail',dens=.8,opt=O)
 # --- the back: frame and three panels, made upright and leant
 B=Set();z0,z1=.012,.415;yb=0
@@ -76,10 +76,10 @@ P_+=B.rot('x',-.14).move(0,.165,.452)
 P_+=bar('oak',(-L/2,.252,.520),(L/2,.252,.520),.088,.018,.003,end=.0005,name='shelf',opt=O)+bar('oak',(-L/2,.291,.541),(L/2,.291,.541),.012,.034,.003,end=.0005,name='lip',opt=O)
 for s in(-1,1):P_+=bar('oak',(s*(L/2-.007),.212,.548),(s*(L/2-.007),.284,.548),.012,.044,.003,name='stop',opt=O)
 # --- the runner
-o=round_poly([(-.838,-.178),(.838,-.178),(.838,.178),(-.838,.178)],.028,6);o=np.vstack([np.linspace(o[i],o[(i+1)%len(o)],max(1,int(np.ceil(np.linalg.norm(o[(i+1)%len(o)]-o[i])/.05))),endpoint=False) for i in range(len(o))])
+o=round_poly([(-.838,-.178),(.838,-.178),(.838,.178),(-.838,.178)],.040,7);o=np.vstack([np.linspace(o[i],o[(i+1)%len(o)],max(1,int(np.ceil(np.linalg.norm(o[(i+1)%len(o)]-o[i])/.05))),endpoint=False) for i in range(len(o))])
 rows=[]
 for d,z in((.012,0),(.003,.002),(0,.010),(.003,.0175),(.012,.0215)):rows.append(np.c_[inset(o,d),np.full(len(o),z)])
-c=lambda q:.0235+.0030*np.sin(np.clip((q[:,1]+.178)/.356,0,1)*pi)-.0065*np.exp(-((np.abs(q[:,0]+.05)-.40)/.19)**2)*np.exp(-(q[:,1]/.12)**2)+.0016*noise3(np.c_[q,q[:,:1]*0],.09,3)
+c=lambda q:.0245+.0075*np.sin(np.clip((q[:,1]+.178)/.356,0,1)*pi)-.0065*np.exp(-((np.abs(q[:,0]+.05)-.40)/.19)**2)*np.exp(-(q[:,1]/.12)**2)+.0016*noise3(np.c_[q,q[:,:1]*0],.09,3)
 for k in(.86,.68,.46,.22,0):
     b=inset(o,.012);q=np.c_[np.sign(b[:,0])*np.maximum(np.abs(b[:,0])-.166*(1-k),0),b[:,1]*k];q[:,0]=b[:,0]*(1-(1-k)*.17);rows.append(np.c_[q,c(q)])
 RP=np.array(rows);RU=grid('velvet',RP,True,kind='turn',name='runner',dens=1.1)+cap('velvet',RP[0],(0,0,-1),name='runner',dens=.2)
@@ -106,7 +106,7 @@ def oak_end(c,**k):
     sp=k.pop('spiral',0);col,r,m,h=oak(c,**k)
     if sp:
         # The scroll, one line cut with a gouge.
-        x,y=c.L[:,1]-.232,c.L[:,0]-.612;rr=np.hypot(x,y);a=np.arctan2(y,x);t=(rr-.004)/.0125;d=np.abs(((t-a/(2*np.pi))+.5)%1-.5)*.0125*2;g=st(-d*1.0,-.0052,-.0016)*(rr<.0395)*(rr>.002);col=col*(1-.55*g)[:,None];h=h-.0011*g
+        x,y=c.L[:,1]-.232,c.L[:,0]-.612;rr=np.hypot(x,y);a=np.arctan2(y,x);t=(rr-.004)/.0125;d=np.abs(((t-a/(2*np.pi))+.5)%1-.5)*.0125*2;g=st(-d*1.0,-(.0026+.0050*rr/.04),-(.0004+.0022*rr/.04))*(rr<.0415)*(rr>.002);col=col*(1-.55*g)[:,None];h=h-.0019*g
         # Drawn along the floor once: two long scratches low on it.
         for u,v in((.17,.10),(.30,-.03)):
             q=np.abs(c.L[:,0]-u-v*c.L[:,1]-.02*np.sin(c.L[:,1]*7));s=st(-q,-.0016,-.0003)*st(fbm(c.L,.05,9,2),-.3,.5);col=col*(1+.28*s)[:,None];h=h-.00015*s

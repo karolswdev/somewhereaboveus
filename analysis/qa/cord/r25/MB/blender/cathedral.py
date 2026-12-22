@@ -4,7 +4,7 @@ from kit import *
 import os
 here=os.path.dirname(os.path.abspath(__file__))
 APART={0:[1]};SIZE={0:2048,1:1024};EDGE=.004;QUALITY=88;REACH=.35
-PT=dict(paint='#e8d6b5',under='#b27d4a',feet=1.1,chips=1.4,rough=.36,brush=.7,grime=1.);BK=lambda z:-.2+.5*z
+PT=dict(paint='#e8d6b5',under='#b27d4a',feet=1.1,chips=1.25,rough=.36,brush=.7,grime=1.);BK=lambda z:-.2+.5*z
 def chair(var,seed):
     c=Set();P=lambda **k:dict(PT,**k)
     for s in(-1,1):
@@ -49,7 +49,7 @@ def satin():
     P=np.zeros((m,nv,3));L=np.zeros((m,nv,3))
     for i in range(m):
         # As much cloth everywhere: where the band is narrow it stands in deeper folds.
-        k=2.6;f=(1.9-H[i]/.057*.9);a=.0016+.0024*f;ph=.8*np.sin(s[i]*9)+.35*np.sin(s[i]*23+1);w=a*(1+np.sin(v*pi*k+ph+.5*np.sin(v*5+s[i]*6)))*(1-.55*np.abs(v)**6);h=v*H[i]+dz[i]+.0022*np.sin(s[i]*17+v*2)
+        k=2.1;f=(1.9-H[i]/.057*.9);a=.0012+.0024*f;ph=1.5*np.sin(s[i]*6.5)+.6*np.sin(s[i]*17+1);w=a*(.72*(1+np.sin(v*pi*k+ph+.9*np.sin(v*3+s[i]*7)))+.42*(1+np.sin(v*pi*4.3+2.*np.sin(s[i]*5+v*2)))*np.clip(.5+.7*np.sin(s[i]*11+v*2.),0,1))*(1-.55*np.abs(v)**6);h=v*H[i]+dz[i]+.0022*np.sin(s[i]*17+v*2)
         P[i]=C+A(1,0,0)*p[i,0]+n*p[i,1]+(A(1,0,0)*N2[i,0]+n*N2[i,1])*(w[:,None]+.0005)+u_*h[:,None];L[i]=np.c_[np.full(nv,s[i]),v*.075,np.zeros(nv)]
     G=gridn(P,True,False);out=(P-C);out=out-u_*(out@u_)[...,None];G=G if (G*out).sum()>0 else -G;Pc=np.concatenate([P,P[:1]]);Gc=np.concatenate([G,G[:1]]);Lc=np.concatenate([L,L[:1]+A(s[-1]+.003,0,0)]);uv=Lc[...,:2]
     for a,b in((0,m//3),(m//3,2*m//3),(2*m//3,m)):
@@ -57,9 +57,9 @@ def satin():
     for nm,l in(('earl',.40),('earr',.38),('taill',.285),('tailr',.36)):
         F=np.load(f'{here}/cathedral_{nm}.npy').astype(float);g+=sheet('satin',lambda U,V:F,F.shape[0]-1,F.shape[1]-1,.0011,None,edge=0,name=nm,dens=1.1,opt=dict(hem=1),**K)
     # The knot: a turn of the same cloth over all of it.
-    ko=C+n*.040-u_*.004;t=np.arange(26)/26*2*pi;rows=[]
+    ko=C+n*.060-u_*.008;t=np.arange(26)/26*2*pi;rows=[]
     for i,y in enumerate(np.linspace(-1,1,20)):
-        r=.0195*(1-.34*np.abs(y)**2.6);w=.0016*np.sin(y*9+1.2*np.sin(t+.6)+.4)+.0008*np.sin(y*17+2*np.cos(t));rr=r+w;sk=.0045*np.cos(t);rows.append(ko+A(1,0,0)*(np.cos(t)*rr*.92+.003*y)[:,None]+n*(np.sin(t)*rr*.86)[:,None]+u_*(y*.0205+sk*.8)[:,None])
+        r=.0325*(1-.97*np.abs(y)**4.2);w=.0019*np.sin(y*9+1.2*np.sin(t+.6)+.4)+.0008*np.sin(y*17+2*np.cos(t));rr=r+w;sk=.0045*np.cos(t);rows.append(ko+A(1,0,0)*(np.cos(t)*rr*.92+.003*y)[:,None]+n*(np.sin(t)*rr*.86)[:,None]+u_*(y*.0310+sk*.8)[:,None])
     R=np.array(rows);g+=grid('satin',R,True,loc=np.stack([np.broadcast_to(np.linspace(-.02,.02,20)[:,None],(20,26)),np.broadcast_to(t*.02,(20,26)),np.zeros((20,26))],-1),name='knot',dens=1.3,**K);return g
 SA=satin();SA=SA.move(0,0,0)
 for p in SA:p.var='S'
@@ -70,10 +70,10 @@ for s in(-1,1):
 INST={'A':((0,0),[q[:3] for q in pl if (q[3]+(q[4]>0))%2==0]),'B':((3,0),[q[:3] for q in pl if (q[3]+(q[4]>0))%2]),'S':((0,0),[q[:3] for q in pl if q[3]==0])}
 def satin_(c,hem=0):
     from mats import fbm,noise,st,hx,mix,full
-    n=fbm(c.L,.05,801,3);f=noise(c.L,(.012,max(c.px,.0006),1),802);col=hx('#ecd3ac')*(1+.02*n+.012*f)[:,None];cav=1-st(c.ao,.08,.75);col=col*(1-.34*cav[:,None]*np.array([.92,1,1.08],np.float32));h=.000012*f+.00025*fbm(c.L,.018,803,3)
+    n=fbm(c.L,.05,801,3);f=noise(c.L,(.012,max(c.px,.0006),1),802);col=hx('#efd2a6')*(1+.02*n+.012*f)[:,None];cav=1-st(c.ao,.08,.75);col=col*(1-.34*cav[:,None]*np.array([.92,1,1.08],np.float32));h=.000012*f+.00025*fbm(c.L,.018,803,3)
     if hem:
         w=np.abs(c.L[:,1]).max();d=w-np.abs(c.L[:,1]);l=st(-np.abs(d-.006),-.0009,-.0002);col=col*(1-.10*l)[:,None];h=h-.00015*l
-    return col.astype(np.float32),np.clip(.33+.03*n+.03*f+.2*cav,.2,.8).astype(np.float32),full(c,0),h.astype(np.float32)
+    return col.astype(np.float32),np.clip(.27+.03*n+.04*f+.18*cav,.2,.8).astype(np.float32),full(c,0),h.astype(np.float32)
 def vinyl(c,cord=0,w=.348,d=.34):
     from mats import fbm,noise,cells,st,hx,mix,full
     n=fbm(c.P,.05,811,3);dd,ww=cells(c.L,.0021,812);g=st(dd,.25,.6);col=hx('#3a3739')*(1+.07*n-.05*g)[:,None];r=.44+.06*n+.05*g;h=-.00005*g

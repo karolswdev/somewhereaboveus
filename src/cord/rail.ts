@@ -79,7 +79,7 @@ function weight(){
   mesh.position.y=.004
   return mesh
 }
-const pictures=(m:T.Mesh)=>Object.values(m.material as T.MeshStandardMaterial).filter((t):t is T.Texture=>!!(t as T.Texture|null)?.isTexture)
+const pictures=(m:T.Mesh)=>new Set(Object.values(m.material as T.MeshStandardMaterial).filter((t):t is T.Texture=>!!(t as T.Texture|null)?.isTexture))
 /** The shape, the surface and its pictures: the room's own dispose knows only some of them. */
 function free(root:T.Object3D){
   root.traverse(o=>{

@@ -11,6 +11,6 @@ for(const v of views){const [n,e,t,f,o]=v.split(':');await p.evaluate(([e,t,f,o]
 if(process.env.TURN){
   const [file,arg]=process.env.TURN.split(':'),[ty,r,up,fov=30]=arg.split(',').map(Number),tmp=out+'/turn',n=192;mkdirSync(tmp,{recursive:true})
   for(let i=0;i<n;i++){const a=i/n*2*Math.PI;await p.evaluate(([e,t,f])=>shot(e,t,f),[[r*Math.sin(a),up+.3*Math.sin(a),r*Math.cos(a)],[0,ty,0],fov]);await p.screenshot({path:`${tmp}/${String(i).padStart(3,'0')}.jpg`,quality:95})}
-  execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','24','-i',`${tmp}/%03d.jpg`,'-vf','scale=1280:-2','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',file]);rmSync(tmp,{recursive:true})
+  execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','24','-i',`${tmp}/%03d.jpg`,'-vf','scale=1280:-2','-c:v','libx264','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',file]);rmSync(tmp,{recursive:true})
 }
 await b.close()

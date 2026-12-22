@@ -38,11 +38,11 @@ def layer(z0,z1,r,s):
     P.insert(0,np.c_[C*0,np.full(n,z0)]);P.append(np.c_[C*0,np.full(n,z1)]);return grid('sponge',np.array(P),True,kind='turn',cut=.45,name='sponge',dens=1.25)
 SET+=layer(0,.0520,.1375,21).move(cx,cy,zc)+layer(.0585,.1105,.1365,22).move(cx,cy,zc)
 b=wob(26,.0016,31)+.0022*np.abs(wob(40,1.,32));J=[]
-for q,z in((-.03,.0500),(-.004,.0512),(.0012,.0520),(.0034,.0548),(.0022,.0580),(-.004,.0592),(-.03,.0600)):J.append(np.c_[C*(.1360+q+(b if q>-.01 else 0))[:,None] if q>-.01 else C*(.1360+q),z-(.0030*np.clip(b/.004,0,1) if -.001<q<.0035 else 0)*np.ones(n)])
+for q,z in((-.03,.0500),(-.004,.0512),(-.0010,.0522),(.0012,.0548),(.0004,.0578),(-.004,.0592),(-.03,.0600)):J.append(np.c_[C*(.1360+q+(b if q>-.01 else 0))[:,None] if q>-.01 else C*(.1360+q),z-(.0030*np.clip(b/.004,0,1) if -.001<q<.0035 else 0)*np.ones(n)])
 SET+=grid('jam',np.array(J),True,out=np.array(J)*A(1,1,0),name='jam',cut=.45,dens=1.3).move(cx,cy,zc)
 n=330;t=np.arange(n)/n*2*pi;C=np.c_[np.cos(t),np.sin(t)]
 # Icing: poured and pushed about with a knife, and let run.
-dr=np.full(n,.0065)+np.abs(wob(9,.0040,41))+.0015*np.sin(t*9)
+dr=np.full(n,.0085)+np.abs(wob(9,.0060,41))+.0050*np.abs(np.sin(t*7.5+1.2*np.sin(t*3)))+.0030*np.sin(t*13+1)
 for a,l,w in((.35,.040,.055),(1.15,.022,.05),(1.75,.034,.06),(2.45,.018,.07),(3.05,.043,.055),(3.75,.024,.06),(4.35,.057,.060),(4.78,.027,.05),(5.25,.046,.055),(5.85,.030,.06)):
     d=np.abs((t-a+pi)%(2*pi)-pi);w=w*(.78+.25*(l>.035));tg=l*np.clip(1-(d/w)**4.5,0,1)**.42+.010*np.exp(-(d/(w*1.35))**2);k_=.004;hh=np.clip(.5+.5*(tg-dr)/k_,0,1);dr=dr*(1-hh)+tg*hh+k_*hh*(1-hh)
 wide=np.clip((dr-.010)/.03,0,1);top=.1105;I=[]
@@ -60,7 +60,7 @@ I=np.array(I);SET+=grid('icing',I,True,kind=None,uv=None,name='icing',cut=.45,de
 def candle(x,y,c,a,s,lean):
     r=.0050;h=.075;nz=30;m=18;th=np.arange(m)/m*2*pi;z=np.r_[np.linspace(0,h-.004,nz),h-.0022,h-.0008];rows=[];L=[]
     for q in z:
-        k=r*(1-.55*max(0,(q-(h-.004))/.004)**2);w=1+.13*(np.abs(np.cos(1.5*(th-q/.0215*2*pi)))**.8-.5);rows.append(np.c_[k*w*np.cos(th),k*w*np.sin(th),np.full(m,q)]);L.append(np.c_[th*.005,np.full(m,q),w-1])
+        k=r*(1-.62*max(0,(q-(h-.010))/.010)**1.6);w=1+.22*(np.abs(np.cos(1.5*(th-q/.0215*2*pi)))**.8-.5);rows.append(np.c_[k*w*np.cos(th),k*w*np.sin(th),np.full(m,q)]);L.append(np.c_[th*.005,np.full(m,q),w-1])
     c_=Set();S_=dict(col=c);g=grid('wax',np.array(rows),True,loc=np.array(L),name='candle',opt=S_)+cap('wax',rows[-1],(0,0,1),L[-1],name='candle',opt=S_);c_+=g
     j=np.random.default_rng(s);w=spline([(0,0,h-.002),(.0004,0,h+.003),(.0004+j.normal()*.0006,j.normal()*.0006,h+.0065),(j.normal()*.0018,j.normal()*.0018,h+.0100)],7);c_+=tube('plain',w,.00085,6,name='wick',opt=dict(col='#efe7d6',rough=.95,bump=.0002))
     # The little fluted cup it stands in.
@@ -102,7 +102,7 @@ def fork(at,a,s):
         w0,w1=.0021,.0011;tn+=[(.160,k+w0),(.185,k+w0*.9),(.200,k+w1),(.2045,k+.0004),(.2045,k-.0004),(.200,k-w1),(.185,k-w0*.9),(.160,k-w0)]
         if i<3:tn+=[(.1565,k-.0026),(.1565,c[i+1]+.0026)] if 1 else []
     up=[(x,y) for x,y in h];lo=[(x,-y) for x,y in h[::-1]];o=np.array(up+tn+lo)[::-1];o=np.vstack([np.linspace(o[i],o[(i+1)%len(o)],max(1,int(np.ceil(np.linalg.norm(o[(i+1)%len(o)]-o[i])/.012))),endpoint=False) for i in range(len(o))])
-    zz=curve([0,.03,.08,.115,.140,.165,.190,.2045],[.0030,.0052,.0098,.0098,.0035,.0008,.0040,.0092]);G=[]
+    zz=curve([0,.03,.08,.115,.140,.165,.190,.2045],[-.0010,.0012,.0030,-.0010,-.0085,-.0125,-.0095,-.0045]);G=[]
     # In strips across, so that it bends: each lengthwise band its own grid.
     e=stations(o,zz);return e.rot('z',a).move(*at)
 def stations(o,zz):
@@ -117,7 +117,7 @@ def stations(o,zz):
     return g
 fz=Z+.0098+.0080
 for i,(x0,y0,x1,y1) in enumerate(((1077,1112,1098,966),(1100,1118,1120,970))):
-    a,b=A(*Q(x0,y0)),A(*Q(x1,y1));d=b-a;SET+=fork((*a,fz+.0010+.0114*0),np.arctan2(d[1],d[0]),i).rot('x',0)
+    a,b=A(*Q(x0,y0)),A(*Q(x1,y1));d=b-a;SET+=fork((*a,fz+.0148),np.arctan2(d[1],d[0]),i).rot('x',0)
 # --- the knife: a wood handle pinned through, and a long blunt blade
 def knife(at,a):
     x=np.r_[np.linspace(.145,.360,18),np.linspace(.364,.380,7)];lo=curve([.145,.150,.30,.355,.372,.380],[-.0150,-.0170,-.0178,-.0160,-.0090,.0]);hi=curve([.145,.150,.30,.355,.372,.380],[.0150,.0165,.0165,.0155,.0095,.001]);S_=dict(tone='#aea79f',rough=.22,tarnish=.3,scratch=1.5);rows=[]
@@ -133,7 +133,7 @@ SET.set(atlas=1);parts=P_+SET
 import colours
 def laminate(c):
     from mats import fbm,noise,cells,st,hx,mix,full
-    q=c.L*np.array([1,1,0],np.float32);n=fbm(q,.10,501,3);a=fbm(q,.0065,502,4);b=fbm(q,.016,503,3);col=hx('#dac5a3')*(1+.02*n)[:,None];col=mix(col,hx('#cdb08a'),.42*st(a+.4*b,.35,1.6));col=mix(col,hx('#eee3d2'),.40*st(-a+.3*b,.5,1.6))
+    q=c.L*np.array([1,1,0],np.float32);n=fbm(q,.10,501,3);a=fbm(q,.0040,502,4);b=fbm(q,.016,503,3);col=hx('#dac5a3')*(1+.02*n)[:,None];col=mix(col,hx('#cdb08a'),.26*st(a+.4*b,.35,1.6));col=mix(col,hx('#eee3d2'),.40*st(-a+.3*b,.5,1.6))
     sc=st(np.abs(noise(q@np.array([[.96,.28,0],[-.28,.96,0],[0,0,1]],np.float32),(.10,max(c.px*.8,.0005),.05),504)),2.4,3.);k=st(np.abs(noise(q@np.array([[.5,.86,0],[-.86,.5,0],[0,0,1]],np.float32),(.03,max(c.px*.8,.0005),.05),505)),2.5,3.)*np.exp(-((q[:,1]+.25)/.14)**2);col=col*(1-.10*sc-.22*k)[:,None];cav=1-st(c.ao,.15,.8);col=col*(1-.22*cav)[:,None]
     return col.astype(np.float32),np.clip(full(c,.36)+.05*n+.10*sc,.2,.8),full(c,0),(-.00003*sc-.00006*k).astype(np.float32)
 def alu(c):
@@ -151,8 +151,8 @@ def plate_(c,gold=0,**k):
     sc=st(np.abs(noise(c.L@np.array([[.7,.71,0],[-.71,.7,0],[0,0,1]],np.float32),(.02,c.px,.1),532)),2.3,2.9)*(R<.07)*(c.N[:,2]>.5);return (col*(1-.10*sc)[:,None]).astype(np.float32),np.clip(r+.08*sc,.05,.9),m,h
 def sponge(c):
     from mats import fbm,noise,cells,st,hx,mix,full
-    n=fbm(c.L,.018,541,4);w0=c.L+.0010*np.stack([noise(c.L,.004,1),noise(c.L,.004,2),noise(c.L,.004,3)],1);d,w=cells(w0,.0046,542);hl=st(-d,-(.14+.36*w*w),-(.05+.16*w*w))*(w>.2);d2,w2=cells(w0,.0020,543);h2=st(-d2,-.36,-.10)*(w2>.35);z=(c.L[:,2]%.0585)/.052;crust=np.clip(st(np.abs(z-.5),.34,.50)+.3*n,0,1)
-    col=mix(hx('#e8a944')*np.ones((c.n,3),np.float32),hx('#c67a2b'),np.clip(.30+.30*n+.55*crust,0,1));col=col*(1-.24*hl-.12*h2)[:,None];col=col*(1-.40*(1-st(c.ao,.08,.6)))[:,None];return col.astype(np.float32),full(c,.90),full(c,0),(-.0012*hl-.0004*h2+.0004*n).astype(np.float32)
+    n=fbm(c.L,.018,541,4);w0=c.L+.0010*np.stack([noise(c.L,.004,1),noise(c.L,.004,2),noise(c.L,.004,3)],1);d,w=cells(w0,.0038,542);hl=st(-d,-(.14+.36*w*w),-(.05+.16*w*w))*(w>.2);d2,w2=cells(w0,.0020,543);h2=st(-d2,-.36,-.10)*(w2>.35);z=(c.L[:,2]%.0585)/.052;crust=np.clip(st(np.abs(z-.5),.34,.50)+.3*n,0,1)
+    col=mix(hx('#e8a944')*np.ones((c.n,3),np.float32),hx('#c67a2b'),np.clip(.14+.18*n+.62*crust,0,1));col=col*((1-.17*hl-.10*h2)*(1+.06*noise(c.L,.0016,544)))[:,None];col=col*(1-.40*(1-st(c.ao,.08,.6)))[:,None];return col.astype(np.float32),full(c,.90),full(c,0),(-.0009*hl-.0005*h2+.0002*noise(c.L,.0014,545)+.0004*n).astype(np.float32)
 def jam(c):
     from mats import fbm,noise,cells,st,hx,mix,full
     n=fbm(c.L,.010,551,4);d,w=cells(c.L,.0034,552);s=st(-d,-.22,-.08)*(w>.6);col=mix(hx('#7c1512')*np.ones((c.n,3),np.float32),hx('#b02a1c'),st(n,-.4,1.4));col=mix(col,hx('#d98a4c'),.35*s);return col.astype(np.float32),full(c,.12)+.08*st(n,.5,1.5),full(c,0),(.0007*n+.0003*s).astype(np.float32)
@@ -160,8 +160,8 @@ def icing(c):
     from mats import fbm,noise,st,hx,mix,full
     q=c.L.copy();R=np.hypot(q[:,0],q[:,1]);a=np.arctan2(q[:,1],q[:,0]);n=fbm(q,.05,561,3);up=(c.N[:,2]>.6)
     # Strokes of the knife: ridges where it was lifted and set down again.
-    s=R/.021+1.1*a/np.pi*1.5+.55*n+.25*noise(q,.03,562);rd=np.abs((s%1)-.5)*2;k=st(rd,.72,.98)*up*st(noise(q,(.045,.045,1),563),-.7,.5);f=noise(np.stack([R,a*.08,0*R],1).astype(np.float32),(.0011,.03,1),564)*up
-    col=hx('#f2e2c6')*(1+.018*n+.03*k)[:,None];thin=st(-n-.2*noise(q,.01,565),.5,1.7)*(~up);col=mix(col,hx('#e6cfa2'),.35*thin);col=col*(1-.30*(1-st(c.ao,.06,.6)))[:,None]*np.array([1,.99,.97],np.float32);return col.astype(np.float32),np.clip(full(c,.27)+.05*n+.05*f*up,.12,.6),full(c,0),(.0011*k+.00012*f+.0004*n).astype(np.float32)
+    w1=noise(q,(.045,.045,1),566);w2=noise(q,(.045,.045,1),567);sx=(q[:,0]+.030*w1+.35*q[:,1]*w2)/.030+.3*n;sy=(q[:,1]*.9-q[:,0]*.35+.030*w2)/.026;k=np.maximum(st(np.abs((sx%1)-.5)*2,.35,1.)**2*st(w1,-.4,.6),st(np.abs((sy%1)-.5)*2,.35,1.)**2*st(-w1,-.2,.8))*up;f=noise(np.stack([q[:,0]+.02*w1,q[:,1]+.02*w2,0*R],1).astype(np.float32),(.022,.0016,1),564)*up
+    col=hx('#f2e2c6')*(1+.018*n+.03*k)[:,None];thin=st(-n-.2*noise(q,.01,565),.5,1.7)*(~up);col=mix(col,hx('#e6cfa2'),.35*thin);col=col*(1-.30*(1-st(c.ao,.06,.6)))[:,None]*np.array([1,.99,.97],np.float32);return col.astype(np.float32),np.clip(full(c,.27)+.05*n+.05*f*up,.12,.6),full(c,0),(.0013*k+.00012*f+.0004*n).astype(np.float32)
 def wax(c,col='#e8807f',cup=0):
     from mats import fbm,noise,st,hx,mix,full
     n=fbm(c.P,.006,571,3);k=hx(col)*(1+.05*n)[:,None]

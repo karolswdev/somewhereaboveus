@@ -28,7 +28,7 @@ class Ctx:
 mix=lambda a,b,k:a*(1-k[:,None])+b*k[:,None]
 def full(c,v):return np.full(c.n,v,np.float32)
 
-def wood_(c,light,dark,ring=.0032,knots=1.2,contrast=.75,knot='#5f3115',far=(.03,.10),fibre=1.,pores=0.,ray=0.,seams=(),K=None):
+def wood_(c,light,dark,ring=.0032,knots=1.2,contrast=.75,knot='#74421f',far=(.03,.10),fibre=1.,pores=0.,ray=0.,seams=(),K=None,calm=1.):
     """Sawn out of a trunk: rings about an axis somewhere outside the board, bent round its knots."""
     L=c.L.astype(np.float32);sd=c.seed.copy();y=L[:,1].copy()
     for i,q in enumerate(seams):sd=sd+(L[:,1]>q)*(i*2+101)
@@ -37,7 +37,7 @@ def wood_(c,light,dark,ring=.0032,knots=1.2,contrast=.75,knot='#5f3115',far=(.03
         k=sd==s;q=L[k];g=np.random.default_rng(int(s));off=A3(g)*3;w=q+off
         x,a,b=q[:,0],q[:,1],q[:,2];mid=np.array([a.min()+a.max(),b.min()+b.max()])/2;ph=-np.pi/2+g.normal()*.5;d=g.uniform(*far)
         yc,zc=mid+d*np.array([np.cos(ph),np.sin(ph)])
-        Y=a-yc-x*g.normal()*.016+.0045*noise(w,(.30,.09,.09),5)+.0012*noise(w,(.05,.02,.02),6);Z=b-zc-x*g.normal()*.012+.0045*noise(w,(.34,.09,.09),7)
+        Y=a-yc-x*g.normal()*.016*calm+.0045*calm*noise(w,(.30,.09,.09),5)+.0012*noise(w,(.05,.02,.02),6);Z=b-zc-x*g.normal()*.012*calm+.0045*calm*noise(w,(.34,.09,.09),7)
         r=np.hypot(Y,Z);kk=np.zeros(len(x),np.float32);kr=np.zeros(len(x),np.float32);span=np.ptp(x);lst=[]
         if K is not None:lst=[(u[0],u[1],u[2]) for u in K if len(u)<4 or u[3]==int(s)] 
         else:
@@ -73,8 +73,8 @@ def use(c,col,rough,h,edge=.35,dirt=.5,scr=1.,dents=1.,polish=0.):
     sc=st(np.abs(noise(c.P@np.array([[.94,.34,0],[-.34,.94,0],[0,0,1]],np.float32),(.05,max(c.px,.0005),.05),53)),2.35,2.9)*scr;h=h-.00004*sc;col=col*(1+.10*sc[:,None])
     rough=rough+.07*n+.10*sc+.18*cav-polish*e
     return col,rough,h,e,cav
-def varnished(c,light='#cf8a48',dark='#9a5526',ring=.0034,knots=1.2,contrast=.75,rough=.36,pores=0.,ray=0.,seams=(),K=None,feet=1.,worn=.35,knot='#5f3115',far=(.03,.10),fibre=1.,dents=1.,bare='#c79a68',stain=0.):
-    col,h,k=wood_(c,light,dark,ring,knots,contrast,knot,far,fibre,pores,ray,seams,K);n=fbm(c.P,.05,61,3);col,r,h,e,cav=use(c,col,full(c,rough),h,edge=.4,dents=dents)
+def varnished(c,light='#cf8a48',dark='#9a5526',ring=.0034,knots=1.2,contrast=.75,rough=.36,pores=0.,ray=0.,seams=(),K=None,feet=1.,worn=.35,knot='#74421f',far=(.03,.10),fibre=1.,dents=1.,bare='#c79a68',stain=0.,calm=1.):
+    col,h,k=wood_(c,light,dark,ring,knots,contrast,knot,far,fibre,pores,ray,seams,K,calm);n=fbm(c.P,.05,61,3);col,r,h,e,cav=use(c,col,full(c,rough),h,edge=.4,dents=dents)
     # Rubbed through to the wood where hands and sleeves go; scuffed at the feet.
     ft=feet*st(-c.P[:,2],-.095,-.002)*(c.P[:,2]>-.01);fx=noise(c.L,(.02,.0018,.0018),64);b=np.clip(worn*st(e+.35*n,.55,1.05)+.85*ft*st(n*.7+.5*fx+ft*1.3,.55,1.15),0,1);col=mix(col,hx(bare)*(.92+.10*noise(c.L,(.03,.0011,.0011),62))[:,None],b*.62);col=col*(1-.30*ft*st(-n,-.1,.9))[:,None]
     if stain:
@@ -86,8 +86,8 @@ def painted(c,paint='#e9d9b8',under='#b98852',under2=None,chips=1.,rough=.42,bru
     w,hw,_=wood_(c,under,'#8a5a30',.003,0,.6);n=fbm(c.P,.012,71,4);n2=fbm(c.P,.05,72,3);p=hx(paint)*np.ones((c.n,3),np.float32)
     b=noise(c.L,(.07,.0016,.0016),73)*.6+noise(c.L,(.03,.0008,.0008),74)*.4;h=.000022*b*brush;p=p*(1+.018*b*brush+.03*n2)[:,None]
     ft=feet*st(-c.P[:,2],-.05,0.)*(c.P[:,2]>-.01);e=st(c.edge,.10,.6)
-    fn=noise(c.P,.0035,78);v=n*.50+.28*fn+e*1.45*chips+ft*1.1+n2*.35-1.62;ch=st(v,0.,.05);rim=st(v,-.16,-.01)*(1-ch)
-    d,q=cells(c.P,.021,75);fl=st(-d,-(.05+.10*q),-(.03+.07*q))*(q>.955)*min(chips,1.);ch=np.maximum(ch,fl);sx=st(np.abs(noise(c.P@np.array([[.9,.3,.3],[-.35,.93,0],[-.28,-.1,.95]],np.float32),(.035,max(c.px*.8,.0005),.02),77)),2.2,2.8);p=p*(1-.13*sx)[:,None]
+    fn=noise(c.P,.0035,78);v=n*.50+.34*fn+e*1.70*chips+ft*1.45+n2*.35-1.62;ch=st(v,0.,.05);rim=st(v,-.16,-.01)*(1-ch)
+    d,q=cells(c.P,.021,75);fl=st(-d,-(.05+.10*q),-(.03+.07*q))*(q>.985)*min(chips,1.);ch=np.maximum(ch,fl);sx=st(np.abs(noise(c.P@np.array([[.9,.3,.3],[-.35,.93,0],[-.28,-.1,.95]],np.float32),(.035,max(c.px*.8,.0005),.02),77)),2.2,2.8);p=p*(1-.13*sx)[:,None]
     cav=1-st(c.ao,.10,.60);p=p*(1-.38*grime*cav[:,None]*np.array([.8,1,1.35],np.float32));p=p*(1-.10*grime*ft)[:,None];p=p*(1-.16*rim)[:,None]
     # Thin paint shows the grain; hairline cracks run with it.
     cr=st(noise(c.L,(.05,max(c.px*.8,.0005),.004),76),2.2,2.8);p=p*(1-.20*cr*brush)[:,None]
@@ -134,9 +134,9 @@ def flat(c,col='#ffffff',rough=.5,metal=0.):return hx(col)*np.ones((c.n,3),np.fl
 M=dict(varnished=varnished,painted=painted,glaze=glaze,steel=steel,plain=plain,weave=weave,linen=linen,tea=tea,flat=flat)
 def castiron(c,paint='#2f4434',old='#d9bd95',rust='#8a4d2a',chips=1.,feet=1.,rough=.42,grain=1.):
     """Paint over older paint over iron: knocked back through all three."""
-    n=fbm(c.P,.016,301,4);n2=fbm(c.P,.07,302,3);g=noise(c.L,max(.0016,c.px*1.3),303);p=hx(paint)*(1+.05*n2+.035*g)[:,None];e=st(c.edge,.08,.5);ft=feet*st(-c.P[:,2],-.11,-.005)
+    n=fbm(c.P,.016,301,4);n2=fbm(c.P,.07,302,3);g=noise(c.L,max(.0016,c.px*1.3),303);p=hx(paint)*(1+.05*n2+.035*g)[:,None];e=st(c.edge,.08,.5);ft=feet*st(-c.P[:,2],-.15,-.005)
     v=n*.75+e*1.0*chips+ft*.75+n2*.3-1.55;a=st(v,0,.05);b=st(v,.42,.52)
-    sm=noise(c.P,.0042,306)*.6+noise(c.P,.0019,307)*.4+.40*n+.7*e;fr=st(sm,1.55-.12*chips,1.75-.12*chips);a=np.maximum(a,fr);b=np.maximum(b,st(sm,2.0,2.2))
+    sm=noise(c.P,.0030,306)*.55+noise(c.P,.0014,307)*.55+.40*n+.7*e;fr=st(sm,1.55-.12*chips,1.75-.12*chips);a=np.maximum(a,fr);b=np.maximum(b,st(sm,2.0,2.2))
     cr=hx(old)*(1+.10*n+.05*g)[:,None];ru=hx(rust)*(1+.20*n+.12*g)[:,None];col=p*(1-.22*st(v,-.14,0)*(1-a))[:,None];col=mix(col,cr,a);col=mix(col,ru,b)
     # Rust weeps a little below where it shows; dust lies at the feet.
     cav=1-st(c.ao,.12,.62);col=col*(1-.42*cav)[:,None];col=mix(col,hx('#8d7b62'),.38*ft*st(n2,-.8,.8));h=.00006*g*grain+.00005*fbm(c.L,.005,305,2)*grain-.00022*a-.00016*b
@@ -144,9 +144,9 @@ def castiron(c,paint='#2f4434',old='#d9bd95',rust='#8a4d2a',chips=1.,feet=1.,rou
 def bench(c,light='#a9662c',dark='#6b3b19',lip=1.,rough=.33,**k):
     """Varnish worn off where people sit, grey at the sawn ends."""
     col,r,m,h=varnished(c,light,dark,ring=.0022,knots=.35,contrast=.55,rough=rough,pores=.5,ray=.2,far=(.06,.16),feet=0,worn=.25,dents=1.2,**k);n=fbm(c.P,.05,311,3);f=noise(c.L,(.05,.0012,.0012),312);w=lip*(np.exp(-((np.abs(c.P[:,0])-.52)/.34)**2)+.55*np.exp(-(c.P[:,0]/.3)**2))
-    k_=np.clip(st(w*.75+.30*n+.10*f+.9*st(c.edge,.1,.5)-.95,0,.55),0,1)*.62;col=mix(col,hx('#cf9f68')*(1+.07*f)[:,None],k_);en=np.maximum(st(np.abs(c.L[:,0]-np.median(c.L[:,0]))-1.075+.012*f+.006*n,0,.02),0)*.75;col=mix(col,hx('#a08f7c')*(1+.10*f)[:,None],en);return col,np.clip(r+.32*np.maximum(k_,en),.2,.95),m,h+.00003*f*np.maximum(k_,en)
+    k_=np.clip(st(w*.75+.30*n+.10*f+.9*st(c.edge,.1,.5)-.95,0,.55),0,1)*.62;col=mix(col,hx('#cf9f68')*(1+.07*f)[:,None],k_);en=np.maximum(st(np.abs(c.L[:,0]-np.median(c.L[:,0]))-1.082+.016*f+.022*np.random.default_rng(5).normal(size=997)[c.seed%997]+.012*n,0,.030),0)*.75;col=mix(col,hx('#a08f7c')*(1+.10*f)[:,None],en);return col,np.clip(r+.32*np.maximum(k_,en),.2,.95),m,h+.00003*f*np.maximum(k_,en)
 def oak(c,light='#8c5a2c',dark='#53321a',ray=.8,**k):
-    a=dict(ring=.0026,knots=0,contrast=.62,rough=.40,pores=1.15,ray=.10,feet=1.,worn=.45,bare='#b98247',dents=1.,far=(.04,.12));a.update(k);col,r,m,h=varnished(c,light,dark,**a)
+    a=dict(ring=.0026,knots=0,contrast=.62,rough=.40,pores=1.15,ray=.10,feet=1.25,worn=.6,bare='#b98247',dents=1.,far=(.04,.12));a.update(k);col,r,m,h=varnished(c,light,dark,**a)
     # Old wax: black in the corners, and the long shining flecks of a quartered board.
     if ray:
         q=noise(c.L+.004*np.stack([noise(c.L,.03,324)*0,noise(c.L,.02,325),noise(c.L,.02,326)],1),(max(c.px*.9,.0012),.013,.03),321)+.5*noise(c.L,.05,327);col=mix(col,hx('#b98448'),.24*ray*st(q,1.35,2.3))

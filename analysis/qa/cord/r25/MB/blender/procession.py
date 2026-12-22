@@ -3,7 +3,7 @@
 from kit import *
 import os
 SIZE={0:2048,1:1024};EDGE=.004;QUALITY=86;REACH=.45
-T=.74;W=dict(light='#c27a34',dark='#935626',contrast=.6,far=[.12,.25],ring=.0020,knot='#5c3014')
+T=.74;W=dict(light='#c27a34',dark='#935626',contrast=.5,far=[.14,.25],calm=.25,ring=.0018,knot='#5c3014')
 P_=Set()
 # --- the top: laminate on boards, a beech strip round it
 o=round_poly([(-.6,-.375),(.6,-.375),(.6,.375),(-.6,.375)],.035,7)
@@ -13,8 +13,8 @@ ring=[];m=len(o)
 for a,z in((.0040,-.0270),(.0006,-.0270),(.0,-.0262),(.0,-.0010),(.0009,.0001),(.0036,.0002),(.0036,-.0030)):ring.append(np.c_[inset(o,a),np.full(m,T+z)])
 R=np.array(ring);per=np.r_[0,np.cumsum(np.linalg.norm(np.diff(o,axis=0),axis=1))];L=np.stack([np.broadcast_to(per,(7,m)),R[...,2],np.zeros((7,m))],2)
 P_+=grid('strip',R,True,loc=L,name='strip',dens=1.3,out=R-A(0,0,T-.013),opt=dict(light='#cf9d68',dark='#b27c48',ring=.004,knots=0,contrast=.45,feet=0,worn=.7,dents=1.5))
-for i in range(4):
-    y=(i-1.5)*.1845;P_+=slab('raw',round_poly([(-.5945,y-.0918),(.5945,y-.0918),(.5945,y+.0918),(-.5945,y+.0918)],[.034 if i==0 else 0,.034 if i==0 else 0,.034 if i==3 else 0,.034 if i==3 else 0],5),T-.027,T-.0045,.0012,seg=1,name='board',dens=.8,seed=300+i)
+for i in range(3):
+    y=(i-1)*.2460;P_+=slab('raw',round_poly([(-.5945,y-.1225),(.5945,y-.1225),(.5945,y+.1225),(-.5945,y+.1225)],[.034 if i==0 else 0,.034 if i==0 else 0,.034 if i==2 else 0,.034 if i==2 else 0],5),T-.027,T-.0045,.0012,seg=1,name='board',dens=.8,seed=300+i)
 for sx in(-1,1):
     for sy in(-1,1):
         x,y=sx*.520,sy*.295
@@ -28,8 +28,8 @@ for sx in(-1,1):
             P_+=turn('screw',[(0,-.0010),(.0042,-.0010),(.0058,-.0004),(.0062,.0004)][::1],14,out=(0,0,-1),name='screw',dens=1.6).move(cx-sx*a,cy-sy*b,T-.0502)
 ap=dict(name='apron')
 for s in(-1,1):
-    P_+=bar('varnished',(-.507,s*.297,T-.0272-.045),(.507,s*.297,T-.0272-.045),.022,.090,.002,end=.0005,opt=dict(feet=0,K=[[-.30,-.012,.0125],[.10,.012,.015],[.23,-.018,.007]] if s<0 else None,knots=.9,**W),dens=1.1,**ap)
-    P_+=bar('varnished',(s*.522,-.282,T-.0272-.045),(s*.522,.282,T-.0272-.045),.022,.090,.002,end=.0005,opt=dict(feet=0,knots=1.,**W),**ap)
+    P_+=bar('varnished',(-.507,s*.297,T-.0272-.051),(.507,s*.297,T-.0272-.051),.022,.102,.002,end=.0005,opt=dict(feet=0,K=[[-.30,-.012,.0125],[.10,.012,.015],[.23,-.018,.007]] if s<0 else None,knots=.9,**W),dens=1.1,**ap)
+    P_+=bar('varnished',(s*.522,-.282,T-.0272-.051),(s*.522,.282,T-.0272-.051),.022,.102,.002,end=.0005,opt=dict(feet=0,knots=1.,**W),**ap)
 P_+=bar('raw',(0,-.2865,T-.0272-.014),(0,.2865,T-.0272-.014),.045,.028,.002,end=.0005,name='crossrail',opt=dict(light='#cb9a62',dark='#a26d38'))
 # Glue that ran out and was left.
 def blob(P):return P*A(1.25,.7,1)*(1+.22*noise3(P,.016,5))[:,None]
@@ -92,14 +92,19 @@ def chair():
     c0=A(0,-.02);base=rows[-1][:,:2].copy();base[:,1]=np.maximum(base[:,1],-.160)
     for k in(.90,.78,.62,.44,.24,.0):
         q=c0+(base-c0)*k;rows.append(np.c_[q,z1-.0085*np.exp(-((np.hypot((np.abs(q[:,0])-.072)/.095,(q[:,1]+.045)/.120))**2))*(1-smooth(q[:,1],.06,.15))])
-    P=np.array(rows);Lc=np.stack([P[...,1],P[...,0],P[...,2]],2);S_=dict(feet=0,light='#a96a38',dark='#7c4621',ring=.0021,knots=0,contrast=.45,ray=.3,pores=.25,rough=.37,worn=1.1,bare='#c08a52')
+    P=np.array(rows);Lc=np.stack([P[...,1],P[...,0],P[...,2]],2);S_=dict(feet=0,light='#a96a38',dark='#7c4621',ring=.0021,knots=0,contrast=.35,calm=.4,ray=.3,pores=.25,rough=.42,worn=1.1,bare='#c08a52')
     c+=grid('varnished',P,True,loc=Lc,kind='turn',name='seat',dens=1.25,seed=501,opt=S_)+cap('varnished',P[0],(0,0,-1),Lc[0],name='seat',dens=.4,seed=501,opt=S_)
+    c+=cap('varnished',[(-.172,-.217,z1-.0007),(.172,-.217,z1-.0007),(.172,-.150,z1-.0007),(-.172,-.150,z1-.0007)],(0,0,1),[(-.217,-.172,.03),(-.217,.172,.03),(-.150,.172,.03),(-.150,-.172,.03)],name='seatback',seed=501,opt=S_)
+    # The dish is known: its normals are taken from it, not from the facets.
+    for p in c:
+        if p.name=='seat':
+            q=p.v;H=lambda x,y:-.0085*np.exp(-((np.hypot((np.abs(x)-.072)/.095,(y+.045)/.120))**2))*(1-smooth(y,.06,.15));e=1e-3;k=(q[:,2]>z1-.0105)&(p.n[:,2]>.35)&(np.abs(q[:,0])<.183)&(q[:,1]<.178)&(q[:,1]>-.215);nn=unit(np.c_[-(H(q[:,0]+e,q[:,1])-H(q[:,0]-e,q[:,1]))/(2*e),-(H(q[:,0],q[:,1]+e)-H(q[:,0],q[:,1]-e))/(2*e),np.ones(len(q))]);p.n=np.where(k[:,None],nn,p.n)
     t=np.linspace(-1,1,11)
     for z,h in((.818,.066),(.655,.056)):
         y=float(zy(z));pth=np.stack([t*.1655,y-.014*(1-t*t)+.001,np.full(11,z)],1);c+=loft('varnished',pth,rrect(.020,h,.0055,3),up=(0,-.14,1),end=.0005,name='back',dens=1.15,opt=dict(feet=0,worn=.8,**B))
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'procession_towel.npy')
     if os.path.exists(f):
-        G=np.load(f);c+=sheet('towel',lambda U,V:G,G.shape[0]-1,G.shape[1]-1,.0016,(.64,.30),edge=1,name='towel',dens=1.25,opt=dict(size=[.64,.30]))
+        G=np.load(f);c+=sheet('towel',lambda U,V:G,G.shape[0]-1,G.shape[1]-1,.0016,(.64,.30),edge=1,name='towel',dens=1.25,opt=dict(size=[.54,.30]))
     return c
 P_+=chair().rot('z',pi/2+.20).move(1.02,-.04,0)
 parts=P_.rot('z',pi/2)
@@ -118,7 +123,7 @@ def laminate(c):
     return col.astype(np.float32),np.clip(r,.2,.8),full(c,0),(-.00003*sc+.000012*noise(q,.0012,209)).astype(np.float32)
 def raw(c,light='#e3c09a',dark='#c4946a'):
     from mats import wood_,fbm,noise,st,hx,mix,full,cells
-    col,h,k=wood_(c,light,dark,.0030,.7,.42,'#9a6a3e',(.06,.16));n=fbm(c.P,.06,211,3);cav=1-st(c.ao,.25,.85)
+    col,h,k=wood_(c,light,dark,.0024,.6,.40,'#9a6a3e',(.06,.16));n=fbm(c.P,.06,211,3);cav=1-st(c.ao,.25,.85)
     saw=np.sin(c.L[:,0]/.0042*2*np.pi+2.2*noise(c.L,(.2,.06,1),212))*st(noise(c.L,(.25,.1,1),213),-.2,.8);col=col*(1+.030*saw+.05*n)[:,None]*(1-.26*cav[:,None]);col=mix(col,hx('#6e5136'),.35*st(n+cav,.8,1.9))
     # Pencil: two strokes by the end of the rail, and a tick.
     dn=c.N[:,2]<-.8;pc=np.zeros(c.n,np.float32)
@@ -154,7 +159,7 @@ def kraft(c,col='#c39a6a',rough=.88,vary=.05,bump=.00005,seams=0,w=.22,h=.155,gu
         x,y=c.L[:,0],c.L[:,1];for_=np.abs(np.abs(x)-(w/2-(y+h/2)*.62-.004));m=st(-for_,-.0009,-.0002)*(y<h*.32);k=k*(1-.16*m)[:,None];z=z+.0003*((np.abs(x)>(w/2-(y+h/2)*.62-.004)))
     if gum:k=mix(k,k*.88,st(c.L[:,1],.018,.022)*(c.L[:,2]<0));
     return k.astype(np.float32),full(c,rough)+.03*n,full(c,0),z.astype(np.float32)
-def towel(c,size=(.64,.30)):
+def towel(c,size=(.54,.30)):
     from mats import linen,hx,mix,st,noise,fbm
     L0=c.L.copy();col,r,m,h=linen(c,'#a4adb6',.0011,.94,.028,.011,.6,size,'#c5ccd2',.0002,.5);x=c.L[:,0]+size[0]/2
     for a in(.040,.066):

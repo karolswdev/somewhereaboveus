@@ -16,8 +16,8 @@ def disc(mat,pr,at,n,seg=16,up=(0,0,1),**k):
 for x in(-1.02,0.24*0-.24,1.02):P_+=disc('steel',[(.0078,-.0006),(.0080,.0008),(.0066,.0024),(.0035,.0034),(0,.0036)],(x,YB,1.70),(0,-1,0),18,name='bscrew',atlas=1,opt=dict(tone='#948a7c',rough=.38,tarnish=.7))
 def hook(x):
     g=Set();K=dict(name='hook',atlas=1,opt=dict());t=np.arange(20)/20*2*pi;o=np.c_[.0185*np.cos(t)*(1+.10*np.cos(2*t)),.043*np.sin(t)];g+=slab('iron',o,0,.0055,.0024,.0002,seg=3,**K).rot('x',pi/2).move(0,0,0)
-    up_=spline([(0,-.003,-.004),(0,-.020,-.006),(0,-.044,.004),(0,-.070,.026),(0,-.090,.054),(0,-.100,.080),(0,-.1025,.093)],22);r=curve([0,.12,.5,.93,1],[.0105,.0078,.0064,.0052,.0060]);g+=tube('iron',up_,lambda u:float(r(u)),9,**K);g+=ball('iron',(0,-.1030,.100),.0108,12,8,**K)
-    lo=spline([(0,-.003,-.018),(0,-.014,-.036),(0,-.032,-.050),(0,-.052,-.047),(0,-.063,-.032),(0,-.0655,-.018)],20);r2=curve([0,.15,.6,.93,1],[.0100,.0070,.0058,.0050,.0056]);g+=tube('iron',lo,lambda u:float(r2(u)),9,**K);g+=ball('iron',(0,-.0660,-.012),.0088,10,7,**K)
+    up_=spline([(0,-.003,-.004),(0,-.020,-.006),(0,-.044,.004),(0,-.070,.026),(0,-.090,.054),(0,-.100,.080),(0,-.1025,.093)],28);r=curve([0,.12,.5,.93,1],[.0125,.0098,.0082,.0068,.0074]);g+=tube('iron',up_,lambda u:float(r(u)),9,**K);g+=ball('iron',(0,-.1030,.100),.0118,14,9,**K)
+    lo=spline([(0,-.003,-.018),(0,-.014,-.036),(0,-.032,-.050),(0,-.052,-.047),(0,-.063,-.032),(0,-.0655,-.018)],20);r2=curve([0,.15,.6,.93,1],[.0120,.0090,.0076,.0066,.0072]);g+=tube('iron',lo,lambda u:float(r2(u)),9,**K);g+=ball('iron',(0,-.0660,-.012),.0098,12,8,**K)
     for z in(.031,-.031):g+=disc('screwtop',[(.0046,-.0004),(.0044,.0008),(.0026,.0016),(0,.0018)],(0,-.0056,z),(0,-1,0),12,name='hscrew',atlas=1)
     return g.move(x,YB,1.70)
 for i in range(5):P_+=hook(WX(i))
@@ -33,7 +33,7 @@ def garment(n,L,sl,mat,atlas,quilt=0.,rows=None):
         t=np.linspace(0,P.shape[0]-1,k);a=np.minimum(t.astype(int),P.shape[0]-2);f=(t-a)[:,None,None];Q=P[a]*(1-f)+P[a+1]*f;return soft(Q,1)
     def quilted(P,L,girth,seed,start=.0,full=1.,rib=.034):
         s=np.linspace(0,L,P.shape[0]);C=Coat(P,L);b=np.abs(np.sin(pi*(s-start)/quilt))[:,None];y=np.arange(P.shape[1])/P.shape[1]*girth;near=np.exp(-(np.abs(((s-start)/quilt+.5)%1-.5)*quilt/.016)**1.3)[:,None];pk=np.sin(y[None]*2*pi/.030+3*np.sin(y[None]*21+np.floor((s-start)/quilt)[:,None]*2.1+seed))
-        return P+C.N*(.0165*b**.60*(1+.16*noise3(P.reshape(-1,3),.09,seed).reshape(P.shape[:2]))*full*(1-smooth(s,L-rib-.02,L-rib))[:,None]+.0014*pk*near*(b>.12)-.003)[...,None]
+        return P+C.N*((.0140)*b**.60*(1+.16*noise3(P.reshape(-1,3),.09,seed).reshape(P.shape[:2]))*full*(1-smooth(s,L-rib-.02,L-rib))[:,None]+.0014*pk*near*(b>.12)-.003)[...,None]
     if quilt:P=quilted(fine(P,76),L,GIRTH,3)
     B=Coat(P,L);nu=P.shape[0];s=np.linspace(0,L,nu)
     def skin(P,N,s,girth,name,tag,half):
@@ -47,8 +47,8 @@ def garment(n,L,sl,mat,atlas,quilt=0.,rows=None):
         c=I[0].mean(0);r+=cap('inside',I[0][:-1],unit(Q[-1]-Q[-3]).mean(0),name=name+'dark',dens=.15,atlas=atlas,opt=dict(kind='dark'));return r
     g+=skin(B.P,B.N,s,GIRTH,'coat','body',.6)
     for nm,sg in(('l',-1),('r',1)):
-        S_=ld(f'{n}_{nm}')
-        if quilt:S_=quilted(fine(S_,52),sl,.40,5+sg,.03,.72,.040)
+        S_=ld(f'{n}_{nm}');S_[4:]=soft(S_,3,False,0)[4:]
+        if quilt:S_=quilted(fine(S_,52),sl,.40,5+sg,.03,.60,.040)
         # The head of the sleeve goes in under the shoulder.
         C=Coat(S_,sl)
         # There the one cloth runs over into the other.
@@ -97,7 +97,7 @@ def overcoat():
     for nm in('sl','sr'):
         F=ld('scarf_'+nm);F=soft(F,1,False,0);g+=sheet('knit',lambda U,V:F,F.shape[0]-1,F.shape[1]-1,.0085,None,edge=2,name='scarf',dens=1.15,**K);rn=np.random.default_rng(len(nm)+ord(nm[1]));e=F[-1]
         for k in range(11):
-            u=(k+.5)/11*(F.shape[1]-1);a=int(u);q=e[a]*(1-(u-a))+e[min(a+1,F.shape[1]-1)]*(u-a);l=rn.uniform(.046,.060);j=rn.normal(size=4)*.0035;g+=tube('knit',spline([q+A(0,0,.004),q+A(j[0]*.3,-.001,-.012),q+A(j[1]*.8,j[2]*.4,-l*.6),q+A(j[1]*1.3,j[3]*.5,-l)],7),lambda v:.0021+.0014*np.exp(-((v-.22)/.09)**2)-.0006*(v>.95),5,name='fringe',dens=.6,atlas=0,opt=dict(yarn=1))
+            u=(k+.5)/11*(F.shape[1]-1);a=int(u);q=e[a]*(1-(u-a))+e[min(a+1,F.shape[1]-1)]*(u-a);l=rn.uniform(.046,.060);j=rn.normal(size=4)*.0035;g+=tube('knit',spline([q+A(0,0,.004),q+A(j[0]*.3,-.001,-.012),q+A(j[1]*.8,j[2]*.4,-l*.6),q+A(j[1]*1.3,j[3]*.5,-l)],7),lambda v:.0030+.0016*np.exp(-((v-.22)/.09)**2)-.0006*(v>.95),5,name='fringe',dens=.6,atlas=0,opt=dict(yarn=1))
     return g+tapeloop(0).set(atlas=0)
 # 2. The quilted jacket.
 def puffer():
@@ -117,7 +117,7 @@ def bigpocket(r,s,d0,x0,w,h):
 # 3. The parka.
 def parka():
     r=garment('parka',.87,.58,'cotton',1);g=r.g;x0=.026
-    g+=patch(r,lambda U,V:.03+U*.836,lambda U,V:x0-V*.056,.0052,.0032,40,5,'placket')
+    g+=patch(r,lambda U,V:.075+U*.791,lambda U,V:x0-V*.056,.0052,.0032,40,5,'placket')
     for d in(.255,.345,.535,.640,.745,.835):g+=button(r,d,0,.0078,.0088,'stud')
     # The cord at the waist, tied.
     m=70;x=np.linspace(.022,GIRTH-.022,m);p,_=r.B.at(np.full(m,.440),x,.0040);g+=tube('cord_',soft(p,2,False,0),.0026,6,name='cord',atlas=1,dens=.8);a=r.B.at(np.array([.440]),np.array([.0]),np.array([.0135]))[0][0]
@@ -129,12 +129,12 @@ def parka():
 def hoodof(r,n):
     H=ld(n+'_hood');C=Coat(H,1.);m=H.shape[1];j=np.arange(m+1)%m;u=np.linspace(0,1,H.shape[0]);G=gridn(H,False,True);out=H-H.mean((0,1));k=9
     # Which side of the cloth is out: away from the middle of the roll at each place round it.
-    mid=H[4:22].mean(0,keepdims=True);sgn=np.sign(((H-mid)[4:20]*G[4:20]).sum());G=G*sgn;L_=np.stack(np.broadcast_arrays(u[:,None]*.42,np.arange(m+1)[None]/m*.62,0.),-1);g=Set();cut=26
+    mid=H[4:22].mean(0,keepdims=True);sgn=np.sign(((H-mid)[4:20]*G[4:20]).sum());G=G*sgn;L_=np.stack(np.broadcast_arrays(u[:,None]*.42,np.arange(m+1)[None]/m*.62,0.),-1);g=Set();cut=28
     g+=grid(r.mat,H[:cut+1][:,j],False,loc=L_[:cut+1],N=G[:cut+1][:,j],uv=L_[:cut+1,:,:2],name='hood',atlas=1,opt=dict(part='hood'));g+=grid('inside',H[cut:][:,j],False,loc=L_[cut:],N=G[cut:][:,j],uv=L_[cut:,:,:2],name='hoodin',atlas=1,dens=.8,opt=dict(kind=r.mat));g+=cap('inside',H[-1],(0,-.2,1),name='hooddark',dens=.3,atlas=1,opt=dict(kind='dark'));return g
 # 5. The waterproof.
 def mac():
     r=garment('mac',.78,.55,'rubbered',1);g=r.g;x0=.036
-    g+=patch(r,lambda U,V:.04+U*.736,lambda U,V:x0-V*.070,.0056,.0030,36,5,'placket')
+    g+=patch(r,lambda U,V:.080+U*.696,lambda U,V:x0-V*.070,.0056,.0030,36,5,'placket')
     for d in(.265,.385,.505,.625,.725):g+=button(r,d,.004,.0080,.0092,'stud',tone='#a59a86')
     g+=patch(r,lambda U,V:.150+U*.066,lambda U,V:-.066+V*.140,lambda U,V:.0100+.002*np.sin(V*pi),.0030,7,12,'throat')
     for x in(-.044,.052):g+=button(r,.188,x,.0080,.0140,'stud',tone='#a59a86')
@@ -186,7 +186,7 @@ def nylon(c,part=''):
         # Gathered on elastic at the hem and the wrists.
         b=st(s,m-.036,m-.032);col=mix(col,hx('#2f4676')*(1+.10*np.sin(c.L[:,1]/.0050*2*np.pi))[:,None],.75*b);h=h+b*.0007*np.sin(c.L[:,1]/.0050*2*np.pi)
     if part=='stand':e=st(-np.abs(s-.043),-.0016,-.0003);col=col*(1-.40*e)[:,None];h=h-.0008*e
-    lt=st(c.edge+.2*n,.15,.6);col=mix(col,hx('#8093b4'),.22*lt+.14*st(cr,.7,1.8));col=mix(col,hx('#5b5f66'),.16*st(fbm(c.P,.03,923,3),.8,1.8));col=col*(1-.50*(1-st(c.ao,.08,.62)))[:,None];return np.clip(col,0,1).astype(np.float32),np.clip(.43+.05*n+.08*st(cr,.5,1.5),.2,.9).astype(np.float32),full(c,0),h.astype(np.float32)
+    lt=st(c.edge+.2*n,.15,.6);col=mix(col,hx('#8093b4'),.22*lt+.14*st(cr,.7,1.8));col=mix(col,hx('#5b5f66'),.16*st(fbm(c.P,.03,923,3),.8,1.8));col=col*(1-.50*(1-st(c.ao,.08,.62)))[:,None];return np.clip(col,0,1).astype(np.float32),np.clip(.54+.05*n+.08*st(cr,.5,1.5),.2,.9).astype(np.float32),full(c,0),h.astype(np.float32)
 def cotton(c,part=''):
     from mats import fbm,noise,st,hx,mix,full
     n=fbm(c.P,.05,931,3);t=max(.0011,c.px*1.9);tw=np.sin((c.L[:,0]+c.L[:,1])/t*2*np.pi*.7);g=noise(c.L,.0010,932);col=hx('#6c6644')*(1+.06*n+.045*tw+.05*g)[:,None];cr=creases(c,.018,933,1.);h=.00005*tw+.00045*cr+.0004*fbm(c.L,.02,934,3);S_=[]
@@ -202,7 +202,7 @@ def rubbered(c,part=''):
     n=fbm(c.P,.05,941,3);cr=creases(c,.026,942,1.);c2=creases(c,.011,952,1.);col=hx('#a23327')*(1+.07*n)[:,None];h=.0008*cr+.00030*c2+.0007*fbm(c.L,.03,943,3)+.000015*noise(c.L,.0012,944);s,y=c.L[:,0],c.L[:,1]
     for d,w in sew(c,part):e,q=stitch(c,d);q=q*(np.sin((s+y)/.0034*2*np.pi)>-.3);col=col*(1-.40*e*w)[:,None];col=mix(col,hx('#7d241b'),.5*q*w);h=h-.0006*e*w
     # Cracked and rubbed chalky along its creases.
-    col=mix(col,hx('#c98068'),np.clip(.30*st(cr,.7,1.9)+.16*st(c2,.8,2.)+.35*st(c.edge+.15*n,.14,.55),0,.6));col=mix(col,hx('#6b1f18'),.28*st(-n,.4,1.6));col=col*(1-.50*(1-st(c.ao,.08,.62)))[:,None];return np.clip(col,0,1).astype(np.float32),np.clip(.36+.07*n+.16*st(cr,.6,1.8),.2,.9).astype(np.float32),full(c,0),h.astype(np.float32)
+    col=mix(col,hx('#c98068'),np.clip(.30*st(cr,.7,1.9)+.16*st(c2,.8,2.)+.35*st(c.edge+.15*n,.14,.55),0,.6));col=mix(col,hx('#6b1f18'),.28*st(-n,.4,1.6));col=col*(1-.50*(1-st(c.ao,.08,.62)))[:,None];return np.clip(col,0,1).astype(np.float32),np.clip(.50+.07*n+.14*st(cr,.6,1.8),.2,.9).astype(np.float32),full(c,0),h.astype(np.float32)
 def inside(c,kind='dark'):
     from mats import fbm,st,hx,full
     k=dict(dark='#0d0b0a',wool='#2a2422',nylon='#26365c',cotton='#4a4530',rubbered='#6f2a21')[kind];n=fbm(c.P,.03,951,2);return (hx(k)*(1+.08*n)[:,None]*(1-.6*(1-st(c.ao,.05,.6)))[:,None]).astype(np.float32),full(c,.85),full(c,0),(.0003*n).astype(np.float32)
