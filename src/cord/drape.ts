@@ -12,8 +12,9 @@ import {Strand,most} from './strand'
 const {smoothstep}=T.MathUtils
 /** Readings along the cord: every five centimetres. */
 export const fine=2200
-/** How far a resting cord bridges, in readings to either side: a stair is spanned, a slope is followed. */
-const bridge=24,ease=9
+/** How far a resting cord bridges, in metres to either side: a stair is spanned, a slope is followed. And how many
+ * readings to either side it eases over. */
+const bridge=1.2,ease=9
 /** Clear of the inlays and discs let into some floors. */
 const proud=.04
 
@@ -35,6 +36,7 @@ export class Drape{
   private waters:number[][]=[]
   private sill=0
   private g=new Float32Array(fine);private b=new Float32Array(fine)
+  private q=new Float32Array(fine)
   private rough=new Uint8Array(fine)
   private asked=new Uint8Array(fine)
   // What the floor was asked last time, so that the part of the walk that has not moved is not asked again.
@@ -113,12 +115,15 @@ export class Drape{
     was.key.set(key.subarray(0,count));was.g.set(g.subarray(0,count));was.b.set(b.subarray(0,count));was.asked.set(asked.subarray(0,count));was.n=count
     // At rest it spans what a thread would: from one nosing of a stair to the next, and from a kerb down to the
     // floor over most of a metre. Where it bears on an edge it bends; where it lands it eases.
+    // (Measured along the floor: in a turn round the readings lie closer.)
+    const q=this.q;q[0]=0
+    for(let i=1;i<count;i++)q[i]=q[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])
     rough.fill(0,0,count)
-    for(let i=1;i<last;i++)if(!kd[i]&&Math.abs(g[i-1]-2*g[i]+g[i+1])>.004)rough.fill(1,Math.max(0,i-bridge),Math.min(count,i+bridge+1))
+    for(let i=1;i<last;i++)if(!kd[i]&&Math.abs(g[i-1]-2*g[i]+g[i+1])>.004){let a=i,b=i;while(a>0&&q[i]-q[a-1]<=bridge)a--;while(b<last&&q[b+1]-q[i]<=bridge)b++;rough.fill(1,a,b+1)}
     for(let i=0;i<count;i++){
       let best=g[i]
-      if(rough[i])for(let p=Math.max(0,i-bridge+1);p<i;p+=2)for(let o=Math.min(last,p+bridge);o>i;o-=2){
-        const v=g[p]+(g[o]-g[p])*(i-p)/(o-p)
+      if(rough[i])for(let p=i-1;p>=0&&q[i]-q[p]<bridge;p-=2)for(let o=i+1;o<=last&&q[o]-q[p]<=bridge;o+=2){
+        const v=g[p]+(g[o]-g[p])*(q[i]-q[p])/(q[o]-q[p]||1)
         if(v>best)best=v
       }
       b[i]=best
@@ -154,15 +159,15 @@ export class Drape{
       points++
     }
     const hang=(v:number)=>smoothstep(v,.03,.22)
-    // The hung stretch, curved between its points (a Catmull-Rom through them, three more between each two), so that a
+    // The hung stretch, curved between its points (a Catmull-Rom through them, two more between each two), so that a
     // chain of a few links reads as a thread where it bends: a loop in somebody's hands, a turn close to the body.
     const cr=(p0:number,p1:number,p2:number,p3:number,t:number)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t)
     for(let i=0;i<h.n;i++){
       put(h.x[i],h.y[i],h.z[i],h.d[i],hang(h.hang[i]),h.key[i],1,1)
       if(i===h.n-1)break
       const a=Math.max(0,i-1),b=i+1,c=Math.min(h.n-1,i+2)
-      for(let k=1;k<4;k++){
-        const t=k/4
+      for(let k=1;k<3;k++){
+        const t=k/3
         // (Never lower than the lower of the two it lies between: the curve does not dip through the floor.)
         put(cr(h.x[a],h.x[i],h.x[b],h.x[c],t),Math.max(Math.min(h.y[i],h.y[b]),cr(h.y[a],h.y[i],h.y[b],h.y[c],t)),cr(h.z[a],h.z[i],h.z[b],h.z[c],t),
           h.d[i]+(h.d[b]-h.d[i])*t,hang(h.hang[i]+(h.hang[b]-h.hang[i])*t),h.key[i]+(h.key[b]-h.key[i])*t,1,1)
