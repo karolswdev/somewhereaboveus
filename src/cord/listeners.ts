@@ -71,7 +71,7 @@ const toes=.7,stretch=1.21
 // below its hood however near it stands: its hem gathers on the floor, as a child gets down to be looked at. Further
 // for somebody sitting, whose eyes are lower than its hood is. (And always so much, wherever it stands: come to rest a hand
 // nearer than it meant to, or breathing, its hood is not in and out of the top of the frame.)
-const stoop=.3,sat=.5,yields=.1
+const stoop=.35,sat=.5,yields=.1
 // Going before somebody who walks on, with something to say to them: metres on ahead of them along their way, metres to
 // one side of it; and how much slower or faster than they go it may be, at the most, to speak (m/s).
 const leads=[3.25,2.7,2.2,3.8,1.7,1.4],abreast=[1.05,.75,.45,0],apace=.6
@@ -1179,8 +1179,8 @@ export class Listeners{
     const lift=p.y-front*Math.tan(half-tilt)-y
     // (Down a flight or a slope from them, as high as the floor they stand on, or nearly: it does not go down out of sight.)
     if(lift>0)return front<1?0:min(lift,max(up,min(p.y-1.67-y,1.7)))
-    // (A finger's breadth more than need be: it breathes.)
-    return down?clamp(p.y+front*Math.tan(tilt+half)-(this.speed>.3?.055:.02)-y-this.stature,-down,0):0
+    // (A hand's breadth more than need be: it breathes, and near them its hood leans over the place it stands on.)
+    return down?clamp(p.y+front*Math.tan(tilt+half)-(this.speed>.3?.08:.06)-y-this.stature,-down,0):0
   }
   // The height it would be at, seen as it means to be, at a place it is going to.
   private stance(p:T.Vector3,f:T.Vector3,{x,y:z}:T.Vector2){const y=this.w!.floor(x,z);return y+this.tiptoe(p,f,x,z,y)}
@@ -1414,7 +1414,7 @@ export class Listeners{
     // (With something to say, somewhere it is seen whole if there is one, however they look; and only then the other.)
     const low=close&&!above&&!only&&tilt>.15&&(!greets||vain)?this.seated||this.e.flight.seat>.3?sat:stoop:0
     // (Near, somewhere with room to come to rest first; and where the picture is too narrow for that, wherever it fits.)
-    for(const [depth,room2] of [[0,1],...(low?[[low,1]]:[]),...(close&&!above?[[0,0]]:[]),...(low?[[low,0]]:[])])for(const whole of close&&above?[true,false]:[seen])for(const sill of only?[false]:[false,true])for(const alone of only?[true]:[true,false])for(const [band,room,until] of depth?[[[...talkNear,3,3.45],0,0] as const]:bands)for(const hem of close?[hemRule,hemMeet]:[hemRule])for(const part of room2?sides:middle)for(const d of band)for(const turn of [side,-side]){
+    for(const [depth,room2] of [[0,1],...(low?[[low,1]]:[]),...(close&&!above?[[0,0]]:[]),...(low?[[low,0]]:[])])for(const whole of close&&above?[true,false]:[seen])for(const sill of only?[false]:[false,true])for(const alone of only?[true]:[true,false])for(const [band,room,until] of depth?[[[...talkNear,1.05,3,3.45],0,0] as const]:bands)for(const hem of close?[hemRule,hemMeet]:[hemRule])for(const part of room2?sides:middle)for(const d of band)for(const turn of [side,-side]){
       this.hemLow=hem;seen=whole;bend=depth;easy=room2>0
       const l=lean*part,far=d/hypot(1,l),off=far*l*turn,x=p.x+fx*far-fz*off,z=p.z+fz*far+fx*off
       // (`most` is only a quick guess at how far off its hood is still in the picture: with something to say, `can` knows.)
