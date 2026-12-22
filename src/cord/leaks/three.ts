@@ -101,20 +101,16 @@ export const three:Partial<Record<RoomId,(w:World)=>T.Group>>={
   // A house rented one summer. Packed, and stood by the door the night
   // before, with the coat for the journey folded on top of it.
   villa(w){
-    const k=new Kit(),shell='#47697a',rib='#557a8b',trim='#1c2023',alloy='#9a9da0',mac='#b89f6e'
+    const k=new Kit(),shell='#47697a',rib='#557a8b',trim='#1c2023',alloy='#9a9da0',strap='#6b3a25',mac='#b89f6e'
     const W=.46,H=.66,D=.27,y0=.05,mid=y0+H/2,top=y0+H,f=D/2
     k.add(shell,new T.ExtrudeGeometry(rounded(W-.05,H-.05,.045),{depth:D-.05,bevelSize:.025,bevelThickness:.025,bevelSegments:3,curveSegments:5})
       .translate(0,0,.025-f),0,mid)
     k.add(trim,new T.ExtrudeGeometry(rounded(W+.005,H+.005,.072),{depth:.012,bevelEnabled:false,curveSegments:5}).translate(0,0,-.006),0,mid)
     for(let i=-2;i<=2;i++)for(const s of [-1,1])k.box(rib,i*.078,mid-.01,s*(f+.001),.03,.5,.008)
-    for(const sx of [-1,1])for(const sz of [-1,1]){
-      k.box(trim,sx*.17,y0-.004,sz*.085,.044,.03,.05)
-      k.cyl(trim,sx*.17,.025,sz*.085,.025,.024,10,.025,0,pi/2)
-    }
-    k.box(trim,W/2+.007,mid,0,.014,.16,.03)
-    // The handle drawn out, and the coat for the journey folded on the lid under it.
-    for(const s of [-1,1])k.rod(alloy,[s*.09,top-.02,-.095],[s*.09,top+.39,-.095],.008)
-    k.box(trim,0,top+.4,-.095,.22,.03,.036)
+    for(const sx of [-1,1])for(const sz of [-1,1])k.cyl(alloy,sx*.178,.025,sz*.098,.014,.05,12)
+    // Two straps round it and the grip on its side; the coat for the journey folded on the lid.
+    for(const y of [.2,.47])k.box(strap,0,y,0,W+.008,.035,D+.008)
+    k.box(strap,W/2+.03,mid,-.06,.016,.17,.034)
     const fold=(wide:number,h:number,d:number,x:number,y:number,z:number,yaw:number)=>k.add(mac,new T.ExtrudeGeometry(rounded(d-.02,h-.02,h/2-.011),
       {depth:wide-.02,bevelSize:.01,bevelThickness:.01,bevelSegments:2,curveSegments:4}).translate(0,0,.01-wide/2),x,y,z,0,yaw-pi/2)
     fold(.42,.06,.25,0,top+.03,.02,0)
