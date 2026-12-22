@@ -17,6 +17,15 @@ export const fine=2200
 const bridge=1.2,ease=9
 /** Clear of the inlays and discs let into some floors. */
 const proud=.04
+/** A turn at the foot of a step is carried at the height of the step, or the step's edge hides the tip of it from whoever
+ * looks back from above, and the cord looks cut there. A turn: over 55 degrees within 0.35 m either side of a place, all of
+ * it from 75 (`turned`). A step: an edge (not a slope) where the floor rises by up to 20 cm (nothing over 26), all of it
+ * within 0.2 m and none beyond 0.48 (`beside`), looked for every 8 cm out in twelve directions. The turn comes down again
+ * over 0.7 m of the cord on either side: over the 0.35 m first asked for, it is seen to have a foot. Nothing is carried in
+ * the last quarter of a metre by the body, where the walk may double back a step as it is reeled in. Every part of it comes
+ * and goes gradually, so that nothing jumps as a turn settles or is pushed aside. */
+const reach=.35,turned=[55*Math.PI/180,75*Math.PI/180],beside=[.2,.48],probe=.08,edge=[.045,.065],tall=[.2,.26],easeDown=.7,loose=.25
+const compass=Array.from({length:12},(_,k)=>[Math.cos(k*Math.PI/6),Math.sin(k*Math.PI/6)])
 
 /** The newest stretch of the cord, hung from the hip (thread.ts Tether), body first. */
 export type Hung={x:Float32Array,y:Float32Array,z:Float32Array,d:Float32Array,hang:Float32Array,key:Float32Array,n:number}
@@ -39,12 +48,17 @@ export class Drape{
   private q=new Float32Array(fine)
   private rough=new Uint8Array(fine)
   private asked=new Uint8Array(fine)
+  // Which way it is going at each reading, unwound; how far each is to be raised, for a step beside it (NaN: not asked); and
+  // how much is added to each.
+  private way=new Float32Array(fine)
+  private rise=new Float32Array(fine)
+  private add=new Float32Array(fine)
   // What the floor was asked last time, so that the part of the walk that has not moved is not asked again.
   private was={x:new Float32Array(fine),z:new Float32Array(fine),lv:new Float32Array(fine),kd:new Uint8Array(fine),key:new Float32Array(fine),
-    g:new Float32Array(fine),b:new Float32Array(fine),asked:new Uint8Array(fine),n:0}
+    g:new Float32Array(fine),b:new Float32Array(fine),rise:new Float32Array(fine),asked:new Uint8Array(fine),n:0}
   /** `sill`: the floor of the arch the cord leaves by. */
   attach(w:World,r:T.WebGLRenderer,sill:number){
-    this.w=w;this.sill=sill+proud
+    this.w=w;this.sill=sill+proud;this.was.n=0
     this.relief=new Relief(r,w)
     // Shallow water carries the cord on its surface.
     this.waters=w.pools.map(m=>{
@@ -111,6 +125,8 @@ export class Drape{
       if(i%5&&i!==last){const p=i-i%5,o=Math.min(last,p+5);b[i]=b[p]+(b[o]-b[p])*(i-p)/(o-p)}
       g[i]=same(i)&&was.b[i+off]===b[i]?was.g[i+off]:kd[i]===2?this.sill:this.rest(x[i],z[i],b[i])
     }
+    const rose=this.rise
+    for(let i=0;i<count;i++)rose[i]=same(i)&&Math.abs(was.g[i+off]-g[i])<.005&&Math.abs(was.b[i+off]-b[i])<.005?was.rise[i+off]:NaN
     was.x.set(x.subarray(0,count));was.z.set(z.subarray(0,count));was.lv.set(lv.subarray(0,count));was.kd.set(kd.subarray(0,count))
     was.key.set(key.subarray(0,count));was.g.set(g.subarray(0,count));was.b.set(b.subarray(0,count));was.asked.set(asked.subarray(0,count));was.n=count
     // At rest it spans what a thread would: from one nosing of a stair to the next, and from a kerb down to the
@@ -139,9 +155,75 @@ export class Drape{
       if(kd[i]===1)v=Math.max(g[i],yr[i])
       y[i]=v;up[i]=v-g[i]
     }
+    this.turns(count)
+    was.rise.set(rose.subarray(0,count))
     // Metres along it, up and down as well as across: a flight straight up is as long as it is high.
     s[0]=0
     for(let i=1;i<count;i++)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],y[i]-y[i-1],z[i]-z[i-1])
+  }
+  // Every turn beside a step, carried at the step's height (see `turned`). After everything else has its height; it only
+  // ever raises.
+  private turns(count:number){
+    const {r:{x,z,lv,kd},q,y,g,up,way,rise,add}=this,last=count-1
+    let end=last
+    while(end>0&&q[last]-q[end]<loose)end--
+    if(end<2)return
+    // way[i]: the way it goes on from reading i (it is taken to be that half way to the next, and to turn evenly between).
+    let h=0,was=NaN
+    for(let i=0;i<=end;i++){
+      const dx=x[i+1]-x[i],dz=z[i+1]-z[i]
+      if(Math.abs(dx)+Math.abs(dz)>1e-3){const a=Math.atan2(dz,dx);if(was===was)h+=Math.atan2(Math.sin(a-was),Math.cos(a-was));was=a}
+      way[i]=h
+    }
+    let from=count,to=-1
+    const mid=(i:number)=>(q[i]+q[i+1])/2
+    // The way it goes `at` metres along, between the halves a and a+1.
+    const goes=(a:number,at:number)=>{const m=mid(a),n=a<end?mid(a+1):m;return a<end&&n>m?way[a]+(way[a+1]-way[a])*Math.min(1,Math.max(0,(at-m)/(n-m))):way[a]}
+    for(let k=0,a=0,b=0;k<=end;k++){
+      const back=q[k]-reach,on=q[k]+reach
+      while(a<end&&mid(a+1)<=back)a++
+      while(b<end&&mid(b+1)<=on)b++
+      const turn=Math.abs(goes(b,on)-goes(a,back))
+      if(turn<=turned[0]||kd[k])continue
+      if(rise[k]!==rise[k])rise[k]=this.step(x[k],z[k],lv[k],g[k])
+      const lift=rise[k]*smoothstep(turn,turned[0],turned[1])*smoothstep(q[last]-q[k],loose,2*loose+reach)
+      if(lift<.002)continue
+      let i=k,j=k
+      while(i>0&&q[k]-q[i-1]<easeDown)i--
+      while(j<last&&q[j+1]-q[k]<easeDown)j++
+      if(to<0){from=i;add.fill(0,i,count)}
+      to=Math.max(to,j)
+      for(let o=i;o<=j;o++){const v=(g[k]+lift-y[o])*(1-smoothstep(Math.abs(q[o]-q[k]),0,easeDown));if(v>add[o])add[o]=v}
+    }
+    for(let o=from;o<=to;o++)if(add[o]>0&&!kd[o]){y[o]+=add[o]*smoothstep(q[last]-q[o],loose,3*loose);up[o]=y[o]-g[o]}
+  }
+  // How far above where the cord lies at this place (`y`) the edge of a step beside it is, by how near it is: 0 if there is none.
+  private step(x:number,z:number,lv:number,y:number){
+    const at=(c:number,s:number,d:number)=>this.rest(x+c*d,z+s*d,this.walked(x+c*d,z+s*d,lv))
+    let most=0
+    for(const [c,s] of compass){
+      // An edge: it rises by more here than just before and just after (a slope goes on rising).
+      let low=y,before=0,top=at(c,s,probe)
+      for(let d=probe;d<=beside[1]+1e-6;d+=probe){
+        const next=at(c,s,d+probe),rises=top-low,sheer=rises-Math.max(0,before,next-top),high=top-y
+        if(sheer>edge[0]&&high<tall[1]){
+          // How far off its edge is, to a centimetre.
+          let a=d-probe,b=d
+          for(let k=0;k<3;k++){const m=(a+b)/2;if(at(c,s,m)-low>rises/2)b=m;else a=m}
+          most=Math.max(most,high*smoothstep(sheer,edge[0],edge[1])*(1-smoothstep(high,tall[0],tall[1]))*(1-smoothstep((a+b)/2,beside[0],beside[1])))
+        }
+        low=top;before=rises;top=next
+      }
+    }
+    return most
+  }
+  /** How high the cord was last drawn at the place on the walk with this key (metres from the tail), if it was. */
+  drawn(at:number){
+    const n=this.was.n,{r}=this,key=Math.fround(at)
+    if(!n||key<r.key[0]||key>r.key[n-1])return
+    let lo=0,hi=n-1
+    while(lo<hi){const m=(lo+hi)>>1;if(r.key[m]<key)lo=m+1;else hi=m}
+    return this.y[lo]
   }
   /** Rebuild the ribbon: the hung stretch `h` (body first), then the readings from `to` back to `from` (`d0`: metres
    * along the cord from the body at reading `to`), then whatever is fading, each run apart from the last.

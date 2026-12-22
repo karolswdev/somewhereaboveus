@@ -35,6 +35,9 @@ const slight=25*Math.PI/180
 /** Turns are laid as arcs that leave the walk and come back onto it along the way it was going, and never bend tighter
  * than 0.16 m: as wide as lies nearest the walk (a turn round of over 100 degrees no wider than 0.32 m). */
 const round=100*Math.PI/180,radii=[.6,.45,.32,.27,.22,.19,.16],before=[.55,.45,.35,.2,0],after=[.35,.45,.55,.7,.9,1.1]
+/** Turned by more than 80 degrees, a bend this wide or wider is laid before any tighter one. (Not only a turn right round: the
+ * tightest seen were off a walk reeled in and left again at 90 to 120 degrees.) */
+const about=80*Math.PI/180,wide=.22
 /** Crumbs along such a bend lie this far apart. */
 const fineBend=.055
 /** Under this (m/s) the visitor is standing. */
@@ -255,7 +258,7 @@ export class Route{
       // A turn that could not be rounded is tried once more when its corner has locked, from the new walk alone; and
       // one they stopped too soon after is tried until there is enough of the walk past it.
       if(!enough&&this.tried===this.last.s){if(this.pending<0)this.pending=i;continue}
-      const done=this.wheel(i)||this.fillet(i,t)
+      const done=this.wheel(i,t)||this.fillet(i,t)
       if(done)any=true
       if(done||k.locked&&enough)k.rounded=true
       else if(!enough){this.tried=this.last.s;if(this.pending<0)this.pending=i}
@@ -288,7 +291,7 @@ export class Route{
   // The turn at crumb `i`, from the way the walk came to it to the way it left: arcs and a straight between them (or three arcs), tangent to the walk at both ends, no tighter than 0.16 m, on clear floor and
   // no more than 0.45 m off the walk, laid in crumbs close enough together to be round. What has locked stays: the turn
   // is then made in the new walk alone.
-  private wheel(i:number){
+  private wheel(i:number,hard:number){
     const c=this.c,A=this.ends(i,-1),B=this.ends(i,1)
     if(!B.length)return false
     const tries:Bend[]=[],end=B[B.length-1].way
@@ -299,8 +302,12 @@ export class Route{
       // (Come back onto the walk short of where it has finished turning, there would be an elbow there.)
       for(const r of radii)if(r<.4||turn<round)arcs(a,b,r,turn,1.5*Math.abs(wrap(end-b.way)),tries)
     }
+    // A hard turn is taken wide wherever a wide one can be laid (0.22 to 0.32 m): tighter only where it cannot.
     tries.sort((a,b)=>a.score-b.score)
-    for(let k=0;k<tries.length&&k<60;k++)if(this.wind(tries[k]))return true
+    for(const tight of [false,true]){
+      let left=60
+      for(const t of tries)if((Math.max(hard,t.turn)>about&&t.r<wide)===tight&&left-->0&&this.wind(t))return true
+    }
     return false
   }
   // The places a bend at crumb `i` may leave the walk (`way` -1) or come back onto it (1): where, how far along the walk
@@ -496,7 +503,8 @@ export class Route{
     const k=c[at]
     this.let(at+1,n-1,read)
     // The walk goes on from where it came back onto itself (and it is still settling there: that turn is to be rounded).
-    if(Math.hypot(bx-k.x,bz-k.z)>.05)this.push(bx,k.y,bz,'floor',k.level)
+    // (Hard by the crumb before, it goes on from that one: a turn made from a stub would leave an elbow where it joins.)
+    if(Math.hypot(bx-k.x,bz-k.z)>.1)this.push(bx,k.y,bz,'floor',k.level)
     else k.rounded=false
     return true
   }
@@ -679,7 +687,7 @@ function knotted(w:number[]){
 /** Where a bend leaves the walk or comes back onto it. */
 type End={x:number,z:number,m:number,way:number,at:number}
 /** One way of going round: the nearer the walk, the less it winds and the wider it is, the lower its `score`. */
-type Bend={from:End,to:End,length:number,score:number,point:(s:number,out:number[])=>void}
+type Bend={from:End,to:End,length:number,turn:number,r:number,score:number,point:(s:number,out:number[])=>void}
 /** Every way round from `a` to `b` (turned by `turn`) in arcs of radius `r`: arc, straight, arc, or three arcs (Dubins'
  * six). `shy`: what is against ending there. */
 function arcs(a:End,b:End,r:number,turn:number,shy:number,out:Bend[]){
@@ -690,7 +698,7 @@ function arcs(a:End,b:End,r:number,turn:number,shy:number,out:Bend[]){
     // Never most of a half turn more than it has to.
     if(winds>turn+PI*.75)return
     const length=(t+p+q)*r
-    out.push({from:a,to:b,length,score:shy+winds-turn+.6*abs(length-a.m-b.m)+.25*(a.m+b.m)-3*r,point(s,o){
+    out.push({from:a,to:b,length,turn,r,score:shy+winds-turn+.6*abs(length-a.m-b.m)+.25*(a.m+b.m)-3*r,point(s,o){
       let x=a.x,z=a.z,h=a.way,left=s/r
       for(const [w,l] of [[w0,t],[w1,p],[w2,q]]){
         const k=Math.min(left,l)
