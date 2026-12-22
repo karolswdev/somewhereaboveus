@@ -426,7 +426,7 @@ export class Passage{
     const a=way[i-1],b=way[i],k=clamp((m-ways[i-1])/Math.max(1e-6,ways[i]-ways[i-1]),0,1)
     c.position.set(lerp(a.x,b.x,k),lerp(from.y,d.y+1.67,smoothstep(t,0,1.7)),lerp(a.z,b.z,k))
     // Down the room, and a little toward the small one if it is standing there.
-    const small=this.listeners.small?.position,near=small&&Math.hypot(small.x-d.x,small.z-d.z)<9?.72:0
+    const small=this.listeners.small?.position,near=small&&Math.hypot(small.x-d.x,small.z-d.z)<9?c.aspect<.8?.94:.72:0
     const ax=lerp(d.x+nx*16,small?.x??0,near),az=lerp(d.z+nz*16,small?.z??0,near),turn=smoothstep(t,.1,turned)
     // Down at it while it is close, so that it is seen whole; level again as the room draws away.
     const down=small&&near?clamp(Math.atan2(small.y+.8-c.position.y,Math.hypot(small.x-c.position.x,small.z-c.position.z)),-.5,-.13):-.13

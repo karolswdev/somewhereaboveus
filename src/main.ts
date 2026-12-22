@@ -567,6 +567,8 @@ window.onkeydown=e=>{
     if(key==='KeyE'||(key==='Escape'&&engine.world.rides.onCoaster))resonate()
     if(key==='BracketLeft'||key==='BracketRight'){
       e.preventDefault()
+      // (Not past a question of the night's: it is answered first.)
+      if(key==='BracketRight'&&story.refuses(engine.world.next))return
       travel(key==='BracketLeft'?engine.world.prev:engine.world.next)
     }
     if(!target&&key==='Space'){
@@ -698,7 +700,7 @@ function animate(now:number){
       const gate=engine.nearby(3.2),chute=w.rides.chute,named=ascends(),ride=named||story.offers('ride')
       $('destination').textContent=w.rides.active||story.active?'':chute?.crest&&ride?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8&&ride?'Sky lift · '+useKey:gate&&named?'↗  '+zone(gate.target).title:w.rides.canBoard()&&ride?'Coaster · '+useKey:w.organ?.near()&&(named||story.offers('notes'))?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
-      if(threshold){
+      if(threshold&&!story.refuses(threshold.target)){
         if(story.active)story.crossed(w.id,threshold.target,threshold)
         travel(threshold.target)
       }

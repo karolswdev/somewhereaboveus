@@ -123,6 +123,12 @@ export class Listeners{
   seated?:{eye:number,pitch:number}
   /** A question it lets them walk away from (the Violet Rift): it does not come round in front of them, but goes on behind. */
   lets=false
+  /** The arch ahead is held until they have answered (hold.ts), and they are coming up to it: it goes before them right up to
+   * the arch, to stand between. */
+  stands=false
+  /** And at the arch itself: the line from the opening to them that it stands on (Hold.line). */
+  between?:{x:number,z:number,ox:number,oz:number,gate:Gate}
+  private post=new T.Vector2();private posted=-9;private shutOut=-9;private kept=0;private coming?:Gate
   route?:()=>T.Vector3[]|undefined
   /** The visitor has never given a pulse, and one is wanted. It asks without a word: it comes round as if to
    * speak, looks at their chest, where the cord leaves them, then round at the nearest hood, and back. */
@@ -265,7 +271,7 @@ export class Listeners{
     this.clock=this.speed=this.step=this.stuck=this.glide=this.lift=this.sway=this.stood=this.watched=this.chose=0
     this.spot=undefined;this.asked=this.placed=this.paired=this.fetched=this.cradle=false;this.drifts.length=0;this.fetch=undefined;this.skyward=0
     this.turned=this.gone=this.heeding=-1
-    this.mirrored=this.stirred=-9;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perchedAt.set(Infinity,Infinity)
+    this.mirrored=this.stirred=this.peered=this.posted=this.shutOut=-9;this.between=this.coming=undefined;this.flutter=0;this.reply=0;this.marvel=0;this.poise=NaN;this.tilt=0;this.high=false;this.perchedAt.set(Infinity,Infinity)
     this.inbound=this.door=this.berth=undefined;this.first=this.came=false;this.lost=this.rounding=0
     this.waits=undefined;this.hemLow=hemRule;this.retry=this.flip=this.slow=this.unseenAt=0;this.barred.length=0;this.road=undefined;this.roadWhen=this.viaWhen=-9
     this.teach=this.homing=this.adrift=this.sought=0;this.holding=this.perchWhen=this.toe=this.lessonAt=this.vain=0;this.rises=toes;this.sinks=yields;this.seated=undefined;this.rounded=false;this.homeAgain=this.atKeys=this.makeshift=false;this.tread.length=0
@@ -626,7 +632,7 @@ export class Listeners{
     return !!a&&this.child!.actor.visible&&this.playing&&this.bust(c.position,c.getWorldDirection(this.gaze),a.x,a.y,a.z)
   }
   /** It has come round to where they are looking, or goes before them: not merely caught in a look over their shoulder. */
-  get round(){return !!this.spot||this.doing==='leads'||this.doing==='held'||this.doing==='meet'||this.doing==='air'}
+  get round(){return !!this.spot||this.doing==='leads'||this.doing==='held'||this.doing==='post'||this.doing==='meet'||this.doing==='air'}
   /** It has just asked them something: it keeps its place a moment, whatever it was about, unless they walk past it. */
   hold(seconds=1.8){this.holding=this.clock+seconds}
   /** Its face is to the visitor, or near enough, and it has all but come to rest; or, with them walking, it goes along
@@ -826,6 +832,9 @@ export class Listeners{
   /** The small one gives back the answer it was given, before it says anything: yes, its head dips once; no, it
    * turns its face away; nothing, and it goes on looking at the visitor. */
   mirror(answer:0|1|2){this.reply=answer;this.mirrored=this.clock}
+  /** It lifts its head to look at what is over them for so long, and back at them: told that it is raining, it looks. */
+  peer(seconds:number){this.peered=this.clock;this.peers=seconds;this.reply=0}
+  private peered=-9;private peers=0
   /** For `seconds` every robe in the room stirs, as cloth does in a rush of air. No head lifts for it. */
   stir(seconds=2.4){this.stirred=Math.max(this.stirred,this.clock+seconds)}
   heed(point:T.Vector3,reach=14,seconds=1.6){
@@ -885,7 +894,7 @@ export class Listeners{
     const h=this.child
     if(h)h.slot=h.road=undefined
     this.crumbs.length=0
-    this.speaking=this.lets=false
+    this.speaking=this.lets=this.stands=false;this.between=undefined
   }
   /** The small one is whole in the visitor's picture, hood and hem, and near enough to be seen looking up. True
    * where there is none. */
@@ -1026,6 +1035,7 @@ export class Listeners{
         if(to){yaw=clamp(wrap(atan2(to.x-a.x,to.z-a.z)-h.actor.rotation.y),-.95,.95);bow=-.06}
       }
       if(h===this.child&&this.marvel)bow+=(-.62-bow)*this.marvel*live
+      if(h===this.child&&t-this.peered<this.peers+.4)bow+=(-.74-bow)*live*smoothstep(t-this.peered,0,.4)*(1-smoothstep(t-this.peered,this.peers,this.peers+.4))
       if(h===this.child&&this.reply&&t-this.mirrored<2.2){
         const u=t-this.mirrored
         // Large enough to be read from across a room: a whole nod, a whole turn of the head and shoulders away.
@@ -1511,6 +1521,21 @@ export class Listeners{
       this.doing='held'
       return this.up(p,a,gap)
     }
+    if(this.between&&!this.lets&&live>0&&(this.due!==''||this.speaking)){
+      const stand=this.guard(dt,p,a,look,clear)
+      if(stand!==undefined)return stand
+    }
+    if(this.coming){
+      // Let go of while it was still on its way out of the arch: it comes the rest of the way into the room.
+      const g=this.coming,nx=sin(g.yaw),nz=cos(g.yaw),into=(a.x-g.x)*nx+(a.z-g.z)*nz,x=g.x+nx*1.5-a.x,z=g.z+nz*1.5-a.z
+      if(into>.9||into<-3.2)this.coming=undefined
+      else{
+        this.waft(x,z,2.2,9,atan2(dx,dz),dt,(x,z)=>abs((x-g.x)*nz-(z-g.z)*nx)<g.width*.5-.2)
+        if(into<.05)a.y=g.y;else this.keep(dt,1.7)
+        crumbs.length=0;this.spot=undefined;this.doing='post'
+        return this.up(p,a,gap)
+      }
+    }
     // (Once it is there it is held there for the whole of it: only somebody actually come between moves it.)
     const kept=far3<=most&&(teach?this.clear(p,a,this.speaking&&this.due!=='ask'?clearance*.6:clearance):!strict||this.open(p,a.x,a.z,clearance*.6,0))
     // With something to say it is not left out of the picture: if the visitor has looked elsewhere since its place
@@ -1709,6 +1734,68 @@ export class Listeners{
     this.doing='follow'
     return this.step>.35?.14:live>0?this.up(p,a,gap):bowed
   }
+  /** Between them and the arch they are held at: a few steps before them, on the arch's own side, a little off their line to
+   * it, wherever along it they stand; whole in their picture. Nothing, where there is no such place or they look
+   * elsewhere: it comes to where they are looking then, as it does anywhere. */
+  private guard(dt:number,p:T.Vector3,a:T.Vector3,look:T.Vector3,clear:(x:number,z:number)=>boolean){
+    const w=this.w!,ground=this.ground!,{x:gx,z:gz,ox,oz,gate}=this.between!,far=hypot(p.x-gx,p.z-gz)
+    if(far<2.6||w.rides.active||w.altitude>.6||this.clock-this.shutOut<2)return
+    const wide=min(1,2.3*Math.tan(this.e.camera.fov*Math.PI/360)*this.e.camera.aspect),side=(a.x-p.x)*oz-(a.z-p.z)*ox>0?1:-1
+    this.hemLow=hemMeet;this.rises=stretch;this.sinks=stoop
+    // Kept in their own terms (metres before them, metres aside), so that it goes along with them as they come.
+    const at=(on:number,out:number)=>[p.x-ox*on+oz*out,p.z-oz*on-ox*out] as const
+    const good=(on:number,out:number)=>{
+      const [x,z]=at(on,out),y=w.floor(x,z),h=y+this.tiptoe(p,look,x,z,y,stretch,stoop)
+      return on<=far-.45&&(ground.fits(x,z,y)||ground.passes(x,z,y,undefined,.35))&&this.outside(x,z,.3)&&this.apart(p,x,h,z)<=reach-.1&&this.fills(p,look,x,h,z)>0&&
+        !this.hoods.some(({actor:b})=>b!==this.child?.actor&&b.visible&&this.hides(p,x,z,b))
+    }
+    const q=this.post
+    if(this.clock-this.posted>.6||!good(q.x,q.y)){
+      let found=false
+      pick:for(const out of [.6,.3,0,-.3,-.6,.95,-.95])for(const on of [3.45,3.25,3.05,2.85,2.6,3.7])if(good(on,out*wide*side)){q.set(on,out*wide*side);found=true;break pick}
+      // (Looked for again in a breath, not every frame.)
+      if(!found){this.shutOut=this.clock-1.7;return}
+    }
+    this.posted=this.clock
+    // (In the passage too, if that is where it comes from.)
+    const nx=sin(gate.yaw),nz=cos(gate.yaw),within=(x:number,z:number)=>{
+      const into=(x-gate.x)*nx+(z-gate.z)*nz
+      return into>-3.1&&into<.6&&abs((x-gate.x)*nz-(z-gate.z)*nx)<gate.width*.5-.35
+    }
+    const ok=(x:number,z:number)=>within(x,z)||clear(x,z)
+    const [x,z]=at(q.x,q.y),gap=hypot(p.x-a.x,p.z-a.z),fore=-(a.x-p.x)*ox-(a.z-p.z)*oz,face=atan2(p.x-a.x,p.z-a.z),unseen=this.unseen(a)
+    // Come to a stand there with it shut in behind them (a stair, a walk between two basins), and nobody looking: it does not
+    // push by. It comes out of the dark of the arch to them, as it comes into every room.
+    this.kept=fore<.8&&this.speed<.9?this.kept+dt:0
+    if(this.kept>1.1&&unseen){
+      this.kept=this.stuck=0
+      a.set(gate.x-nx*2.95,gate.y,gate.z-nz*2.95)
+      this.flight.place(atan2(nx,nz),nx*1.6,nz*1.6)
+      this.crumbs.length=0;this.toe=0;this.coming=gate
+      this.doing='post'
+      return .14
+    }
+    let tx=x-a.x,tz=z-a.z
+    const left=hypot(tx,tz),u=left>.3?clamp(((p.x-a.x)*tx+(p.z-a.z)*tz)/(left*left),0,1):0
+    // (Round them, past the shoulder it is by.)
+    if(u>0&&u<1&&hypot(a.x+tx*u-p.x,a.z+tz*u-p.z)<.95){
+      const k=[side,-side].find(k=>clear(p.x+oz*1.1*k,p.z-ox*1.1*k))
+      if(k){tx=p.x+oz*1.1*k-ox*.3-a.x;tz=p.z-ox*1.1*k-oz*.3-a.z}
+    }
+    if(fore>1)this.flight.regard()
+    // As fast as they come, and what it takes to be there besides; quicker while it is still by their shoulder.
+    const d=hypot(tx,tz)||1,own=left<.12&&this.speed<.2?0:min(1.5*left+(fore<1.5?past:0),4.4),vx=this.way.x*this.speed+tx/d*own,vz=this.way.y*this.speed+tz/d*own,v=hypot(vx,vz)
+    const from=this.soon.copy(a),moved=this.waft(vx,vz,v,this.speed>.3?v*4:left,face,dt,ok,unseen,this.speed+past)
+    this.stuck=left>.4&&hypot(a.x-from.x,a.z-from.z)<dt*.2&&moved<dt*.2?this.stuck+dt:0
+    if(this.stuck>.9){this.stuck=0;this.shutOut=this.clock;return}
+    this.crumbs.length=0;this.spot=undefined;this.anchor.set(p.x,p.z)
+    const into=(a.x-gate.x)*nx+(a.z-gate.z)*nz
+    if(into>.9)this.coming=undefined
+    if(into<.05)a.y=gate.y
+    else this.keep(dt,1.7)
+    this.doing='post'
+    return this.step>.5&&fore<2?.14:this.up(p,a,gap)
+  }
   /** Going before somebody who walks, for something it has to say: a few metres (`leads`) on along the gold, if that is the way they
    * are going, or straight on, and a step to the side it is on, off the gold. It keeps the pace they walk at, so that it
    * is as far off when it has asked as when it began to, and once it is out in front it goes with its face to them.
@@ -1723,7 +1810,7 @@ export class Listeners{
     // Never into the arch the gold leaves by; and only for somebody going along it.
     const along=!!line&&line.length>2&&best<2
     let end=(line?.length??1)-1
-    if(along)for(let back=0;end>near&&back<2.4;end--)back+=hypot(line[end].x-line[end-1].x,line[end].z-line[end-1].z)
+    if(along)for(let back=0;end>near&&back<(this.stands||this.speaking?0:2.4);end--)back+=hypot(line[end].x-line[end-1].x,line[end].z-line[end-1].z)
     // The place so many metres before them: where, which way the way goes there, and whether it goes on as they do (not at
     // the end of it); and a few places on from there, where it will be in the next second (x, z, and the way there).
     const place=(far:number)=>{
@@ -1921,8 +2008,11 @@ export class Listeners{
       const {x:fx,y:fz}=this.fore
       // (Far enough ahead that somebody looking level has all of it in the picture; and less to one side in a narrow one.)
       // (But well out past their shoulder until it is before them: nearer, they would be in its way.)
-      const c=this.e.camera,past=(a.x-p.x)*fx+(a.z-p.z)*fz<1?1.15:.3,side=clamp(1.6*Math.tan(c.fov*Math.PI/360)*c.aspect,past,1.3)*this.flank
-      tx=p.x+fx*3.2-fz*side;tz=p.z+fz*3.2+fx*side;top=3.4
+      const c=this.e.camera,wide=Math.tan(c.fov*Math.PI/360)*c.aspect
+      // (As far to the side as leaves all of it, its half metre and its train, inside a picture that wide; a little further
+      // on where that is no room at all.)
+      const on=clamp(.95/wide,3.2,3.9),side=((a.x-p.x)*fx+(a.z-p.z)*fz<1?1.15:clamp(.9*on*wide-.56,.12,1.3))*this.flank
+      tx=p.x+fx*on-fz*side;tz=p.z+fz*on+fx*side;top=3.4
     }
     const dx=tx-a.x,dz=tz-a.z,left=hypot(dx,dz),going=left>(this.step>.05?.1:held?.9:.3),now=off(a.x,a.z)
     // Never over the line, through the visitor, or onto floor that is not there. (Beside somebody walking, the place it
@@ -1953,8 +2043,8 @@ export class Listeners{
     // (Not once it has turned to them to give an answer back.)
     if(this.company==='home'&&this.flight.minds){this.homing=0;this.homeAgain=false;return}
     if(this.homing<=0){
-      if(!held)this.homeAgain=false
-      if(!this.homeAgain||this.speaking||!this.glimpsed)return
+      // (Set off at once, they went by it: it has it once more on the way, when it has come out before them.)
+      if(!this.homeAgain||this.speaking||!this.glimpsed||!held&&(this.company!=='home'||this.off<1.8))return
       this.homeAgain=false
       if(this.homeSeen>.6)return
       this.homing=4;this.wistful=0
@@ -1962,8 +2052,8 @@ export class Listeners{
     const to=atan2(p.x+this.home.x*5-a.x,p.z+this.home.y*5-a.z),h=this.child!
     this.homing-=dt
     // (Counted from when its face is there.)
-    if(abs(wrap(to-h.actor.rotation.y-this.flight.ahead-h.yaw))<.4&&(this.wistful+=dt)>lingers)this.homing=0
-    if(this.glimpsed)this.homeSeen+=dt
+    // (And only while it is seen: out of their picture it is not a look at all.)
+    if(abs(wrap(to-h.actor.rotation.y-this.flight.ahead-h.yaw))<.4&&this.glimpsed&&(this.homeSeen+=dt,this.wistful+=dt)>lingers)this.homing=0
     return to
   }
   /** The tall one is stood where the story wants it, facing `yaw`, with its head back by `up`. It stays there

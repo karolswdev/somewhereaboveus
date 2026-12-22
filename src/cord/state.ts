@@ -1,4 +1,4 @@
-import {route,asks,type RoomId} from './script'
+import {route,asks,beatOf,type RoomId} from './script'
 
 // The ticket: one visitor's night, kept in this browser and nowhere else.
 // The tickets of the story this replaces (skymall.lastCall.v1 and .v2) are
@@ -22,8 +22,12 @@ export interface Ticket{
   met:string[],
   /** Rooms whose leak has been seen. */
   leaks:string[],
-  /** By question id: 1 one pulse, 2 two, 0 left alone. A question never asked is absent. */
+  /** By question id: 1 one pulse, 2 two. Nothing else is an answer (`open`). */
   answers:Record<string,0|1|2>,
+  /** What has been asked and not answered yet, by question id ('teach' and 'no' are the two lessons): how many times it
+   * has been left alone since. It is asked again until it is answered. (On an older ticket a 0 in `answers` is a
+   * question let go of for good; none is written any more.) */
+  open:Record<string,number>,
   /** What the visitor typed at the World Disc. '' if they left it; null until the small one has asked. */
   word:string|null,
   /** Rooms whose second exposure has played. */
@@ -51,10 +55,10 @@ export function today(){
   return dated(set)?set:stamp(new Date())
 }
 export function fresh():Ticket{
-  return {v:1,at:0,stage:0,met:[],leaks:[],answers:{},word:null,recalls:[],known:[],visits:[today()],startedAt:0,awayMs:0}
+  return {v:1,at:0,stage:0,met:[],leaks:[],answers:{},open:{},word:null,recalls:[],known:[],visits:[today()],startedAt:0,awayMs:0}
 }
 /** Only what a ticket holds, in one order: a loaded file brings nothing else in with it. */
-const copy=(t:Ticket):Ticket=>({v:1,at:t.at,stage:t.stage,met:[...t.met],leaks:[...t.leaks],answers:{...t.answers},word:t.word,
+const copy=(t:Ticket):Ticket=>({v:1,at:t.at,stage:t.stage,met:[...t.met],leaks:[...t.leaks],answers:{...t.answers},open:{...t.open},word:t.word,
   recalls:[...t.recalls],known:[...t.known],ending:t.ending,endedOn:t.endedOn,visits:[...t.visits].sort(),
   startedAt:t.startedAt,awayMs:Math.round(t.awayMs)})
 
@@ -78,10 +82,19 @@ export function parse(text:string):Ticket{
   check(list(s.known,k=>typeof k==='string'&&k.length<=24,24),'known')
   check(s.answers&&typeof s.answers==='object'&&!Array.isArray(s.answers)&&
     Object.entries(s.answers).every(([k,v])=>asked.has(k)&&int(v,2)),'answers')
+  check(s.open&&typeof s.open==='object'&&!Array.isArray(s.open)&&
+    Object.entries(s.open).every(([k,v])=>(asked.has(k)||k==='teach'||k==='no')&&int(v,stages)),'open')
   check(s.word===null||typeof s.word==='string'&&s.word.length<=64&&!/[\u0000-\u001f\u007f]/.test(s.word),'word')
   check(s.ending===undefined?s.endedOn===undefined:(s.ending==='returned'||s.ending==='stayed')&&dated(s.endedOn),'ending')
   check(list(s.visits,dated,days),'visits')
   check(int(s.startedAt,8.64e15)&&Number.isFinite(s.awayMs)&&s.awayMs>=0,'time')
+  // Only what the room the night has reached can still want is open, and then that room is not done with. (A file may say
+  // anything.) And on a ticket from before questions stayed open, a no may be one the small one gave itself.
+  const b=beatOf[route[s.at]],taught=b.teach&&!s.ending
+  const wants=(k:string)=>!s.ending&&(k===b.ask?.id?!s.answers[k]:!!taught&&(k==='teach'||k==='no')&&!s.known.includes(k==='teach'?'yes':'no'))
+  s.open=Object.fromEntries(Object.entries(s.open).filter(([k])=>wants(k)))
+  if(Object.keys(s.open).length)s.stage=Math.min(s.stage,2)
+  if(!raw.open&&taught)s.known=s.known.filter(k=>k!=='no')
   return copy(s)
 }
 
