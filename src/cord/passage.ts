@@ -177,6 +177,7 @@ export class Passage{
     thread.home(this.dir)
     const along=own>.4?(v.x*this.dir.x+v.z*this.dir.z)/own:0
     if(along>.3){
+      thread.rewind()
       // However near the arch is, it is forty seconds away: the cord gives only as fast as that.
       this.effort+=dt
       const give=clamp((thread.paid-1.6)/Math.max(1,work-this.effort),.07,1.5)
@@ -207,7 +208,7 @@ export class Passage{
         // Their own word is read, never heard.
         void slate.say(name?name+'.':passage.threshold,{hold:3,mute:!!name})
       }
-      if(this.named&&this.read<0&&!slate.busy)this.read=this.clock
+      if(this.named&&this.read<0&&!slate.busy){this.read=this.clock;thread.beckon()}
       // Eased to a stop: whatever they gain on the arch is given less and less, and after `rest` seconds none.
       const give=1-smoothstep(this.clock-this.halt,0,rest)
       if(near<this.edge&&g){

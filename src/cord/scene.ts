@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {World} from '../world'
 import type {Story} from './director'
-import {word,type Ask,type Answer,type Verb} from './script'
+import {word,stands,type Ask,type Answer,type Verb} from './script'
 import {archTo} from './ways'
 import {nigh,clearance,type Due} from './listeners'
 
@@ -16,9 +16,9 @@ export type Device='keys'|'touch'|'pad'
 export const letters:Record<'pulse'|'rise'|'slow',Record<Device,string>>={
   pulse:{keys:'E',touch:'double-tap',pad:'X'},rise:{keys:'L',touch:'',pad:'LB'},slow:{keys:'T',touch:'',pad:'A'}}
 /** Seconds: in a room before its line; waiting before a letter; before a verb is no longer waited for;
- * that a question stands; and the window in which a second pulse makes it no. */
+ * and the window in which a second pulse makes it no. (How long a question stands is `stands`, script.ts.) */
 export const patience=40
-const settle=4.5,enough=16,open=75,pause=1.2
+const settle=4.5,enough=16,pause=1.2
 /** Seconds a question may stand before someone who has never pulsed is shown how, and how long a room where a
  * pulse matters is given before they are. Until then the small one asks for it without a word (listeners.ts). */
 const unanswered=14,letter=20
@@ -72,7 +72,7 @@ export class Scene{
   /** The yes has been taught in this room, the no shown; when the last pulse was given; and how long the small one
    * has been looking at the visitor's cord before the first thing it ever says. */
   private taught=false;private told=false;private knocked=-9;private gazing=0
-  private rode=false;private did=false;private hinted=false;private wording=false
+  private rode=false;private rose=false;private did=false;private hinted=false;private wording=false
   /** When the small one was first wanted in sight for what comes next (0: it is not), and whether the pulse's letter is up. */
   private wanted=0;private lettered=false
   /** Seconds the Skymall has been open to the visitor. */
@@ -112,7 +112,7 @@ export class Scene{
     this.notes=this.popped=this.mark=this.wanted=0
     this.q=this.reply=this.demo=undefined
     this.steady=0;this.homed=false
-    this.rode=this.did=this.hinted=this.wording=this.lettered=false
+    this.rode=this.rose=this.did=this.hinted=this.wording=this.lettered=false
     // What was taught stays taught: a room come back to, or a reload, does not teach it again.
     const k=this.s.data.known
     this.taught=k.includes('yes');this.told=k.includes('no')
@@ -325,7 +325,7 @@ export class Scene{
   private answer(p:T.Vector3){
     const q=this.q,s=this.s
     if(!q)return
-    const walked=q.kind!=='no'&&p.distanceTo(q.at)>11,wait=q.kind==='no'?unsure:open
+    const walked=q.kind!=='no'&&p.distanceTo(q.at)>11,wait=q.kind==='no'?unsure:stands(q.ask.id,s.data.known.includes('pulse'))
     const a:Answer|undefined=q.knocks>1?2:q.knocks?(s.clock-q.last>pause?1:undefined):s.clock-q.since>wait||walked?0:undefined
     if(a===undefined)return
     this.q=undefined
@@ -366,7 +366,8 @@ export class Scene{
   }
   private done(v:Verb,w:World){
     const s=this.s
-    return v==='rise'?s.e.flight.active&&w.altitude>1.4:v==='slow'?w.timeScale<.6&&!s.slow:v==='wade'?w.presence.wet&&w.presence.active:
+    // Risen once is risen: come down again before the small one could be seen saying what it has to, it still says it.
+    return v==='rise'?this.rose||=s.e.flight.active&&w.altitude>1.4:v==='slow'?w.timeScale<.6&&!s.slow:v==='wade'?w.presence.wet&&w.presence.active:
       v==='ride'?this.rode&&!w.rides.active:v==='pop'?this.popped>0:v==='notes'?this.notes>=3:this.did
   }
   // The World Disc: when they have all come to the edge beside the visitor, the small one asks, and one word is taken.

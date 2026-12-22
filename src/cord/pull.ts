@@ -23,8 +23,6 @@ const chairs:[number,number,number][]=[[.53,0,0],[-.6,0,.04]]
 const wait=2.9
 /** Seconds into it before the small one says its line; and, sitting, how far down the eye has come by then. */
 const breath=1.6,down=.5
-/** Metres: how near the small one stands to say it to someone sitting. */
-const beside=4.5
 /** How far the eye comes down, sitting. */
 const sitting=.62
 
@@ -100,7 +98,7 @@ export class Pull{
           // Said once they have settled into it, by the small one beside them where they can see it, and only when it
           // has nothing else to say or ask: a question, a reply or an earlier room goes before it.
           const l=this.listeners,a=l.small
-          if(this.calling&&a&&a.visible&&l.shown&&l.framed&&Math.hypot(a.position.x-p.x,a.position.z-p.z)<=beside){this.said=true;void this.slate.say(this.line!)}
+          if(this.calling&&a&&l.speakable()){this.said=true;void this.slate.say(this.line!)}
         }
       }else{
         const at=this.seats.find(s=>Math.hypot(p.x-s.x,p.z-s.z)<.8)

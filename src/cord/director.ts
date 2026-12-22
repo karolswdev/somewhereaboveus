@@ -203,7 +203,7 @@ export class Story extends Progress{
   constructor(readonly e:Engine,readonly audio:Soundtrack,root:HTMLElement,readonly device:()=>Device,picture:HTMLElement,snap:()=>string,go:(room:string)=>void){
     super()
     this.slate=new Slate(root)
-    this.strip=new Strip(e);this.thread=new Thread(e);this.listeners=new Listeners(e)
+    this.strip=new Strip(e);this.thread=new Thread(e);this.thread.tape=()=>audio.tape();this.listeners=new Listeners(e)
     this.below=new Below(audio);this.stops=new Stops(audio)
     this.album=new Album(picture,snap)
     this.passage=new Passage(e,this,this.strip,this.thread,this.below,this.slate,this.listeners,this.album)
