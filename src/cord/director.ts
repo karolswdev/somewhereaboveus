@@ -500,7 +500,7 @@ export class Story extends Progress{
     // Nothing in the Ochre Basin answers but the sea it was: one slow wave, and it does not keep anyone.
     if(w.id==='desert'&&!this.scene.asking){if(this.clock-this.waved>9){this.waved=this.clock;this.below.swell()}return false}
     // (An answer to what another room asked turns a hood, and asks nothing of whoever stands here.)
-    if(w.id!=='desert'&&this.listeners.pulse(this.e.camera.position)&&!(this.scene.away&&this.scene.asking))this.turned=true
+    if(w.id!=='desert'&&this.listeners.pulse(this.e.camera.position)&&!(this.scene.away&&(this.scene.asking||this.hold.taut)))this.turned=true
     // Given at the edge, it goes all the way down.
     if(this.down>=0){this.under?.pulse();this.sent=this.clock}
     if(this.scene.knock()||this.passage.phase==='open'||this.holding||this.veiled||this.down>=0||this.lasting){

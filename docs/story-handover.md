@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 24 merged (streams T, L, H and X on top of round 23), checked in short targeted runs and as a local production build. No full night has been played on the merge: the owner asked for none. Never pushed. The nine walk-home no lines are approved, recorded and in. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 25 merged (streams O, E, S and Q on top of round 24), checked in short focused runs; `npm run build` succeeds but the build was not opened. No full night, by the owner's decision. Never pushed. **Three things wait for the owner's eye and ear before any other object is built: the car, the new effect, the new pulse sound** (`analysis/qa/cord/r25/owner-reel/`). Production is unchanged.
 
 ## What it is
 
@@ -10,8 +10,8 @@
 
 1. You have left your body for one night. A cord of light ties you to where you really are, and it grows heavier through 34 rooms.
 2. Every room is somebody's copy of an ordinary place, recorded over the tape that still holds the original. The picture always keeps its VHS look.
-3. Your pulse (**E**) tears the tracking for a moment, and the older recording ghosts through: an ordinary object, two seconds of ordinary sound.
-4. The hooded residents let their cords go and forgot. One small one follows you and asks nine questions about your own life; you answer with one pulse, two, or none.
+3. Your pulse (**E**) lets the older recording through: an ordinary object comes up in the room like a photograph, stands there solid for two seconds with its ordinary sound, and goes.
+4. The hooded residents let their cords go and forgot. One small one follows you and asks nine questions about your own life; you answer with one pulse or two, and the arch to the next room waits until you do.
 5. At the World Disc you look down at an empty chair, a lit screen and a window at the real hour. In the maze you either walk on through a gold arch, which is staying, or walk back along the cord while the night rewinds, which is going home.
 
 ## Play a clean game locally
@@ -44,8 +44,11 @@ All of it is in `src/cord/`. The contract for each is in [story-engine.md](story
 | `passage.ts` | The last room: the gold arch, the walk back, the rewind, the way home, the last black. |
 | `state.ts` | The ticket: its fields, validation, storage, the count of days and of time away. |
 | `ticket.ts` | The Ticket panel: download, load, start over. |
-| `strip.ts` | The tape-over: the tear, how much of the older recording is through, the gilding. |
-| `ghost.ts` | The pass that photographs the older recording's things and plays them back under the dream. |
+| `strip.ts` | How the older recording comes, stands and goes; the breath of snow where there is none; the gilding. |
+| `ghost.ts` | Draws the older recording's things into the room at their depth, lit by it, before the film. |
+| `hold.ts` | The arch held while the room wants an answer. |
+| `below/turn.ts` | What a pulse sounds like. `turning` is the switch. |
+| `leaks/wipers.ts` | The car's wipers, and the light in it. |
 | `thread.ts` | The cord's live end: the 2.4 m chain from the hip, flight, rides, the pull along the walk, `along`, `kick`. `burden` is the weight on flight. |
 | `route.ts` | The walk as a record: crumbs laid, smoothed, locked, reeled in, loops let go, thinned, sampled. |
 | `drape.ts` | Floor heights for the cord and stair spans, written to the ribbon. |
@@ -99,6 +102,44 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
 
+## Round 25 (22 December 2026): merged, focused checks only
+
+Built from the owner's verdict after playing (`analysis/qa/cord/r25/OWNER-DECISIONS.md`). Merged O, E, S, Q without conflicts, `npx tsc --noEmit` 0 after each; then S's `wiring.patch` and O's `for-E.patch`. What it does is in [story-engine.md](story-engine.md), "Round 25". Evidence: `analysis/qa/cord/r25/{O,E,S,Q}/` and, for the merge, `r25/merge/` (Vite on 6120, `serve.mjs`).
+
+**The owner's reel** (`r25/owner-reel/`, rebuilt by `merge/reel-car.mjs`, `reel-pulse.mjs`, `film.mjs`, `turn.mjs`, `labels.mjs`, `reel.sh`, `concepts.mjs`): `car.mp4`, `pulse-sound.mp4`, `yes-no.mp4`, `concepts.jpg`. The car is only in Silver Pools in the game; the Skymall part of `car.mp4` is staged for the film and says so.
+
+| What | On the merge |
+| --- | --- |
+| Lessons | `can you see the gold.` with one key, `is it raining here.` with two; each taken only from the visitor's own pulses |
+| Asked again | Pyramids: `listen.`, then the question again 16.5 s later, answered |
+| The arch held | Curtain, the `pool` room, Evapopark, Villa, Masks, Terrace: held 7 s of pushing, small one in the picture in every sample from 2 s, let go at once on two pulses, crossed. The Villa, Masks and `pool` runs were before the last fixes |
+| The car, effect and sound together | Silver Pools, outside and from the back seat with the wipers going; staged in the Skymall |
+| Loading, two rooms new to the browser with every shader new | room drawn after 1.3 and 1.8 s; first visible 430 ms after it was asked for. A room drawn in 0.2 s showed nothing |
+| Leaving Vesper Falls 0.9 s after the pulse | the bell and the lowered room stop with it |
+| Leaving Story Mode with the car through | nothing left behind |
+
+0 page errors in all of these.
+
+**Fixed on the merge.** codex reviewed the four streams together (`merge/codex-1.txt`) and then the fixes (`merge/codex-2.txt`).
+
+- The object's sound ended about 0.35 s before the picture. A held pulse asked for again could sound on for half a minute after being let go. A pulse's sound went along into the next room. A bell decoded late rang early and ended late.
+- Coming down from the air behind a held arch threw the visitor forward (48 m/s in `merge/sims.mjs`, now at most 1.3).
+- An answer to a question carried into another room could start that room's encounter. The first lesson could begin over what the pulse had brought.
+- The loading display did not wait for the shaders of what lies under the room.
+- The car broke into bright sparks as it came and went through the water.
+
+**Still open after round 25**
+
+- **Nobody has listened to any of it.** Sound was judged by levels only. On a late ticket the heart (below 90 Hz) is far louder than the rest of the mix (stream E: about 16 dB), and this has not been changed.
+- If a warble is still heard on a pulse, it is the base game's own resonance, which story mode shares with Free Explore. It was left alone.
+- With Dream Time held at a held arch, the room's sound can stay a little too low until Dream Time ends (codex 1, item 4; left).
+- Every other object is still the old low-poly model, and the new effect shows them more plainly than before. Neon Spires' driver's seat uses the old car.
+- The car: 118,286 triangles against an aim of 40 to 90 thousand; at the far left of the alcove its inner edges show; frame cost was not measured.
+- The primitive stand-in shows if a pulse comes before a model has loaded.
+- At Vesper Falls the small one is in the picture for only half of the 2.5 s after it speaks to somebody who keeps walking (Q).
+- Not tried: a whole night, a lesson timing out, the Apex and the tall one's lamp with the new sound, a real phone or pad, Safari, Firefox.
+- `analysis/cord-strip.mjs` still tests the old tear.
+
 ## Round 24 (22 December 2026): merged, focused checks only
 
 The ranked fixes of `analysis/qa/cord/r23/REVIEW.md` and the loading display (`r23/OWNER-DECISIONS.md`, whose last section says: no full night in this merge). Merged T, L, H, X without conflicts, `npx tsc --noEmit` 0 after each. Then wired: H's patch to `Listeners.last()`, `regard()` called directly, the lamp's line on `Slate.ready`. What each stream built is in [story-engine.md](story-engine.md), "Round 24". Evidence: `analysis/qa/cord/r24/{T,L,H,X}/` and, for the merge, `r24/playthrough/` (Vite on 6021 by `serve.mjs`, the build on 6020). 0 page errors.
@@ -141,7 +182,7 @@ The ranked fixes of `analysis/qa/cord/r23/REVIEW.md` and the loading display (`r
 - Backward from the maze's entrance can reach the arch before the first all-no line (codex, older).
 - A room's first entry takes 3 to 9% longer (X). Private windows and new browser versions count as new. Safari and Firefox were not run.
 
-**The owner's verdict after playing round 23, for round 25** (full text in `r23/OWNER-DECISIONS.md`): yes and no are never taught, and a question must be asked again until it is answered; the ordinary objects look like cheap low-poly assets; the effect that brings them through looks bad; its hiss and warble are hated and are to be replaced (the objects' own sounds stay).
+**The owner's verdict after playing round 23, answered in round 25** (full text in `r23/OWNER-DECISIONS.md`): yes and no are never taught, and a question must be asked again until it is answered; the ordinary objects look like cheap low-poly assets; the effect that brings them through looks bad; its hiss and warble are hated and are to be replaced (the objects' own sounds stay).
 
 ## Round 23, the full night (22 December 2026)
 

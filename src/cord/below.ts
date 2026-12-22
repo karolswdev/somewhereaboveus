@@ -112,8 +112,9 @@ export class Below{
   /** The same as a leak, for a sound that something is then said about. Not decoded yet, it is waited for a moment and
    * never played later than that. `rung` is called once: true as it is heard; false where it will not be (no sound yet,
    * no recording, too late, or let go by `hush`). Never after `silence` or `unring`: the room is gone. */
-  ring(sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void){
-    const now=performance.now(),by=this.due?.by??now+late*1000,waited=!!this.due,since=(now-by)/1000+late
+  ring(sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void,waiting?:number){
+    // (`waiting`: until when it is waited for, asked again from `update`. A new pulse is timed from itself.)
+    const now=performance.now(),by=waiting??now+late*1000,waited=waiting!==undefined,since=(now-by)/1000+late
     this.due=undefined
     if(waited&&now>=by-20){rung(false);return}
     // (A context that is not running would take it and play it whenever it next is.)
@@ -218,7 +219,7 @@ export class Below{
   /** Timed on the audio clock, so neither a slowed hour nor a long frame moves a beat. */
   update(_dt:number){
     const d=this.due
-    if(d)this.ring(d.sound,d.seconds,d.gain,d.under,d.rung)
+    if(d)this.ring(d.sound,d.seconds,d.gain,d.under,d.rung,d.by)
     const w=this.weight,ch=w<0&&!this.want&&!this.calmed&&!this.calming?this.chain:this.open()
     if(!ch)return
     const now=ch.c.currentTime,k=this.coming
