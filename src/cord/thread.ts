@@ -166,10 +166,12 @@ export class Thread{
   // cord is first seen. `looking`: seconds it has been in sight so far.
   private kicked=-1
   private kickSeen=false
-  // The bead that shows the way home: seconds since it was sent (-1: none).
+  // The bead that shows the way home, or the owed one: seconds since it was sent (-1: none).
   private shown=-1
   private owed=false
   private owedSent=false
+  // The owed one is on its way, and none of it has been seen yet.
+  private replay=false
   private looking=0
   private probe=new T.Vector3()
   // How fast the visitor went last frame, on the plan.
@@ -208,6 +210,8 @@ export class Thread{
     this.holding=false;this.held=0;this.loopSide=0;this.steps=0;this.swung=false;this.since=9;this.tether.swing=-1;this.turnAt=0;this.headings.fill(this.e.yaw)
     this.mode='floor';this.pin=undefined;this.read=-1;this.moved=false;this.pushes.length=0;this.away=1e9
     this.drape.strand.u.kick.value.set(-1e4,1);this.shown=-1
+    // (Gone through an arch before any of the owed bead was seen: it is owed here.)
+    if(this.replay){this.replay=this.owedSent=false;this.owed=true}
     this.body=this.e.yaw;this.at.copy(p)
     const gate=arch.gate??w.gates.find(g=>Math.hypot(g.x-arch.at.x,g.z-arch.at.z)<2.5)
     this.seed(w,arch,gate,p)
@@ -246,15 +250,18 @@ export class Thread{
   kick(){
     this.bead();this.shown=-1
     // (The first pulse of a night: whatever was owed on an earlier one on this cord is forgotten.)
-    this.kicked=0;this.kickSeen=false;this.owed=false;this.owedSent=false
+    this.kicked=0;this.kickSeen=this.owed=this.owedSent=this.replay=false
   }
-  /** The way home, shown once: one bright bead runs down the cord from the hip to the arch over two seconds. Nothing of
-   * the first pulse's is touched or owed for it. */
+  /** The way home, shown once: one bright bead runs down the cord from the hip to the arch over two seconds. A bead still
+   * owed for the first pulse stays owed, and one still on its way that nobody has seen becomes owed: it goes after this. */
   beckon(){
     if(!this.w||this.gone>=0)return
-    this.kicked=-1;this.owed=false
-    this.bead();this.shown=0
+    if(this.replay||this.kicked>=0&&!this.kickSeen&&!this.owedSent){this.owed=true;this.owedSent=false}
+    this.kicked=-1
+    this.bead();this.shown=0;this.replay=false
   }
+  /** Another ticket, or none: nothing of the last one's first pulse is owed. */
+  forgive(){this.kicked=this.shown=-1;this.kickSeen=this.owed=this.owedSent=this.replay=false;this.drape.strand.u.kick.value.set(-1e4,1)}
   /** They are walking home this frame (asked every frame they are, however slowly): the tape is heard to run back. */
   rewind(){this.homing=true}
   private bead(){
@@ -383,17 +390,23 @@ export class Thread{
   private beads(dt:number){
     const u=this.drape.strand.u
     // (It takes its two seconds whatever the room's hour is doing: that is slowed at the last arch.)
-    if(this.shown>=0){this.shown+=dt;u.kick.value.x=u.tm.value-this.shown;if(this.shown>2.4)this.shown=-1}
+    if(this.shown>=0){
+      this.shown+=dt;u.kick.value.x=u.tm.value-this.shown
+      const d=this.shown*u.kick.value.y*.5
+      if(this.shown>2.4)this.shown=-1
+      if(this.replay&&(this.shown<0||this.inView(d-.6,d+.6,1)))this.replay=false
+    }
     if(this.kicked>=0){
       // On the room's clock, as the bead itself runs; and where it is drawn.
       const age=u.tm.value-u.kick.value.x,d=age*u.kick.value.y*.5
       if(!this.kickSeen&&this.inView(d-.6,d+.6,1))this.kickSeen=true
       if(age>2.4||age<0){this.kicked=-1;if(!this.kickSeen&&!this.owedSent)this.owed=true}
     }
-    if(!this.owed||this.gone>=0||this.paid<2){this.looking=0;return}
+    // (Never two at once: it waits for the one on its way.)
+    if(!this.owed||this.shown>=0||this.gone>=0||this.paid<2){this.looking=0;return}
     // Seen: a good stretch of it, lit, in the picture, for a moment.
     if(!this.inView(.8,15,6)){this.looking=0;return}
-    if((this.looking+=dt)>.3){this.owed=false;this.owedSent=true;this.bead()}
+    if((this.looking+=dt)>.3){this.owed=false;this.owedSent=true;this.bead();this.shown=0;this.replay=true}
   }
   // At least `need` of the drawn points between `d0` and `d1` metres along it from the body are in the picture.
   private inView(d0:number,d1:number,need:number){
@@ -583,7 +596,7 @@ export class Thread{
   }
   private readY=(i:number)=>this.restY(i)
   // Where the cord lies at crumb `i`, for a stretch being let go.
-  private restY(i:number){const k=this.walk.c[i];return k.kind==='floor'?this.drape.ground(k.x,k.z,k.level):k.kind==='gate'?this.drape.sillY:k.y}
+  private restY(i:number){const k=this.walk.c[i];return k.kind==='floor'?this.drape.drawn(k.s)??this.drape.ground(k.x,k.z,k.level):k.kind==='gate'?this.drape.sillY:k.y}
   // From (x, z), `metres` back along the walk, on the floor, into `out`.
   private back(x:number,z:number,metres:number,out:T.Vector3){
     const r=this.walk,c=r.c

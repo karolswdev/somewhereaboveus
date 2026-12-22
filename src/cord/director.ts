@@ -166,8 +166,8 @@ export class Story extends Progress{
   here=false
   clock=0;age=0;still=0
   /** Pulses given in this room, and whether one of them turned a hood; and when something first came through (-9: nothing has).
-   * At Vesper Falls, when the bell was first heard. */
-  pulses=0;turned=false;leaked=-9;private rang=false
+   * At Vesper Falls, when the bell was first heard, or failing that when it was first known that it would not be (`unheard`). */
+  pulses=0;turned=false;leaked=-9;private rang=false;private unheard=-9
   /** At the World Disc: seconds the room below has been looked at since it came near enough to be made out, and when a
    * pulse was last given down to it (-9: none). scene.ts asks only once it has been looked at, and has answered. */
   watched=0;sent=-9
@@ -274,7 +274,7 @@ export class Story extends Progress{
    * black) was the old ticket's, and is let go before the new one is played. */
   override restore(text:string){
     if(!super.restore(text))return false
-    this.forget();this.album.forget()
+    this.forget();this.album.forget();this.thread.forgive()
     const on=this.active
     this.leave()
     this.active=on
@@ -284,7 +284,7 @@ export class Story extends Progress{
   /** The ticket is erased: no crossing is carried over into whatever room comes next. */
   override erase(){
     super.erase()
-    this.forget()
+    this.forget();this.thread.forgive()
   }
   /** The visitor is going through an arch: `gate`, in the room they are leaving (found by `to` if not given). */
   crossed(from:string,to:string,gate?:Gate){
@@ -333,7 +333,7 @@ export class Story extends Progress{
     const beat=this.beat=beatOf[id]
     this.here=!d.ending&&i===d.at
     this.clock=this.age=this.frames=this.still=this.pulses=this.gaze=this.retone=this.found=this.hangs=0;this.arrived=false
-    this.down=-1;this.pressed=-Infinity;this.laid=0;this.leaked=this.sent=-9;this.watched=0;this.rang=false
+    this.down=-1;this.pressed=-Infinity;this.laid=0;this.leaked=this.sent=-9;this.watched=0;this.rang=false;this.unheard=-9
     this.scene.enter()
     this.strip.keep=id==='park'?1:0
     this.strip.gild(d.ending==='stayed'?.35*(1-this.fade):0)
@@ -525,10 +525,16 @@ export class Story extends Progress{
     // The first time, it is the hum of the room the night began in. (Not at Vesper Falls: there it is the bell.)
     const span=held?45:seconds+.7
     // At Vesper Falls what is said next is about the bell: it is counted from when the bell is really heard, and only
-    // where it cannot be heard, from when that is known (a bell heard after that is counted from again).
+    // where it cannot be heard, from when that was first known (asked for again and not heard again, it is no later; a
+    // bell heard after that is counted from again).
     if(w.id==='citadel'){
       if(!this.rang)this.leaked=-9
-      this.below.ring(l.sound,span,gain,.32,heard=>{if(this.w===w&&!this.rang){this.leaked=this.clock;this.rang=heard}})
+      this.below.ring(l.sound,span,gain,.32,heard=>{
+        if(this.w!==w||this.rang)return
+        if(heard)this.leaked=this.clock
+        else{if(this.unheard<0)this.unheard=this.clock;this.leaked=this.unheard}
+        this.rang=heard
+      })
     }
     else{
       if(this.leaked<0)this.leaked=this.clock
