@@ -115,20 +115,29 @@ The ranked fixes of `analysis/qa/cord/r23/REVIEW.md` and the loading display (`r
 | Bead owed, Falls line under failed bells | still sent after the bead home; 1.63 and 2.77 s |
 | The last black | a key at 15.5 s answered at 17.0 s; two at once, one navigation |
 | Lunar Rotunda | the harness caught on the stair post, stepped back and crossed on foot |
+| Walk home on a phone shape (390×844), from the line and from the entrance | 3 lines each, hood in the picture for all of each (0 of 68 from the line before the fix below); the stricter whole-in-the-picture test fails in most samples |
+| Questions on a phone shape | Villa 6.7 and 7.5 s after stopping; Valley about 5 s in, stood at the entrance |
+| Staying, a second ticket | halted 6.49 m off, held 4.5 s with nothing, stayed 0.45 s into a fresh step; `let me hold it once.` framed at 3.25 m; three later days and a new night as before |
 | Loading, on the production build | shown for three rooms new to it, not for the same three after a reload; longest still moment 17 ms |
-| Loading, every program made new (dev) | shown throughout in Masks, and in Sanctum and Masks as the story dresses them; longest still moment 367 ms, before it is up |
+| Loading, every program made new (dev) | shown throughout in Masks, and in Sanctum and Masks as the story dresses them; longest still moment 367 ms, as it comes up |
+
+**Fixed on the merge** (`listeners.ts`, found by codex, `r24/playthrough/codex.txt`)
+
+- On a narrow screen, somebody who walked to the line and turned home had the small one behind them for all three answers. It now keeps 1.15 m to the side until it is before them. Reproduced in the browser, then fixed (`tall-before/`, `tall-after/`).
+- The glance home could turn it away as the first answer began, for somebody who had backtracked and set off early. It now gives way to the answer. Reproduced by codex in a simulation only.
 
 **The harness** (`r24/playthrough/cord-run.mjs`, `cord-night.mjs`): when it is stuck on the gold it steps back and goes round (logged in `backs`); distance, framing and facing are logged when words come up (`up`); the Terrace wait is counted; the walk home is logged frame by frame. The step back was run in the Rotunda only, so 33 of 33 crossings is still unproven.
 
-**Not checked on the merge:** a whole night, a night of noes from the start, the stay ending, Apex's bend, portrait screens, and anything by ear.
+**Not checked on the merge:** a whole night, a night of noes from the start, Apex's bend, and anything by ear.
 
 **Still open**
 
 - Someone who never stops walking is not asked at Silver Pools (and, from stream L, in the Valley). At Vesper Falls and the Terrace the small one can leave the picture just after it asks (L).
 - Seated and looking down more than about 0.55 rad, the Terrace line waits. Pressed against the organ's keys there is nowhere to be seen (L).
-- On a phone-shaped screen the Valley's and the Villa's questions did not come within 45 s in stream H's try. Not traced.
+- Stopped with a wall or a column filling the picture (easily done on a phone, at the Valley's far arch), nothing is said until they look elsewhere.
+- The stay run logged 12 browser warnings, `GL_INVALID_VALUE: glGetProgramiv` (round 23's had none). Nothing was seen to go wrong. Most likely the loading display's question about a program that has just been let go (`Engine.unmade`); not proven.
 - The World Disc: it asks with its back turned (staged apart, left).
-- Setting off for home the moment the name has gone, the visitor mostly walks past the small one's glance home (in the picture 6% of it on the merge).
+- Setting off for home the moment the name has gone, the visitor mostly walks past the small one's glance home (in the picture 6% of it on the merge; all of it for someone who stands).
 - Backward from the maze's entrance can reach the arch before the first all-no line (codex, older).
 - A room's first entry takes 3 to 9% longer (X). Private windows and new browser versions count as new. Safari and Firefox were not run.
 

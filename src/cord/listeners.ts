@@ -1920,7 +1920,8 @@ export class Listeners{
     }else{
       const {x:fx,y:fz}=this.fore
       // (Far enough ahead that somebody looking level has all of it in the picture; and less to one side in a narrow one.)
-      const c=this.e.camera,side=clamp(1.6*Math.tan(c.fov*Math.PI/360)*c.aspect,.3,1.3)*this.flank
+      // (But well out past their shoulder until it is before them: nearer, they would be in its way.)
+      const c=this.e.camera,past=(a.x-p.x)*fx+(a.z-p.z)*fz<1?1.15:.3,side=clamp(1.6*Math.tan(c.fov*Math.PI/360)*c.aspect,past,1.3)*this.flank
       tx=p.x+fx*3.2-fz*side;tz=p.z+fz*3.2+fx*side;top=3.4
     }
     const dx=tx-a.x,dz=tz-a.z,left=hypot(dx,dz),going=left>(this.step>.05?.1:held?.9:.3),now=off(a.x,a.z)
@@ -1949,6 +1950,8 @@ export class Listeners{
   // Which way it faces while it does; nothing otherwise. Its hood goes first and its body after (`update`). Somebody
   // who had their back to it the whole time has it once more, when they first turn round to it at the line.
   private homeface(dt:number,a:T.Vector3,p:T.Vector3,held:boolean){
+    // (Not once it has turned to them to give an answer back.)
+    if(this.company==='home'&&this.flight.minds){this.homing=0;this.homeAgain=false;return}
     if(this.homing<=0){
       if(!held)this.homeAgain=false
       if(!this.homeAgain||this.speaking||!this.glimpsed)return
