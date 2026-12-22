@@ -157,6 +157,8 @@ export const five:Partial<Record<RoomId,(w:World)=>T.Group>>={
     // glass, and the alcove behind the water is as wide as its cabin: the walls there are its doors.
     const car=k.bake('car',w,4.6,-7.55,0,.062)
     car.children[0].scale.setScalar(1.22)
+    // The curtain (z -7.91, from x 3.2 to 7.78) falls through it, not over it: from either side the car stands in front of the water.
+    car.userData.parts=new T.Vector4(0,0,1,7.91);car.userData.breadth=new T.Vector2(3.2,7.78)
     return car
   },
   // Street lamps through trees. Under the globes of the bridge, what they

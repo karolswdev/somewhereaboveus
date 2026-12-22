@@ -1,0 +1,69 @@
+--- a/src/cord/ghost.ts
++++ b/src/cord/ghost.ts
+@@ -50,7 +50,7 @@
+ 
+ const veneerFragment=/* glsl */`
+ uniform sampler2D plate,depth;uniform vec2 px;uniform float on,line,tone,leaving,sharp,colour,time,early;
+-uniform mat4 back;uniform vec4 parts;uniform vec2 stands;uniform vec3 grey;
++uniform mat4 back;uniform vec4 parts;uniform vec2 breadth;uniform vec2 stands;uniform vec3 grey;
+ ${Y}
+ void main(){
+   if(on<.5)discard;
+@@ -79,9 +79,10 @@
+   float front=z;
+   if(parts.w!=0.){
+     vec4 p0=back*vec4(uv*2.-1.,-1.,1.),p1=back*vec4(uv*2.-1.,1.,1.),pl=parts;
+-    pl.w-=.4*sign(dot(pl,p0/p0.w));
++    float eye=dot(pl,p0/p0.w);pl.w-=sign(eye)*min(.4,.6*abs(eye));
+     float f0=dot(pl,p0),f1=dot(pl,p1),cut=f0/(f0-f1);
+-    if(cut>0.&&cut<z)front=cut;
++    vec4 on=mix(p0,p1,cut);float x=on.x/on.w;
++    if(cut>0.&&cut<z&&x>breadth.x&&x<breadth.y)front=cut;
+   }
+   float k=1.;
+   if(tone<1.){
+@@ -178,7 +179,7 @@
+   try{r.compile(what,e.camera,target)}finally{r.setRenderTarget(was)}
+ }
+ 
+-const none=new T.Vector4()
++const none=new T.Vector4(0,0,0,0),nowhere=new T.Vector2()
+ /** Whatever a thing was painted with: a real model's own material, or the flat paint of one made here. */
+ type Paint=T.MeshPhysicalMaterial&T.MeshLambertMaterial
+ type Lamp=T.PointLight|T.SpotLight
+@@ -195,7 +196,7 @@
+     plate:{value:null as T.Texture|null},depth:{value:null as T.Texture|null},px:{value:new T.Vector2()},line:{value:3},on:{value:0},
+     back:{value:new T.Matrix4()},stands:{value:new T.Vector2(0,1)},
+     /** A plane of the room's (a sheet of falling water) that the thing stands through and is not hidden by. w 0: none. */
+-    parts:{value:new T.Vector4()},
++    parts:{value:new T.Vector4(0,0,0,0)},breadth:{value:new T.Vector2()},
+     /** What the film of this room will develop as a plain warm grey. */
+     grey:{value:new T.Vector3(1,1,1)}}
+   private g={contact:this.u.contact,threw:this.u.cast,on:{value:0},pressed:{value:null as T.Texture|null},spread:{value:null as T.Texture|null},
+@@ -290,7 +291,7 @@
+   add(group:T.Object3D){
+     if(!this.w)return
+     if(!this.things.includes(group))this.things.push(group)
+-    this.u.parts.value.copy(group.userData.parts??none)
++    this.u.parts.value.copy(group.userData.parts??none);this.u.breadth.value.copy(group.userData.breadth??nowhere)
+     const had=this.pairs.length
+     this.scan()
+     // Its pictures are made ready now, while the room is being built, not when the pulse comes.
+--- a/src/cord/leaks/real.ts
++++ b/src/cord/leaks/real.ts
+@@ -10,6 +10,7 @@
+ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+ import type {World} from '../../world'
+ import type {RoomId} from '../script'
++import {wipe} from './wipers'
+ 
+ const loader=new GLTFLoader()
+ 
+@@ -110,6 +111,7 @@
+     }
+     group.add(scene)
+     if(room==='suite')keep(w,group,scene)
++    if(room==='gallery')wipe(w,scene)
+     return true
+   },()=>false)
+ }
