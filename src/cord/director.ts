@@ -16,6 +16,7 @@ import {Ground} from './trail'
 import {Plan} from './plan'
 import {Passage,span} from './passage'
 import {Scene,patience,type Device} from './scene'
+import {Hold} from './hold'
 import {leakObject} from './leaks'
 import {release} from './real'
 import {roomBelow,said,vantage} from './disc'
@@ -34,8 +35,8 @@ import {route,beats,beatOf,titles,mode,passage as lines,type Beat,type RoomId} f
 // others. It dresses each room as it is built (the cord at the arch, who
 // listens, what is under the picture), and gives the pulse its meaning. What
 // the small one says and asks in the room the night has reached is scene.ts;
-// the last room is passage.ts. Nothing here gates a door: a visitor may walk
-// past every word of it.
+// the last room is passage.ts. Nothing here gates a door but one thing (hold.ts):
+// a question the visitor has not answered. Every other word may be walked past.
 const {clamp,smoothstep}=T.MathUtils
 const title=(id:string)=>zones.find(z=>z.id===id)!.title.split(' & ')[0]
 /** Where the tall one has just been, and how near it lets anyone come. In the observatory it stays. */
@@ -173,6 +174,8 @@ export class Story extends Progress{
   watched=0;sent=-9
   /** The picture is being held off: beside the one who turns, by a slowed hour, behind the water, over the edge. */
   holding=false;lasting=false;veiled=false;down=-1
+  /** The arch, while the room still wants an answer. */
+  readonly hold:Hold
   private scene:Scene
   /** The arch just gone through and how the small one was going through it with the visitor: kept from `crossed`
    * until the next room is dressed (`loaded`), then let go. Nothing else knows where a room was come in from. */
@@ -207,6 +210,7 @@ export class Story extends Progress{
     this.below=new Below(audio);this.stops=new Stops(audio)
     this.album=new Album(picture,snap)
     this.passage=new Passage(e,this,this.strip,this.thread,this.below,this.slate,this.listeners,this.album)
+    this.hold=new Hold(e,(level,seconds)=>this.below.quiet(level,seconds),()=>this.scene.holds&&!this.passage.carries)
     this.scene=new Scene(this)
     this.pull=new Pull(e,this.slate,this.below,this.listeners,this.strip,()=>this.relay(),
       ()=>!this.scene.asking&&!this.scene.calling&&!this.scene.due&&!this.slate.busy&&!this.album.showing)
@@ -218,8 +222,8 @@ export class Story extends Progress{
     this.slate.voice=(text,near)=>{
       this.speech.say(text,near?this.listeners.small:undefined)
       // What was in the picture as they were asked is what comes back with the answer, on the way home (passage.ts).
-      const q=this.beat?.ask
-      if(q&&this.here&&text===q.q)this.album.mark(q.id,e.renderer.domElement)
+      const q=this.scene.beat?.ask
+      if(q&&(this.here||this.scene.away)&&text===q.q)this.album.mark(q.id,e.renderer.domElement)
     }
   }
   get label(){return this.started?mode.again:mode.label}
@@ -290,10 +294,13 @@ export class Story extends Progress{
   crossed(from:string,to:string,gate?:Gate){
     const g=gate??(this.w&&archTo(this.w,to))
     this.crossing=g?{from,gate:{x:g.x,y:g.y,z:g.z,yaw:g.yaw,width:g.width},...this.listeners.carry()}:undefined
-    // A question still standing is left behind with the room.
+    // (Only with nothing here left to answer, or back the way they came: a question still standing stays open.)
     this.scene.walked()
     if(this.w&&from==='maze'&&to===this.w.next&&this.passage.phase==='open')this.passage.stay()
   }
+  /** The arch to `to` does not take them: the room the night has reached still wants an answer (main.ts asks, of a step
+   * into an arch and of the key that goes on by itself). */
+  refuses(to:string){return this.active&&!!this.w&&this.hold.bars(to,this.scene.holds)}
   /** Whatever crossing was being carried is let go: the next room is reached some other way (a checkpoint, the
    * atlas, a restart, a ticket restored or erased, leaving the mode). */
   forget(){this.crossing=undefined}
@@ -306,7 +313,7 @@ export class Story extends Progress{
   unloaded(){
     const w=this.w
     if(!w)return
-    this.listeners.detach();this.thread.detach();this.stops.detach();this.passage.detach();this.pull.detach()
+    this.listeners.detach();this.thread.detach();this.stops.detach();this.passage.detach();this.pull.detach();this.hold.detach()
     this.below.unring()
     this.album.clear();this.slate.clear();this.slate.hint('');this.speech.hush()
     if(this.holding||this.lasting||this.veiled||this.down>=0)this.below.hush()
@@ -329,7 +336,8 @@ export class Story extends Progress{
   loaded(){
     if(!this.active)return
     const w=this.w=this.e.world,d=this.data,id=w.id as RoomId,i=route.indexOf(id)
-    if(!d.ending&&i===d.at+1){d.at=i;d.stage=0;this.save()}
+    // (Sent past an arch that was held for a question, the night does not go on with them. The question does: Scene.away.)
+    if(!d.ending&&i===d.at+1&&!this.scene.open){d.at=i;d.stage=0;this.save()}
     const beat=this.beat=beatOf[id]
     this.here=!d.ending&&i===d.at
     this.clock=this.age=this.frames=this.still=this.pulses=this.gaze=this.retone=this.found=this.hangs=0;this.arrived=false
@@ -425,11 +433,12 @@ export class Story extends Progress{
     if(d.ending!=='stayed')this.thread.attach(w,arch)
     this.listeners.arrive(crossing,arch)
     this.forget()
+    this.hold.attach(w,archTo(w,route[i+1]??w.next))
     if(id==='maze'&&d.at>=route.length-1&&d.ending!=='stayed')this.passage.attach(w)
     // What the small one may say here is fetched a moment after the room is up. The time away is said to the minute.
     const last=id==='maze'&&d.at>=route.length-1
-    if(d.at>=7&&d.ending!=='stayed'&&(this.here||last))
-      this.speech.learn(heard(beat,d.answers,last?[0,1,2,3,4].map(k=>lines.gone.replace('{span}',span(d.awayMs+k*6e4))):[]))
+    if(d.at>=7&&d.ending!=='stayed'&&(this.here||last||this.scene.away))
+      this.speech.learn(heard(this.scene.beat??beat,d.answers,last?[0,1,2,3,4].map(k=>lines.gone.replace('{span}',span(d.awayMs+k*6e4))):[]))
     if(this.opening>=0)w.arrival?.hold()
     else this.slate.room(title(id))
   }
@@ -481,7 +490,8 @@ export class Story extends Progress{
     // The first pulse of the night: one bead runs down the cord to the arch.
     if(!d.known.includes('pulse'))this.thread.kick()
     this.learn('pulse')
-    this.slate.hint('')
+    // (While a question stands the letters are its own, and go down under the visitor's hand: scene.ts.)
+    if(!this.scene.asking)this.slate.hint('')
     // The heart is what the pulse is made of.
     this.swell=Math.max(this.swell,.7)
     // Nothing in the Ochre Basin answers at all.
@@ -611,6 +621,8 @@ export class Story extends Progress{
     const p=e.camera.position,moving=speed>.25||w.rides.active
     this.clock+=dt;this.age+=dt
     this.still=moving?0:this.still+dt
+    // (On a ride nobody takes a step, and nothing holds them.)
+    if(w.rides.active)this.hold.frame(dt,p,false)
     // The cord let go of, held and going dark, and the visitor shown it: on the same clock as the cord itself.
     this.passage.after(dt)
     if(moving)this.slate.stir()
@@ -628,6 +640,7 @@ export class Story extends Progress{
     this.listeners.leads=this.scene.pending
     // What it will say next, so that it can come round in front of a walking visitor for it.
     this.listeners.due=this.scene.due||(this.pull.calling?'line':'')
+    this.listeners.stands=this.hold.near;this.listeners.between=this.hold.line
     this.listeners.update(dt,p)
     this.ways?.update(dt,p,this.clock,this.opening<0?1:0)
     this.gifts(w,p)
@@ -656,7 +669,7 @@ export class Story extends Progress{
     // Whoever has never given a pulse is asked for one without a word, where one would be answered: from the room's
     // line on, and while a question stands. Each time it looks at where the cord leaves them, the heart says so.
     const d=this.data
-    this.listeners.coax=this.here&&d.at>=7&&!d.known.includes('pulse')&&!!this.beat?.leak&&!this.album.showing&&(this.scene.asking||d.stage>0)
+    this.listeners.coax=this.here&&d.at>=7&&!d.known.includes('pulse')&&!!this.beat?.leak&&!this.album.showing&&!this.scene.asking&&d.stage>0
     if(this.listeners.pleading)this.swell=Math.max(this.swell,.5)
     // Kept as first seen, for the room that will remember it.
     if(remembered.has(w.id as RoomId)&&this.age>6&&this.opening<0&&!this.strip.level&&!this.album.has(w.id))this.album.keep(w.id)
@@ -666,13 +679,24 @@ export class Story extends Progress{
   // been let go of there without a word, the small one not being in the picture; its line is said to them as they go.
   // Once, and not to somebody already through the arch (`walked`).
   private converse(dt:number,w:World,p:T.Vector3){
-    const s=this.scene,q=this.here&&this.beat?.ask?.id==='off'&&s.asking?this.beat.ask:undefined
+    const s=this.scene,ask=this.here||s.away?s.beat?.ask:undefined,q=ask?.id==='off'&&s.asking?ask:undefined
     s.frame(dt,w,p)
-    const left=!!q&&!s.asking&&this.data.answers[q.id]===0
+    const left=!!q&&!s.asking&&s.unsaid
     if(left&&!this.slate.busy)void this.slate.say(q!.none)
     // For as long as it stands unanswered and they walk off from it, and until that has been said, it does not come
     // round in front of them. (Answered on the way, it does, as for any reply.)
-    this.listeners.lets=!!q&&s.asking&&this.data.answers[q.id]===undefined||(left||this.listeners.lets&&!s.asking&&!s.due)&&this.slate.busy
+    this.listeners.lets=this.hold.left>1.5&&(!!q&&s.asking&&!this.data.answers[q.id]||(left||this.listeners.lets&&!s.asking&&!s.due)&&this.slate.busy)
+  }
+  /** Answered in the room after its own, where they had been sent (Scene.away): the night has come on to where they are, at
+   * once, and what this room wants is what holds its arch. */
+  advance(){
+    const d=this.data,w=this.w,i=w?route.indexOf(w.id as RoomId):-1
+    if(!w||this.here||d.ending||i!==d.at+1)return
+    d.at=i;d.stage=0;this.here=true
+    this.save()
+    // (The gold of the World Disc leads to the edge first.)
+    if(w.id==='disc'){this.relay();this.lip=this.ways?.line?.at(-1)?.clone()}
+    this.speech.learn(heard(this.beat!,d.answers))
   }
   // Rooms 16 to 20 are long, open and say little. Each does one thing as the visitor comes in, without a pulse.
   private arrive(w:World,p:T.Vector3){
@@ -755,7 +779,9 @@ export class Story extends Progress{
   private cord(dt:number,speed:number){
     const d=this.data,t=this.thread,heft=this.heft
     t.drag=d.ending?0:draw[this.act]*smoothstep(speed,.4,2.2)
-    t.taut=clamp(heft*.45+smoothstep(t.paid,14,48)*(.25+.5*heft),0,1)
+    t.taut=Math.max(this.hold.strain,clamp(heft*.45+smoothstep(t.paid,14,48)*(.25+.5*heft),0,1))
+    // At its end, the heart comes up with it.
+    if(this.hold.strain>.2)this.swell=Math.max(this.swell,0.7*this.hold.strain)
     // It is not seen while walking forward. It is found by turning round, and the heart says so.
     if(!d.known.includes('cord')&&this.age>5&&t.paid>4){
       this.e.camera.getWorldDirection(this.look)

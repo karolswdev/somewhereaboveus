@@ -74,6 +74,13 @@
 /* Beside it, one word in the hand the lines are written in. */
 .slate .hint i{font:400 clamp(16px,1.3vw,20px)/1 Italiana,Georgia,serif;font-style:normal;letter-spacing:.06em;text-transform:lowercase}
 
+/* An answer: one key is yes, two are no. It comes with the small one's head, so it does not dawdle, and every cap has room
+   to go down. A finger's is a word, drawn in the same cap. */
+.slate .hint.answer{gap:.7em}
+.slate .hint.answer.on{opacity:.94;transition-duration:.35s}
+.slate .hint.answer b{padding:.62em .5em .62em .8em;border:1px solid #fff6e36b;border-radius:5px;background:#0b071c38}
+.slate .hint.answer b.given{border-color:#fff3d6;background:#fff3d638}
+.slate .hint.answer i{margin-left:.35em}
 /* Before the tape takes: black, at once. It lifts as slowly as it is told to. */
 .slate .dark{position:absolute;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity 1.6s ease-out,visibility 0s 1.6s}
 .slate .dark.on{opacity:1;visibility:visible;transition:none}
@@ -102,6 +109,9 @@ body.cord-opened :is(header,footer,#reticle,#destination,#stick,#chapter){transi
 /* Where the instruments fold to two rows, the counter and the letter keep clear of both. */
 @media(max-width:720px),(max-height:510px){.slate .counter{top:calc(max(env(safe-area-inset-top),4vh) + 96px)}}
 @media(max-width:720px){.slate .hint{bottom:calc(max(4vh,env(safe-area-inset-bottom)) + 54px)}}
+/* (A finger's two are as wide as the stick is near: under it.) */
+@media(pointer:coarse) and (max-width:720px) and (min-height:511px){.slate .hint.answer{bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px))}}
+@media(max-width:720px){.slate .hint.answer:not(.cap){font-size:10.5px;letter-spacing:.16em}.slate .hint.answer:not(.cap) i{font-size:15px}}
 @media(max-height:510px){.slate{--low:max(13vh,58px)}.slate .hint{bottom:max(4vh,env(safe-area-inset-bottom))}}
 
 /* A panel has the frame to itself, as it did with the old chapter. The last black is not a thing a panel interrupts. */

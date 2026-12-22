@@ -203,6 +203,8 @@ export class Engine {
     if(Math.abs(c.fov-goal)<.015)c.fov=goal
     c.updateProjectionMatrix()
   }
+  /** Story Mode only (cord/hold.ts): what holds the visitor back has its say in a step before the step counts for anything. */
+  tether?:(dt:number)=>void
   walk(dt:number,side:number,forward:number,sprint:boolean,rise=0){
     const c=this.camera,w=this.world,p=c.position
     if(w.rides.advance(dt*w.timeScale,this.velocity)){this.align();return 0}
@@ -218,6 +220,7 @@ export class Engine {
       p[axis]+=(this.velocity[axis]+(axis==='z'?belt:0)+(pull?pull[axis]:0))*dt
       if(w.blocked(p.x,p.y,p.z,floating)||!this.flight.canGlide(w,p.x,p.y,p.z))p[axis]=prev
     }
+    this.tether?.(dt)
     const length=Math.hypot(p.x-ox,p.z-oz)
     // Drawn by the cord, the visitor steps only as far as their own push carries them.
     const walking=pull?Math.max(0,((p.x-ox)*this.velocity.x+(p.z-oz)*this.velocity.z)/Math.max(.2,this.velocity.length())):

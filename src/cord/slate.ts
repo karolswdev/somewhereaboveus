@@ -243,15 +243,41 @@ export class Slate{
     if(on)this.root.append(this.el)
     else this.el.remove()
   }
-  /** A control, and the one lower-case word for what it does (`word`, optional). A short key is drawn as a key cap. */
-  hint(key:string,word=''){
+  /** A control, and the one lower-case word for what it does (`word`, optional). A short key is drawn as a key cap.
+   * `times`: how often it is pressed, one cap for each: an answer (scene.ts). */
+  hint(key:string,word='',times=1){
+    clearTimeout(this.off)
     if(key){
-      const cap=document.createElement('b'),what=document.createElement('i')
-      cap.textContent=key;what.textContent=word
-      this.key.replaceChildren(cap,...word?[what]:[])
+      const what=document.createElement('i'),caps=Array.from({length:times},()=>{const b=document.createElement('b');b.textContent=key;return b})
+      what.textContent=word
+      this.key.replaceChildren(...caps,...word?[what]:[])
       this.key.classList.toggle('cap',key.length<3)
+      this.key.classList.toggle('answer',false)
     }
     this.key.classList.toggle('on',!!key)
+  }
+  private off=0
+  /** The same letter as an answer: one cap is yes, two are no. Up at once, and each goes down in its turn, `after`
+   * seconds from now and `apart` from the one before: with the small one's head. `stay`: seconds before it goes again
+   * (0: it stays until `hint('')`). */
+  answer(key:string,word:string,times:1|2,after:number,apart:number,stay=0){
+    this.hint(key,word,times)
+    this.key.classList.add('answer')
+    this.caps.forEach((b,i)=>this.down(b,(after+apart*i)*1000))
+    if(stay)this.off=window.setTimeout(()=>this.hint(''),stay*1000)
+  }
+  /** How many caps are up as an answer: 0, 1 or 2. */
+  get answers(){return this.key.matches('.on.answer')?this.caps.length:0}
+  /** The visitor's own pulse, the `n`th of an answer: that cap goes down under it, and stays lit. */
+  pressed(n:number){const b=this.answers?this.caps[Math.min(n,this.answers)-1]:undefined;if(b){this.down(b,0);b.classList.add('given')}}
+  /** Not that: the caps are as they were. */
+  unpressed(){for(const b of this.caps)b.classList.remove('given')}
+  private get caps(){return [...this.key.querySelectorAll('b')]}
+  private down(b:HTMLElement,ms:number){
+    b.animate([{translate:'0 0',scale:'1',background:'#0b071c38',borderColor:'#fff6e36b',color:'#fff8e9'},
+      {translate:'0 3px',scale:'.94',background:'#fff3d6d9',borderColor:'#fff3d6',color:'#1a1230',textShadow:'none',offset:.22},
+      {translate:'0 3px',scale:'.94',background:'#fff3d6d9',borderColor:'#fff3d6',color:'#1a1230',textShadow:'none',offset:.5},
+      {translate:'0 0',scale:'1',background:'#0b071c38',borderColor:'#fff6e36b',color:'#fff8e9'}],{duration:430,delay:ms,easing:'ease-out'})
   }
   /** Black over the picture: at once when it comes, and lifting over `seconds` when it goes. Not undone by clear(). */
   dark(on:boolean,seconds=1.6){
