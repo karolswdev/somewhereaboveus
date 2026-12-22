@@ -8,8 +8,9 @@ import {real,release} from './real'
 // picture in it, and a window at the hour it really is. There are no walls.
 // The room is where its own light falls and nowhere else.
 //
-// It is the one place in the dream made of real things: a photographed desk,
-// chair, laptop and lamp, real boards (public/models/cord, CREDITS.md), lit
+// It is the one place in the dream made of real things: a desk, a chair with
+// somebody's cardigan over it, a laptop and a lamp, real boards, all modelled
+// for this (public/models/cord, CREDITS.md), lit
 // physically by what is in it, with real shadows. Nothing of the dream is
 // taken away for it. The disc keeps its sky, its grain and its gold; the room
 // is simply down there, a very long way under the horizon, and the dream's
@@ -44,8 +45,10 @@ export const vantage:Pt=[sin(bearing)*13.5,2.7,cos(bearing)*13.5]
 // the frame room-below.glb was composed in. The far wall is not there, but the window stands in it; the glass is
 // left, right, sill, head.
 const wall=-2,glass=[-1.9,-.6,.95,2.2]
-/** The middle of the laptop's lit screen; it faces +z. */
-const screenAt=[1.1,1.08,-1.677]
+/** The middle of the laptop's lit screen (it faces +z), and its corner and size in the screen's own frame. */
+const screenAt=[1.1,.902,-1.739],screenBox=[-.2,0,.4,.25]
+/** Where what it throws comes from: a hand over the lid, so that it clears the edge of the desk and finds the boards. */
+const screenLight=[1.1,1.26,-1.7]
 /** The lamp in the street as the floor is lit by it; and where in the glass it is found from the end of the gold. */
 const lampAt=[-4.5,7.6,-7.5],lampIn=[-1.6,1.9],lampDeep=1.5
 /** What is looked at from the edge: the floor between the window and the chair. */
@@ -55,7 +58,7 @@ const door=[-2.7,-.71,.11]
 /** It is turned this far toward the edge about its middle, so that from up there its face is seen and not only its edge. */
 const doorTurn=-.62
 /** The desk lamp, switched off, at the back of the desk. */
-const desk={at:[.68,.751,-1.8],yaw:-2.3}
+const desk={at:[.51,.751,-1.8],yaw:-2.3}
 
 /** What the visitor has said of where they are, as it shows in the room: someone in the next room is a warm crack of
  * light under a closed door; cold is breath on the glass, warm a window left ajar; no window is the blind pulled down. */
@@ -150,10 +153,10 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
   const star={value:1},span={value:1},beat={value:0}
   const u={above:colour(),under:colour(),lamp:colour(),eye:{value:new T.Vector3()},street:{value:new T.Vector3()},
     said:{value:new T.Vector4(+s.door,+s.mist)},then:{value:0},local:{value:new T.Matrix4()}}
-  const v={picture:{value:blank as T.Texture},crop:{value:new T.Vector4(1,1,0,0)},box:{value:new T.Vector4(-.224,.058,.449,.367)},tm:w.u.tm,glow:{value:0}}
+  const v={picture:{value:blank as T.Texture},crop:{value:new T.Vector4(1,1,0,0)},box:{value:new T.Vector4(...screenBox)},tm:w.u.tm,glow:{value:0}}
   const shot=new T.TextureLoader().load(still||'/share.jpg',t=>{
     // Cut to the shape of the screen, from the middle.
-    const {width,height}=t.image as HTMLImageElement,wide=width/height/(.449/.367)
+    const {width,height}=t.image as HTMLImageElement,wide=width/height/(screenBox[2]/screenBox[3])
     v.crop.value.set(Math.min(1,1/wide),Math.min(1,wide),.5-.5*Math.min(1,1/wide),.5-.5*Math.min(1,wide))
     v.picture.value=t
   })
@@ -175,7 +178,7 @@ export function roomBelow(w:World,still?:string,_keys=true,s:Said=said({}),place
   stage.add(room);room.add(jamb)
   const lights={
     // The screen is the warm practical: everything else in the room is found by it.
-    screen:spot(room,[screenAt[0],screenAt[1],screenAt[2]+.05],[screenAt[0]-.3,0,screenAt[2]+1.6],1.3,1,true),
+    screen:spot(room,screenLight,[.8,0,-.077],1.3,1,true),
     // The window: the hour's light, coming in at the size of the glass. Its bars lie on the boards.
     sky:spot(room,[-1.25,3.4,-5.6],[-.9,0,-.4],.75,.6,true),
     // One street lamp after dark: its bar on the boards.
@@ -416,7 +419,7 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
       }
       // Cold where they are: a breath blooms on the glass.
       u.said.value.z=tied==='mist'?k:0
-      fill.intensity=.04*first
+      fill.intensity=.07*first
       // The blind is lit from behind by the day that gets through the cloth.
       cloth?.emissive.copy(u.under.value).lerp(u.above.value,.6).multiplyScalar(.5*then)
     },

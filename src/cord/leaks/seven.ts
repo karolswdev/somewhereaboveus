@@ -151,7 +151,7 @@ export const seven:Partial<Record<RoomId,(w:World)=>T.Group>>={
       k.add('#dedacd',new T.BoxGeometry(.27,drop,.01).translate(x,1.22-drop/2,.005),-.9,0,0,-.09,-pi/2)
     })
     // Right of the avenue, turned so that the door sees the three seats from in front and the window beyond them.
-    return k.bake('aircraft seats',w,1.9,14.3,-.87)
+    return k.bake('aircraft seats',w,1.4,14.3,-.87)
   },
   // A city through a wet windscreen. The place behind the wheel, cut out of
   // the car and stood where the terrace is come onto, at
