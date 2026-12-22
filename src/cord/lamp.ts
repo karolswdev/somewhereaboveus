@@ -114,7 +114,7 @@ export class Elder{
     s.listeners.stand(x,z,yaw,head)
     if(t>7.2&&!this.said&&!this.lapsed){
       this.calling=true
-      if(!s.slate.busy&&s.listeners.speakable()){
+      if(s.slate.ready&&s.listeners.speakable()){
         void s.slate.say(this.line);this.said=true;this.calling=false
         s.data.known.push('lamp');s.save()
       }else if(t>12.5){this.calling=false;this.lapsed=true}
