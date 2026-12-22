@@ -28,6 +28,7 @@ export function build(id:string,camera:T.PerspectiveCamera){
   w.batch()
   return w
 }
+type Program={program?:unknown,isReady():boolean}
 const spline=(pts:Pt[])=>new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)))
 // Joining the drift takes 1.2 s from close by and longer from far off, so
 // the glide averages about 5 m/s instead of crossing a hall in a blink.
@@ -53,8 +54,8 @@ export class Engine {
   cold=false
   /** The room stands as its first frame will find it (stage), and that frame is still to be drawn. */
   private staged=false
-  /** Programs known to be finished. */
-  private taken=new WeakSet<object>()
+  /** The programs begun for the room that is standing (warm), and not yet known to be finished. */
+  private making=new Set<Program>()
   constructor(){
     const r=this.renderer
     r.shadowMap.enabled=true
@@ -78,6 +79,7 @@ export class Engine {
     return w.fov
   }
   load(id:string){
+    this.making.clear()
     this.world?.dispose()
     const c=this.camera
     c.position.set(0,1.67,14)
@@ -116,7 +118,12 @@ export class Engine {
       // A lamp that comes and goes changes how many the lit surfaces count: ready with it, then as the room opens.
       for(const on of flares.length?[true,false]:[false]){
         for(const l of flares)l.visible=on
-        r.compile(scene,this.camera)
+        // Its own: those begun just now, and whichever of those already there it is to be drawn with.
+        const had=new Set<unknown>(r.info.programs)
+        for(const m of r.compile(scene,this.camera)){
+          const {programs,currentProgram}=r.properties.get(m) as {programs?:Map<string,Program>,currentProgram?:Program}
+          for(const p of programs?.values()??[])if(p===currentProgram||!had.has(p))this.making.add(p)
+        }
       }
     }finally{
       if(patient)delete (gl as Partial<WebGLRenderingContext>).linkProgram
@@ -246,16 +253,12 @@ export class Engine {
     }
     if(this.cold){this.cold=false;this.warm(patient)}
   }
-  /** How many of the programs begun the driver has not finished yet. Asked without waiting: to draw with one that is
-   * not finished stops more than this page, Chrome's whole display waits with it, and anything moving on it (loading.ts). */
+  /** How many of the programs begun for this room the driver has not finished yet. Only its own are asked about: one that
+   * went with an earlier room is not there to answer. Asked without waiting: to draw with one that is not finished stops
+   * more than this page, Chrome's whole display waits with it, and anything moving on it (loading.ts). */
   unmade(){
-    let left=0
-    for(const p of this.renderer.info.programs as unknown as {program?:unknown,isReady():boolean}[]){
-      if(!p.program||this.taken.has(p))continue
-      if(p.isReady())this.taken.add(p)
-      else left++
-    }
-    return left
+    for(const p of this.making)if(!p.program||p.isReady())this.making.delete(p)
+    return this.making.size
   }
   draw(t:number,dt:number,resting=false){
     if(!this.staged)this.stage(t,dt)

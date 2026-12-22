@@ -9,7 +9,7 @@ import {journey} from './journey'
 import {Story} from './cord/director'
 import {ticket} from './cord/ticket'
 import {Met} from './met'
-import {Loading} from './loading'
+import {Loading,patience} from './loading'
 import {priming} from './prime'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
@@ -719,8 +719,8 @@ function animate(now:number){
   if(target){
     const pre=transition
     transition+=dt/.99
-    // Up before the room is built, unseen for as long as a room that is known would take.
-    if(transition>=.3&&transition<.4&&!met.room(dressed(target))){loading.up(210);opened=Infinity}
+    // Asked for before the room is built, and unseen until the wait has been a long one.
+    if(transition>=.3&&transition<.4&&!met.room(dressed(target))){loading.up(patience);opened=Infinity}
     if(transition>=.4&&pre<.4){
       load(target)
       film.u.dissolve.value=1
@@ -750,6 +750,7 @@ function animate(now:number){
     engine.draw(time,dt*scale,resting)
     if(opening){
       opened=performance.now()
+      loading.ready()
       // Not if the mode was changed while it waited: that was the room half undressed.
       if(opening===dressed(engine.world.id))met.drawn(opening)
     }
@@ -771,7 +772,8 @@ function animate(now:number){
   if(!met.waits()){loading.drop();finish(room);return}
   // Not foreseen, it goes up now; and from here nobody stands still. The old picture stays while the driver works.
   // (Continued from the title, the title is given the time to go.)
-  loading.up(document.body.classList.contains('arriving')?620:0)
+  // (The wait began with the frame: the room was built in it.)
+  loading.up(document.body.classList.contains('arriving')?620:Math.max(0,patience-(performance.now()-now)))
   waiting=true
   let begun=0
   const wait=()=>{
