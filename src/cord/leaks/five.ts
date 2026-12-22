@@ -68,14 +68,14 @@ export const five:Partial<Record<RoomId,(w:World)=>T.Group>>={
     k.cyl(iron,px,up+.825,pz,.17,.05,8)
     k.cyl(iron,px,up+1.1,pz,.12,.5,10,.06)
     k.cyl(iron,px,up+1.37,pz,.078,.04,10)
-    k.cyl(iron,px,up+2.42,pz,.058,2.06,10,.042)
-    k.rod(iron,[px-.27,up+3.12,pz],[px+.27,up+3.12,pz],.016,6)
-    for(const s of [-1,1])k.ball(iron,px+s*.27,up+3.12,pz,.026)
-    k.cyl(iron,px,up+3.47,pz,.06,.04,10,.1)
-    k.cyl('#d5d3c8',px,up+3.67,pz,.115,.36,6,.19)
-    k.cyl(iron,px,up+3.865,pz,.215,.03,6)
-    k.cyl(iron,px,up+3.96,pz,.2,.16,6,.045)
-    k.ball(iron,px,up+4.07,pz,.035)
+    k.cyl(iron,px,up+2.27,pz,.075,1.8,10,.056)
+    k.rod(iron,[px-.27,up+2.86,pz],[px+.27,up+2.86,pz],.016,6)
+    for(const s of [-1,1])k.ball(iron,px+s*.27,up+2.86,pz,.03)
+    k.cyl(iron,px,up+3.18,pz,.13,.04,4)
+    k.cyl('#d5d3c8',px,up+3.415,pz,.115,.43,4,.196)
+    k.cyl(iron,px,up+3.645,pz,.222,.03,4)
+    k.cyl(iron,px,up+3.725,pz,.21,.14,4,.055)
+    k.cyl(iron,px,up+3.87,pz,.045,.16,8,.02);k.ball(iron,px,up+3.972,pz,.032)
     // The glove, a red woollen one, palm down, a pace back from the kerb.
     const wool='#b0402f'
     k.at(1.15,up,-.3,.9)
@@ -162,26 +162,25 @@ export const five:Partial<Record<RoomId,(w:World)=>T.Group>>={
     return car
   },
   // Street lamps through trees. Under the globes of the bridge, what they
-  // were: three kerbstones of a street, and behind them a lighting column
+  // were: three kerbstones of a street and their flags, and on them a lighting column
   // with its lantern out over the road, a litter bin, and what missed it.
   forest(w){
     const k=new Kit(),drum='#56605b'
-    kerb(k,3,0)
+    kerb(k,3,0);footway(k,3,1,.9,.78)
     // A lantern on a short bracket, out over the road.
-    const top=column(k,.75,-.5,4.5,0)
+    const top=column(k,.75,-.5,4.5)
     k.rod(zinc,[.75,top-.04,-.5],[.75,top+.1,.02],.03,6,.026)
     k.box('#70757a',.75,top+.115,.32,.24,.07,.62)
     k.box('#d9d8ce',.75,top+.078,.34,.18,.006,.44)
     // The bin: a drum, a hooded top with its openings, a band that once said what it was for.
     const bx=-.55,bz=-.48
-    k.cyl(drum,bx,.02,bz,.27,.04,14)
-    k.cyl(drum,bx,.42,bz,.235,.76,14,.255)
-    k.cyl('#a38e42',bx,.775,bz,.258,.05,14)
-    k.cyl(drum,bx,.92,bz,.262,.24,14)
-    k.ball(drum,bx,1.04,bz,.262,.07,.262,10)
-    for(const a of [0,pi/2,pi,-pi/2])k.box('#191b1a',bx+.253*sin(a),.93,bz+.253*Math.cos(a),.17,.1,.012,0,a)
+    k.cyl('#201f21',bx,.16,bz,.218,.1,14)
+    k.cyl(drum,bx,.61,bz,.24,.8,14)
+    k.cyl('#a38e42',bx,.782,bz,.243,.03,14)
+    k.ball(drum,bx,1.01,bz,.242,.088,.242,10)
+    for(const a of [0,pi/2,pi,-pi/2])k.box('#191b1a',bx+.236*sin(a),.904,bz+.236*Math.cos(a),.2,.114,.012,0,a)
     // A paper cup on its side, a step short.
-    k.at(-.02,.041,-.2,.7)
+    k.at(-.02,.151,-.2,.7)
     k.cyl('#e7e3d7',0,0,0,.031,.11,10,.041,pi/2)
     k.cyl('#8a6a4a',0,0,.005,.035,.05,10,.039,pi/2)
     k.cyl('#1f1f21',0,0,.058,.043,.012,10,.043,pi/2)

@@ -89,7 +89,7 @@ export const six:Partial<Record<RoomId,(w:World)=>T.Group>>={
   emerge(w){
     const k=new Kit(),turn=.75
     for(let i=0;i<2;i++){
-      k.at(-.5+.07*i*sin(turn),.19*i,.07*i*cos(turn),turn)
+      k.at(-.5+.044*i*sin(turn),.098*i,.044*i*cos(turn),turn)
       moulded(k,i?'#ddd6c4':'#b5612e','#93989c')
     }
     k.at(.5,0,.14,-.22)
@@ -117,10 +117,10 @@ export const six:Partial<Record<RoomId,(w:World)=>T.Group>>={
         k.slab(pale,[[-half,.05],[half,.05],[half,top-.05],[0,top],[-half,top-.05]],.018,x0+u*run)
       }
     }
-    // A push mower, side on: two wheels, the cylinder of blades between them, the grass box in front, a roller
+    // A push mower, facing out from the fence: two wheels, the cylinder of blades between them, the grass box in front, a roller
     // behind, and the handle gone back against the post.
     const green='#7da36c',box='#93b584',tyre='#3a3c40',steel='#b3b7b9'
-    k.at(3.24,0,.45,pi/2-.35)
+    k.at(2.93,0,.642,.35)
     for(const s of [-1,1]){
       k.cyl(tyre,s*.22,.14,0,.14,.055,18,.14,0,pi/2)
       k.cyl(green,s*.25,.14,0,.08,.012,12,.08,0,pi/2)
