@@ -56,20 +56,20 @@ export interface Beat{
 }
 
 /** A no, said back on the way home: plainly, in the visitor's own terms, never as "you said". One to a question.
- * The wording is not written yet: a key in braces stands where each line goes, and a key is never shown or spoken
- * (`written`). Put the approved line in its place and nothing else changes. */
+ * DRAFTS: the recommended wording of analysis/qa/cord/r23/WALK-HOME-LINES.md, not approved by the owner and not
+ * recorded. Until then each is read and not heard. The approved text goes here, and nowhere else; its take goes in
+ * public/voice/small/, with the same text (curly apostrophe and all) as its key in manifest.json. */
 export const plainNo:Record<string,string>={
-  window:'{plain-no:window}',
-  cold:'{plain-no:cold}',
-  sky:'{plain-no:sky}',
-  laugh:'{plain-no:laugh}',
-  off:'{plain-no:off}',
-  next:'{plain-no:next}',
-  hear:'{plain-no:hear}',
-  face:'{plain-no:face}',
-  eaten:'{plain-no:eaten}'
+  window:'there’s no window near you.',
+  cold:'it’s not cold where you are.',
+  sky:'you didn’t look at the sky today.',
+  laugh:'you didn’t laugh out loud this week.',
+  off:'you’re not putting anything off.',
+  next:'there’s nobody in the next room.',
+  hear:'nobody’s expecting to hear from you.',
+  face:'there’s no face you’d miss.',
+  eaten:'you haven’t eaten.'
 }
-const written=(text:string)=>!!text&&!text.startsWith('{')
 /** Seconds a question stands before it is taken as left alone. In the Sea of Pyramids holding still is what is being
  * taught, so there it is short; a little longer for someone who has never given a pulse, who is only then shown how. */
 export const stands=(id:string,pulsed:boolean)=>id==='next'?pulsed?18:25:75
@@ -130,17 +130,19 @@ export const beats:Beat[]=[
 ]
 export const beatOf=Object.fromEntries(beats.map(x=>[x.room,x])) as Record<RoomId,Beat>
 export const asks=beats.flatMap(x=>x.ask?[x.ask]:[])
-/** Which answers are worth the most on the way home, first to last: people, then the day they have had, then the place
+/** Which yeses are worth the most on the way home, first to last: people, then the day they have had, then the place
  * they are in. (Everything before the window and the cold is of Acts III and IV.) */
 const weighs=['face','hear','next','eaten','laugh','sky','off','window','cold']
-/** What is said back on the way home, in the order it was asked: two yeses at the most and one no at the most, the
- * ones that weigh most. A question left alone is never said back. `text` is '' where the line is not written yet. */
+/** And which no is said, where there are several: the first of these. Lightest first, because it is said alone, to
+ * somebody who has just chosen to go home. (The order recommended with the drafts above; the owner's to confirm.) */
+const spares=['sky','eaten','window','cold','next','off','laugh','face','hear']
+/** What is said back on the way home, in the order it was asked: two yeses at the most and one no at the most. A
+ * question left alone is never said back, and neither is a line with no words. */
 export function saidBack(answers:Record<string,Answer>):{id:string,room:RoomId,text:string}[]{
-  const pick=(a:1|2,n:number)=>weighs.filter(id=>answers[id]===a).slice(0,n),kept=[...pick(1,2),...pick(2,1)]
+  const kept=[...weighs.filter(id=>answers[id]===1).slice(0,2),...spares.filter(id=>answers[id]===2).slice(0,1)]
   return beats.flatMap(({ask:q,room})=>{
-    if(!q||!kept.includes(q.id))return []
-    const text=q.held[answers[q.id]-1]
-    return [{id:q.id,room,text:written(text)?text:''}]
+    const text=q&&kept.includes(q.id)?q.held[answers[q.id]-1]:''
+    return q&&text?[{id:q.id,room,text}]:[]
   })
 }
 

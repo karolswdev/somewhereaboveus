@@ -113,7 +113,7 @@ export class Elder{
     s.listeners.stand(x,z,yaw,head)
     if(t>7.2&&!this.said){
       this.calling=true
-      if(!s.slate.busy&&(s.listeners.faced||t>10)){void s.slate.say(this.line);this.said=true;this.calling=false}
+      if(!s.slate.busy&&s.listeners.speakable()){void s.slate.say(this.line);this.said=true;this.calling=false}
     }
     if(t>15&&this.said){this.t=-1;s.listeners.stand(x,z,yaw,up)}
   }

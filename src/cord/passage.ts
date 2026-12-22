@@ -134,8 +134,8 @@ export class Passage{
     this.state='open';this.effort=this.said=this.wind=this.hush=this.wait=0;this.back=this.named=false
     this.halt=this.read=-1;this.idle=this.push=0;this.freed=false
     // Only what they answered: two yeses and one plain no at the most (script.ts). A question left alone is not said
-    // back, and neither is a line that has not been written.
-    const said=saidBack(d.answers).filter(l=>l.text)
+    // back. (A line there is no take of yet is read, at the same pace.)
+    const said=saidBack(d.answers)
     this.lines=said.map(l=>({text:l.text,still:'?'+l.id}))
     // The small one can come no nearer the arch ahead than this.
     this.listeners.bar=g&&{x:g.x,z:g.z,r:line}

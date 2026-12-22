@@ -615,9 +615,10 @@ export class Route{
       // Bent through the crumbs where they lie close (every fifth of a metre, as walked); a long run left by the
       // thinning is straight, as it was within 3 cm, so that a curve can never swing wide of where it went.
       const curve=len>.02&&len<.6&&b.kind!=='gate'&&d.kind!=='gate'
+      const t1=curve?knot(ax,az,b.x,b.z):0,t2=curve?t1+knot(b.x,b.z,d.x,d.z):0,t3=curve?t2+knot(d.x,d.z,ex,ez):0
       for(let j=0;j<parts;j++){
         const t=j/parts
-        if(curve)bend(ax,az,b.x,b.z,d.x,d.z,ex,ez,t,q);else{q[0]=b.x+(d.x-b.x)*t;q[1]=b.z+(d.z-b.z)*t}
+        if(curve)bendAt(ax,az,b.x,b.z,d.x,d.z,ex,ez,t1,t2,t3,t,q);else{q[0]=b.x+(d.x-b.x)*t;q[1]=b.z+(d.z-b.z)*t}
         put(q[0],q[1],b,d,t)
       }
     }
@@ -635,12 +636,18 @@ export class Route{
 
 /** Centripetal Catmull-Rom between `b` and `c` (with `a` and `d` either side), at `t`, on the plan. */
 export function bend(ax:number,az:number,bx:number,bz:number,cx:number,cz:number,dx:number,dz:number,t:number,out:number[]){
-  const k=(x:number,z:number,x2:number,z2:number)=>Math.max(1e-4,Math.sqrt(Math.hypot(x2-x,z2-z)))
-  const t1=k(ax,az,bx,bz),t2=t1+k(bx,bz,cx,cz),t3=t2+k(cx,cz,dx,dz),u=t1+(t2-t1)*t
-  const l=(p:number,q:number,u0:number,u1:number)=>(u1-u)/(u1-u0)*p+(u-u0)/(u1-u0)*q
-  const a1x=l(ax,bx,0,t1),a1z=l(az,bz,0,t1),a2x=l(bx,cx,t1,t2),a2z=l(bz,cz,t1,t2),a3x=l(cx,dx,t2,t3),a3z=l(cz,dz,t2,t3)
-  const b1x=l(a1x,a2x,0,t2),b1z=l(a1z,a2z,0,t2),b2x=l(a2x,a3x,t1,t3),b2z=l(a2z,a3z,t1,t3)
-  out[0]=l(b1x,b2x,t1,t2);out[1]=l(b1z,b2z,t1,t2)
+  const t1=knot(ax,az,bx,bz),t2=t1+knot(bx,bz,cx,cz)
+  return bendAt(ax,az,bx,bz,cx,cz,dx,dz,t1,t2,t2+knot(cx,cz,dx,dz),t,out)
+}
+const knot=(x:number,z:number,x2:number,z2:number)=>Math.max(1e-4,Math.sqrt(Math.hypot(x2-x,z2-z)))
+/** The same, its knots worked out once for the whole run from `b` to `c`. */
+function bendAt(ax:number,az:number,bx:number,bz:number,cx:number,cz:number,dx:number,dz:number,t1:number,t2:number,t3:number,t:number,out:number[]){
+  const u=t1+(t2-t1)*t
+  const p1=(t1-u)/t1,q1=u/t1,p2=(t2-u)/(t2-t1),q2=(u-t1)/(t2-t1),p3=(t3-u)/(t3-t2),q3=(u-t2)/(t3-t2)
+  const a1x=p1*ax+q1*bx,a1z=p1*az+q1*bz,a2x=p2*bx+q2*cx,a2z=p2*bz+q2*cz,a3x=p3*cx+q3*dx,a3z=p3*cz+q3*dz
+  const p4=(t2-u)/t2,q4=u/t2,p5=(t3-u)/(t3-t1),q5=(u-t1)/(t3-t1)
+  const b1x=p4*a1x+q4*a2x,b1z=p4*a1z+q4*a2z,b2x=p5*a2x+q5*a3x,b2z=p5*a2z+q5*a3z
+  out[0]=p2*b1x+q2*b2x;out[1]=p2*b1z+q2*b2z
   return out
 }
 

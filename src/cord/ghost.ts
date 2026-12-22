@@ -4,6 +4,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import type {Engine} from '../engine'
 import type {World} from '../world'
 import {pigmentMap} from '../materials/pigment'
+import {prime} from '../prime'
 
 // What the old tape still holds of a room. A thing handed to Strip.reveal is
 // never drawn in the dream. While the older recording is through, the same
@@ -183,6 +184,8 @@ export class Ghosts extends Pass{
   private lamps:{from:Lamp,twin:Lamp}[]=[]
   private known=new Set<T.Object3D>()
   private w?:World
+  /** Something new is on the stage that has never been drawn. */
+  private fresh=false
   private tone=new T.Color()
   private inverse=new T.Matrix4()
   private box=new T.Box3();private part=new T.Box3();private size=new T.Vector3();private mid=new T.Vector3()
@@ -222,7 +225,7 @@ export class Ghosts extends Pass{
       echo?.removeFromParent();(echo?.material as T.Material|undefined)?.dispose()
     }
     for(const {twin} of this.lamps){twin.removeFromParent();twin.dispose()}
-    this.pairs=[];this.lamps=[];this.things=[];this.known.clear();this.w=w
+    this.pairs=[];this.lamps=[];this.things=[];this.known.clear();this.w=w;this.fresh=false
     this.show(false)
     if(!w){
       // Story Mode is over: Free Explore keeps none of the old tape's plates. They are made again when one is next wanted.
@@ -253,7 +256,10 @@ export class Ghosts extends Pass{
     this.scan()
     // Its pictures are made ready now, while the room is being built, not when the pulse comes.
     const w=this.w
-    if(this.pairs.length>had)warm(this.e,this.stage,null,()=>this.w===w&&this.e.world===w,this.plate)
+    if(this.pairs.length>had){
+      warm(this.e,this.stage,null,()=>this.w===w&&this.e.world===w,this.plate);this.fresh=true
+      for(let i=had;i<this.pairs.length;i++)if(this.pairs[i].echo)prime(this.pairs[i].echo!)
+    }
   }
   // Everything under a revealed thing gets its twin on the stage, including what arrived after it was revealed.
   private scan(){
@@ -309,13 +315,23 @@ export class Ghosts extends Pass{
   show(on:boolean){
     if(on)this.scan()
     on&&=this.pairs.length>0
-    if(on)this.follow()
+    if(on){this.follow();this.fresh=false}else if(this.fresh)this.rehearse()
     if(on===this.enabled)return
     this.enabled=on
     // The film mixes the played plate under the dream only while there is one.
     const film=this.e.deck.film.u
     film.taped.value=on?this.played.texture:null;film.through.value=+on
     for(const {echo} of this.pairs)if(echo)echo.visible=on
+  }
+  // A program is only finished, and a picture only sent up, on the frame it is first really drawn, and that was the frame
+  // of the pulse. So the stage is drawn once, onto its own plate, with nothing through: nobody sees it.
+  private rehearse(){
+    this.fresh=false
+    if(!this.pairs.length||this.e.world!==this.w)return
+    const r=this.e.renderer,target=r.getRenderTarget(),shadows=r.shadowMap.needsUpdate
+    this.follow()
+    this.render(r,this.plate,this.e.deck.composer.readBuffer)
+    r.setRenderTarget(target);r.shadowMap.needsUpdate=shadows
   }
   // A thing may be moved, or stood at the size of the room: the stage, its light and its floor go with it.
   private follow(){
