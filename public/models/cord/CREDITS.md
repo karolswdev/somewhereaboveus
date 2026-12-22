@@ -62,7 +62,7 @@ bedding, a lane rope, a bus stop) are modelled for this game from the textures b
 | leak-temple.glb | [White Porcelain Dinner Plate](https://mint.gg/free-3d-models/white-porcelain-dinner-plate) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/white-porcelain-dinner-plate#license)) |
 | leak-wardrobe.glb | [Blue Denim Jacket](https://mint.gg/free-3d-models/blue-denim-jacket) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/blue-denim-jacket#license)) |
 | leak-bubbles.glb | [Dish Drying Rack](https://mint.gg/free-3d-models/dish-drying-rack) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/dish-drying-rack#license)) |
-| leak-gallery.glb, leak-spires.glb | [Family Sedan](https://tevy.dev/models/family-sedan) (tevy.dev) | tevy | CC0 1.0 ([proof](https://tevy.dev/models/family-sedan)) |
+| leak-spires.glb | [Family Sedan](https://tevy.dev/models/family-sedan) (tevy.dev) | tevy | CC0 1.0 ([proof](https://tevy.dev/models/family-sedan)) |
 | leak-bubbles.glb | [Stainless Steel Kitchen Sink](https://mint.gg/free-3d-models/stainless-steel-kitchen-sink) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/stainless-steel-kitchen-sink#license)) |
 | leak-temple.glb | [Box of Matches](https://mint.gg/free-3d-models/box-of-matches) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/box-of-matches#license)) |
 | leak-mall.glb | [Mop Wringer Bucket](https://mint.gg/free-3d-models/mop-wringer-bucket) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/mop-wringer-bucket#license)) |
@@ -73,6 +73,19 @@ bedding, a lane rope, a bus stop) are modelled for this game from the textures b
 | leak-masks.glb | [Vintage Rotary Telephone](https://mint.gg/free-3d-models/vintage-rotary-telephone) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/vintage-rotary-telephone#license)) |
 | leak-lobby.glb | [Silver Desk Bell](https://mint.gg/free-3d-models/silver-desk-bell) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/silver-desk-bell#license)) |
 | leak-canal.glb | [Wheeled Trash Bin](https://mint.gg/free-3d-models/wheeled-trash-bin) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/wheeled-trash-bin#license)) |
+
+## The car (`leak-gallery.glb`)
+
+Modelled for this game, from nothing: no bought, downloaded or generated mesh is in it. The design is an invented small
+hatchback of the late 1970s, after reference pictures made for this game with an image model (codex image tool). It is
+built in Blender 5.3 by script (`analysis/qa/cord/r25/O/blender/`): the panels are pressed onto one mathematical body and
+carry its true normals, with real shut lines, rolled edges, glass, lamps, wheels and a whole interior; about 118k
+triangles in 29 meshes, its largest pictures 2k. Occlusion is baked on the GPU; the enamel, the tweed, the wet, the lenses, the tyres, the dials and
+the plate are drawn by script (`textures.py`, `paint.py`). The plate's characters are nobody's.
+
+One picture in it is not our own: the grain of the vinyl is the normal map of Poly Haven's
+[brown_leather](https://polyhaven.com/a/brown_leather) (Rob Tuytel, CC0). The sky used for the preview renders (Poly
+Haven, CC0) is not shipped. Its wipers are moved by `src/cord/leaks/wipers.ts`.
 
 ## The small one
 
