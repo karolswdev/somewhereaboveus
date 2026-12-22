@@ -35,7 +35,7 @@ export class Hold{
   private light?:{value:number};private lit=1
   private low=0;private bloom=0;private wide=0
   private was=Infinity;private give=0
-  private closing=0
+  private closing=0;private behind=false
   private sees=false;private looked=0
   private out=new T.Vector2()
   constructor(private e:Engine,private hush:(level:number,seconds:number)=>void,private wanted:()=>boolean){}
@@ -82,7 +82,7 @@ export class Hold{
       const v=this.e.velocity,{x:ox,y:oz}=this.out,into=-(v.x*ox+v.z*oz),pushing=into>.12&&d<ends+.6
       this.give=damp(this.give,pushing?gives:0,pushing?1.1:2.4,dt)
       const end=ends-this.give
-      if(d<this.was&&this.was-d<1.2){
+      if(!this.behind&&d<this.was&&this.was-d<1.2){
         // Less of each step, the nearer the end.
         const k=clamp((d-end)/felt,0,1)**.75
         at=this.was-(this.was-d)*k
@@ -95,6 +95,8 @@ export class Hold{
     }else this.give=0
     this.was=on?at:Infinity
     if(on){const l=this.between??={x:0,z:0,ox:0,oz:0,gate:g};l.ox=this.out.x;l.oz=this.out.y;l.x=p.x-l.ox*at;l.z=p.z-l.oz*at}
+    // (Behind the opening they are brought back through it, and the way from it is not the way they were moved.)
+    if(on&&this.behind)this.was=this.off(p)
     this.strain=damp(this.strain,on?1-clamp((at-ends)/felt,0,1):0,on?5:3.2,dt)
     if(this.strain<.002)this.strain=0
     // What is seen of it, looking ahead: the arch does not take.
@@ -112,6 +114,7 @@ export class Hold{
     const g=this.gate!,w=this.w!,sin=Math.sin(g.yaw),cos=Math.cos(g.yaw),dx=p.x-g.x,dz=p.z-g.z
     const along=dx*sin+dz*cos,aside=dx*cos-dz*sin,wide=Math.max(0,g.width/2-1.2),past=Math.sign(aside)*Math.max(0,Math.abs(aside)-wide)
     const d=Math.hypot(along,past)
+    this.behind=along<0
     // (In its mouth, or through it from behind, they are at it whichever way they came.)
     if(d>32||along<-2.6||along<-.4&&Math.abs(aside)>g.width/2||Math.abs(p.y-1.67-g.y)>7)return Infinity
     if(d>1e-3)this.out.set((sin*Math.max(along,0)+cos*past)/d,(cos*Math.max(along,0)-sin*past)/d)

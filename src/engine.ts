@@ -120,16 +120,20 @@ export class Engine {
         for(const l of flares)l.visible=on
         // Its own: those begun just now, and whichever of those already there it is to be drawn with.
         const had=new Set<unknown>(r.info.programs)
-        for(const m of r.compile(scene,this.camera)){
-          const {programs,currentProgram}=r.properties.get(m) as {programs?:Map<string,Program>,currentProgram?:Program}
-          for(const p of programs?.values()??[])if(p===currentProgram||!had.has(p))this.making.add(p)
-        }
+        this.begun(r.compile(scene,this.camera),had)
       }
     }finally{
       if(patient)delete (gl as Partial<WebGLRenderingContext>).linkProgram
       flares.forEach((l,i)=>l.visible=lit[i])
       scene.children=all
       r.setRenderTarget(target)
+    }
+  }
+  /** What was just set compiling for the room that is standing is waited for with the rest of it. `had`: the programs there were before. */
+  begun(what:Iterable<T.Material>,had:Set<unknown>){
+    for(const m of what){
+      const {programs,currentProgram}=this.renderer.properties.get(m) as {programs?:Map<string,Program>,currentProgram?:Program}
+      for(const p of programs?.values()??[])if(p===currentProgram||!had.has(p))this.making.add(p)
     }
   }
   align(){

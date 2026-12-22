@@ -44,6 +44,8 @@ const shown=2.3,sooner=1.3,reminds=6,reshown=[8,13,20,30],seldom=24
 /** Its nod and its face turned away, for the keys: seconds until the first goes down (with its own small sound), and
  * between the two. Between the nod and the turn, where both are shown. */
 const taps=.13,apart=.32,between=2.7
+/** Seconds after a pulse by which what it brought has come, stood and gone (strip.ts): a lesson is not begun over it. */
+const passed=3.9
 /** Seconds into a question before a pulse is an answer to it and not one that was already on its way. */
 const early=.45
 /** Seconds within which a second pulse makes it a no. A finger gives two taps to a pulse, and is given longer. */
@@ -242,7 +244,7 @@ export class Scene{
         if(!this.time)return
         const near=s.hold.near,first=!(this.key(kind) in d.open)
         // (Nobody waits on the older recording who has seen it, or stands about, or is on their way out.)
-        if(kind!=='ask'&&s.clock-this.knocked<=3.4&&!near||kind!=='ask'&&first&&!near&&!d.leaks.includes(w.id)&&s.clock-this.mark<enough)return
+        if(kind!=='ask'&&s.clock-this.knocked<=passed&&!near||kind!=='ask'&&first&&!near&&!d.leaks.includes(w.id)&&s.clock-this.mark<enough)return
         // Not in the doorway: the room is seen first, and the small one is looked at when it asks. A breath is
         // left after whatever was said or done before it. The wait is only the earliest it can come.
         // (And it has been in their picture a moment, not caught in it as they turn.)

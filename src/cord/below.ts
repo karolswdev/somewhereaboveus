@@ -93,14 +93,14 @@ export class Below{
   /** A pulse lets the older recording through: the tape turns over, and `sound` comes up behind it for `seconds` and
    * sinks. The room only leans back for it (`under` is asked for as in `leak`, and most of the way is not gone), slowly,
    * and comes slowly forward again. `turn` false: it has turned already (`ring`, waiting). When the object is heard, on the
-   * audio clock; nothing where it cannot be. */
-  through(sound:Sound,seconds:number,gain=1,under=.32,turn=true){
+   * audio clock; nothing where it cannot be. `since`: seconds ago that the pulse was given, where it had to be waited for. */
+  through(sound:Sound,seconds:number,gain=1,under=.32,turn=true,since=0){
     const ch=seconds>0&&gain>0?this.open():undefined
     if(!ch)return
-    const {from,end}=this.turned!.play(sound,Math.min(Math.max(seconds,.5),60),gain,turn)
+    const {from,end}=this.turned!.play(sound,Math.min(Math.max(seconds,.5),60),gain,turn,since)
     if(!turn&&from===undefined)return
     ch.duck(Math.min(1-(1-under)*.6,this.bed),.25)
-    this.ducked=Math.max(this.ducked,end-.7);this.leaning=end
+    this.ducked=Math.max(this.ducked,end-.7);this.leaning=Math.max(this.leaning,end)
     this.easing=.7
     return from
   }
@@ -113,21 +113,23 @@ export class Below{
    * never played later than that. `rung` is called once: true as it is heard; false where it will not be (no sound yet,
    * no recording, too late, or let go by `hush`). Never after `silence` or `unring`: the room is gone. */
   ring(sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void){
-    const now=performance.now(),by=this.due?.by??now+late*1000,waited=!!this.due
+    const now=performance.now(),by=this.due?.by??now+late*1000,waited=!!this.due,since=(now-by)/1000+late
     this.due=undefined
     if(waited&&now>=by-20){rung(false);return}
     // (A context that is not running would take it and play it whenever it next is.)
     const c=this.open()?.c,live=c?.state==='running'
-    const at=live?this.through(sound,seconds,gain,under,!waited):undefined
+    const at=live?this.through(sound,seconds,gain,under,!waited,since):undefined
     if(at!==undefined){this.coming={at,rung};return}
     if(!c||gain<=0||live&&!loading(c,sound)){rung(false);return}
     this.due={sound,seconds,gain,under,rung,by}
   }
-  /** Whatever was still being waited for is not wanted any more. */
+  /** The room is going: whatever was still being waited for is not wanted any more, and what a pulse brought through
+   * goes with it. (Not what the passage home has going: that is `leak`.) */
   unring(){
-    // (Begun and not yet heard: it is not to be heard in the next room.)
-    if(this.coming)this.turned?.hush()
     this.due=this.coming=undefined
+    const now=this.chain?.c.currentTime??0
+    if(this.leaning>now){this.turned?.hush();if(this.ducked)this.ducked=now}
+    this.leaning=0
   }
   private due?:{sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void,by:number}
   private play(sound:Sound,seconds:number,gain:number,under:number){

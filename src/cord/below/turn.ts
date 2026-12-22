@@ -76,8 +76,8 @@ export class Turn{
   /** The tape turns over now, and `name` is through for `seconds`. `turn` false: it has turned already, and only the
    * object is still wanted (it was not decoded). Returns when the object is first heard and when all of it has gone (the
    * audio clock); no `from` where it has no recording, or none yet. */
-  play(name:string,seconds:number,gain:number,turn=true):{from?:number,end:number}{
-    const now=this.c.currentTime+.02,end=now+seconds+linger
+  play(name:string,seconds:number,gain:number,turn=true,since=0):{from?:number,end:number}{
+    const now=this.c.currentTime+.02,end=now+Math.max(seconds-since,.5)+linger
     if(turn){
       this.turn(now,gain)
       if(this.kind==='felt'){
@@ -85,7 +85,7 @@ export class Turn{
         this.falling=this.once(falls[this.round%2],now+seconds+.1,fallen*Math.min(gain,1))
       }
     }
-    return {from:blank.has(name)?now:this.object(name,now,end,gain,turn?.4:0),end}
+    return {from:blank.has(name)?now:this.object(name,now,end,gain,Math.max(0,.4-since)),end}
   }
   private turn(now:number,gain:number){
     this.count=now-this.last>apart?0:this.count+1

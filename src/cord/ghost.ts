@@ -174,9 +174,9 @@ export function warm(e:Engine,what:T.Object3D,target:T.Scene|null,still:()=>bool
   let any=false
   what.traverse(o=>{const m=o as T.Mesh;if(!any&&m.material&&m.geometry?.attributes.position)any=true})
   if(!any)return
-  const r=e.renderer,was=r.getRenderTarget()
+  const r=e.renderer,was=r.getRenderTarget(),had=new Set<unknown>(r.info.programs)
   r.setRenderTarget(into)
-  try{r.compile(what,e.camera,target)}finally{r.setRenderTarget(was)}
+  try{e.begun(r.compile(what,e.camera,target),had)}finally{r.setRenderTarget(was)}
 }
 
 const none=new T.Vector4(0,0,0,0),nowhere=new T.Vector2()
@@ -373,7 +373,7 @@ export class Ghosts{
     if(ready&&this.pairs.length){
       this.frames++
       if(!on&&!this.room&&!this.blind&&this.frames>24)this.regard()
-      if(!on&&this.fresh&&this.frames>6){this.fresh=false;this.rehearse()}
+      if(!on&&this.fresh&&this.frames>6&&!this.e.unmade()){this.fresh=false;this.rehearse()}
     }
     if(on){this.follow();this.lay();this.fresh=false}
     if(on===this.on)return
