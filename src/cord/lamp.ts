@@ -13,7 +13,7 @@ import {real,release} from './real'
 const bulb=new T.Vector3(-.0045,.6955,-.1765),beam=new T.Vector3(-.0045,0,-.32)
 
 /** The tall one's lamp: the real lamp, switched on, lit on the old tape by its own bulb; and a warm light in the dream
- * where its bulb is, as strong as the ghost is through. */
+ * where its bulb is, as much as the lamp itself is there. */
 export function lampGhost(w:World,x:number,z:number,yaw:number){
   const group=new T.Group()
   group.name='The lamp left on'
@@ -51,7 +51,7 @@ export function lampGhost(w:World,x:number,z:number,yaw:number){
   return {group,light,
     /** The real lamp has arrived. */
     get ready(){return !!model},
-    /** 0 nothing of it, 1 as plainly as the older recording ever comes through. */
+    /** 0 nothing of it, 1 the lamp itself, there and lit. */
     set level(v:number){glow.material.uniforms.level.value=v;light.visible=v>.002},
     dispose(){
       gone=true
@@ -64,7 +64,7 @@ export function lampGhost(w:World,x:number,z:number,yaw:number){
 
 /** The tall one, in the observatory, given the one ghost it answers to: a pulse beside it lets its lamp through at its
  * feet. It lifts its head once, slowly, and lowers it to look; then the small one says the line. After that a pulse
- * beside it gets the tear and nothing else. `stand` is where it stands: x, z, the way it faces, how far its head is back. */
+ * beside it gets a breath of snow and nothing else. `stand` is where it stands: x, z, the way it faces, how far its head is back. */
 export class Elder{
   /** The small one has something to say. */
   calling=false
@@ -91,7 +91,7 @@ export class Elder{
     const s=this.s,d=s.data
     if(!this.near)return false
     if(this.t>=0||d.known.includes('lamp')){
-      // Once is all. Beside it now the tracking tears and nothing comes through, not even the hiss.
+      // Once is all. Beside it now the picture catches its breath and nothing comes through.
       if(this.t<0||this.said&&this.t>8)s.strip.rip()
       return true
     }
@@ -106,7 +106,7 @@ export class Elder{
     const s=this.s
     // Once the real lamp has arrived it is handed to the old tape again, so that it is made ready before the pulse.
     if(!this.shown&&this.ghost.ready&&this.group.parent){this.shown=true;s.strip.reveal(this.group)}
-    this.ghost.level=this.t>=0?s.strip.level:0
+    this.ghost.level=this.t>=0?s.strip.lit:0
     if(this.t<0)return
     const t=this.t+=dt,[x,z,yaw,up]=this.stand,ease=(a:number,b:number)=>smooth(t,a,b)
     // Up a little further, slowly; then all the way down to what is at its feet; then, a long while after, back to the sky.
