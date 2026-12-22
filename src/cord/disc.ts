@@ -317,11 +317,11 @@ void main(){float r=dot(q,q);gl_FragColor=vec4(vec3(1.,.6,.2)*mix((.028+.3*beat)
     get near(){return close},
     /** What answers a pulse from the edge here. */
     tied,
-    /** From here, is the way down to it clear of the disc? */
-    seen(p:T.Vector3){
+    /** From here, is the way down to it clear of the disc? `up`: with the eye raised by this much. */
+    seen(p:T.Vector3,up=0){
       const c=centre,dx=c.x-p.x,dz=c.z-p.z,a=dx*dx+dz*dz,b=p.x*dx+p.z*dz,inside=rim*rim-p.x*p.x-p.z*p.z
       // Where the line leaves the disc's own column it must be over the turf, by enough to show the near side of the floor.
-      return inside<=0?p.y>0:p.y+(c.y-p.y)*(-b+Math.sqrt(b*b+a*inside))/a>.3
+      return inside<=0?p.y+up>0:p.y+up+(c.y-p.y-up)*(-b+Math.sqrt(b*b+a*inside))/a>.3
     },
     /** A pulse given at the edge goes down to it. */
     pulse(){

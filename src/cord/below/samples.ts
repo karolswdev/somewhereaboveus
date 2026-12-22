@@ -10,6 +10,17 @@ export type SampleName=typeof sampleNames[number]
 const cache=new Map<BaseAudioContext,Map<string,AudioBuffer|null>>()
 const pending=new Map<BaseAudioContext,Promise<void>>()
 
+/** Recordings fetched before there was a context to decode them in, or ahead of the rest. */
+const early=new Map<string,Promise<ArrayBuffer|null>>()
+async function bytes(name:string){
+  const r=await fetch(`/sound/story/${name}.ogg`)
+  return r.ok&&(r.headers.get('content-type')||'').includes('audio')?r.arrayBuffer():null
+}
+/** Fetch one recording now: it is waiting when the context is made, and is the first to be decoded in it. */
+export function preloadSample(name:SampleName){
+  if(!early.has(name)&&![...cache.values()].some(got=>got.has(name)))early.set(name,bytes(name).catch(()=>null))
+}
+
 /** Fetch and decode every recording once per audio context. Missing files are remembered as silence. */
 export function loadSamples(c:BaseAudioContext){
   let p=pending.get(c)
@@ -18,9 +29,11 @@ export function loadSamples(c:BaseAudioContext){
   cache.set(c,got)
   p=Promise.all(sampleNames.map(async name=>{
     try{
-      const r=await fetch(`/sound/story/${name}.ogg`)
-      if(!r.ok||!(r.headers.get('content-type')||'').includes('audio')){got.set(name,null);return}
-      got.set(name,await c.decodeAudioData(await r.arrayBuffer()))
+      // (Decoding takes the bytes away: they are used once.)
+      const ahead=early.get(name)
+      early.delete(name)
+      const b=await ahead??await bytes(name)
+      got.set(name,b?await c.decodeAudioData(b):null)
     }catch{got.set(name,null)}
   })).then(()=>{})
   pending.set(c,p)
@@ -28,6 +41,8 @@ export function loadSamples(c:BaseAudioContext){
 }
 
 export function sample(c:BaseAudioContext,name:string){return cache.get(c)?.get(name)??undefined}
+/** Still being fetched or decoded: neither here nor known to be missing. */
+export function loading(c:BaseAudioContext,name:string){return !cache.get(c)?.has(name)}
 
 /** Play a recording into `to` from `t`, fading in and out, for at most `seconds` (looping if asked). Returns its gain, or nothing if there is no such recording. */
 export function playSample(c:BaseAudioContext,name:string,to:AudioNode,t:number,o:{gain?:number,seconds?:number,loop?:boolean,rate?:number,fadeIn?:number,fadeOut?:number}={}){

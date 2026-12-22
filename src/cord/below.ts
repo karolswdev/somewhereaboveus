@@ -1,13 +1,16 @@
 import type {Soundtrack} from '../audio'
 import type {Sound} from './script'
 import {R,Voice,type Kit} from './below/voice'
-import {loadSamples,playSample} from './below/samples'
+import {loadSamples,playSample,preloadSample,loading} from './below/samples'
 
 // Below is everything the score is not: one channel, dry, band-limited, made
 // of noise and plain tones. Nothing here is tuned to the dream's key, nothing
 // rings on after it stops, and nothing exists until the story asks for it.
 interface Chain extends Kit{c:BaseAudioContext,out:GainNode,lofi:AudioNode,pulse:GainNode,nodes:AudioNode[],voices:Set<Voice>,leaks:Set<Voice>,
   closed:boolean,duck(level:number,seconds?:number):void}
+
+/** Seconds a sound something is said about is waited for, if it is asked for before it has been decoded. */
+const late=.75
 
 export class Below{
   private chain?:Chain
@@ -79,19 +82,45 @@ export class Below{
   heart(weight:number){this.weight=weight>=0?Math.round(Math.min(weight,1.5)*128)/128:-1}
   /** Two seconds of somewhere ordinary, with the dream pulled down about 10 dB under it.
    *  `under` is what is left of the dream meanwhile: 0 when the tape has not started, 1 where the fair is its own sound. */
-  leak(sound:Sound,seconds:number,gain=1,under=.32){
+  leak(sound:Sound,seconds:number,gain=1,under=.32){this.play(sound,seconds,gain,under)}
+  /** A sound that will be needed in this room is fetched now, ahead of the rest. */
+  preload(sound:Sound){
+    preloadSample(sound)
+    this.open()
+  }
+  /** The same as a leak, for a sound that something is then said about. Not decoded yet, it is waited for a moment and
+   * never played later than that. `rung` is called once: true as it is heard; false where it will not be (no sound yet,
+   * no recording, too late, or let go by `hush`). Never after `silence` or `unring`: the room is gone. */
+  ring(sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void){
+    const now=performance.now(),by=this.due?.by??now+late*1000,waited=!!this.due
+    this.due=undefined
+    if(waited&&now>=by-20){rung(false);return}
+    // (A context that is not running would take it and play it whenever it next is.)
+    const c=this.open()?.c,live=c?.state==='running'
+    if(live&&this.play(sound,seconds,gain,under)){rung(true);return}
+    if(!c||gain<=0||live&&!loading(c,sound)){rung(false);return}
+    this.due={sound,seconds,gain,under,rung,by}
+  }
+  /** Whatever was still being waited for is not wanted any more. */
+  unring(){this.due=undefined}
+  private due?:{sound:Sound,seconds:number,gain:number,under:number,rung:(heard:boolean)=>void,by:number}
+  private play(sound:Sound,seconds:number,gain:number,under:number){
     const ch=seconds>0&&gain>0?this.open():undefined
-    if(!ch)return
+    if(!ch)return false
     const t=ch.c.currentTime+.02,d=Math.min(Math.max(seconds,.5),60)
     const h=playSample(ch.c,sound,ch.lofi,t,{gain:Math.min(gain,2)*.8,seconds:d,loop:true,fadeIn:.03,fadeOut:Math.min(.4,d/3)})
-    if(!h)return
+    if(!h)return false
     this.played.add(h);setTimeout(()=>this.played.delete(h),(d+1)*1000)
     ch.duck(under,.06)
     this.ducked=Math.max(this.ducked,t+d-.12)
+    return true
   }
   private played=new Set<{stop(at:number):void}>()
   /** Whatever is leaking stops inside a quarter of a second: the visitor has stepped away from it. The heart goes on. */
   hush(){
+    const due=this.due
+    this.due=undefined
+    due?.rung(false)
     const ch=this.chain
     if(!ch||!ch.leaks.size&&!this.played.size)return
     const now=ch.c.currentTime
@@ -142,6 +171,7 @@ export class Below{
   hum(gain:number){this.want=gain>0?Math.round(Math.min(gain,1)*128)/128:0}
   /** Everything stops, quickly and without a click, and stays stopped until it is asked for again. */
   silence(){
+    this.due=undefined
     const ch=this.chain,ducked=this.ducked
     if(ch){const now=ch.c.currentTime;this.drone?.stop(now);this.air?.stop(now);for(const h of this.played)h.stop(now);this.played.clear()}
     this.drone=undefined
@@ -158,6 +188,8 @@ export class Below{
   }
   /** Timed on the audio clock, so neither a slowed hour nor a long frame moves a beat. */
   update(_dt:number){
+    const d=this.due
+    if(d)this.ring(d.sound,d.seconds,d.gain,d.under,d.rung)
     const w=this.weight,ch=w<0&&!this.want&&!this.calmed&&!this.calming?this.chain:this.open()
     if(!ch)return
     const now=ch.c.currentTime

@@ -18,7 +18,7 @@ export type Sound='hum'|'hall'|'mower'|'platform'|'lift'|'tick'|'hangers'|'radio
 /** 0 nothing, 1 yes (one pulse), 2 no (two pulses). */
 export type Answer=0|1|2
 export interface Ask{id:string,q:string,yes:string,no:string,none:string,
-  /** How the answer is said back in the last passage. */
+  /** How the answer is said back in the last passage (`saidBack`). */
   held:[yes:string,no:string]}
 export interface Beat{
   room:RoomId,act:1|2|3|4|5,
@@ -47,6 +47,7 @@ export interface Beat{
   /** Act II's wonder rooms: nobody here grieves. A pulse bends the dream (a gold bloom, a hush) and brings nothing through. */
   wonder?:boolean,
   /** The place offers what the waking world holds back. Do the thing and the counter's hour stops; it jumps on when you leave it. */
+  /** `line`: said looking up with them, or once they have sat a moment (pull.ts). */
   pull?:{verb:'look-up'|'sit',line?:string},
   /** A high place off the gold. Look straight down for two seconds and the floor thins onto the visitor's own room, far below. The chair is always empty. */
   overlook?:{stage:1|2|3,line?:string},
@@ -54,7 +55,25 @@ export interface Beat{
   tall?:string
 }
 
-const ask=(id:string,q:string,yes:string,no:string,none:string,held:[string,string]):Ask=>({id,q,yes,no,none,held})
+/** A no, said back on the way home: plainly, in the visitor's own terms, never as "you said". One to a question.
+ * The wording is not written yet: a key in braces stands where each line goes, and a key is never shown or spoken
+ * (`written`). Put the approved line in its place and nothing else changes. */
+export const plainNo:Record<string,string>={
+  window:'{plain-no:window}',
+  cold:'{plain-no:cold}',
+  sky:'{plain-no:sky}',
+  laugh:'{plain-no:laugh}',
+  off:'{plain-no:off}',
+  next:'{plain-no:next}',
+  hear:'{plain-no:hear}',
+  face:'{plain-no:face}',
+  eaten:'{plain-no:eaten}'
+}
+const written=(text:string)=>!!text&&!text.startsWith('{')
+/** Seconds a question stands before it is taken as left alone. In the Sea of Pyramids holding still is what is being
+ * taught, so there it is short; a little longer for someone who has never given a pulse, who is only then shown how. */
+export const stands=(id:string,pulsed:boolean)=>id==='next'?pulsed?18:25:75
+const ask=(id:string,q:string,yes:string,no:string,none:string,held:string):Ask=>({id,q,yes,no,none,held:[held,plainNo[id]]})
 const b=(room:RoomId,act:Beat['act'],leak:Beat['leak'],turns:boolean,extra:Partial<Beat>={}):Beat=>({room,act,leak,turns,...extra})
 const L=(sound:Sound,object=false)=>({sound,object})
 
@@ -70,47 +89,60 @@ export const beats:Beat[]=[
   // II · The Leak. The small one is the first to face the visitor.
   b('procession',2,L('radio',true),true,{line:'you still have yours.',after:'again.',teach:'can you see the gold.',teachNo:'is it raining here.'}),
   b('curtain',2,L('car',true),true,{ask:ask('window','is there a window near you.','look out of it for me.','we have these. they don’t open.','look round.',
-    ['there is a window near you.','there is no window near you.'])}),
+    'there is a window near you.')}),
   b('organ',2,L('cough',true),true,{verb:'notes',after:'close enough. i forgot the rest.'}),
   b('cathedral',2,L('rice',true),true,{recall:{room:'mall',then:'somebody mopped that floor every night.'}}),
   b('ritual',2,null,false,{verb:'rise'}),
   b('pool',2,L('whistle',true),true,{verb:'wade',ask:ask('cold','is it cold, where you are.','we only have the word.','warm. we have warm.','i forget which is worse.',
-    ['it is cold where you are.','it is warm where you are.'])}),
+    'it is cold where you are.')}),
   b('gallery',2,L('brushes',true),true,{verb:'veil'}),
   // III · The Country.
   b('valley',3,L('engine',true),true,{overlook:{stage:2,line:'it looks smaller from here.'},ask:ask('sky','did you look at the sky today.','ours doesn’t move.','it was there the whole time.','it’s all right.',
-    ['you looked at the sky today.','you did not look at the sky today.'])}),
+    'you looked at the sky today.')}),
   b('reservoir',3,L('sprinkler'),true,{verb:'slow'}),
   // Vesper Falls keeps running. A bicycle and its bell come through on the first pulse here, and nothing rings back.
   b('citadel',3,L('bell',true),true,{after:'someone used to ring back.'}),
   b('bubbles',3,null,false,{verb:'pop',wonder:true}),
-  b('spores',3,null,false,{verb:'rise',wonder:true}),
+  b('spores',3,null,false,{verb:'rise',wonder:true,after:'you don’t weigh anything here.'}),
   b('desert',3,null,false),
   b('park',3,L('engine'),true,{verb:'ride',ask:ask('laugh','did you laugh out loud this week.','i forgot how loud that is.','we kept this one right. it doesn’t help.','you’d remember.',
-    ['you laughed out loud this week.','you did not laugh this week.'])}),
-  b('gorge',3,L('rope',true),true,{ask:ask('off','are you putting something off.','it’s still there.','then what are you doing up here.','it’s still there.',
-    ['you are putting something off.','you are putting nothing off.'])}),
+    'you laughed out loud this week.')}),
+  b('gorge',3,L('rope',true),true,{ask:ask('off','are you putting something off.','it’s still there.','i came up here to put something off.','it’s still there.',
+    'you are putting something off.')}),
   b('pyramids',3,L('zip',true),true,{verb:'hold',ask:ask('next','is anyone in the next room.','listen. you can hear them.','it’s quiet there too, then.','listen.',
-    ['someone is in the next room.','no one is in the next room.'])}),
+    'someone is in the next room.')}),
   b('forest',3,L('steps',true),true),
   b('temple',3,L('match',true),true,{verb:'rise',recall:{room:'ritual',then:'it doesn’t take them.'}}),
   // IV · The City. Built by those who remember least.
   b('canal',4,L('tyres',true),true,{verb:'wade'}),
-  b('villa',4,L('kettle',true),true,{ask:ask('hear','does someone expect to hear from you.','they’re still expecting.','somebody does. it takes a while to find out who.','somebody does.',
-    ['someone expects to hear from you.','you said no one expects to hear from you.']),recall:{room:'wardrobe',then:'it is all one robe. you grow into it.'}}),
+  b('villa',4,L('kettle',true),true,{ask:ask('hear','does someone expect to hear from you.','they’re still expecting.','i used to wait for the phone.','somebody does.',
+    'someone expects to hear from you.'),recall:{room:'wardrobe',then:'it is all one robe. you grow into it.'}}),
   b('cloud',4,L('cabin',true),false,{pull:{verb:'look-up',line:'nobody’s waiting up here.'}}),
   b('spires',4,L('indicator',true),true,{verb:'ride',overlook:{stage:3}}),
-  b('masks',4,L('phone',true),true,{ask:ask('face','is there a face you would miss.','look at it while you can see it.','there will be. that’s the trouble.','we can’t see ours.',
-    ['there is a face you would miss.','you said there was no face.'])}),
+  b('masks',4,L('phone',true),true,{ask:ask('face','is there a face you would miss.','look at it while you can see it.','i can’t remember mine.','we can’t see ours.',
+    'there is a face you would miss.')}),
   b('apex',4,L('static'),false,{tall:'it left the lamp on.'}),
-  b('terrace',4,L('spoon',true),true,{verb:'wade',pull:{verb:'sit'},ask:ask('eaten','have you eaten.','we still set the table anyway.','there’s a table laid here. nobody sits.','you should.',
-    ['you have eaten.','you have not eaten.']),recall:{room:'procession',then:'it wasn’t asking for the light. it wanted the kitchen.'}}),
+  b('terrace',4,L('spoon',true),true,{verb:'wade',pull:{verb:'sit',line:'it can stay this hour.'},ask:ask('eaten','have you eaten.','we still set the table anyway.','there’s a table laid here. nobody sits.','you should.',
+    'you have eaten.'),recall:{room:'procession',then:'it wasn’t asking for the light. it wanted the kitchen.'}}),
   // The room below, and the passage.
   b('disc',5,L('room',true),true,{verb:'rise',line:'who’s down there.'}),
   b('maze',5,null,false)
 ]
 export const beatOf=Object.fromEntries(beats.map(x=>[x.room,x])) as Record<RoomId,Beat>
 export const asks=beats.flatMap(x=>x.ask?[x.ask]:[])
+/** Which answers are worth the most on the way home, first to last: people, then the day they have had, then the place
+ * they are in. (Everything before the window and the cold is of Acts III and IV.) */
+const weighs=['face','hear','next','eaten','laugh','sky','off','window','cold']
+/** What is said back on the way home, in the order it was asked: two yeses at the most and one no at the most, the
+ * ones that weigh most. A question left alone is never said back. `text` is '' where the line is not written yet. */
+export function saidBack(answers:Record<string,Answer>):{id:string,room:RoomId,text:string}[]{
+  const pick=(a:1|2,n:number)=>weighs.filter(id=>answers[id]===a).slice(0,n),kept=[...pick(1,2),...pick(2,1)]
+  return beats.flatMap(({ask:q,room})=>{
+    if(!q||!kept.includes(q.id))return []
+    const text=q.held[answers[q.id]-1]
+    return [{id:q.id,room,text:written(text)?text:''}]
+  })
+}
 
 export const word={
   /** After the visitor types one name at the World Disc. */
