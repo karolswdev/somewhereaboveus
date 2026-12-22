@@ -244,12 +244,11 @@ Status from the full night (`analysis/qa/cord/r23/playthrough/`), focused checks
 
 `[x]` measured or seen on the merge in a short scripted run (`analysis/qa/cord/r25/merge/`) unless a stream is named; `[ ]` the owner's to judge, missed, or still to do. No full night (owner's decision). Where sections 0 to 15 speak of the tear, the ghosting or a question passed over, this section replaces them.
 
-**Wait for the owner, before any other object is built** (`analysis/qa/cord/r25/owner-reel/`)
-- [ ] The car, by eye: `car.mp4`.
-- [ ] The effect that brings things through, by eye: `car.mp4`.
-- [ ] The pulse sound, by ear, A, B or C: `pulse-sound.mp4`.
-- [ ] The concepts for the bicycle, the Terrace table and the room below: `concepts.jpg`.
-- [ ] The arch hold, by feel and ear: `yes-no.mp4`, then by hand.
+**Approved by the owner** (`analysis/qa/cord/r25/OWNER-DECISIONS.md`)
+- [x] The car, as the standard for every other object.
+- [x] The effect that brings things through.
+- [x] The pulse sound: A, the backwards piano.
+- [x] The arch hold and the teaching.
 
 **Yes and no**
 - [x] Both lessons are shown with the keys and taken only from the visitor's own pulses.
@@ -262,8 +261,14 @@ Status from the full night (`analysis/qa/cord/r23/playthrough/`), focused checks
 - [x] The car comes, stands and goes in Silver Pools, wipers going, evenly through the water.
 - [x] Nothing of it is left after leaving the room or Story Mode.
 - [x] The Terrace table is there at both chairs, with and without a pulse (stream E).
-- [ ] The bicycle, the table, the room below and the rest at the small one's standard.
-- [ ] The primitive stand-ins never seen.
+- [x] Every thing that can come through has a new model: 25 rooms, the shoes, the tall one's lamp, the room below (`r25/merge2/check.json`).
+- [x] Each loads, comes through with the effect, and leaves none of its stand-in once loaded; no errors.
+- [x] No frame over 21 ms from the pulse on; the heaviest three add 0.2 to 0.9 ms a frame on the laptop.
+- [ ] By the owner's eye, each against the car: `r25/owner-reel/objects/gallery-phone.mp4`, `gallery.jpg`, and the 28 clips. codex passed none of them close up.
+- [ ] The coats in Vestments: partly hidden by the gowns on the way in. Move the board?
+- [ ] The chair in the room below: hard to make out through the disc's green haze.
+- [ ] The primitive stand-ins never seen: they still show if a pulse comes before the model has loaded, likelier now that the files are larger. Try a slow connection.
+- [ ] Frame rate and loading on a phone and a slower machine.
 
 **Sound**
 - [x] The new sound is on, ends with the picture and stops with the room.

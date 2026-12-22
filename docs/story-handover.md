@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 25 merged (streams O, E, S and Q on top of round 24), checked in short focused runs; `npm run build` succeeds but the build was not opened. No full night, by the owner's decision. Never pushed. **Three things wait for the owner's eye and ear before any other object is built: the car, the new effect, the new pulse sound** (`analysis/qa/cord/r25/owner-reel/`). Production is unchanged.
+**State.** Branch `story/silver-cord`, round 25 merged, both parts: O, E, S and Q, then every other object made as the approved car was (MA, MB, MC). Checked in short focused runs; the production build was last made before the second part. No full night, by the owner's decision. Never pushed. The owner approved the car, the effect, the pulse sound (the backwards piano) and the arch hold. **What waits for the owner's eye now is the objects:** `analysis/qa/cord/r25/owner-reel/objects/`. Production is unchanged.
 
 ## What it is
 
@@ -102,6 +102,33 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
 
+## Round 25, second part (22 December 2026): the objects
+
+`cord/r25-MA`, `-MB` and `-MC` merged with `--no-ff`; the only conflicts were in `CREDITS.md`; `npx tsc --noEmit` 0 after each. Checked on port 6210 with the scripts in `r25/merge2/`.
+
+**For the owner:** `r25/owner-reel/objects/`: 28 clips with the game's sound (`01-mop-mall.mp4` to `28-room-below-disc.mp4`), `gallery.jpg`, and `gallery-phone.mp4` (all of them, 4 minutes, 27 MB). Rebuild: `serve.mjs` in `r25/merge/` with `PORT=6210`, then `node objects.mjs <dir>` and `python gallery.py <dir> <work>`. In these films a pulse keeps the thing for 8 s; in the game it is 2. The small one is hidden. The last clip draws the lens in, which the game does less.
+
+| What | Result (`check.mjs`, `arrive.mjs`) |
+| --- | --- |
+| Things with a new model | all 25 rooms the script gives a thing, plus the shoes in Vestments, the tall one's lamp, the room below |
+| Loaded, nothing of the primitives left once loaded | 25 of 25 rooms; no page errors, no failed requests |
+| Longest frame in the 2.3 s from the pulse | 20.9 ms at worst (60 Hz) |
+| Heaviest three, frame without a limit, before and during the pulse | coats (133,311 triangles) 2.4 and 2.8 ms; wedding chairs (111,560) 2.1 and 2.3; aeroplane seats (111,020) 2.6 and 3.5. The car (118,286) 2.3 and 3.0. On the owner's laptop only |
+| Coming into a room | one more stop of 80 to 140 ms than with the old files, while the picture is still dissolving; nothing over 40 ms once the room is up. Local files: a real connection was not tried |
+
+**On an old model:** nothing that can be seen. `leak-reservoir`, `leak-bubbles` and `leak-spores.glb` are old, but the script gives those rooms no thing.
+
+**What still falls short**
+
+- codex never passed one of them close up. It passed set MB at playing distance; it failed A's and C's, whose fixed versions it mostly did not see again.
+- Cloth is behind the hard things: blanket and pillow, the folded mackintosh, the tea towel, the two alike hoods, the puffer. Toast, napkin and the carved pew ends are simple.
+- In Vestments the hanging gowns and a robe stand hide part of the coats on the way in. Moving the board is the owner's word.
+- At the World Disc the disc's green haze lies over the chair and its cardigan, so they are hard to make out from the edge.
+- The torch lights the tent and not the grass (the effect never lights the room's own ground).
+- The primitive stand-in still shows if a pulse comes before the model has loaded, and the files are now 4 to 27 times larger, so on a slow connection that is likelier than before. `shoes.glb` has no stand-in: if it fails there are no shoes.
+- Over the 60,000 triangle aim: coats, wedding chairs, seats, bicycle, bed, lane rope, case, breakfast table, room below, fence, pavement, tent. Over 4 MB: coats, bicycle, pavement, room below, street, seats.
+- The seven things of Act I show only to somebody who comes back to those rooms later in the night.
+
 ## Round 25 (22 December 2026): merged, focused checks only
 
 Built from the owner's verdict after playing (`analysis/qa/cord/r25/OWNER-DECISIONS.md`). Merged O, E, S, Q without conflicts, `npx tsc --noEmit` 0 after each; then S's `wiring.patch` and O's `for-E.patch`. What it does is in [story-engine.md](story-engine.md), "Round 25". Evidence: `analysis/qa/cord/r25/{O,E,S,Q}/` and, for the merge, `r25/merge/` (Vite on 6120, `serve.mjs`).
@@ -133,8 +160,7 @@ Built from the owner's verdict after playing (`analysis/qa/cord/r25/OWNER-DECISI
 - **Nobody has listened to any of it.** Sound was judged by levels only. On a late ticket the heart (below 90 Hz) is far louder than the rest of the mix (stream E: about 16 dB), and this has not been changed.
 - If a warble is still heard on a pulse, it is the base game's own resonance, which story mode shares with Free Explore. It was left alone.
 - With Dream Time held at a held arch, the room's sound can stay a little too low until Dream Time ends (codex 1, item 4; left).
-- Every other object is still the old low-poly model, and the new effect shows them more plainly than before. Neon Spires' driver's seat uses the old car.
-- The car: 118,286 triangles against an aim of 40 to 90 thousand; at the far left of the alcove its inner edges show; frame cost was not measured.
+- The car: 118,286 triangles against an aim of 40 to 90 thousand; at the far left of the alcove its inner edges show; frame cost is in the second part above.
 - The primitive stand-in shows if a pulse comes before a model has loaded.
 - At Vesper Falls the small one is in the picture for only half of the 2.5 s after it speaks to somebody who keeps walking (Q).
 - Not tried: a whole night, a lesson timing out, the Apex and the tall one's lamp with the new sound, a real phone or pad, Safari, Firefox.

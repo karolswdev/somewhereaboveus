@@ -1,0 +1,727 @@
+[
+ {
+  "tris": 56004,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.5,
+  "plainMax": 20,
+  "pulse": 16.8,
+  "pulseMax": 20,
+  "over25": 0,
+  "id": "mall",
+  "local": [
+   -1.13,
+   1.67,
+   5.56
+  ],
+  "mid": [
+   -1.1,
+   0.9,
+   13.4
+  ],
+  "size": [
+   1.7,
+   1.8,
+   2
+  ],
+  "errors": []
+ },
+ {
+  "tris": 39966,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.8,
+  "pulse": 16.6,
+  "pulseMax": 18.8,
+  "over25": 0,
+  "id": "emerge",
+  "local": [
+   3.13,
+   1.67,
+   -2.92
+  ],
+  "mid": [
+   -4.1,
+   0.7,
+   9.2
+  ],
+  "size": [
+   1.3,
+   1.4,
+   1.8
+  ],
+  "errors": []
+ },
+ {
+  "tris": 69138,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.7,
+  "pulse": 16.6,
+  "pulseMax": 18.8,
+  "over25": 0,
+  "id": "sanctum",
+  "local": [
+   10.16,
+   1.67,
+   1.29
+  ],
+  "mid": [
+   -2.6,
+   0.7,
+   29.7
+  ],
+  "size": [
+   1.7,
+   1.7,
+   6.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 24372,
+  "meshes": 1,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.2,
+  "pulse": 16.6,
+  "pulseMax": 18.2,
+  "over25": 0,
+  "id": "arcade",
+  "local": [
+   2.1,
+   1.66,
+   3.6
+  ],
+  "mid": [
+   -3.8,
+   0.4,
+   -1
+  ],
+  "size": [
+   0.6,
+   0.9,
+   2.2
+  ],
+  "errors": []
+ },
+ {
+  "tris": 54108,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 17.8,
+  "pulse": 16.6,
+  "pulseMax": 19,
+  "over25": 0,
+  "id": "lobby",
+  "local": [
+   6.25,
+   1.67,
+   -2.08
+  ],
+  "mid": [
+   -0.6,
+   0.9,
+   5.2
+  ],
+  "size": [
+   3,
+   1.8,
+   2.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 17928,
+  "meshes": 5,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 17.6,
+  "pulse": 16.6,
+  "pulseMax": 17.6,
+  "over25": 0,
+  "id": "suite",
+  "local": [
+   1.18,
+   -0.53,
+   4.4
+  ],
+  "mid": [
+   3.7,
+   2.2,
+   -8.9
+  ],
+  "size": [
+   0.8,
+   0.8,
+   0.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 133311,
+  "meshes": 3,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 17.7,
+  "pulse": 16.6,
+  "pulseMax": 18.1,
+  "over25": 0,
+  "id": "wardrobe",
+  "local": [
+   4.08,
+   1.65,
+   -3.19
+  ],
+  "mid": [
+   -2.5,
+   0.9,
+   -2.5
+  ],
+  "size": [
+   2.3,
+   1.8,
+   1.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 44652,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 17.5,
+  "pulse": 16.6,
+  "pulseMax": 17.6,
+  "over25": 0,
+  "id": "procession",
+  "local": [
+   3.1,
+   1.67,
+   -2.85
+  ],
+  "mid": [
+   2.4,
+   0.5,
+   10.5
+  ],
+  "size": [
+   1.9,
+   0.9,
+   0.8
+  ],
+  "errors": []
+ },
+ {
+  "tris": 87198,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 17.4,
+  "pulse": 16.7,
+  "pulseMax": 17.4,
+  "over25": 0,
+  "id": "curtain",
+  "local": [
+   3.07,
+   1.67,
+   -4.49
+  ],
+  "mid": [
+   -2,
+   0.6,
+   8.2
+  ],
+  "size": [
+   2.1,
+   1.1,
+   2.4
+  ],
+  "errors": []
+ },
+ {
+  "tris": 19532,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 18.8,
+  "pulse": 16.6,
+  "pulseMax": 20.9,
+  "over25": 0,
+  "id": "organ",
+  "local": [
+   2.91,
+   1.67,
+   -3.52
+  ],
+  "mid": [
+   0.6,
+   0.6,
+   9
+  ],
+  "size": [
+   1.9,
+   1.3,
+   1.5
+  ],
+  "errors": []
+ },
+ {
+  "tris": 111560,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.8,
+  "pulse": 16.7,
+  "pulseMax": 18.6,
+  "over25": 0,
+  "id": "cathedral",
+  "local": [
+   0,
+   1.67,
+   -9
+  ],
+  "mid": [
+   -0.1,
+   0.4,
+   8.3
+  ],
+  "size": [
+   6,
+   0.9,
+   1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 87218,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 19.2,
+  "pulse": 16.6,
+  "pulseMax": 19.1,
+  "over25": 0,
+  "id": "pool",
+  "local": [
+   9.46,
+   1.67,
+   -3.9
+  ],
+  "mid": [
+   -3.9,
+   0,
+   5.2
+  ],
+  "size": [
+   2.1,
+   0.3,
+   6.2
+  ],
+  "errors": []
+ },
+ {
+  "tris": 118286,
+  "meshes": 29,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 18.6,
+  "pulse": 16.7,
+  "pulseMax": 19.8,
+  "over25": 0,
+  "id": "gallery",
+  "local": [
+   -6.67,
+   1.61,
+   -5.48
+  ],
+  "mid": [
+   4.6,
+   1,
+   -7.8
+  ],
+  "size": [
+   2.7,
+   1.8,
+   3.4
+  ],
+  "errors": []
+ },
+ {
+  "tris": 19060,
+  "meshes": 3,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 19,
+  "pulse": 16.6,
+  "pulseMax": 19.2,
+  "over25": 0,
+  "id": "valley",
+  "local": [
+   -3.7,
+   1.61,
+   5.64
+  ],
+  "mid": [
+   -1.5,
+   1.4,
+   7.5
+  ],
+  "size": [
+   2.4,
+   3,
+   1.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 104436,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.8,
+  "pulse": 16.6,
+  "pulseMax": 18.7,
+  "over25": 0,
+  "id": "citadel",
+  "local": [
+   1.52,
+   1.64,
+   -4.76
+  ],
+  "mid": [
+   -0.1,
+   0.4,
+   14.2
+  ],
+  "size": [
+   2.7,
+   1.4,
+   0.7
+  ],
+  "errors": []
+ },
+ {
+  "tris": 64071,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 18,
+  "pulse": 16.6,
+  "pulseMax": 17.8,
+  "over25": 0,
+  "id": "gorge",
+  "local": [
+   9.5,
+   1.66,
+   1.75
+  ],
+  "mid": [
+   2.1,
+   2,
+   5
+  ],
+  "size": [
+   1.3,
+   4.3,
+   4.5
+  ],
+  "errors": []
+ },
+ {
+  "tris": 62948,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 17.1,
+  "pulse": 16.6,
+  "pulseMax": 17.4,
+  "over25": 0,
+  "id": "pyramids",
+  "local": [
+   -2.89,
+   0.62,
+   -7.93
+  ],
+  "mid": [
+   3.6,
+   0,
+   12.2
+  ],
+  "size": [
+   2.3,
+   1.7,
+   4.5
+  ],
+  "errors": []
+ },
+ {
+  "tris": 37000,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 18.2,
+  "pulse": 16.7,
+  "pulseMax": 17.9,
+  "over25": 0,
+  "id": "forest",
+  "local": [
+   -8,
+   1.67,
+   1.2
+  ],
+  "mid": [
+   -1.3,
+   2.4,
+   5
+  ],
+  "size": [
+   1.4,
+   4.8,
+   2.7
+  ],
+  "errors": []
+ },
+ {
+  "tris": 56904,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 17.1,
+  "pulse": 16.6,
+  "pulseMax": 17.8,
+  "over25": 0,
+  "id": "temple",
+  "local": [
+   1.13,
+   1.67,
+   3.61
+  ],
+  "mid": [
+   -2.3,
+   0.5,
+   10.5
+  ],
+  "size": [
+   1.4,
+   1,
+   1.2
+  ],
+  "errors": []
+ },
+ {
+  "tris": 43146,
+  "meshes": 3,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 17.2,
+  "pulse": 16.7,
+  "pulseMax": 17.5,
+  "over25": 0,
+  "id": "canal",
+  "local": [
+   7,
+   1.44,
+   5.74
+  ],
+  "mid": [
+   5.4,
+   0.4,
+   8.5
+  ],
+  "size": [
+   1.8,
+   1.4,
+   5.4
+  ],
+  "errors": []
+ },
+ {
+  "tris": 85228,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.7,
+  "plainMax": 18.8,
+  "pulse": 16.6,
+  "pulseMax": 19.2,
+  "over25": 0,
+  "id": "villa",
+  "local": [
+   -2.13,
+   1.69,
+   1.02
+  ],
+  "mid": [
+   4.3,
+   1.5,
+   -8.9
+  ],
+  "size": [
+   0.6,
+   0.8,
+   0.4
+  ],
+  "errors": []
+ },
+ {
+  "tris": 111020,
+  "meshes": 4,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.8,
+  "pulse": 16.5,
+  "pulseMax": 18.9,
+  "over25": 0,
+  "id": "cloud",
+  "local": [
+   3.84,
+   1.67,
+   5.07
+  ],
+  "mid": [
+   1.3,
+   1,
+   14.3
+  ],
+  "size": [
+   2.2,
+   2,
+   2.3
+  ],
+  "errors": []
+ },
+ {
+  "tris": 45331,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.7,
+  "pulse": 16.6,
+  "pulseMax": 18.7,
+  "over25": 0,
+  "id": "spires",
+  "local": [
+   4.5,
+   1.67,
+   2.65
+  ],
+  "mid": [
+   0.5,
+   40.9,
+   17.5
+  ],
+  "size": [
+   2,
+   1.9,
+   1.6
+  ],
+  "errors": []
+ },
+ {
+  "tris": 33667,
+  "meshes": 3,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 19.3,
+  "pulse": 16.5,
+  "pulseMax": 19.1,
+  "over25": 0,
+  "id": "masks",
+  "local": [
+   3.19,
+   1.67,
+   2.53
+  ],
+  "mid": [
+   1.8,
+   0.4,
+   58.3
+  ],
+  "size": [
+   1.3,
+   0.9,
+   1.1
+  ],
+  "errors": []
+ },
+ {
+  "tris": 73174,
+  "meshes": 2,
+  "model": true,
+  "standins": 0,
+  "level": 1,
+  "plain": 16.6,
+  "plainMax": 18.5,
+  "pulse": 16.6,
+  "pulseMax": 18.8,
+  "over25": 0,
+  "id": "terrace",
+  "local": [
+   -3.46,
+   1.68,
+   2.24
+  ],
+  "mid": [
+   2.1,
+   0.4,
+   -5.3
+  ],
+  "size": [
+   1.7,
+   0.9,
+   1.4
+  ],
+  "errors": []
+ }
+]

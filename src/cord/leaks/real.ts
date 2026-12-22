@@ -1,9 +1,8 @@
 // The thing as it really was. Each leak is first built from primitives
 // (one.ts .. seven.ts): that is where it stands, how big it is and what its
-// box is. Its photograph follows: the same thing composed in Blender from
-// photo-scanned objects and real surfaces (public/models/cord/leak-<room>.glb,
-// sources in CREDITS.md), in the same frame, and fetched only for the room
-// being stood in. When it arrives it takes the place of the primitives. If it
+// box is. Its photograph follows: the same thing modelled for this game with
+// real surfaces (public/models/cord/leak-<room>.glb, how in CREDITS.md), in
+// the same frame, and fetched only for the room being stood in. When it arrives it takes the place of the primitives. If it
 // never does, the primitives stay: nothing is ever left empty.
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
