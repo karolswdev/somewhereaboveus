@@ -12,23 +12,21 @@ const cut=(k:Kit,c:string,outline:number[][],width:number,x=0,bevel=0)=>k.slab(c
 
 export const seven:Partial<Record<RoomId,(w:World)=>T.Group>>={
   // A weir at dusk. Where the river comes to its near end, two bays of the
-  // council's railing on their plinth, and somebody's bicycle leant on the
-  // bars, facing the way the path goes. Whoever looks at the falls looks
+  // council's tubular railing on their plinth, and somebody's bicycle leant on
+  // the top rail, facing the way the path goes. Whoever looks at the falls looks
   // over it.
   citadel(w){
     const k=new Kit(),zinc='#a9aeaf',stone='#aaa89d',red='#b2452f',tyre='#232326',alloy='#c6c9cb',hide='#4d3727'
-    k.box(stone,-.1,-.12,0,2.66,.36,.2)
+    k.box(stone,-.1,-.05,0,2.66,.5,.25)
     for(const x of [-1.3,-.1,1.1]){
-      k.box(zinc,x,.6,0,.05,1.08,.05)
-      k.ball(zinc,x,1.15,0,.034)
+      k.cyl(zinc,x,.59,0,.03,.79,10)
+      k.box(zinc,x,.206,0,.155,.012,.155)
     }
-    k.box(zinc,-.1,1.09,0,2.4,.035,.055)
-    k.box(zinc,-.1,.17,0,2.4,.03,.04)
-    for(let i=1;i<20;i++)if(i!==10)k.box(zinc,-1.3+.12*i,.63,0,.014,.9,.014)
-    // The bicycle is built along its own z, front first, and tipped over onto the bars: its near grip and
-    // its saddle are what touch them.
+    for(const y of [.985,.6])k.rod(zinc,[-1.38,y,0],[1.18,y,0],.0245,10)
+    // The bicycle is built along its own z, front first, and tipped over onto the rail: its far grip
+    // is what touches it.
     const R=.34,rear=-.51,front=.57,bb:P=[0,.28,-.07],seat:P=[0,.8,-.22]
-    k.at(.03,0,.44,pi/2,-.16)
+    k.at(0,0,.47,pi/2,-.16)
     for(const a of [rear,front]){
       k.add(tyre,new T.TorusGeometry(R-.019,.019,6,30),0,R,a,0,pi/2)
       k.add(alloy,new T.TorusGeometry(R-.045,.008,4,30),0,R,a,0,pi/2)
