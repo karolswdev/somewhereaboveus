@@ -56,7 +56,7 @@ export function choirSweep(w:World,point:(u:number)=>[number,number]){
   floor.castShadow=false;floor.userData.live=true;floor.name='Choir sweep floor'
   // One travelling lamp carries the colour onto columns, stairs and apse.
   const lamp=new T.PointLight('#ffffff',0,15,1.7)
-  w.scene.add(lamp)
+  w.scene.add(lamp);w.flares.push(lamp)
   const tone=new T.Color()
   let born=-100,surge=0,next=9,above=false
   const run=(t:number,strong:boolean)=>{

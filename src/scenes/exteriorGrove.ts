@@ -97,7 +97,9 @@ export function forest(w:World){
     w.figure(x,0,z,i%3?'#ee603a':'#d7c973',-a-pi/2)
   }
   // A fan of cold beams appears behind the clearing when the path turns.
-  const beams=new T.MeshBasicMaterial({transparent:true,opacity:.08,depthWrite:false,blending:T.AdditiveBlending,color:'#cda4ff',side:T.DoubleSide})
+  const beams=new T.MeshBasicMaterial({transparent:true,opacity:.08,depthWrite:false,blending:T.AdditiveBlending,color:'#cda4ff',side:T.DoubleSide,
+    // Each is one triangle: seen from either side it is one draw, not a back and a front.
+    forceSinglePass:true})
   for(let j=-5;j<=5;j++){
     const strip=new T.BufferGeometry()
     strip.setAttribute('position',new T.Float32BufferAttribute([0,24,-33,j*4-1,0,-31,j*4+1,0,-31],3))

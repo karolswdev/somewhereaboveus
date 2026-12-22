@@ -193,17 +193,17 @@ function girthAt(g:Rig['girth'],dx:number,y:number,dz:number){
   return (r[iy*na+ia]*(1-ta)+r[iy*na+ib]*ta)*(1-ty)+(r[(iy+1)*na+ia]*(1-ta)+r[(iy+1)*na+ib]*ta)*ty
 }
 
-/** A point of `arr` at `o`, carried a substep's worth by the frame's move `sub` (from `f`), by `keep` of it. */
-function carry(arr:Float32Array,o:number,sub:Float32Array,f:number,keep:number){
-  const X=arr[o],Y=arr[o+1],Z=arr[o+2]
+/** A point of `arr` at `o`, carried a substep's worth by the frame's move `sub` (from `f`), by its own `keep` of it. */
+function carry(arr:Float32Array,o:number,sub:Float32Array,f:number,keeps:Float32Array,i:number){
+  const keep=keeps[i],X=arr[o],Y=arr[o+1],Z=arr[o+2]
   arr[o]+=keep*(sub[f]*X+sub[f+1]*Y+sub[f+2]*Z+sub[f+9]-X)
   arr[o+1]+=keep*(sub[f+3]*X+sub[f+4]*Y+sub[f+5]*Z+sub[f+10]-Y)
   arr[o+2]+=keep*(sub[f+6]*X+sub[f+7]*Y+sub[f+8]*Z+sub[f+11]-Z)
 }
 /** The most a point's surface turns (rad), as the cosine and sine of half of it. */
 const tilt=.7,tiltW=Math.cos(tilt/2),tiltS=Math.sin(tilt/2)
-/** The last cross product (Cloth.cross). */
-let cx=0,cy=0,cz=0
+/** The last cross product (Cloth.cross): in an array, so that a few hundred a frame make no garbage. */
+const cr=new Float64Array(3)
 const v=new T.Vector3(),q=new T.Quaternion(),sq=new T.Quaternion(),q2=new T.Quaternion(),sc=new T.Vector3(),one=new T.Quaternion(),m3=new T.Matrix3(),m4=new T.Matrix4()
 
 /** One small one's cloth in motion. Call `step` every frame once its body and hood are posed. */
@@ -278,7 +278,7 @@ export class Cloth{
         if(held[i]){x[o]=p[o]=rest[o];x[o+1]=p[o+1]=rest[o+1];x[o+2]=p[o+2]=rest[o+2];continue}
         // The body moved under it: in its frame, the world it keeps hold of moves the other way.
         const kp=hitch?0:keep[i]
-        if(kp){carry(x,o,sub,f,kp);carry(p,o,sub,f,kp)}
+        if(kp){carry(x,o,sub,f,keep,i);carry(p,o,sub,f,keep,i)}
         if(hitch){p[o]=x[o];p[o+1]=x[o+1];p[o+2]=x[o+2]}
         const g=f/4,vx=(x[o]-p[o])/h,vy=(x[o+1]-p[o+1])/h,vz=(x[o+2]-p[o+2])/h
         const rx=vx-air[g]*gust[i],ry=vy-air[g+1]*gust[i],rz=vz-air[g+2]*gust[i],rv=Math.sqrt(rx*rx+ry*ry+rz*rz)
@@ -306,7 +306,7 @@ export class Cloth{
         const dd=Math.sqrt(dx*dx+dy*dy+dz*dz)
         if(dd>reach[i]){const s=reach[i]/dd;x[o]=rest[o]+dx*s;x[o+1]=rest[o+1]+dy*s;x[o+2]=rest[o+2]+dz*s}
         // (The robe only nears its middle once it has swung out; the throat's lace never collides.)
-        if(inner[i]&&(part[i]||dd>.015))this.collide(i,o,girth,inner[i],slack[i])
+        if(inner[i]&&(part[i]||dd>.015))this.collide(i,o,girth,inner,slack)
       }
     }
     for(let f=0;f<2;f++){at[f].copy(now[f]);turn[f].copy(turned[f])}
@@ -324,9 +324,10 @@ export class Cloth{
     for(let i=0;i<N&&!bad;i++){
       const a=ac[i*4],q=(most+i)*4
       if(a<0)continue
-      const nx=this.cross(i,a,ac[i*4+1]),ny=cy,nz=cz
+      this.cross(i,a,ac[i*4+1])
+      const nx=cr[0],ny=cr[1],nz=cr[2]
       this.cross(i,ac[i*4+2],ac[i*4+3])
-      let mx=nx+sign[i]*cx,my=ny+sign[i]*cy,mz=nz+sign[i]*cz
+      let mx=nx+sign[i]*cr[0],my=ny+sign[i]*cr[1],mz=nz+sign[i]*cr[2]
       const ml=Math.sqrt(mx*mx+my*my+mz*mz)
       if(ml<1e-9)continue
       mx/=ml;my/=ml;mz/=ml
@@ -342,20 +343,19 @@ export class Cloth{
     this.texture.needsUpdate=true
     this.stats.steps++;this.stats.ms=performance.now()-t0
   }
-  /** The cross product of (a − i) and (b − i), now: into cx, cy, cz; returns cx. */
+  /** The cross product of (a − i) and (b − i), now: into `cr`. */
   private cross(i:number,a:number,b:number){
     const x=this.x,I=i*3,A=a*3,B=b*3,ax=x[A]-x[I],ay=x[A+1]-x[I+1],az=x[A+2]-x[I+2],bx=x[B]-x[I],by=x[B+1]-x[I+1],bz=x[B+2]-x[I+2]
-    cx=ay*bz-az*by;cy=az*bx-ax*bz;cz=ax*by-ay*bx
-    return cx
+    cr[0]=ay*bz-az*by;cr[1]=az*bx-ax*bz;cr[2]=ax*by-ay*bx
   }
   /** Out of the robe, if it has gone in: lace pieces against its girth (the hood's fringe through the hood's turn). */
-  private collide(i:number,o:number,g:Rig['girth'],inner:number,slack:number){
+  private collide(i:number,o:number,g:Rig['girth'],inner:Float32Array,slack:Float32Array){
     const {x,hold}=this,hood=this.rig!.part[i]===2
     let X=x[o],Y=x[o+1],Z=x[o+2]
     if(hood){const a=X,b=Y,c=Z;X=hold[0]*a+hold[1]*b+hold[2]*c+hold[9];Y=hold[3]*a+hold[4]*b+hold[5]*c+hold[10];Z=hold[6]*a+hold[7]*b+hold[8]*c+hold[11]}
     const dx=X-g.cx,dz=Z-g.cz,R=girthAt(g,dx,Y,dz)
     if(!R)return
-    const want=R*inner+slack,rr=Math.sqrt(dx*dx+dz*dz)
+    const want=R*inner[i]+slack[i],rr=Math.sqrt(dx*dx+dz*dz)
     if(rr>=want||want<=0)return
     // Out, without being thrown: the push moves where it was too, so it gains no speed from it.
     const s=(rr+(want-rr))/Math.max(rr,1e-5),nx=g.cx+dx*s-X,nz=g.cz+dz*s-Z,p=this.p
