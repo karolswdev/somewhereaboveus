@@ -21,6 +21,8 @@ const sky:Record<string,[x:number,z:number]>={cloud:[0,2.2]}
 const chairs:[number,number,number][]=[[.53,0,0],[-.6,0,.04]]
 /** Seconds of looking up, or of standing at a chair, before the place answers. */
 const wait=2.9
+/** Seconds of standing at a chair before the table is there: nobody sits down at nothing. */
+const setting=.7
 /** Seconds into it before the small one says its line; and, sitting, how far down the eye has come by then. */
 const breath=1.6,down=.5
 /** How far the eye comes down, sitting; and, as it does, how far down (rad) it is still looking: across the table at the
@@ -35,7 +37,7 @@ export class Pull{
   private kind:''|'look-up'|'sit'=''
   private line?:string
   private w?:World
-  private seats:T.Vector3[]=[]
+  private seats:T.Vector3[]=[];private laid?:T.Object3D
   private table=new T.Vector3()
   private t=0;private linger=0;private on=false;private since=0;private said=false;private sky=0;private seat=0
   private where=new T.Vector3()
@@ -59,7 +61,7 @@ export class Pull{
     if(pull.verb==='sit'&&table){
       table.updateMatrixWorld(true)
       this.seats=chairs.map(([x,y,z])=>table.localToWorld(new T.Vector3(x,y,z)))
-      table.getWorldPosition(this.table)
+      table.getWorldPosition(this.table);this.laid=table
     }
   }
   /** The room is going, or Story Mode is: everything as it was. */
@@ -68,9 +70,10 @@ export class Pull{
     this.end=undefined
     if(this.on)this.let()
     if(this.sky)this.strip.gild(0)
+    this.strip.stay(false)
     this.e.flight.seat=this.seat=this.sky=0
     this.listeners.skyward=this.listeners.crowd=0;this.listeners.seated=undefined
-    this.w=this.end=undefined;this.kind='';this.seats=[];this.t=this.since=0;this.said=false
+    this.w=this.end=undefined;this.kind='';this.seats=[];this.laid=undefined;this.t=this.since=0;this.said=false
   }
   /** Every frame of the room. */
   frame(dt:number,p:T.Vector3){
@@ -106,9 +109,12 @@ export class Pull{
         }
       }else{
         const at=this.seats.find(s=>Math.hypot(p.x-s.x,p.z-s.z)<.8)
-        this.t=at&&foot&&!moving?this.t+dt:0
+        // (Come down from the air to a table still as large as it is from up there, they wait for it to go and come back.)
+        this.t=at&&foot&&!moving&&(this.laid?.scale.x??1)<1.01?this.t+dt:0
         if(at&&this.t>wait){this.where.set(p.x,0,p.z);this.take()}
       }
+      // The table comes up while they stand at it, pulse or no pulse, and is there for as long as they sit.
+      this.strip.stay(this.on||this.t>setting)
       // It comes round while they stand at the chair and sit down, not once it is time to say it.
       const comes=(this.on||this.t>.4)&&!this.said&&!!this.line&&this.free()
       this.listeners.seated=comes?{eye:this.on&&this.since>breath?p.y-w.floor(p.x,p.z):1.65-sitting,pitch:this.on&&this.look===undefined?e.pitch:Math.max(e.pitch,across)}:undefined

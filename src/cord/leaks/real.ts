@@ -13,26 +13,18 @@ import type {RoomId} from '../script'
 
 const loader=new GLTFLoader()
 
-/** Every map a material carries: the room's own dispose frees only `map`. */
-const maps=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap','bumpMap'] as const
-
-/** One plain PBR surface per material, with its maps: no clearcoat, sheen or transmission passes. */
-function standard(m:T.Material,cache:Map<T.Material,T.MeshStandardMaterial>){
-  let s=cache.get(m)
-  if(s)return s
-  const from=m as T.MeshStandardMaterial
-  s=from.isMeshStandardMaterial&&!(from as T.MeshPhysicalMaterial).isMeshPhysicalMaterial?from:T.MeshStandardMaterial.prototype.copy.call(new T.MeshStandardMaterial(),from)
-  if(s!==from){
-    // Glass (a clock's cover, a lamp's lens) was drawn by transmission: here it is a thin clear film over what is behind it.
-    if((from as T.MeshPhysicalMaterial).transmission>0){s.transparent=true;s.depthWrite=false;s.opacity=Math.min(s.opacity,.12)}
-    from.dispose()
-  }
-  // A lamp's lens or a dial may be lit: no brighter than its own colour.
-  s.emissiveIntensity=Math.min(s.emissiveIntensity,1)
-  const held=maps.map(k=>s[k]).filter((t):t is T.Texture=>!!t)
-  s.addEventListener('dispose',()=>{for(const t of held)t.dispose()})
-  cache.set(m,s)
-  return s
+/** Each surface as it was made, its paint, varnish, cloth and glass kept (ghost.ts draws them), and its pictures freed with it:
+ * the room's own dispose frees only `map`. */
+function kept(m:T.Material,seen:Set<T.Material>){
+  if(seen.has(m))return
+  seen.add(m)
+  // A lamp's lens or a dial may be lit, but a thing of our world is not a lamp to the dream.
+  const s=m as T.MeshStandardMaterial
+  if(s.isMeshStandardMaterial)s.emissiveIntensity=Math.min(s.emissiveIntensity,2.5)
+  const held=Object.values(m).filter((t):t is T.Texture=>!!(t as T.Texture|null)?.isTexture)
+  // Seen along a floor or down the side of a car, a surface keeps its grain.
+  for(const t of held)t.anisotropy=8
+  m.addEventListener('dispose',()=>{for(const t of held)t.dispose()})
 }
 
 /** One draw per surface: the parts that share a material are baked into one mesh in the frame of the whole, as the
@@ -96,12 +88,12 @@ function keep(w:World,group:T.Object3D,scene:T.Object3D){
  * Resolves true once it stands there; false where there is none or it could not be had. */
 export function photograph(room:RoomId,w:World,group:T.Group):Promise<boolean>{
   return loader.loadAsync(`/models/cord/leak-${room}.glb`).then(gltf=>{
-    const scene=gltf.scene,cache=new Map<T.Material,T.MeshStandardMaterial>()
+    const scene=gltf.scene,seen=new Set<T.Material>()
     bake(scene)
     scene.traverse(o=>{
       const m=o as T.Mesh
       if(!m.isMesh)return
-      m.material=Array.isArray(m.material)?m.material.map(x=>standard(x,cache)):standard(m.material,cache)
+      for(const x of [m.material].flat())kept(x,seen)
       m.castShadow=m.receiveShadow=true
       // As the primitives were: drawn ahead of the room's waters and films of light, and hidden like a solid.
       m.renderOrder=-1
