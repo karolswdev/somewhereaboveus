@@ -67,12 +67,14 @@ export class Glide{
     this.unseen+=clamp((chasing?this.hidden:0)-this.unseen,-dt/blend,dt/blend)
     if(!chasing)this.seenWant=hurry
     this.seenCap+=clamp(this.seenWant-this.seenCap,-(flee-hurry)*dt/blend,(flee-hurry)*dt/blend)
-    const limit=this.limit,[up,down,round,stop]=chasing?[chaseGather,chaseShed,chaseSwing,chaseBrake]:[gather,shed,swing,brake]
+    const limit=this.limit,k0=1+this.unseen,
+      // (Wholly out of the picture it takes a bend harder, and picks up its speed again sooner after it.)
+      [up,down,round,stop]=chasing?[chaseGather*k0,chaseShed*k0,chaseSwing*(1+2*this.unseen),chaseBrake]:[gather,shed,swing,brake]
     // Calm unless it has a long way to make up; and slowing all the way to where it stops. Keeping up with somebody,
     // as fast as that takes.
     const room=max(0,left),top=min(want,chasing?limit:calm+(hurry-calm)*ease(room,2.6,9),sqrt(2*stop*max(0,room-.04)))
     const n=hypot(ux,uz)||1,tx=ux/n*top,tz=uz/n*top
-    const lag=chasing?chaseSettle:settle
+    const lag=chasing?chaseSettle/k0:settle
     let ax=(tx-this.vx)/lag,az=(tz-this.vz)/lag
     const v=this.speed
     if(v>.15){
@@ -81,7 +83,7 @@ export class Glide{
       ax=along*fx-across*fz;az=along*fz+across*fx
     }else{const a=hypot(ax,az);if(a>up){ax*=up/a;az*=up/a}}
     // And no push comes all at once.
-    const k=1-exp(-dt*(chasing?9:4.2))
+    const k=1-exp(-dt*(chasing?9*k0:4.2))
     this.ax+=(ax-this.ax)*k;this.az+=(az-this.az)*k
     this.vx+=this.ax*dt;this.vz+=this.az*dt
     const now=this.speed
