@@ -18,7 +18,7 @@ const span=new Function(words+';return span')()
 const lines=new Map()
 const add=(where,text)=>{if(text)lines.set(text,[...lines.get(text)??[],where])}
 for(const b of beats){
-  for(const k of ['line','after','teach','tall'])add(b.room+'.'+k,b[k])
+  for(const k of ['line','after','teach','teachNo','tall'])add(b.room+'.'+k,b[k])
   add(b.room+'.recall',b.recall?.then);add(b.room+'.pull',b.pull?.line);add(b.room+'.overlook',b.overlook?.line)
 }
 for(const a of asks){
