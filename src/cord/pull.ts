@@ -23,8 +23,9 @@ const chairs:[number,number,number][]=[[.53,0,0],[-.6,0,.04]]
 const wait=2.9
 /** Seconds into it before the small one says its line; and, sitting, how far down the eye has come by then. */
 const breath=1.6,down=.5
-/** How far the eye comes down, sitting. */
-const sitting=.62
+/** How far the eye comes down, sitting; and, as it does, how far down (rad) it is still looking: across the table at the
+ * other chair. Whoever stood looking at the plates would be left looking into their lap. */
+const sitting=.62,across=-.28
 
 export class Pull{
   /** Where the gold ends in this room, short of the arch, until the place has been taken up on it. */
@@ -38,6 +39,8 @@ export class Pull{
   private table=new T.Vector3()
   private t=0;private linger=0;private on=false;private since=0;private said=false;private sky=0;private seat=0
   private where=new T.Vector3()
+  // The look as it was left last frame while sitting down (none once they look about for themselves).
+  private look?:number
   constructor(private e:Engine,private slate:Slate,private below:Below,private listeners:Listeners,private strip:Strip,private relay:()=>void,
     private free:()=>boolean){}
   /** Sat down, and the small one has still to say what the place is offering: it comes round to where it is seen. */
@@ -66,7 +69,7 @@ export class Pull{
     if(this.on)this.let()
     if(this.sky)this.strip.gild(0)
     this.e.flight.seat=this.seat=this.sky=0
-    this.listeners.skyward=this.listeners.crowd=0
+    this.listeners.skyward=this.listeners.crowd=0;this.listeners.seated=undefined
     this.w=this.end=undefined;this.kind='';this.seats=[];this.t=this.since=0;this.said=false
   }
   /** Every frame of the room. */
@@ -81,7 +84,7 @@ export class Pull{
       if(this.on){
         this.since+=dt
         // The small one is the only one who says anything, and it says this looking up with them.
-        if(!this.said&&this.since>breath&&this.line&&this.listeners.small&&!this.slate.busy){this.said=true;void this.slate.say(this.line)}
+        if(!this.said&&this.since>breath&&this.line&&this.listeners.small&&this.slate.ready){this.said=true;void this.slate.say(this.line)}
       }
       // Looked down again, the visitor catches them still looking up a moment; then their heads come down.
       this.linger-=dt
@@ -98,25 +101,36 @@ export class Pull{
           // Said once they have settled into it, by the small one beside them where they can see it, and only when it
           // has nothing else to say or ask: a question, a reply or an earlier room goes before it.
           const l=this.listeners,a=l.small
-          if(this.calling&&a&&l.speakable()){this.said=true;void this.slate.say(this.line!)}
+          if(this.calling&&a&&this.slate.ready&&l.speakable()&&l.attending){this.said=true;void this.slate.say(this.line!)}
+          this.settle(dt)
         }
       }else{
         const at=this.seats.find(s=>Math.hypot(p.x-s.x,p.z-s.z)<.8)
         this.t=at&&foot&&!moving?this.t+dt:0
         if(at&&this.t>wait){this.where.set(p.x,0,p.z);this.take()}
       }
+      // It comes round while they stand at the chair and sit down, not once it is time to say it.
+      const comes=(this.on||this.t>.4)&&!this.said&&!!this.line&&this.free()
+      this.listeners.seated=comes?{eye:this.on&&this.since>breath?p.y-w.floor(p.x,p.z):1.65-sitting,pitch:this.on&&this.look===undefined?e.pitch:Math.max(e.pitch,across)}:undefined
       this.seat=damp(this.seat,this.on?sitting:0,this.on?2.4:4,dt)
       e.flight.seat=this.seat<.002?0:this.seat
     }
   }
   // The place answers: the hour stops where it is, and the room goes quiet and warm.
   private take(){
-    this.on=true;this.since=0
+    this.on=true;this.since=0;this.look=this.e.pitch
     this.slate.stop(true)
     this.below.calm(1)
     if(this.kind==='look-up')this.holds=true
     // Sat down at the table, those standing near come a little nearer.
     else this.listeners.draw(this.table)
+  }
+  // Sitting down, the look comes up with them, to the chair across the table. The first move of their own ends that.
+  private settle(dt:number){
+    const e=this.e
+    if(this.look===undefined)return
+    if(Math.abs(e.pitch-this.look)>.002||this.since>2.2||e.pitch>=across-.004){this.look=undefined;return}
+    this.look=e.pitch+=(across-e.pitch)*(1-Math.exp(-3*dt))
   }
   // Back: the hour comes back, as the wall has kept it.
   private let(){

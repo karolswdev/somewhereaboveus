@@ -29,7 +29,7 @@ const gazed=1
  * a question is not opened on somebody's glance as they turn; and how fast (rad/s) the visitor may be looking round
  * for that to count. */
 const steadied=.4,turningRound=1.4
-/** Right beside them (nearer than `beside` metres), or still behind them where they have only glanced back at it, it
+/** Right beside them (nearer than `beside` metres, and not because that is where it has come to be seen), or still behind them where they have only glanced back at it, it
  * waits longer: to ask, it comes round to where they are looking. */
 const beside=2.4,lingered=1.5
 /** Seconds the small one waits on the question nobody could say yes to before it answers it itself. */
@@ -154,7 +154,8 @@ export class Scene{
     const r=this.reply
     // Nothing that was waiting to be said once nobody stayed for it is said after they have walked off.
     if(r?.from&&r.text&&p.distanceTo(r.from)>11&&!this.seen())r.text=''
-    if(r&&s.clock>=r.at&&(r.again?this.shows():!r.text||this.seen())){
+    // (Asked only once the slate is clear: the words come up on this frame, not a breath after it was seen.)
+    if(r&&s.clock>=r.at&&(!r.text&&!r.again||slate.ready)&&(r.again?this.shows()&&s.listeners.attending:!r.text||this.seen())){
       this.reply=undefined;this.wanted=0
       if(r.again){this.q={ask:r.again,kind:'teach',at:p.clone(),since:s.clock,knocks:0,last:0};slate.ask(r.again.q);s.listeners.hold()}
       else{
@@ -166,7 +167,8 @@ export class Scene{
     if(this.reply)return
     if(!s.here||s.passage.phase)return
     if(w.id==='disc'){this.edge(w);return}
-    if(slate.busy||this.q||s.album.showing)return
+    // (Nor in the breath after the last words: a line put up then would wait it out, and they may have turned from it.)
+    if(!slate.ready||this.q||s.album.showing)return
     switch(d.stage){
       case 0:
         if(beat.line){
@@ -205,7 +207,7 @@ export class Scene{
         // Not in the doorway: the room is seen first, and the small one is looked at when it asks. A breath is
         // left after whatever was said or done before it. The wait is only the earliest it can come.
         // (And it has been in their picture a moment, not caught in it as they turn.)
-        if(s.clock-this.mark<(this.mark>1?2.5:0)||s.age<this.lead(w)||!(kind==='ask'?this.seen():this.shows())||this.steady<(kind==='ask'&&(s.listeners.off<beside||!s.listeners.round)?lingered:steadied))return
+        if(s.clock-this.mark<(this.mark>1?2.5:0)||s.age<this.lead(w)||!(kind==='ask'?this.seen():this.shows())||this.steady<(kind==='ask'&&(!s.listeners.round||s.listeners.off<beside&&s.listeners.doing!=='spot')?lingered:steadied))return
         this.wanted=0
         this.q={ask,kind,at:p.clone(),since:s.clock,knocks:0,last:0}
         slate.ask(ask.q);s.listeners.hold()
@@ -277,7 +279,7 @@ export class Scene{
       m.since=s.clock;m.hidden=0
       return
     }
-    if(!s.listeners.speakable(further))m.hidden+=dt
+    if(!s.listeners.speakable(this.limit))m.hidden+=dt
     if(s.clock-m.since<turning)return
     m.since=-1;m.next=s.clock+.1
     if(m.hidden>unseen||++m.seen<2)return

@@ -110,6 +110,9 @@ export class Slate{
     }
   }
   get busy(){return !!this.now||this.queue.length>0||!!this.typed}
+  /** Nothing is up or waiting, and the breath after the last of it is over: what is said now comes up now. Whoever must be
+   * seen saying it asks this, so that where they stand is where they are when the words are read. */
+  get ready(){return !this.busy&&this.gap<=0}
   private get open(){return !!this.typed&&this.kept===undefined}
   /** The counter has lost the hour and is blank: no time, and never a room's name. Set before `room`. */
   timeless=false
