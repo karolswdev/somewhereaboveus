@@ -261,7 +261,7 @@ export class Scene{
     this.was.copy(look)
     this.steady=round<turningRound&&l.speakable()&&l.faced&&l.attending?this.steady+dt:0
     l.teach=s.beat?.teach&&s.here&&s.data.stage===2&&(this.asking||(!this.taught||!this.told)&&s.data.leaks.includes(w.id)&&!s.slate.busy)?this.limit:0
-    if(w.id==='maze'&&!this.homed&&s.passage.phase==='open'&&s.passage.slows&&!s.passage.guides&&!s.slate.busy){
+    if(w.id==='maze'&&!this.homed&&s.passage.told&&!s.passage.guides){
       this.homed=true
       l.homeward(s.thread.home(this.look))
     }

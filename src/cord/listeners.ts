@@ -566,7 +566,8 @@ export class Listeners{
   /** How far a place is from the visitor to be spoken from: from their feet to it, in every direction. More than a
    * flight above or below them it is nowhere near. */
   private apart(p:{x:number,y:number,z:number},x:number,y:number,z:number){
-    const dy=y-(p.y-1.67)
+    // (Sitting, their eye is lower and their feet are not.)
+    const dy=y-(p.y+this.e.flight.seat-1.67)
     return abs(dy)>level?Infinity:hypot(x-p.x,dy,z-p.z)
   }
   /** The one test of whether it can say something now, from where it really is: it is in the room, whole in the

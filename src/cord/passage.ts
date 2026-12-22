@@ -124,6 +124,8 @@ export class Passage{
   get guides(){return this.guide>=0}
   /** Past the small one's line, after it has said their word, and while they are shown what they let go of: the room's hour slows. */
   get slows(){return this.guide>=0||this.state==='open'&&this.past}
+  /** Their word has been said at the line, and read: the cord sends its bead home, and the small one looks after it. */
+  get told(){return this.state==='open'&&this.read>=0}
   /** The maze stands and the choice has not been made tonight. */
   attach(w:World){
     const d=this.night.data,g=archTo(w,w.next)

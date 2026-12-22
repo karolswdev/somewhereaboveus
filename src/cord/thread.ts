@@ -185,7 +185,7 @@ export class Thread{
   private fallen=new Float32Array((falls+1)*3)
   private fell=new Float32Array(falls+1)
   // Walked home (`drag` below zero): seconds since they last were, and the tape heard running back.
-  private away=1e9
+  private away=1e9;private tardy=0
   private homing=false
   private winds?:{gain:GainNode,stop(at:number):void}
   // What the readings were last taken from.
@@ -324,10 +324,11 @@ export class Thread{
   private wind(dt:number,home:boolean){
     const fresh=this.away>rested
     this.away=home?0:this.away+dt
-    if(!home){if(this.away>.12)this.hush();return}
+    if(!home){this.tardy=0;if(this.away>.12)this.hush();return}
     if(!fresh)return
     const tape=this.tape?.(),b=tape&&sample(tape.c,'clunk')
-    if(!b)return
+    // Not decoded yet (the page was opened here): waited for a moment, and not heard at all later than that.
+    if(!b){if((this.tardy+=dt)<.8)this.away=rested+1;return}
     const {c,out}=tape,t=c.currentTime+.01,g=c.createGain(),parts:AudioBufferSourceNode[]=[]
     g.connect(out)
     const play=(from:number,rate:number,to:number,gain:number,at:number,length:number,fade:number)=>{

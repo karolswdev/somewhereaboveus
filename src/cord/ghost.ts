@@ -330,7 +330,11 @@ export class Ghosts extends Pass{
     if(!this.pairs.length||this.e.world!==this.w)return
     const r=this.e.renderer,target=r.getRenderTarget(),shadows=r.shadowMap.needsUpdate
     this.follow()
+    // All of it, wherever it stands: what is out of the picture now may be in it at the pulse.
+    const culled:T.Object3D[]=[]
+    this.stage.traverse(o=>{if(o.frustumCulled){culled.push(o);o.frustumCulled=false}})
     this.render(r,this.plate,this.e.deck.composer.readBuffer)
+    for(const o of culled)o.frustumCulled=true
     r.setRenderTarget(target);r.shadowMap.needsUpdate=shadows
   }
   // A thing may be moved, or stood at the size of the room: the stage, its light and its floor go with it.

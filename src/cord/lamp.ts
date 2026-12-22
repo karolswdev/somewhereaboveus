@@ -71,6 +71,8 @@ export class Elder{
   readonly group:T.Group
   private ghost:ReturnType<typeof lampGhost>
   private t=-1;private said=false;private shown=false
+  /** The lamp went out again before the small one could be seen saying it: nothing is said, and another pulse brings it back. */
+  private lapsed=false
   constructor(private s:Story,private line:string,private stand:[x:number,z:number,yaw:number,up:number]){
     const [x,z,yaw]=stand
     // At its feet, just clear of its hem on the right as it is come up to from the room, the shade turned back toward the room.
@@ -88,12 +90,11 @@ export class Elder{
   pulse(){
     const s=this.s,d=s.data
     if(!this.near)return false
-    if(d.known.includes('lamp')){
+    if(this.t>=0||d.known.includes('lamp')){
       // Once is all. Beside it now the tracking tears and nothing comes through, not even the hiss.
-      if(this.t<0||this.t>8)s.strip.rip()
+      if(this.t<0||this.said&&this.t>8)s.strip.rip()
       return true
     }
-    d.known.push('lamp');s.save()
     this.t=0
     // Through long enough that the lamp is still there, lit, when the small one says what it says of it (from 7.2 s).
     s.strip.pulse(12,1)
@@ -111,11 +112,14 @@ export class Elder{
     // Up a little further, slowly; then all the way down to what is at its feet; then, a long while after, back to the sky.
     const head=up+.38*ease(1,3.4)-1.1*ease(3.8,6.6)+.72*ease(10,15)
     s.listeners.stand(x,z,yaw,head)
-    if(t>7.2&&!this.said){
+    if(t>7.2&&!this.said&&!this.lapsed){
       this.calling=true
-      if(!s.slate.busy&&s.listeners.speakable()){void s.slate.say(this.line);this.said=true;this.calling=false}
+      if(!s.slate.busy&&s.listeners.speakable()){
+        void s.slate.say(this.line);this.said=true;this.calling=false
+        s.data.known.push('lamp');s.save()
+      }else if(t>12.5){this.calling=false;this.lapsed=true}
     }
-    if(t>15&&this.said){this.t=-1;s.listeners.stand(x,z,yaw,up)}
+    if(t>15){this.t=-1;this.lapsed=false;s.listeners.stand(x,z,yaw,up)}
   }
   dispose(){this.ghost.dispose()}
 }

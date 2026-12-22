@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 22 merged (streams T, L and S on top of round 21, plus an integration commit), never pushed. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 23 merged (streams T, L, S, V and P on top of round 22, plus integration commits), never pushed. The nine walk-home no lines are unapproved drafts with no recording; the full night waits for them. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
 
 ## What it is
 
@@ -98,6 +98,70 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 | `cord-probe.mjs`, `cord-probe-rooms.mjs` | Scratch probes for the cord. Not checks. | optional |
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
+
+## Round 23 (22 December 2026): merged, focused checks only
+
+Items 1 to 10 of `analysis/qa/cord/r22/REVIEW.md`, the owner's four story decisions (`r22/OWNER-DECISIONS.md`) and the performance pass. Five streams merged in order T, L, S, V, P with no conflicts; `npx tsc --noEmit` 0 after each. Evidence: `analysis/qa/cord/r23/{T,L,S,V,P}/` and, for the merge, `r23/merge/` (Vite on 5970, `serve.mjs`).
+
+- **T, the cord:** stopping never lets a leg go, turns are arcs, the robe clearance is eased, one clean held loop, a bead home and the deck heard running back.
+- **L, the small one:** `Listeners.speakable`, one 3D test of whether it can speak; the organ and the Chromatic Spires staged; it follows off ledges; it looks along the cord home; the Gallery's one who turns is by the gold.
+- **S, story:** a forgiving World Disc, the owner's lines, the Violet Rift line behind the visitor's back, two yeses and one no on the way home, the bell fetched first, a still kept at each question.
+- **V, voice:** five new takes, not yet listened to by anybody. `r23/V/audition.m4a` plays them between shipped lines.
+- **P, performance:** a room's programs compile side by side; the small one is drawn once unseen; less garbage a frame.
+- **Integration:** the Pyramids' own wait (`stands`), a rise that still counts once landed (`rose`), the Terrace's and the tall one's lines on `speakable`, the bead and rewind wired in `passage.ts`, P's patches for `ghost.ts` and `route.ts`, and the walk-home no lines. A codex review of the merge (`r23/merge/codex.txt`) found six defects; five are fixed: the tall one's line can no longer come after its lamp has gone (looked away from, nothing is said and another pulse brings it back), the rewind waits up to 0.8 s for its sound, the small one looks home exactly when the bead goes, sitting no longer shortens the speaking range, and the first-pulse rehearsal draws what is out of the picture too.
+
+**The nine walk-home no lines: where the approved text goes**
+
+1. Text: `plainNo` in `src/cord/script.ts`, one entry to a question id (`window cold sky laugh off next hear face eaten`). It now holds the recommended drafts of `analysis/qa/cord/r23/WALK-HOME-LINES.md`.
+2. Which no is said when there are several: `spares`, just below it. It now holds the recommended order (sky, eaten, window, cold, next, off, laugh, face, hear), also the owner's to confirm. (Stream S had the reverse idea, the weightiest first.)
+3. Takes: `public/voice/small/<slug of the text>.ogg`, and in `manifest.json` a line whose key is the same text with the curly apostrophe (’).
+4. `node --experimental-strip-types tools/voice/check.mjs` lists exactly these nine as `NO TAKE` until then, and exits 1. Twelve takes of replaced lines show as `UNUSED` and can go when the wording is final.
+
+Until recorded, a no is read at the normal pace and not heard; nothing waits for it.
+
+**Focused checks on the merge** (no full night; 0 page errors)
+
+| What | Result |
+| --- | --- |
+| World Disc, stopped 0, 0.35, 0.55, 0.75 and 1.0 m short, eye 0 and ±0.04 m | asked in 15 of 15, never sank; a walk that stopped 0.9 m short was asked; never began from 45 places on the stair and the gold |
+| Organ, Masks, Chromatic Spires, unaided | said at 1.54 m, 3.86 m and 3.66 m (3D), 3.3 s after the third note, 6.8 s and 6.1 s into the room; again unaided on foot in a six-room route |
+| Pyramids | `listen.` 18.5 s after the question, 25.5 s for someone who has never pulsed |
+| Terrace | `it can stay this hour.` once in each of three set-ups, framed, at 4.5 m or less |
+| Violet Rift | `it’s still there.` once, 11.03 m from where it was asked, the small one out of the picture |
+| Spores | `you don’t weigh anything here.` while risen, and after landing |
+| Three confessions | each said, framed, in its room |
+| Walk home | a drafted no read without a take, then two voiced yeses, 10 s apart; the stills were those kept at the questions |
+| Falls, observatory | the bell, then the line; `it left the lamp on.` framed |
+| Cord | villa and Neon Spires turns round; the hold one U, drained 3.16 s after the line, view leaves at 6.62 s; one bead, 39 m in 2.0 s |
+
+**Performance, round 22 against the merge** (longest frame on entering, same machine; "new" is with shaders it has never compiled, one run)
+
+| | Round 22 | Merge |
+| --- | --- | --- |
+| Skymall, three runs | 284, 282, 278 ms | 186, 189, 178 ms |
+| Skymall, new | 308 ms | 295 ms |
+| Processional Way in the story, three runs | 230, 219, 228 ms | 155, 165, 165 ms |
+| The Anointing, new | 1810 ms | 855 ms |
+| Luminous Sanctum in the story, new | 3598 ms | 1695 ms |
+| First pulse, Sanctum, new | 240 + 349 ms | none over 9 ms |
+| First pulse, Processional Way, new | 84 to 112 ms, four times | none over 9 ms |
+| Main thread standing, Skymall / Processional Way | 2.2 / 1.7 ms | 2.1 / 2.1 ms |
+
+Eight base-game rooms, 32 fixed-clock frames: 24 identical to the pixel, largest difference 3/255, the same as round 22 against itself. P's `ghost.ts` and `route.ts` patches change nothing more than two runs of the same build do (15 story frames).
+
+**Still open after round 23**
+
+- The owner's approval of the nine lines and of which no is said, their takes, then the full night.
+- Nobody has listened to the five new takes or the rewind sound.
+- The held loop's outer end hangs about 0.2 m clear of the robe. `r23/T/hold-variant.jpg` shows it in front of the chest (`loopIn=.22,bodySide=-.04` in `thread.ts`): the owner's choice.
+- From some angles a step edge hides the tip of the villa's hairpin. Bends can be tighter than 0.16 m for a moment while the small one passes through one.
+- At the organ the line comes about 3 s after the third note, not 0.6 s: it has to come round first.
+- Stopped at the World Disc by being put there, the small one can still be on its way when it asks. On foot it is in the picture.
+- Someone sprinting off can see a line begin past 4.5 m (words come up 0.35 s after they are sent).
+- The Processional Way costs about 0.4 ms more of main thread a frame than round 22 (1.7 to 2.1 ms).
+- Stream L's last harness run stopped after the maze's last black, before the return to the title. Not explained: watch for it in the full night.
+- Someone who first pulses in the maze itself, without the cord in sight, does not get the second bead that is otherwise owed: the bead home takes its place (codex, item 4; left).
+- Five unbriefed players for the way home; a human voice; a production build.
 
 ## Round 22 (22 December 2026): merged and played through
 
