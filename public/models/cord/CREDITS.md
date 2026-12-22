@@ -21,8 +21,7 @@ The window, its sashes, sill and blind, and the door with its frame are modelled
 
 One file per room, composed in Blender 5.3 in the frame of the primitive builder it replaces (src/cord/leaks/*.ts),
 decimated, textures re-encoded as WebP (colour up to 1k, normals 512, roughness 256), loaded only in that room
-(src/cord/leaks/real.ts). Shapes the sources lack (kerbs, a bench, a pew, a fence, a desk, steps, a coat board,
-bedding, a lane rope, a bus stop) are modelled for this game from the textures below (also CC0).
+(src/cord/leaks/real.ts). Shapes the sources lack (kerbs, a fence, a desk, steps, bedding, a lane rope, a bus stop) are modelled for this game from the textures below (also CC0).
 
 | Files | Source | Author | Licence |
 | --- | --- | --- | --- |
@@ -32,13 +31,10 @@ bedding, a lane rope, a bus stop) are modelled for this game from the textures b
 | leak-curtain.glb | Poly Haven model [desk_lamp_arm_01](https://polyhaven.com/a/desk_lamp_arm_01) (Desk Lamp Arm 01) | Yann Kervran, Kuutti Siitonen | CC0 |
 | leak-gorge.glb | Poly Haven model [garden_gloves_01](https://polyhaven.com/a/garden_gloves_01) (Garden Gloves 01) | Satyaki Mandal | CC0 |
 | leak-reservoir.glb | Poly Haven model [garden_sprinkler_01](https://polyhaven.com/a/garden_sprinkler_01) (Garden Sprinkler 01) | Amal Kumar | CC0 |
-| leak-cathedral.glb, leak-procession.glb, leak-terrace.glb | Poly Haven model [painted_wooden_chair_01](https://polyhaven.com/a/painted_wooden_chair_01) (Painted Wooden Chair 01) | Kuutti Siitonen | CC0 |
 | leak-spores.glb | Poly Haven model [rubber_boots](https://polyhaven.com/a/rubber_boots) (Rubber Boots) | L | CC0 |
 | leak-emerge.glb | Poly Haven model [SchoolChair_01](https://polyhaven.com/a/SchoolChair_01) (School Chair 01) | Ethan Place | CC0 |
 | leak-pyramids.glb | Poly Haven model [small_plastic_torch](https://polyhaven.com/a/small_plastic_torch) (Small Plastic Torch) | Abiyyu Panggalih (Abiyyu_xyz) | CC0 |
-| leak-temple.glb | Poly Haven model [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) (Strawberry Chocolate Cake) | Kuutti Siitonen | CC0 |
 | leak-gorge.glb | Poly Haven model [street_lamp_01](https://polyhaven.com/a/street_lamp_01) (Street Lamp 01) | Josh Dean | CC0 |
-| leak-terrace.glb | Poly Haven model [tea_set_01](https://polyhaven.com/a/tea_set_01) (Tea Set 01) | James Ray Cock, Rico Cilliers, Jurita Burger | CC0 |
 | leak-suite.glb | Poly Haven model [wall_clock](https://polyhaven.com/a/wall_clock) (Wall Clock) | PierreB3D | CC0 |
 | leak-mall.glb | Poly Haven model [WetFloorSign_01](https://polyhaven.com/a/WetFloorSign_01) (Wet Floor Sign 01) | Fran Calvente | CC0 |
 | leak-canal.glb | Poly Haven texture [asphalt_02](https://polyhaven.com/a/asphalt_02) (Asphalt 02) | Rob Tuytel | CC0 |
@@ -46,31 +42,25 @@ bedding, a lane rope, a bus stop) are modelled for this game from the textures b
 | leak-canal.glb, leak-citadel.glb, leak-forest.glb, leak-gorge.glb | Poly Haven texture [concrete](https://polyhaven.com/a/concrete) (Concrete) | Rob Tuytel | CC0 |
 | leak-canal.glb, leak-gorge.glb | Poly Haven texture [concrete_pavement](https://polyhaven.com/a/concrete_pavement) (Concrete Pavement) | Charlotte Baglioni | CC0 |
 | leak-curtain.glb | Poly Haven texture [cotton_jersey](https://polyhaven.com/a/cotton_jersey) (Cotton Jersey) | colormass, Rico Cilliers | CC0 |
-| leak-lobby.glb, leak-masks.glb, leak-organ.glb, leak-spores.glb | Poly Haven texture [dark_wood](https://polyhaven.com/a/dark_wood) (Dark Wood) | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 |
+| leak-lobby.glb, leak-spores.glb | Poly Haven texture [dark_wood](https://polyhaven.com/a/dark_wood) (Dark Wood) | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 |
 | leak-cloud.glb, leak-spores.glb | Poly Haven texture [dirty_carpet](https://polyhaven.com/a/dirty_carpet) (Dirty Carpet) | Rohit Seervi | CC0 |
-| leak-arcade.glb, leak-bubbles.glb, leak-procession.glb, leak-temple.glb, leak-terrace.glb, leak-wardrobe.glb | Poly Haven texture [kitchen_wood](https://polyhaven.com/a/kitchen_wood) (Kitchen Wood) | Rob Tuytel | CC0 |
+| leak-bubbles.glb | Poly Haven texture [kitchen_wood](https://polyhaven.com/a/kitchen_wood) (Kitchen Wood) | Rob Tuytel | CC0 |
 | leak-lobby.glb | Poly Haven texture [marble_01](https://polyhaven.com/a/marble_01) (Marble 01) | Rob Tuytel | CC0 |
 | leak-canal.glb | Poly Haven texture [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (Painted Plaster Wall) | Amal Kumar | CC0 |
 | leak-villa.glb | Poly Haven texture [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) (Poly Wool Herringbone) | colormass, Rico Cilliers | CC0 |
-| leak-cathedral.glb, leak-curtain.glb, leak-mall.glb, leak-procession.glb, leak-terrace.glb, leak-wardrobe.glb | Poly Haven texture [rough_linen](https://polyhaven.com/a/rough_linen) (Rough Linen) | colormass, Rico Cilliers | CC0 |
-| leak-organ.glb | Poly Haven texture [velour_velvet](https://polyhaven.com/a/velour_velvet) (Velour Velvet) | colormass, Rico Cilliers | CC0 |
+| leak-curtain.glb, leak-mall.glb | Poly Haven texture [rough_linen](https://polyhaven.com/a/rough_linen) (Rough Linen) | colormass, Rico Cilliers | CC0 |
 | leak-sanctum.glb, leak-valley.glb | Poly Haven texture [weathered_planks](https://polyhaven.com/a/weathered_planks) (Weathered Planks) | Dario Barresi, Dimitrios Savva | CC0 |
 | leak-curtain.glb, leak-spores.glb | Poly Haven texture [white_planks_clean](https://polyhaven.com/a/white_planks_clean) (White Planks Clean) | Rob Tuytel | CC0 |
 | leak-cloud.glb | [Airplane Passenger Seat Row](https://mint.gg/free-3d-models/airplane-passenger-seat-row) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/airplane-passenger-seat-row#license)) |
 | leak-citadel.glb | [City Bicycle](https://tevy.dev/models/city-bicycle) (tevy.dev) | tevy | CC0 1.0 ([proof](https://tevy.dev/models/city-bicycle)) |
-| leak-wardrobe.glb | [Canvas High Top Sneakers](https://mint.gg/free-3d-models/canvas-high-top-sneakers) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/canvas-high-top-sneakers#license)) |
-| leak-temple.glb | [White Porcelain Dinner Plate](https://mint.gg/free-3d-models/white-porcelain-dinner-plate) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/white-porcelain-dinner-plate#license)) |
-| leak-wardrobe.glb | [Blue Denim Jacket](https://mint.gg/free-3d-models/blue-denim-jacket) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/blue-denim-jacket#license)) |
 | leak-bubbles.glb | [Dish Drying Rack](https://mint.gg/free-3d-models/dish-drying-rack) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/dish-drying-rack#license)) |
 | leak-spires.glb | [Family Sedan](https://tevy.dev/models/family-sedan) (tevy.dev) | tevy | CC0 1.0 ([proof](https://tevy.dev/models/family-sedan)) |
 | leak-bubbles.glb | [Stainless Steel Kitchen Sink](https://mint.gg/free-3d-models/stainless-steel-kitchen-sink) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/stainless-steel-kitchen-sink#license)) |
-| leak-temple.glb | [Box of Matches](https://mint.gg/free-3d-models/box-of-matches) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/box-of-matches#license)) |
 | leak-mall.glb | [Mop Wringer Bucket](https://mint.gg/free-3d-models/mop-wringer-bucket) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/mop-wringer-bucket#license)) |
 | leak-emerge.glb | [Music Stand](https://mint.gg/free-3d-models/music-stand) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/music-stand#license)) |
 | leak-lobby.glb | [Railway Luggage Trolley](https://mint.gg/free-3d-models/railway-luggage-trolley) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/railway-luggage-trolley#license)) |
 | leak-sanctum.glb | [Red Push Lawn Mower](https://mint.gg/free-3d-models/red-push-lawn-mower) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/red-push-lawn-mower#license)) |
 | leak-pyramids.glb | [A-Frame Canvas Tent](https://mint.gg/free-3d-models/a-frame-canvas-tent) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/a-frame-canvas-tent#license)) |
-| leak-masks.glb | [Vintage Rotary Telephone](https://mint.gg/free-3d-models/vintage-rotary-telephone) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/vintage-rotary-telephone#license)) |
 | leak-lobby.glb | [Silver Desk Bell](https://mint.gg/free-3d-models/silver-desk-bell) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/silver-desk-bell#license)) |
 | leak-canal.glb | [Wheeled Trash Bin](https://mint.gg/free-3d-models/wheeled-trash-bin) (mint.gg, generated mesh) | Mint | CC0 1.0 ([proof](https://mint.gg/free-3d-models/wheeled-trash-bin#license)) |
 
@@ -86,6 +76,17 @@ the plate are drawn by script (`textures.py`, `paint.py`). The plate's character
 One picture in it is not our own: the grain of the vinyl is the normal map of Poly Haven's
 [brown_leather](https://polyhaven.com/a/brown_leather) (Rob Tuytel, CC0). The sky used for the preview renders (Poly
 Haven, CC0) is not shipped. Its wipers are moved by `src/cord/leaks/wipers.ts`.
+
+## The breakfast table, the kitchen, the birthday, the telephone, the pew, the wedding chairs, the coats, the bench, the shoes
+
+`leak-terrace.glb`, `leak-procession.glb`, `leak-temple.glb`, `leak-masks.glb`, `leak-organ.glb`, `leak-cathedral.glb`,
+`leak-wardrobe.glb`, `leak-arcade.glb` and `shoes.glb` (the pair under the bare hanger, `src/cord/rail.ts`) are made for this
+game from nothing: no bought, downloaded or generated mesh and no picture but our own is in them. They follow reference pictures
+made for this game with an image model (codex image tool). The solids are written out by script with their true normals; the
+cloth (tea towel, sash, coats, hoods, scarf) is hung by a small solver of our own; occlusion and edge wear are baked on the GPU in
+Blender 5.3; the wood, paint, glaze, iron, cloth and the rest are worked out by script for every texel in the board, the clay
+or the cloth it was cut from (`analysis/qa/cord/r25/MB/blender/`). The figures on the telephone's dial are drawn with a system
+typeface; no font file is embedded. Colour and normals up to 2k, WebP.
 
 ## The small one
 

@@ -1,5 +1,7 @@
 import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {World} from '../world'
+import {prime} from '../prime'
 
 // Vestments. The hall of coats came out as robes, and in the story it is all
 // one robe: the ones stood on stands down the far half of the room go from
@@ -10,6 +12,9 @@ import type {World} from '../world'
 
 /** The height the room cut every standing robe to, and what they are cut to here: the first and the last of a side. */
 const cut=2.36,child=1.02,towering=3.18
+
+/** The pair itself (public/models/cord/shoes.glb): made about the point between them, their toes to +x. */
+const pair=new GLTFLoader()
 
 /** Returns what puts the room back as it was built: Story Mode may be left with the room still standing. */
 export function rail(w:World){
@@ -31,40 +36,56 @@ export function rail(w:World){
   // it to hide it, and the first and smallest of the standing robes two steps on.
   const right=hung.filter(o=>o.position.x>0),mine=(right.length?right:hung).reduce((best,o)=>o.position.z<best.position.z?o:best)
   mine.visible=false
-  const canvas=w.mat('#d8c7a8','cloth'),rubber=w.mat('#f3eee2','plaster'),dark=w.mat('#17111c','cloth')
   const shoes=new T.Group(),side=Math.sign(mine.position.x)||1
-  const oval=new T.SphereGeometry(1,18,12),band=new T.CylinderGeometry(1,1,1,18)
-  for(const foot of [-1,1]){
-    const shoe=new T.Group()
-    const part=(g:T.BufferGeometry,m:T.Material,x:number,y:number,sx:number,sy:number,sz:number)=>{
-      const mesh=new T.Mesh(g,m)
-      mesh.position.set(x,y,0);mesh.scale.set(sx,sy,sz)
-      mesh.castShadow=mesh.receiveShadow=true
-      shoe.add(mesh)
-    }
-    // Heel to the room, toe to the wall (+x): a rubber sole with its white edge showing all round, the canvas upper,
-    // the rubber cap over the toes, the collar at the ankle and the dark it was stepped out of.
-    part(band,rubber,0,.014,.142,.028,.052)
-    part(oval,canvas,-.006,.05,.132,.05,.045)
-    part(oval,rubber,.092,.043,.05,.04,.046)
-    part(band,canvas,-.07,.078,.045,.07,.04)
-    part(oval,dark,-.07,.114,.037,.012,.032)
-    shoe.position.set(0,0,foot*.066);shoe.rotation.y=foot*-.09
-    shoes.add(shoe)
-  }
   // Under the bare hanger, a step out from the wall, side by side as they were stepped out of.
   const x=mine.position.x-side*.42,z=mine.position.z+.12
   shoes.position.set(x,w.floor(x,z),z)
   shoes.rotation.y=side>0?0:Math.PI
   w.scene.add(shoes)
   let live=true
+  // They come with the room, while it is still dissolving in.
+  void pair.loadAsync('/models/cord/shoes.glb').then(({scene})=>{
+    scene.traverse(o=>{
+      const m=o as T.Mesh
+      if(!m.isMesh)return
+      m.castShadow=m.receiveShadow=true
+      // Pale canvas, in the dimmest corner of the hall: given what the primitives' flat cream had.
+      ;(m.material as T.MeshStandardMaterial).color.setScalar(1.5)
+      for(const t of pictures(m))t.anisotropy=8
+    })
+    if(!live)return free(scene)
+    shoes.add(scene,weight())
+    prime(scene)
+  },()=>{})
   return ()=>{
     if(!live)return
     live=false
     stood.forEach((robe,i)=>robe.scale.copy(was[i]))
     mine.visible=true
     shoes.removeFromParent()
-    // Their cloth is the room's own, and goes with it.
-    oval.dispose();band.dispose()
+    free(shoes)
   }
+}
+/** What the two of them keep the light off, where they touch the floor. */
+function weight(){
+  const n=48,dots=new Uint8Array(n*n*4)
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const x=(i+.5)/n*.4-.2,z=(j+.5)/n*.32-.16
+    dots[(j*n+i)*4+3]=165*Math.min(1,[-.066,.066].reduce((a,c)=>a+Math.exp(-(((x+.004)/.128)**6+((z-c)/.050)**4)),0))
+  }
+  const map=new T.DataTexture(dots,n,n)
+  map.magFilter=map.minFilter=T.LinearFilter;map.needsUpdate=true
+  const mesh=new T.Mesh(new T.PlaneGeometry(.4,.32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map,color:'#000',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+  mesh.position.y=.004
+  return mesh
+}
+const pictures=(m:T.Mesh)=>Object.values(m.material as T.MeshStandardMaterial).filter((t):t is T.Texture=>!!(t as T.Texture|null)?.isTexture)
+/** The shape, the surface and its pictures: the room's own dispose knows only some of them. */
+function free(root:T.Object3D){
+  root.traverse(o=>{
+    const m=o as T.Mesh
+    if(!m.isMesh)return
+    for(const t of pictures(m))t.dispose()
+    ;(m.material as T.Material).dispose();m.geometry.dispose()
+  })
 }
