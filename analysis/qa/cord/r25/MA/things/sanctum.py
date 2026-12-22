@@ -115,12 +115,12 @@ def box_():
         a,b,out=V(*a),V(*b),V(*out);G=[]
         for i in np.linspace(0,1,n):
             row=[]
-            for j in np.linspace(0,1,m):p=a+(b-a)*i;y=h-.004-.0065*np.sin(pi*i)*(j<.02)-(h-.020)*j;o=.012*np.sin(pi*i)**.8*np.sin(pi*j)+.0028*np.sin(i*23+j*5)*np.sin(pi*j)+.0022*np.cos(i*41-j*9)*np.sin(pi*j)-.010*j;row.append(V(p[0],y,p[2])+out*o)
+            for j in np.linspace(0,1,m):p=a+(b-a)*i;y=h-.004-.0075*np.sin(pi*i)*(1-j)-(h-.020)*j;o=.017*np.sin(pi*i)**.8*np.sin(pi*j)+.0050*np.sin(i*17+j*6)*np.sin(pi*j)+.0036*np.cos(i*33-j*9)*np.sin(pi*j)+.0040*np.sin((i*(1-i))*60+j*4)*np.exp(-min(i,1-i)/.12)*np.sin(pi*j)-.010*j;row.append(V(p[0],y,p[2])+out*o)
             G.append(row)
         return cloth('canvas',np.array(G),.0016,sharp=75)
     x,z1=w/2,z0+l;cs=[((-x,0,z1),(x,0,z1),(0,0,1)),((x,0,z1),(x,0,z0),(1,0,0)),((-x,0,z0),(-x,0,z1),(-1,0,0))]
     for a,b,o in cs:p=wall(a,b,out=o);B.add(facing(p,(V(0,h*.5,z0+l/2),-1)) if 0 else p)
-    rimp=dense(rnd([(-x,z0-.02),(-x,z1),(x,z1),(x,z0-.02)],[0,.016,.016,0],4,False),.04);r=np.c_[rimp[:,0],h-.0045*np.abs(np.sin(rimp[:,0]*7))*0+0*rimp[:,0],rimp[:,1]];B.add(tube('canvas',r,.0078*(1+.05*np.sin(np.arange(len(r))*1.7)),10,step=None,caps='round'))
+    rimp=dense(rnd([(-x,z0-.02),(-x,z1),(x,z1),(x,z0-.02)],[0,.016,.016,0],4,False),.04);r=np.c_[rimp[:,0],h-np.where(rimp[:,1]>z1-.03,.0075*np.cos(np.clip(rimp[:,0]/x,-1,1)*pi/2),.0075*np.sin(np.clip((rimp[:,1]-z0)/l,0,1)*pi)),rimp[:,1]];B.add(tube('canvas',r,.0078*(1+.05*np.sin(np.arange(len(r))*1.7)),10,step=None,caps='round'))
     # Pan: floor, a front turned up, sides, riveted corners.
     G=np.array([[(a,b,c) for b,c in((.022,z0+.004),(.0195,z0+l*.5),(.021,z1-.012),(.026,z1-.002),(.040,z1+.0035),(.070,z1+.0060),(.0735,z1+.0045))] for a in np.linspace(-x-.002,x+.002,12)]);p=cloth('tin',G,.0012,sharp=40);B.add(facing(p,(V(0,9,z0),1)))
     for s in S:

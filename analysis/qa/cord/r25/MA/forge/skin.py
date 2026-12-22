@@ -13,6 +13,7 @@ def mix(a,b,t):
     a,b,t=np.asarray(a),np.asarray(b),np.asarray(t)
     if t.ndim==1 and (a.shape[-1:]==(3,) or b.shape[-1:]==(3,)):t=t[:,None]
     return a*(1-t)+b*t
+_a,_b2=.61,.83;SKEW=(np.array([[np.cos(_a),-np.sin(_a),0],[np.sin(_a),np.cos(_a),0],[0,0,1]])@np.array([[1,0,0],[0,np.cos(_b2),-np.sin(_b2)],[0,np.sin(_b2),np.cos(_b2)]])).astype(np.float32)
 _g={}
 def grid(seed,n=64):
     if (seed,n) not in _g:g=nd.gaussian_filter(np.random.default_rng(seed).standard_normal((n,n,n)),.85,mode='wrap');_g[seed,n]=(g/g.std()).astype(np.float32)
@@ -42,6 +43,8 @@ class Dots:
     def vol(s,size,seed=1,ax=(1,1,1),of=None,oct=1):
         """Noise in the thing's own space (so it runs over seams), about 0, about 1 wide. size: metres."""
         q=(s.L if of is None else of);o=0;w=0
+        # (Askew to the thing's own square faces, or its lattice shows on them.)
+        if ax[0]==ax[1]==ax[2]:q=q@SKEW
         for i in range(oct):
             z=size/2.03**i;c=np.stack([q[:,k]/z*ax[k] for k in range(3)]);o=o+nd.map_coordinates(grid(seed+i),c%64,order=1,mode='grid-wrap')*.5**i;w+=.25**i
         return (o/w**.5).astype(np.float32)

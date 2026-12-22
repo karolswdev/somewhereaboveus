@@ -11,7 +11,9 @@ def road():
         h=.0125+.0025*np.sin(x*2.1)-.0062*np.exp(-((z-.13)/.085)**2)+.0012*np.sin(x*13+z*9)+.0010*np.sin(x*29-z*31)-.004*max(z-.25,0)
         near=np.exp(-(max(abs(x-GX)-GW/2,0)/.12)**2)*np.exp(-(max(abs(z-GZ)-GD/2,0)/.10)**2);h=h*(1-near)+.0118*near
         e=max(abs(x)-a,0)/(b-a);f=max(z-.62,0)/.40;r=.012*np.sin(x*37+z*21)+.010*np.sin(z*53+x*17);k=np.hypot(e,f);return h-(.152*min(k,1.05)**.85+r*min(k*4,1)*.35 if k>0 else 0)
-    G=np.array([[(x,y(x,z),z) for z in Z[::-1]] for x in X]);r=cloth('road',G,sharp=80)
+    # Its far edge wanders, as the water finds it, and so do its two ends.
+    wob=lambda x,z:(.030*np.sin(x*2.3+.6)+.016*np.sin(x*6.1)+.009*np.sin(x*17))*float(smooth(z,.60,.66));far=lambda z:1+.012*np.sin(z*9)
+    G=np.array([[(x*(far(z) if abs(x)>a+.02 else 1),y(x,z)-.004*(.5+.5*np.sin(x*5.3+1))*float(smooth(z,.50,.62)),z+wob(x,z)) for z in Z[::-1]] for x in X]);r=cloth('road',G,sharp=80)
     if np.cross(r.v[r.f[0][1]]-r.v[r.f[0][0]],r.v[r.f[0][2]]-r.v[r.f[0][0]])[1]<0:r.flip()
     _,r=r.split(lambda x,y,z:abs(x-GX)<GW/2-.002 and abs(z-GZ)<GD/2-.002);A.add(r)
     # The gully: its frame, the grate a little low in it, the dark under that.

@@ -23,8 +23,8 @@ def side(s):
     # The hem hangs in shallow arches between its pegs.
     d=np.min([np.abs(Z-p) for p in PEG],0);arch=np.clip(d/.35,0,1);sc=np.sin(arch*pi/2)**1.3;hy=.022+.030*sc;hx=W-.022*sc
     X=hx*(1-V_)+.0*V_;Y=hy*(1-V_)+top*V_;slant=np.hypot(hx,top-hy);uv=np.stack([Z,V_*slant],-1)
-    belly=-.034*np.sin(pi*V_)**1.1*(1-.45*(Z/L)**2);an=[(p,0,pi/2,.0100,7,.26,p*3) for p in PEG]+[(-L,1.20,-.62,.0165,9,.70,1.),(L,1.20,pi+.62,.0165,9,.70,2.)]
-    h=belly+creases(uv,an)*np.clip(np.minimum(V_*9,1),0,1)*np.clip((1-V_)*9,0,1)*np.clip((L-np.abs(Z))*12,0.15,1)+.0022*np.sin(Z*17+V_*9)*np.sin(V_*pi)+.0014*np.sin(Z*41-V_*23)*np.sin(V_*pi)
+    belly=-.034*np.sin(pi*V_)**1.1*(1-.45*(Z/L)**2);an=[(p,0,pi/2,.0150,7,.28,p*3) for p in PEG]+[(-L,1.20,-.62,.0250,8,.80,1.),(L,1.20,pi+.62,.0250,8,.80,2.)]
+    h=belly+creases(uv,an)*np.clip(np.minimum(V_*9,1),0,1)*np.clip((1-V_)*9,0,1)*np.clip((L-np.abs(Z))*12,0.15,1)+.0045*np.sin(Z*8.3+V_*6+1)*np.sin(V_*pi)+.0024*np.sin(Z*17+V_*9)*np.sin(V_*pi)+.0014*np.sin(Z*41-V_*23)*np.sin(V_*pi)
     n=V(H,W,0)/np.hypot(H,W);G=np.stack([s*(X+n[0]*h),Y+n[1]*h,Z],-1);return pair(G,(np.array([0,.3,0.]),-1))
 def gable(z,x0,x1,sg,nu=30,nv=34,seed=0.,open_=False):
     """A wall at one end between two of its uprights, x0 to x1 at the foot, both run to the peak."""
@@ -55,7 +55,7 @@ def tent():
     def flap(a0,a1,off,ph,w0=1.,dy=0.):
         G=np.zeros((nt,ns,3))
         for i,t in enumerate(T):
-            c=seam(t);w=wd(t)*w0;A_=am(t);d=unit(V(.86,.50*(1-t)-.10*t,0));x=a0+(a1-a0)*sg;pl=A_*(np.sin(2*pi*3.6*x+ph+.8*t)+.35*np.sin(2*pi*8.3*x+ph*2));G[i]=c+d*(x*w)[:,None]+np.c_[A_*.45*np.cos(2*pi*3.6*x+ph),0*x+(-.030*x*smooth(t,.6,1)),off+pl+A_]+V(0,dy*smooth(t,.8,1)*1.,0);G[i,:,1]=np.maximum(G[i,:,1],.014)
+            c=seam(t);w=wd(t)*w0;A_=am(t);d=unit(V(.86,.50*(1-t)-.10*t,0));x=a0+(a1-a0)*sg;xx=x+.075*np.sin(6.1*x+ph*3+2.1*t)+.03*np.sin(14*x-3*t);pl=A_*((.75+.45*np.sin(4.3*x+ph))*np.sin(2*pi*3.1*xx+ph+.8*t)+.30*np.sin(2*pi*7.3*xx+ph*2+t));G[i]=c+d*(x*w)[:,None]+np.c_[A_*.45*np.cos(2*pi*3.6*x+ph),0*x+(-.030*x*smooth(t,.6,1)),off+pl+A_]+V(0,dy*smooth(t,.8,1)*1.,0);G[i,:,1]=np.maximum(G[i,:,1],.014)
         return G
     F=flap(-.10,.80,.004,.4);A.add(pair(F,(np.array([-.35,.5,9.]),1),gap=.003));F2=flap(.42,1.18,-.012,2.1,1.06,-.02);A.add(pair(F2,(np.array([-.35,.5,9.]),1),mat='lining',back='nylon',gap=.003))
     c=seam(.5)+unit(V(.86,.25,0))*.011;ax=unit(seam(.52)-seam(.48));R=np.stack([unit(np.cross(ax,V(0,0,1))),ax,V(0,0,1)],1);a=np.arange(28)/28*2*pi;ring=np.c_[.030*np.cos(a),0*a+.004*np.sin(a*2),.028*np.sin(a)]@R.T+c+V(0,0,.010);A.add(sweep('nylon',ring,rect(.0022,.020,.0008,1),closed=True,up=ax,step=None,sharp=50));kn=c+V(.026,-.004,.036);A.add(rbox('nylon',(.022,.019,.014),.006,2,at=kn).turn('z',-.4,kn))

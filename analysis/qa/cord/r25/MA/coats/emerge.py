@@ -3,12 +3,12 @@ from PIL import ImageDraw
 SHEETS=dict(shell=dict(size=2048,mats=['orange','cream','page','leafs'],norm=1.),frame=dict(size=2048,mats=['grey','cup','black','steel'],norm=1.))
 def moulded(d,base,pale,dark,ink=0):
     """Pebbled polypropylene, polished where people have sat, dragged about by its edges for twenty years."""
-    x,y,z=d.L.T;f=d.vol(.09,901,oct=3);c=np.broadcast_to(hexc(base),(d.n,3))*(1+.035*f)[:,None];a,e=d.cells(.0026,91);seat=np.exp(-(((x)/.13)**2+((z-.03)/.13)**2))*step(d.N[:,1],.5,.9);peb=np.sqrt(np.clip(e,0,.7))*(1-.65*seat);c=c*(.95+.07*peb)[:,None]
+    x,y,z=d.L.T;f=d.vol(.09,901,oct=3);c=np.broadcast_to(hexc(base),(d.n,3))*(1+.035*f)[:,None];a,e=d.cells(.0026,91);seat=np.exp(-(((x)/.13)**2+((z-.03)/.13)**2))*step(d.N[:,1],.5,.9);peb=np.sqrt(np.clip(e,0,.7))*(1-.65*seat);c=c*(.92+.11*peb)[:,None]
     s=np.clip(scratches(d,.40,1200,150,21,.08)*1.3,0,1)*step(d.vol(.07,902),-1.2,.4);c=mix(c,hexc(pale),s*.55);ed=d.edge(60,220)*step(d.vol(.012,903,oct=2),-.3,1.1);c=mix(c,hexc(pale),ed*.30);g=step(d.vol(.03,904,oct=4)+1.0*(1-d.ao),1.5,3.0);c=mix(c,hexc(dark),g*.26)
     if ink:q=np.clip(scratches(d,.62,1400,26,33,.07)*1.5,0,1)*(z<-.12)*(x>.0)*(d.N[:,2]>.3);c=mix(c,hexc('#3c4f7c'),q*.75)
-    return out(c,.44-.14*seat+.03*f+.12*s+.15*g,0*f,peb*6.5e-5-s*2e-5+f*2e-5)
+    return out(c,.44-.14*seat+.03*f+.12*s+.15*g,0*f,peb*1.3e-4-s*2e-5+f*2e-5)
 def orange(d):return moulded(d,'#b84a17','#e39a6a','#4a2410')
-def cream(d):return moulded(d,'#cdb78f','#efe4c8','#6e5c40',1)
+def cream(d):return moulded(d,'#b9a57e','#ddd0b2','#6e5c40',1)
 _m=None
 def score(w=1680,h=2240):
     """Eight staves of nothing in particular, engraved: 8 dots a millimetre."""

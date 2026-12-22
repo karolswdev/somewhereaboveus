@@ -8,7 +8,7 @@ def tub():
     A=Heap();R=lambda y,w,d,r:ringed(squircle(w,d,r,9,6),y);f=lambda y:np.clip((y-.10)/.38,0,1)**.9;W_=lambda y:.445+.105*f(y);D_=lambda y:.305+.090*f(y)
     ys=(.128,.16,.21,.27,.33,.38,.42,.455,.482);body=[R(.094,.330,.190,.050),R(.092,.385,.245,.060),R(.097,.418,.278,.070),R(.108,.437,.297,.078)]+[R(y,W_(y),D_(y),.080) for y in ys]
     A.add(loft('tub',body,.0045,cap=(True,False),sharp=60))
-    A.add(loft('tub',[R(y,w,d,r) for y,w,d,r in((.4800,W_(.48)-.0085,D_(.48)-.0085,.076),(.4870,W_(.48)-.0070,D_(.48)-.0070,.077),(.4915,W_(.48)+.001,D_(.48)+.001,.080),(.4925,W_(.48)+.011,D_(.48)+.011,.085),(.4895,W_(.48)+.0195,D_(.48)+.0195,.089),(.4820,W_(.48)+.0225,D_(.48)+.0225,.090),(.4660,W_(.48)+.0220,D_(.48)+.0220,.090),(.4635,W_(.48)+.0190,D_(.48)+.0190,.089),(.4650,W_(.48)+.0150,D_(.48)+.0150,.087),(.4740,W_(.48)+.005,D_(.48)+.005,.082))],sharp=60))
+    A.add(loft('tub',[R(y,w,d,r) for y,w,d,r in((.4800,W_(.48)-.0085,D_(.48)-.0085,.076),(.4870,W_(.48)-.0070,D_(.48)-.0070,.077),(.4915,W_(.48)+.001,D_(.48)+.001,.080),(.4925,W_(.48)+.011,D_(.48)+.011,.085),(.4895,W_(.48)+.0195,D_(.48)+.0195,.089),(.4820,W_(.48)+.0225,D_(.48)+.0225,.090),(.4660,W_(.48)+.0220,D_(.48)+.0220,.090),(.4635,W_(.48)+.0190,D_(.48)+.0190,.089),(.4650,W_(.48)+.0150,D_(.48)+.0150,.087),(.4740,W_(.48)+.005,D_(.48)+.005,.082))][::-1],sharp=60))
     x=np.linspace(-1,1,34);z=np.linspace(-1,1,24);h=.365;sq=lambda a,b:(a*(W_(h)/2-.004)*np.sqrt(1-.5*(b**2)**5*.35),b*(D_(h)/2-.004)*np.sqrt(1-.5*(a**2)**5*.35));G=np.array([[(sq(a,b)[0],h+.0008*np.sin(a*9+b*5),sq(a,b)[1]) for b in z] for a in x]);A.add(facing(cloth('water',G,sharp=80),(np.array([0,9.,0]),1)))
     # Castors: a boss moulded in the tub, a race, a pressed fork trailing its own way, a grey wheel.
     first=None
@@ -23,13 +23,13 @@ def tub():
         A.add(C.move((1 if i&1 else -1)*.165,0,(1 if i&2 else -1)*.098))
     return A
 def wringer():
-    A=Heap();x0,x1,z1,y0,y1=WX-.118,WX+.112,.158,.400,.632
-    ch=rnd([(-.118,-.080),(-.105,-.125),(.100,-.125),(.112,-.080),(.112,.098),(.102,.108),(-.108,.108),(-.118,.098)],.010,3)
+    A=Heap();x0,x1,z1,y0,y1=WX-.091,WX+.112,.158,.400,.632
+    ch=rnd([(-.094,-.080),(-.084,-.125),(.100,-.125),(.112,-.080),(.112,.098),(.102,.108),(-.086,.108),(-.094,.098)],.010,3)
     for s in S:A.add(plate('grey',ch*[s,1],.0075,bev=.0018,seg=2).turn('y',0 if s>0 else pi).move(WX,.524,s*z1))
     for x,s in((x0,-1),(x1,1)):
         w=plate('grey',rnd(rect(2*z1-.006,y1-y0),.006,3),.0070,holes=[rnd(rect(2*z1-.060,.020),.008,3)+V(0,h) for h in(-.062,-.022,.018)],bev=.0016,seg=2);A.add(w.turn('y',s*pi/2).move(x,(y0+y1)/2,0))
-    A.add(loft('grey',[ringed(squircle(w,d,.014,5,4,(WX-.003,0)),y) for y,w,d in((.622,.236,.322),(.622,.250,.336),(.626,.254,.340),(.634,.254,.340),(.638,.250,.336),(.638,.232,.318),(.622,.230,.316))],sharp=50))
-    A.add(rbox('grey',(.212,.008,.290),.003,1,at=(WX,.405,0)));A.add(rbox('grey',(.020,.150,.286),.004,2,at=(WX-.080,.50,0)).turn('z',.18,(WX-.080,.50,0)))
+    A.add(loft('grey',[ringed(squircle(w,d,.014,5,4,(WX+.0095,0)),y) for y,w,d in((.622,.210,.322),(.622,.224,.336),(.626,.228,.340),(.634,.228,.340),(.638,.224,.336),(.638,.206,.318),(.622,.204,.316))],sharp=50))
+    A.add(rbox('grey',(.190,.008,.290),.003,1,at=(WX+.0105,.405,0)));A.add(rbox('grey',(.020,.150,.286),.004,2,at=(WX-.060,.50,0)).turn('z',.12,(WX-.060,.50,0)))
     # Straps over the bucket's lip, the shaft, the lever and its sleeve.
     for s in S:
         p=[(0,.455,.2125),(0,.480,.2135),(0,.4965,.2070),(0,.5005,.190),(0,.505,.172),(0,.520,.1652),(0,.555,.1645)]
@@ -44,11 +44,11 @@ def mop():
     A=Heap();a=V(WX,.600,.0);d=unit(V(.139,.988,-.050));A.add(lathe('ash',[(.0,.0),(.0190,.0),(.0200,.003),(.0200,.050),(.0185,.056),(.0152,.060),(.0142,.064),(.0140,.30),(.0141,.70),(.0139,1.10),(.0137,1.255),(.0125,1.264),(.0085,1.270),(0,1.272)],22,a-d*.012,d,sharp=40))
     # Cotton: seventy-odd plied yarns, gathered under the collar, over the wringer's edges and down.
     def yarn(pts,r):
-        p=spline(np.array(pts),13);p[1:-1]+=g.normal(0,.0016,(11,3));A.add(tube('yarn',p,np.r_[np.full(11,r),r*1.12,r*.75],6,step=None,sharp=80))
+        p=spline(np.array(pts),18);p[1:-1]+=np.cumsum(g.normal(0,.0007,(16,3)),0)*np.sin(np.linspace(0,pi,16))[:,None];A.add(tube('yarn',p,np.r_[r*(1+.14*np.sin(np.linspace(0,g.uniform(4,9),16)+g.uniform(0,6))),r*1.10,r*.72],6,step=None,sharp=80))
     for i in range(78):
         way=0 if i<46 else 1 if i<62 else 2;u=g.uniform(-1,1);th=g.uniform(0,2*pi);lay=g.uniform(0,.016);r=g.uniform(.0050,.0064);s0=a+V(.012*np.cos(th),.004,.012*np.sin(th));drop=g.uniform(.09,.255)
         if way<2:
-            s=1 if way==0 else -1;x=WX+.012+u*(.074 if s>0 else .060);k=.55+.45*abs(u);zc=s*(.170+.004)
+            s=1 if way==0 else -1;x=WX+(.058 if s>0 else .012)+u*(.056 if s>0 else .060);k=.55+.45*abs(u);zc=s*(.170+.004)
             pts=[s0,a+V((x-WX)*.30,.026+lay,s*.045),a+V((x-WX)*.75,.050+lay*.8,s*.110),V(x,.6500+lay,s*.158),V(x+u*.004,.6460+lay*.6,s*(.1785+lay*.7)),V(x+u*.010,.618,s*(.1870+lay)),V(x+u*.014+g.normal(0,.004),.560,s*(.1900+lay+.026*smooth(.56,.60,.50))),V(x+u*.018+g.normal(0,.006),.638-drop*.86-.0,s*(.2200+lay*.8) if drop>.13 else s*(.1950+lay)),V(x+u*.020+g.normal(0,.007),.628-drop,s*(.2245+lay*.8) if drop>.13 else s*(.1960+lay))]
         else:
             z=u*.105;dr=drop*.75;pts=[s0,a+V(.040,.030+lay,z*.4),a+V(.090,.045+lay,z*.85),V(WX+.116,.6480+lay,z),V(WX+.1290+lay*.6,.6360,z),V(WX+.1330+lay,.590,z+g.normal(0,.003)),V(WX+.1330+lay+g.normal(0,.003),.640-dr,z+g.normal(0,.006))]

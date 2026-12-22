@@ -19,7 +19,7 @@ def pavement():
         x,y,z=p.v.T;k=np.clip((.475-np.abs(x))/.03,0,1)*np.clip((z+.625)/.03,0,1);p.v=np.c_[x,np.where(y>UP-.03,y-.046*k*(1-.35*np.exp(-(x/.06)**2)),y),z]
     A.add(B_)
     # The broken one. The break is the builder's, roughened; both halves have gone down toward it.
-    cr=np.array([(.085,-.010),(.066,-.07),(.071,-.12),(.034,-.18),(.041,-.25),(.012,-.31),(.022,-.36),(-.020,-.43),(-.012,-.49),(-.046,-.55),(-.040,-.5965)]);d=dense(cr,.017);n=len(d);j=np.r_[0,np.cumsum(g.normal(0,1,n-2))*0+g.normal(0,.0062,n-2),0];d[:,0]+=j;d[1:-1,1]+=g.normal(0,.0025,n-2);w=.007+.015*np.sin(np.linspace(.15,2.9,n))**1.2*(.55+.75*np.abs(np.sin(np.linspace(0,7.5,n))))+np.abs(g.normal(0,.0025,n))
+    cr=np.array([(.085,-.010),(.066,-.07),(.071,-.12),(.034,-.18),(.041,-.25),(.012,-.31),(.022,-.36),(-.020,-.43),(-.012,-.49),(-.046,-.55),(-.040,-.5965)]);d=dense(cr,.017);n=len(d);j=np.r_[0,np.cumsum(g.normal(0,1,n-2))*0+g.normal(0,.0062,n-2),0];d[:,0]+=j;d[1:-1,1]+=g.normal(0,.0025,n-2);w=.011+.018*np.sin(np.linspace(.15,2.9,n))**1.2*(.55+.75*np.abs(np.sin(np.linspace(0,7.5,n))))+np.abs(g.normal(0,.0025,n))
     for s in(-1,1):
         e=d+np.c_[s*w,0*w];o=np.vstack([[(s*.4455,-.010)],e if s<0 else e,[(s*.4455,-.5965)]]);o=dense(o,.05,True);q=plate('flag',np.c_[o[:,0],-o[:,1]],.070,bev=.0035,seg=2,sharp=60);q.v=np.c_[q.v[:,0],q.v[:,2],-q.v[:,1]];
         k=(s*.4455-q.v[:,0])*s/.4455;q.v[:,1]+=UP-(.030 if s<0 else .021)*np.clip(k,0,1.2)**1.25-.0008+.0012*np.sin(q.v[:,0]*9)*np.cos(q.v[:,2]*8);t,rest=q.split(lambda x,y,z:y>UP-.060);t,sd=t.split(lambda x,y,z:True);A.add(t)

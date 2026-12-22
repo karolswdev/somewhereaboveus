@@ -8,7 +8,7 @@ def lens(n=256):x=np.mgrid[0:n,0:n][1]/n;s=.5+.5*np.sin(2*pi*x*11+.6);return np.
 def _guard(d):return (d.L[:,0]<-.046)&(d.L[:,2]<.09)&(np.abs(d.N[:,0])>.9)&(d.L[:,1]<.42)
 def enamel_red(d):
     x,y,z=d.L.T;zone=.55*step(y,.75,.35)*step(z,-.02,.05)*step(d.N[:,2],-.2,.6)+.75*step(np.hypot(y-.301,z+.0275),.098,.112)*(x<-.04)*step(z,-.02,.06)
-    c,r,m,h=enamel_(d,'#742123','#94443b',wear=1.25,zone=zone+.10,rough=.19);k=_guard(d);q=np.hypot(y-.301,z+.0275);h=h+k*(step(q,.0815,.0835)-step(q,.0870,.0890))*4e-4;g=step(d.vol(.03,82,oct=3)+1.1*(1-d.ao),.7,1.9)*.45;c=mix(c,hexc('#2a1412'),g);r=r+.22*g;pp=step(d.vol(.0016,83),2.05,2.4)*.8;c=mix(c,hexc('#b9a596'),pp*.6);return out(c,r,m,h)
+    c,r,m,h=enamel_(d,'#742123','#94443b',wear=1.25,zone=zone*.80+.10,rough=.19,chip=.0042);k=_guard(d);q=np.hypot(y-.301,z+.0275);h=h+k*(step(q,.0815,.0835)-step(q,.0870,.0890))*4e-4;g=step(d.vol(.03,82,oct=3)+1.1*(1-d.ao),.7,1.9)*.45;c=mix(c,hexc('#2a1412'),g);r=r+.22*g;pp=step(d.vol(.0016,83),2.05,2.4)*.8;c=mix(c,hexc('#b9a596'),pp*.6);return out(c,r,m,h)
 enamel_=enamel;enamel=enamel_red
 chrome_=chrome
 def chrome(d):

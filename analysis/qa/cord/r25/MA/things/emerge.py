@@ -7,21 +7,38 @@ S=(-1,1);TURN=.75;NEST=.098
 MID=np.array([(.226,.392),(.222,.408),(.208,.425),(.170,.437),(.110,.437),(.040,.430),(-.040,.425),(-.110,.427),(-.160,.440),(-.195,.468),(-.216,.510),(-.229,.565),(-.240,.630),(-.252,.700),(-.262,.755),(-.268,.790)])
 def shell(mat):
     line=spline(MID,240);sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))];L=sl[-1];half=pchip([0,.04,.12,.38,.50,.60,.78,.93,.985,1.],[.196,.200,.205,.206,.200,.190,.178,.166,.161,.159])
+    # The shell laid flat: x across, s up its length. Its outline is one curve, and the grid's four corners sit in the middle of its four round
+    # ones, so that the edge can be rolled under square to it all the way.
+    ss=np.linspace(0,L,90);R0,R1=.045,.062;
+    crn=lambda c,r,a0,a1:np.c_[c[0]+r*np.cos(q:=np.linspace(a0,a1,24)),c[1]+r*np.sin(q)]
+    h0,h1=float(half(R0/L)),float(half(1-R1/L));keep=(ss>R0)&(ss<L-R1);side_=np.c_[half(ss[keep]/L),ss[keep]]
+    right=np.vstack([crn((h0-R0,R0),R0,-pi/4,0)[:-1],side_,crn((h1-R1,L-R1),R1,0,pi/4)[1:]]);top=np.vstack([crn((h1-R1,L-R1),R1,pi/4,pi/2)[:-1],np.c_[np.linspace(h1-R1,-(h1-R1),30),np.full(30,L)],crn((-(h1-R1),L-R1),R1,pi/2,3*pi/4)[1:]])[::-1];bot=np.vstack([crn((-(h0-R0),R0),R0,-3*pi/4,-pi/2)[:-1],np.c_[np.linspace(-(h0-R0),h0-R0,30),np.zeros(30)],crn((h0-R0,R0),R0,-pi/2,-pi/4)[1:]])
+    def curve(P,out):
+        t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];t/=t[-1];d=np.gradient(P,axis=0);d/=np.linalg.norm(d,axis=1)[:,None];nn=np.c_[d[:,1],-d[:,0]];nn=nn if (nn*out).sum()>0 else -nn
+        return lambda q:(np.stack([np.interp(q,t,P[:,k]) for k in(0,1)],-1),np.stack([np.interp(q,t,nn[:,k]) for k in(0,1)],-1))
+    cr,ct,cb=curve(right,(1,0)),curve(top,(0,1)),curve(bot,(0,-1));mx=np.array([-1.,1.]);cl=lambda q:tuple(z*mx for z in cr(q))
+    def flat(U,V_):
+        u,v=(np.clip(U,-1,1)+1)/2,np.clip(V_,0,1);R,L_,T,B=cr(v)[0],cl(v)[0],ct(u)[0],cb(u)[0];u=u[...,None];v=v[...,None];p00,p10,p01,p11=cb(np.array(0.))[0],cb(np.array(1.))[0],ct(np.array(0.))[0],ct(np.array(1.))[0]
+        return (1-v)*B+v*T+(1-u)*L_+u*R-((1-u)*(1-v)*p00+u*(1-v)*p10+(1-u)*v*p01+u*v*p11)
     def pos(U,V_):
-        """u across, a metre's worth either side (-1..1 is the visible face, past it the edge rolls under); v up the length."""
-        v=np.clip(V_,0,1);z=np.interp(v*L,sl,line[:,0]);y=np.interp(v*L,sl,line[:,1]);dz=np.interp(np.clip(v*L+.003,0,L),sl,line[:,0])-np.interp(np.clip(v*L-.003,0,L),sl,line[:,0]);dy=np.interp(np.clip(v*L+.003,0,L),sl,line[:,1])-np.interp(np.clip(v*L-.003,0,L),sl,line[:,1]);l=np.hypot(dz,dy)+1e-12;nz,ny=-dy/l*-1.,dz/l*-1.
-        s=np.where(ny*0+(-dz/l)*0+1,1,1);ny,nz=np.abs(-dz/l)*np.sign(-dz/l),(dy/l);a=np.clip(np.abs(U),0,1);rc=lambda e,r:r*(1-np.sqrt(np.clip(1-np.clip((r-e)/r,0,1)**2,0,1)));w=half(v)-rc((1-v)*L,.058)-rc(v*L,.040);seat=1-smooth(v,.42,.62);dish=(.016*seat+.026*(1-seat))*(a**2.6)-.006*seat*np.exp(-((v-.25)/.13)**2)*(1-a**2)
-        # The edge rolls under square to the outline, wherever it runs: sideways along the sides, lengthwise over the crown, between the two round the corners.
-        ww=lambda q:half(np.clip(q,0,1))-rc((1-np.clip(q,0,1))*L,.058)-rc(np.clip(q,0,1)*L,.040);hh=.0012;sl_=(ww(v+hh)-ww(v-hh))/(np.clip(v+hh,0,1)-np.clip(v-hh,0,1))/L;ln=np.hypot(1,sl_);ex=np.maximum(np.abs(U)-1,0);ev=np.maximum(np.maximum(-V_,V_-1),0);over=ev>0;e=np.where(over,ev,ex);roll=.0085*np.sin(np.clip(e,0,1)*pi*.86);end=np.where(V_>.5,1,-1)
-        x=np.sign(U)*(w*a+np.where(over,0,roll/ln));off=dish-.0085*(1-np.cos(np.clip(e,0,1)*pi*.86));tz,ty=dz/l,dy/l;run=np.where(over,roll*end,np.where(ex>0,-roll*sl_/ln,0))
-        crown=np.where(V_>.5,-.012*smooth(v,.86,1.)*a**2.4,.008*smooth(1-v,.86,1.)*a**2.2)*1.
-        return np.stack([x,y+ny*off+ty*(run+crown),z+nz*off+tz*(run+crown)],-1)
-    us=np.r_[-2.,-1.75,-1.5,-1.25,-1.,-.965,np.linspace(-.90,.90,23),.965,1.,1.25,1.5,1.75,2.];vs=np.r_[-1.,-.7,-.4,-.15,0,.003,.008,.015,.026,.04,np.linspace(.06,.80,30),np.linspace(.815,.955,11),.968,.978,.986,.992,.997,1.,1.15,1.4,1.7,2.];vc=.895
-    sd0=rrect(.104,.034,.0168);sd=lambda a,b:sd0(a*half(vc),(b-vc)*L);p=pierced(mat,pos,us,vs,sd,.0030,sharp=75);facing(p,(np.array([0,.9,.9]),1)) if 0 else None
+        U,V_=np.asarray(U,float),np.asarray(V_,float);q=flat(U,V_);ex=np.maximum(np.abs(U)-1,0);ev=np.maximum(np.maximum(-V_,V_-1),0);e=np.clip(np.maximum(ex,ev),0,1);u,v=(np.clip(U,-1,1)+1)/2,np.clip(V_,0,1)
+        nr=np.where((ev>0)[...,None],np.where((V_>.5)[...,None],ct(u)[1],cb(u)[1]),np.where((U>0)[...,None],cr(v)[1],cl(v)[1]));roll=.0120*np.sin(e*pi*.80);q=q+nr*roll[...,None]
+        x,s_=q[...,0],q[...,1];s0=np.clip(s_,0,L);k=.003;z=np.interp(s0,sl,line[:,0]);y=np.interp(s0,sl,line[:,1]);a_,b_=np.clip(s0-k,0,L),np.clip(s0+k,0,L);dz=np.interp(b_,sl,line[:,0])-np.interp(a_,sl,line[:,0]);dy=np.interp(b_,sl,line[:,1])-np.interp(a_,sl,line[:,1]);l=np.hypot(dz,dy)+1e-12;tz,ty=dz/l,dy/l;ny,nz=-tz,ty
+        f=s0/L;a=np.clip(np.abs(x)/half(f),0,1.05);seat=1-smooth(f,.42,.62);dish=(.016*seat+.022*(1-seat)*(1-.55*smooth(f,.80,1.)))*(a**2.6)-.006*seat*np.exp(-((f-.25)/.13)**2)*(1-np.minimum(a,1)**2)
+        off=dish-.0120*(1-np.cos(e*pi*.80));return np.stack([x,y+ny*off+ty*(s_-s0),z+nz*off+tz*(s_-s0)],-1)
+    ring=np.r_[.2,.4,.6,.8,1.];us=np.r_[-1-ring[::-1],-1.,-.975,-.94,np.linspace(-.88,.88,25),.94,.975,1.,1+ring];vs=np.r_[-ring[::-1],0,.012,.03,.055,np.linspace(.085,.80,28),np.linspace(.815,.945,11),.965,.985,1.,1+ring];sc=.895*L
+    sd0=rrect(.104,.034,.0168)
+    def sd(a,b):q=flat(np.asarray(a),np.asarray(b));return np.where((np.abs(a)<.9)&(b>.6)&(b<.98),sd0(q[...,0],q[...,1]-sc),1.)
+    p=pierced(mat,pos,us,vs,sd,.0030,sharp=80)
+    if np.cross(p.v[p.f[600][1]]-p.v[p.f[600][0]],p.v[p.f[600][2]]-p.v[p.f[600][0]])@V(0,.6,.6)<0:raise SystemExit('the shell is inside out')
+    # (Where on the flat shell a place is, back as u and v: enough for the slot's rim and the rivets.)
+    def at(x,s_):
+        u,v=np.array(x/.18),np.array(s_/L)
+        for _ in range(30):q=flat(u,v);u=u+(x-q[...,0])/.18;v=v+(s_-q[...,1])/L
+        return pos(u,v)
     # The slot's own rolled edge.
-    o=dense(rnd(rect(.104,.034),.0168,7),.012,True);q=pos(o[:,0]/half(vc),vc+o[:,1]/L);q2=pos(o[:,0]/half(vc),vc+o[:,1]/L+0);n=np.tile(unit(V(0,.16,1)),(len(o),1));r=sweep(mat,q-n*.0014,circle(.0034,8),closed=True,up=n,step=None)
-    c=p.f[len(p.f)//4];nn=np.cross(p.v[c[1]]-p.v[c[0]],p.v[c[2]]-p.v[c[0]]);
-    return Heap([p,r]),pos
+    o=dense(rnd(rect(.104,.034),.0168,8),.010,True);q=at(o[:,0],sc+o[:,1]);n=np.tile(unit(V(0,.16,1)),(len(o),1));r=sweep(mat,q-n*.0015,circle(.0036,10),closed=True,up=n,step=None)
+    return Heap([p,r]),lambda x,f:at(np.array(x),np.array(f*L))
 def chair(mat):
     A=Heap();sh,pos=shell(mat);A.add(sh);R=.0110
     # Two hoops of tube under the seat, splayed; a rail each side between them; a bar low between each pair of legs.
@@ -33,7 +50,7 @@ def chair(mat):
             f=V(s*.214,.022,z1);d=unit(V(s*.1935,.200,z0+(z1-z0)*.52)-f);A.add(lathe('cup',[(0,-.0235),(.0125,-.0235),(.0150,-.0215),(.0152,-.012),(.0140,.004),(.0142,.0085),(.0128,.0100),(.0112,.0102)],18,f,d,sharp=45))
     for s in S:
         A.add(tube('grey',[(s*.128,.4000,-.128),(s*.128,.4035,0),(s*.128,.4035,.128)],.0088,10,caps='none',step=None))
-        for z in(-.085,.090):p=pos(np.array(s*.62),np.array(.30 if z>0 else .53)*0+np.interp(z,[-.085,.090],[.545,.235]));A.add(rivet('steel',.0068,.0022,p+V(0,.0004,0),(0,1,.0),14),rod('cup',p-V(0,.004,0),p-V(0,.022,0),.0085,10))
+        for f_ in(.235,.545):p=pos(s*.128,f_);A.add(rivet('steel',.0068,.0022,p+V(0,.0004,0),(0,1,.0),14),rod('cup',p-V(0,.004,0),p-V(0,.022,0),.0085,10))
     return A
 def stand():
     A=Heap();a=.36;c,s=np.cos(a),np.sin(a);R=np.stack([V(1,0,0),V(0,c,-s),V(0,s,c)],1);D=Heap();w,h=.50,.335

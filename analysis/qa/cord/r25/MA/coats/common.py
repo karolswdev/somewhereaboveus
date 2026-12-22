@@ -60,14 +60,14 @@ def scratches(d,size=.5,n=1100,count=150,seed=1,long=.10):
 def rubber_(d,base='#222224',rough=.62):
     f=d.vol(.02,71,oct=3);c=np.broadcast_to(hexc(base),(d.n,3))*(1+.10*f)[:,None];dust=step(d.vol(.012,72,oct=3)+.7*(1-d.ao),.8,2.2);c=mix(c,hexc('#6b655b'),dust*.28);e=d.edge(120,500);c=mix(c,hexc('#3c3b3b'),e*.5);return c,rough+.08*f-.16*e+.15*dust,np.zeros(d.n,np.float32),d.vol(.0012,73)*8e-6
 def grime(c,d,k=.4,col='#1f1a15'):return mix(c,hexc(col),step(1-d.ao,.3,.95)*k)
-def wood_(d,base='#7f7365',dark='#3f362c',pale='#a39a8b',ax=0,weather=1.,ring=.0062,checks=1.,seed=0,low=.35):
+def wood_(d,base='#7f7365',dark='#3f362c',pale='#a39a8b',ax=0,weather=1.,ring=.0062,checks=1.,seed=0,low=.35,fine=1.):
     """Sawn timber with its grain along `ax`: rings cut through, the soft of each washed out by weather, fine checks and the odd long one."""
     L=d.L;o=[k for k in range(3) if k!=ax];along=[1.,1.,1.];along[ax]=.045;f=d.vol(.10,201+seed,along,oct=2);warp=d.vol(.05,203+seed,along,oct=2);u=L[:,o[0]]+.022*f;v=L[:,o[1]]+.05+.012*warp
     q=np.hypot(u*1.0+.013,v*1.9)/ring+.8*f;s=q%1;late=step(s,.45,.93)*(1-step(s,.93,1.));al=list(along);al[ax]=.018;fib=d.vol(.0011,205+seed,al,oct=2);fib2=d.vol(.0030,207+seed,al,oct=2)
     t=np.clip(.45+.20*d.vol(.12,209+seed,oct=3)+.22*fib2+.16*fib,0,1);c=mix(hexc(dark),hexc(base),low+(1-low)*t);c=mix(c,hexc(pale),np.clip(.30*fib+.35*t-.05,0,.8)*weather*.75);c=c*(1-.30*late*(1-.3*weather))[:,None]
     ck=step(np.abs(d.vol(.0075,211+seed,al)),.055,.0)*step(d.vol(.05,213+seed,along,oct=2)+.25*fib2,.55,1.35)*checks;end=step(np.abs(d.N[:,ax]),.75,.95)
-    c=c*(1-.72*ck)[:,None];h=(late*1.6e-4+fib*3.5e-5+fib2*6e-5)*weather*(1-.6*end)-ck*9e-4
-    fa=[1.,1.,1.];fa[ax]=.040;fs=step(d.vol(.0019,218+seed,fa)+.35*d.vol(.012,219+seed,al)-.3*late,1.05,1.9)*weather*(1-end);c=c*(1-.50*fs)[:,None];h=h-fs*3.2e-4;hl=step(-d.vol(.0019,218+seed,fa),1.1,2.0)*weather*(1-end);c=mix(c,hexc(pale),hl*.45)
+    c=c*(1-.72*ck*min(1,fine+.15))[:,None];h=(late*1.6e-4+fib*3.5e-5+fib2*6e-5)*weather*(1-.6*end)-ck*9e-4
+    fa=[1.,1.,1.];fa[ax]=.040;fs=step(d.vol(.0019,218+seed,fa)+.35*d.vol(.012,219+seed,al)-.3*late,1.05,1.9)*weather*(1-end);c=c*(1-.50*fs*fine)[:,None];h=h-fs*3.2e-4;hl=step(-d.vol(.0019,218+seed,fa),1.1,2.0)*weather*(1-end);c=mix(c,hexc(pale),hl*.45*fine)
     e=step(np.abs(d.vol(.010,215+seed)),.06,.0)*step(d.vol(.02,216+seed),-.1,.8)*end*checks;c=c*(1-.55*e-.22*end)[:,None];h=h-e*6e-4+end*3e-5*fib
     g=step(1-d.ao,.35,.95);c=mix(c,hexc('#26211b'),g*.55);r=.80+.06*fib-.05*late+.1*ck;return c,np.clip(r,.3,1),np.zeros(d.n,np.float32),h
 def lichen(d,c,r,h,amount=1.,seed=0,ochre='#b98a26',grey='#a9ada0'):
