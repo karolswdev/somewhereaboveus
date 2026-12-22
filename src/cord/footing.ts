@@ -86,7 +86,8 @@ export class Footing{
       const dx=x-g.x,dz=z-g.z,c=Math.cos(g.yaw),s=Math.sin(g.yaw),across=dx*c-dz*s,into=dx*s+dz*c
       const mine=!!gate&&Math.abs(gate.x-g.x)<.01&&Math.abs(gate.z-g.z)<.01
       // (`least`: no nearer the arch's mouth than that, on the room's side of it.)
-      if(Math.abs(across)>=g.width*.5-.25||into>2.1||into<(mine?-2.6:least))return false
+      // (And a step out from it, past its sides as well: it may go by there, close to the wall.)
+      if(Math.abs(across)>=g.width*.5+(into>.9?.6:-.25)||into>2.1||into<(mine?-2.6:least))return false
       // Behind the sill there is no room's floor to ask: the passage is level with the sill.
       const f=into<0?g.y:w.floor(x,z)
       return Math.abs(f-y)<.5&&(into<0||!w.blocked(x,f+.9,z))
@@ -118,8 +119,8 @@ export class Footing{
     }
   }
   /** The way through: as the room was drawn to be walked, and as the gold will be worn from the door to `to`. */
-  private way(to?:{x:number,z:number}){
-    const door=this.door,way=new T.CatmullRomCurve3(this.w.path.map(p=>new T.Vector3(...p))).getSpacedPoints(96).map(p=>[p.x,p.z])
+  private way(to?:{x:number,z:number},drawn=true){
+    const door=this.door,way=!drawn?[]:new T.CatmullRomCurve3(this.w.path.map(p=>new T.Vector3(...p))).getSpacedPoints(96).map(p=>[p.x,p.z])
     if(to)for(let k=this.join(door,to.x,to.z),n=0;k>=0&&n<4000;k=door.via[k],n++)way.push(this.at(k))
     return way
   }
@@ -131,6 +132,22 @@ export class Footing{
   /** How far a place is from the way through to `to`. */
   off(x:number,z:number,to?:{x:number,z:number}){
     return this.way(to).reduce((least,[qx,qz])=>Math.min(least,Math.hypot(qx-x,qz-z)),Infinity)
+  }
+  /** Somebody stood at a place is met by whoever walks from the door to `to`: they pass within `by` metres of it, or see
+   * it (its hood at least, with nothing the room is built of between) from no more than `far`. */
+  met(x:number,z:number,to:{x:number,z:number}|undefined,by:number,far=9.5){
+    const w=this.w,y=w.floor(x,z)+1.4
+    return this.way(to,!to).some(([px,pz])=>{
+      const d=Math.hypot(px-x,pz-z)
+      if(d<by)return true
+      if(d>far)return false
+      const eye=w.floor(px,pz)+1.67
+      for(let i=1;i<30;i++){
+        const u=i/30,qx=px+(x-px)*u,qy=eye+(y-eye)*u,qz=pz+(z-pz)*u
+        if(w.walls.some(([a,c,hw,hd,lo,hi,round])=>qy>=lo&&qy<=hi&&(round?Math.hypot(qx-a,qz-c)<hw:Math.abs(qx-a)<hw&&Math.abs(qz-c)<hd)))return false
+      }
+      return true
+    })
   }
   /** A place to stand by a thing at (x,z) that reaches `girth` from there: a step or two beyond it, level, dry, clear
    * all round, out of every doorway and apart from whoever is `taken`, with the way they would be facing: toward the
