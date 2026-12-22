@@ -19,6 +19,8 @@ const gather=1,shed=1.4,swing=1.2,settle=.8,brake=.62
 const chaseGather=3.5,chaseShed=4,chaseSwing=3,chaseBrake=1.6,chaseSettle=.35,blend=.4
 // Its body turns at most this fast (rad/s), and gathers that turn this slowly (rad/s²). Its hood goes first.
 const spin=1.1,twist=2.2,lead=.62
+// Seconds it takes to give its mind to somebody as it goes, and to its way again.
+const mind=.5
 
 export class Glide{
   /** Metres a second it is going, across the floor and up. */
@@ -35,6 +37,8 @@ export class Glide{
   private unseen=0
   // Asked to keep up this frame (pursue): how wholly unseen it is, and the most it may go while seen.
   private chasing=false;private hidden=0;private seenCap=hurry;private seenWant=hurry
+  /** 0..1: how wholly it looks where it is told to while it goes (`regard`), and whether it was asked to this frame. */
+  private minding=0;private minded=false
   /** Turned back over its shoulder, its hood alone, for this many seconds more, by `back` (rad). */
   private glancing=0;private back=0
   get speed(){return hypot(this.vx,this.vz)}
@@ -43,6 +47,11 @@ export class Glide{
   /** For the next `steer` only: it is keeping up with somebody. `scale` 1 while it is wholly out of the picture, 0
    * while any of it is in it; `seen` the most it may go while seen (hurry, unless what it keeps beside goes faster). */
   pursue(scale:number,seen=hurry){this.chasing=true;this.hidden=clamp(scale,0,1);this.seenWant=max(hurry,seen)}
+  /** For the next frame only: it goes on as it was going, but turned to `face`, whichever way that is: somebody it
+   * keeps beside, and has something to say to. Asked no more, it comes round to its way again. */
+  regard(){this.minded=true}
+  /** It is doing that now: its face is held to somebody, however fast it goes. */
+  get minds(){return this.minding>.5}
   /** Its hood (only) turns back over its shoulder by `by` rad for `seconds`, and comes round again. */
   glance(by:number,seconds:number){this.back=by;this.glancing=seconds}
   /** Carried along a way already known to be clear, at (vx,vz) m/s: nothing is steered, but its body and hood come
@@ -56,7 +65,7 @@ export class Glide{
     this.face(dt,face);this.float(dt)
   }
   /** Put somewhere, facing `yaw`, already going at (vx,vz) if it is put behind somebody walking. Only where nobody is looking. */
-  place(yaw:number,vx=0,vz=0){this.vy=this.ax=this.az=this.turn=this.ahead=this.rising=this.unseen=this.glancing=0;this.vx=vx;this.vz=vz;this.yaw=yaw}
+  place(yaw:number,vx=0,vz=0){this.vy=this.ax=this.az=this.turn=this.ahead=this.rising=this.unseen=this.glancing=this.minding=0;this.minded=false;this.vx=vx;this.vz=vz;this.yaw=yaw}
   /** One frame across the floor. (ux,uz) the way it would go (a unit, or nothing), `want` how fast the room would have
    * it go, `left` metres from where it would stop (catching up, how far it has fallen behind), `face` the way it
    * would face once it has slowed. Returns the step it takes this frame. */
@@ -106,7 +115,8 @@ export class Glide{
   }
   /** Its body comes round to `face`, or to where it is going while it goes; its hood is turned there first. */
   private face(dt:number,face:number){
-    const v=this.speed,going=ease(v,.22,.6),aim=v>.05?face+wrap(atan2(this.vx,this.vz)-face)*going:face
+    this.minding+=clamp((this.minded?1:0)-this.minding,-dt/mind,dt/mind);this.minded=false
+    const v=this.speed,going=ease(v,.22,.6)*(1-ease(this.minding,0,1)),aim=v>.05?face+wrap(atan2(this.vx,this.vz)-face)*going:face
     const err=wrap(aim-this.yaw)
     this.turn+=clamp(clamp(err*1.7,-spin,spin)-this.turn,-twist*dt,twist*dt)
     this.yaw=wrap(this.yaw+this.turn*dt)
