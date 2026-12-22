@@ -50,7 +50,11 @@ export class Engine {
   private join?:{origin:T.Vector3,elapsed:number,seconds:number}
   private shadowTime=-1
   /** Nothing of this room has been drawn yet. */
-  private cold=false
+  cold=false
+  /** The room stands as its first frame will find it (stage), and that frame is still to be drawn. */
+  private staged=false
+  /** Programs known to be finished. */
+  private taken=new WeakSet<object>()
   constructor(){
     const r=this.renderer
     r.shadowMap.enabled=true
@@ -87,7 +91,7 @@ export class Engine {
     this.gaze=w.gaze.length?spline(w.gaze):undefined
     this.distance=0
     this.shadowTime=-1
-    this.cold=true
+    this.cold=true;this.staged=false
     this.deck.base.scene=w.scene
     this.deck.film.banks=w.banks
     const [r,g,b,power,toe]=grade[id]
@@ -100,7 +104,10 @@ export class Engine {
    * a room's answer to a note) stops the picture to be compiled. The programs are the ones the draw would have made.
    * Done in the room's first draw: it is dressed by then (the lamps standing in it are part of every lit surface's
    * program), and the sound has already been moved into it. */
-  private warm(){
+  private warm(patient:boolean){
+    const gl=this.renderer.getContext()
+    // Handed over one by one, the display can be drawn between them; in one piece it stands still until all are begun.
+    if(patient)gl.linkProgram=p=>{WebGL2RenderingContext.prototype.linkProgram.call(gl,p);gl.flush()}
     const r=this.renderer,w=this.world,{scene,flares}=w,all=scene.children,target=r.getRenderTarget(),lit=flares.map(l=>l.visible)
     try{
       // Whatever is under the dream (cord/ghost.ts) is never drawn in it, and is made ready by its own hands.
@@ -112,6 +119,7 @@ export class Engine {
         r.compile(scene,this.camera)
       }
     }finally{
+      if(patient)delete (gl as Partial<WebGLRenderingContext>).linkProgram
       flares.forEach((l,i)=>l.visible=lit[i])
       scene.children=all
       r.setRenderTarget(target)
@@ -226,14 +234,33 @@ export class Engine {
       return Math.abs(dx*cos-dz*sin)<g.width*.49&&Math.abs(dx*sin+dz*cos)<range&&p.y>g.y&&p.y<g.y+Math.min(g.height,4.35)
     })
   }
-  draw(t:number,dt:number,resting=false){
+  /** All of a frame but its picture. A room's first is the one that begins its programs; the picture is what has to
+   * wait for them, so whoever wants to say so (main.ts) stages the frame first and draws it when that has been said. */
+  stage(t:number,dt:number,patient=false){
     const w=this.world
     w.update(t,dt)
+    this.staged=true
     if(t-this.shadowTime>1/18 && w.actors.some(actor=>actor.position.distanceToSquared(this.camera.position)<32*32)){
       this.renderer.shadowMap.needsUpdate=true
       this.shadowTime=t
     }
-    if(this.cold){this.cold=false;this.warm()}
+    if(this.cold){this.cold=false;this.warm(patient)}
+  }
+  /** How many of the programs begun the driver has not finished yet. Asked without waiting: to draw with one that is
+   * not finished stops more than this page, Chrome's whole display waits with it, and anything moving on it (loading.ts). */
+  unmade(){
+    let left=0
+    for(const p of this.renderer.info.programs as unknown as {program?:unknown,isReady():boolean}[]){
+      if(!p.program||this.taken.has(p))continue
+      if(p.isReady())this.taken.add(p)
+      else left++
+    }
+    return left
+  }
+  draw(t:number,dt:number,resting=false){
+    if(!this.staged)this.stage(t,dt)
+    this.staged=false
+    const w=this.world
     // The mirror has just stood everything where it is: the picture need not work it all out again.
     const stood=w.render(this.renderer,w.scene,this.camera,resting)
     const u=this.deck.film.u

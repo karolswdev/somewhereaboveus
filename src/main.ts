@@ -8,11 +8,17 @@ import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
 import {Story} from './cord/director'
 import {ticket} from './cord/ticket'
+import {Met} from './met'
+import {Loading} from './loading'
+import {priming} from './prime'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 const engine=new Engine()
 const {camera,renderer,arc,deck:{film}}=engine
 const canvas=renderer.domElement
+const met=new Met(renderer),loading=new Loading()
+/** A room and how it is dressed: the story's lamps make other programs of the same walls. */
+const dressed=(id:string)=>story.active?id+'+':id
 const audio=new Soundtrack()
 const buttons=new Set<string>()
 const controller=new Controller()
@@ -37,6 +43,8 @@ let panel:HTMLDialogElement|undefined
 let time=0,previous=performance.now(),sinceLoad=0
 let slow=false,scale=1,lastSpace=-Infinity
 let target='',transition=0
+// Frames in a row that came in time since the display was put up, and when the new room was first drawn under it.
+let steady=0,opened=Infinity
 let idleMs=180_000,lastInput=previous,quietAt=Infinity
 function activity(){
   lastInput=performance.now()
@@ -50,6 +58,7 @@ for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
 const pad=(i:number)=>String(i).padStart(2,'0')
 const zone=(id:string)=>zones.find(z=>z.id===id)!
 function load(id:string){
+  if(engine.world)met.learn()
   story.unloaded()
   engine.load(id)
   engine.world.timeScale=scale
@@ -410,7 +419,7 @@ $('reset').onclick=()=>{
 }
 
 function photograph(){
-  if(!entered||panel)return
+  if(!entered||panel||waiting)return
   const d=new Date()
   const name='skymall-'+engine.world.id+'-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png'
   // Read the finished film pass before the compositor clears the backbuffer.
@@ -618,7 +627,12 @@ function padPress(i:number){
   }
 }
 let resolution=1,interval=0,count=0
-window.onresize=()=>engine.resize(resolution)
+// A new room's programs are being made, and the last frame of the old one is what there is to see.
+let waiting=false,resized=false
+/** Milliseconds. No driver is waited for longer than this before it is simply asked to draw. */
+const longest=9000
+// (Resized, the canvas is cleared: not while nothing can be drawn on it.)
+window.onresize=()=>{if(waiting)resized=true;else engine.resize(resolution)}
 function animate(now:number){
   const elapsed=(now-previous)/1000,dt=T.MathUtils.clamp(elapsed,.0001,.06)
   previous=now;sinceLoad+=dt
@@ -705,6 +719,8 @@ function animate(now:number){
   if(target){
     const pre=transition
     transition+=dt/.99
+    // Up before the room is built, unseen for as long as a room that is known would take.
+    if(transition>=.3&&transition<.4&&!met.room(dressed(target))){loading.up(210);opened=Infinity}
     if(transition>=.4&&pre<.4){
       load(target)
       film.u.dissolve.value=1
@@ -722,27 +738,65 @@ function animate(now:number){
     audio.update(dt,camera.position,camera.getWorldDirection(forward),story.silent?0:speed,presence.active&&presence.wet,
       rides.active&&!rides.onCoaster&&!panel&&!target ? .1+.9*rides.progress:0,engine.world)
   }
-  engine.draw(time,dt*scale,story.active&&!steering&&!target&&!arc.active&&!w.rides.active)
-  if(!target&&sinceLoad>1.3&&elapsed<.16){
-    interval+=elapsed;count++
-    if(interval>2){
-      const fps=count/interval
-      const next=fps<49?Math.max(.58,resolution-.1):fps>58?Math.min(1,resolution+.05):resolution
-      if(next!==resolution){resolution=next;engine.resize(resolution)}
-      interval=0;count=0
-    }
+  // The tape has caught once the picture runs again: what comes up late in a new room (the small one, a room far
+  // below) can stop it a second time while it is still dissolving in.
+  if(loading.on&&!engine.cold){
+    steady=elapsed<.06?steady+1:0
+    // (Where no frame ever comes in time, it goes all the same.)
+    if(steady>2&&(!target||transition>.5&&!priming())||now-opened>2500)loading.settle()
   }
-  requestAnimationFrame(animate)
+  const resting=story.active&&!steering&&!target&&!arc.active&&!w.rides.active
+  const finish=(opening='')=>{
+    engine.draw(time,dt*scale,resting)
+    if(opening){
+      opened=performance.now()
+      // Not if the mode was changed while it waited: that was the room half undressed.
+      if(opening===dressed(engine.world.id))met.drawn(opening)
+    }
+    if(!target&&sinceLoad>1.3&&elapsed<.16){
+      interval+=elapsed;count++
+      if(interval>2){
+        const fps=count/interval
+        const next=fps<49?Math.max(.58,resolution-.1):fps>58?Math.min(1,resolution+.05):resolution
+        if(next!==resolution){resolution=next;engine.resize(resolution)}
+        interval=0;count=0
+      }
+    }
+    requestAnimationFrame(animate)
+  }
+  if(!engine.cold){finish();return}
+  const room=dressed(engine.world.id)
+  engine.stage(time,dt*scale,loading.on)
+  steady=0;opened=Infinity
+  if(!met.waits()){loading.drop();finish(room);return}
+  // Not foreseen, it goes up now; and from here nobody stands still. The old picture stays while the driver works.
+  // (Continued from the title, the title is given the time to go.)
+  loading.up(document.body.classList.contains('arriving')?620:0)
+  waiting=true
+  let begun=0
+  const wait=()=>{
+    // The last third is finished while the draw is busy with the others: to wait for all would be to wait twice.
+    const left=engine.unmade()
+    begun||=left
+    if(left>begun*.34&&performance.now()-now<longest){requestAnimationFrame(wait);return}
+    waiting=false
+    if(resized){resized=false;engine.resize(resolution)}
+    finish(room)
+  }
+  requestAnimationFrame(wait)
 }
 load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
 // The first room waits, dim, until the visitor chooses to enter.
 engine.world.arrival?.hold()
+engine.stage(0,.01)
+met.waits()
 engine.draw(0,.01)
+met.drawn(dressed(engine.world.id))
 renderStory()
 $<HTMLButtonElement>('enter').disabled=false
 $<HTMLButtonElement>('story').disabled=false
 if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{
-  engine,audio,load,travel,story,zones,
+  engine,audio,load,travel,story,zones,met,loading,
   get target(){return target},get drift(){return drift},
   get idleMs(){return idleMs},
   set idleMs(ms:number){if(Number.isFinite(ms)&&ms>=0)idleMs=ms}

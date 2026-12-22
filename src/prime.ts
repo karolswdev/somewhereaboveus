@@ -12,6 +12,8 @@ let plate:T.WebGLRenderTarget|undefined
 export function prime(root:T.Object3D){
   root.traverse(o=>{if((o as T.Mesh).material)queue.push(o)})
 }
+/** Is anything still to be drawn so? */
+export const priming=()=>queue.length>0
 /** The next piece, after the picture is drawn. A piece is nothing much where the machine has met its programs before.
  * Where it has not, the first already holds the frame up: then the rest go with it, one stop and not a dozen. */
 export function primeNext(r:T.WebGLRenderer,scene:T.Scene,camera:T.Camera,flares:T.Light[]){
