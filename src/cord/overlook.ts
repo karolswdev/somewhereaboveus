@@ -152,7 +152,7 @@ export class Overlook{
     const s=this.s,d=s.data
     if(!this.line||this.stage!==2||d.known.includes('below')){this.calling=false;return}
     this.calling=this.under.shown>.7
-    if(!this.calling||s.slate.busy)return
+    if(!this.calling||!s.slate.ready)return
     // Not before it has come up beside them: it is not left saying it from somewhere below.
     if(!s.listeners.perched)return
     this.waited+=dt
