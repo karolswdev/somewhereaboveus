@@ -21,6 +21,10 @@ const sky:Record<string,[x:number,z:number]>={cloud:[0,2.2]}
 const chairs:[number,number,number][]=[[.53,0,0],[-.6,0,.04]]
 /** Seconds of looking up, or of standing at a chair, before the place answers. */
 const wait=2.9
+/** Seconds into it before the small one says its line; and, sitting, how far down the eye has come by then. */
+const breath=1.6,down=.5
+/** Metres: how near the small one stands to say it to someone sitting. */
+const beside=4.5
 /** How far the eye comes down, sitting. */
 const sitting=.62
 
@@ -36,7 +40,10 @@ export class Pull{
   private table=new T.Vector3()
   private t=0;private linger=0;private on=false;private since=0;private said=false;private sky=0;private seat=0
   private where=new T.Vector3()
-  constructor(private e:Engine,private slate:Slate,private below:Below,private listeners:Listeners,private strip:Strip,private relay:()=>void){}
+  constructor(private e:Engine,private slate:Slate,private below:Below,private listeners:Listeners,private strip:Strip,private relay:()=>void,
+    private free:()=>boolean){}
+  /** Sat down, and the small one has still to say what the place is offering: it comes round to where it is seen. */
+  get calling(){return this.kind==='sit'&&this.on&&!this.said&&!!this.line&&this.since>breath&&this.seat>down&&this.free()}
   /** A room is built. `table`: the thing under its picture, where it has one. `quiet`: the small one has nothing
    * more to say (a night that has ended). */
   attach(w:World,beat:Beat,table?:T.Object3D,quiet=false){
@@ -76,7 +83,7 @@ export class Pull{
       if(this.on){
         this.since+=dt
         // The small one is the only one who says anything, and it says this looking up with them.
-        if(!this.said&&this.since>1.6&&this.line&&this.listeners.small&&!this.slate.busy){this.said=true;void this.slate.say(this.line)}
+        if(!this.said&&this.since>breath&&this.line&&this.listeners.small&&!this.slate.busy){this.said=true;void this.slate.say(this.line)}
       }
       // Looked down again, the visitor catches them still looking up a moment; then their heads come down.
       this.linger-=dt
@@ -88,6 +95,13 @@ export class Pull{
       if(this.on){
         // Any step, and they are up again.
         if(moving||!foot||Math.hypot(p.x-this.where.x,p.z-this.where.z)>.3)this.let()
+        else{
+          this.since+=dt
+          // Said once they have settled into it, by the small one beside them where they can see it, and only when it
+          // has nothing else to say or ask: a question, a reply or an earlier room goes before it.
+          const l=this.listeners,a=l.small
+          if(this.calling&&a&&a.visible&&l.shown&&l.framed&&Math.hypot(a.position.x-p.x,a.position.z-p.z)<=beside){this.said=true;void this.slate.say(this.line!)}
+        }
       }else{
         const at=this.seats.find(s=>Math.hypot(p.x-s.x,p.z-s.z)<.8)
         this.t=at&&foot&&!moving?this.t+dt:0

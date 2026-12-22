@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {Soundtrack} from '../audio'
 import type {Below} from './below'
-import {asks,word,passage,type Beat,type Answer} from './script'
+import {saidBack,word,passage,type Beat,type Answer} from './script'
 
 // The small one's voice. A line it says is heard as well as read, where there is a take of it: a short recording
 // already put through old tape (tools/voice/treat.sh, public/voice/), played from where it stands, with the room
@@ -22,7 +22,7 @@ export function heard(beat:Beat,answers:Record<string,Answer>,extra:string[]=[])
   if(beat.room==='disc')out.push(word.kept,word.empty)
   if(beat.room==='maze'){
     out.push(passage.threshold,passage.hold,passage.wake)
-    for(const q of asks)if(answers[q.id])out.push(q.held[answers[q.id]-1])
+    out.push(...saidBack(answers).map(l=>l.text))
   }
   return out.filter((t):t is string=>!!t)
 }
@@ -106,6 +106,8 @@ export class Speech{
   update(){this.place()}
   /** Whatever is being said stops, quickly and without a click. */
   hush(fade=.3){
+    // (Nor is one still being fetched or decoded said after it.)
+    this.asked++
     const v=this.now
     if(!v)return
     this.now=undefined

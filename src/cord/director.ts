@@ -56,6 +56,10 @@ const glimpsed=4.8
 /** Milliseconds: the least between two pulses that are both heard while a question stands, 80 (a quick double-tap is
  * 100 to 250 ms). Otherwise 300, so that one press is never taken for two. */
 const pair=79.5
+/** The World Disc. Metres from the last of the gold within which whoever stands and looks for the room below is taken
+ * to be at the edge, and how much higher their eye is taken to be: a step short, the turf still hides the near side of
+ * the floor down there, and once they have been borne up it does not. */
+const brink=1.02,tiptoe=.25
 
 /** One more hood in the Skymall, on a night begun after somebody stayed: a few steps in, beside the first of the gold
  * that leads to `to`, facing the way the gold goes. Whoever comes in sees its back. */
@@ -161,8 +165,9 @@ export class Story extends Progress{
   /** This room is where the night has got to. */
   here=false
   clock=0;age=0;still=0
-  /** Pulses given in this room, and whether one of them turned a hood; and when something first came through (-9: nothing has). */
-  pulses=0;turned=false;leaked=-9
+  /** Pulses given in this room, and whether one of them turned a hood; and when something first came through (-9: nothing has).
+   * At Vesper Falls, when the bell was first heard. */
+  pulses=0;turned=false;leaked=-9;private rang=false
   /** At the World Disc: seconds the room below has been looked at since it came near enough to be made out, and when a
    * pulse was last given down to it (-9: none). scene.ts asks only once it has been looked at, and has answered. */
   watched=0;sent=-9
@@ -186,6 +191,8 @@ export class Story extends Progress{
   private bare=0
   private object?:{group:T.Group,at:T.Vector3,pivot:T.Vector3,span:T.Box3,grow:number,grown:boolean,seen?:boolean}
   private under?:ReturnType<typeof roomBelow>
+  /** Where the gold that leads to the edge of the World Disc ends. */
+  private lip?:T.Vector3
   /** A high place off the gold that looks down on the room below; the tall one's lamp; a cord that was let go. */
   private over?:Overlook;private elder?:Elder;private shed?:()=>void
   /** The long open rooms of the country each do one thing as the visitor comes in, unasked (`arrive`); and until when
@@ -199,15 +206,21 @@ export class Story extends Progress{
     this.strip=new Strip(e);this.thread=new Thread(e);this.listeners=new Listeners(e)
     this.below=new Below(audio);this.stops=new Stops(audio)
     this.album=new Album(picture,snap)
-    this.passage=new Passage(e,this,this.strip,this.thread,this.below,this.slate,this.listeners)
+    this.passage=new Passage(e,this,this.strip,this.thread,this.below,this.slate,this.listeners,this.album)
     this.scene=new Scene(this)
-    this.pull=new Pull(e,this.slate,this.below,this.listeners,this.strip,()=>this.relay())
+    this.pull=new Pull(e,this.slate,this.below,this.listeners,this.strip,()=>this.relay(),
+      ()=>!this.scene.asking&&!this.scene.calling&&!this.scene.due&&!this.slate.busy&&!this.album.showing)
     this.wonder=new Wonder(this.strip,this.below)
     this.welcome=new Welcome(e,this.strip)
     // Let go, and shown it: then on through the arch, as a step through it would have taken them.
     this.passage.onward=to=>{this.crossed('maze',to);go(to)}
     this.speech=new Speech(audio,this.below)
-    this.slate.voice=(text,near)=>this.speech.say(text,near?this.listeners.small:undefined)
+    this.slate.voice=(text,near)=>{
+      this.speech.say(text,near?this.listeners.small:undefined)
+      // What was in the picture as they were asked is what comes back with the answer, on the way home (passage.ts).
+      const q=this.beat?.ask
+      if(q&&this.here&&text===q.q)this.album.mark(q.id,e.renderer.domElement)
+    }
   }
   get label(){return this.started?mode.again:mode.label}
   get destination():string{return this.ended?'mall':route[Math.min(this.data.at,route.length-1)]}
@@ -261,7 +274,7 @@ export class Story extends Progress{
    * black) was the old ticket's, and is let go before the new one is played. */
   override restore(text:string){
     if(!super.restore(text))return false
-    this.forget()
+    this.forget();this.album.forget()
     const on=this.active
     this.leave()
     this.active=on
@@ -294,6 +307,7 @@ export class Story extends Progress{
     const w=this.w
     if(!w)return
     this.listeners.detach();this.thread.detach();this.stops.detach();this.passage.detach();this.pull.detach()
+    this.below.unring()
     this.album.clear();this.slate.clear();this.slate.hint('');this.speech.hush()
     if(this.holding||this.lasting||this.veiled||this.down>=0)this.below.hush()
     // What was through this room's picture goes with the room: the next one's is not shown until it is asked for.
@@ -305,7 +319,7 @@ export class Story extends Progress{
     this.over=this.elder=this.shed=undefined
     this.hung?.();this.hung=undefined
     this.wonder.detach();this.welcome.dispose(true)
-    this.w=this.ways=this.lay=this.object=this.under=undefined
+    this.w=this.ways=this.lay=this.object=this.under=this.lip=undefined
     this.uncover=false
     this.slow=this.listening=this.holding=this.lasting=this.veiled=this.turned=false
     this.tool=''
@@ -319,7 +333,7 @@ export class Story extends Progress{
     const beat=this.beat=beatOf[id]
     this.here=!d.ending&&i===d.at
     this.clock=this.age=this.frames=this.still=this.pulses=this.gaze=this.retone=this.found=this.hangs=0;this.arrived=false
-    this.down=-1;this.pressed=-Infinity;this.laid=0;this.leaked=this.sent=-9;this.watched=0
+    this.down=-1;this.pressed=-Infinity;this.laid=0;this.leaked=this.sent=-9;this.watched=0;this.rang=false
     this.scene.enter()
     this.strip.keep=id==='park'?1:0
     this.strip.gild(d.ending==='stayed'?.35*(1-this.fade):0)
@@ -337,6 +351,8 @@ export class Story extends Progress{
     // Just come through it: it is full of light, and the light becomes the wall.
     if(sealed&&this.passage.landing)this.welcome.begin(w,sealed.arch,sealed.hall,.35*(1-this.fade))
     this.passage.landing=false
+    // The bell of Vesper Falls is spoken of: it is fetched before anything else is, in case this is where the page was opened.
+    if(id==='citadel')this.below.preload('bell')
     if(beat.stops)this.stops.attach(w,d.at>i||this.here&&d.stage>0)
     // What is under the picture here is not the dream's to dim: marked before the strip reads the room.
     const group=d.at>=7&&this.fade<.6&&beat.leak?.object?leakObject(id,w):undefined
@@ -507,8 +523,17 @@ export class Story extends Progress{
       return true
     }
     // The first time, it is the hum of the room the night began in. (Not at Vesper Falls: there it is the bell.)
-    if(this.leaked<0)this.leaked=this.clock
-    this.below.leak(first&&w.id!=='citadel'?'room':l.sound,held?45:seconds+.7,gain,w.id==='park'?.8:.32)
+    const span=held?45:seconds+.7
+    // At Vesper Falls what is said next is about the bell: it is counted from when the bell is really heard, and only
+    // where it cannot be heard, from when that is known (a bell heard after that is counted from again).
+    if(w.id==='citadel'){
+      if(!this.rang)this.leaked=-9
+      this.below.ring(l.sound,span,gain,.32,heard=>{if(this.w===w&&!this.rang){this.leaked=this.clock;this.rang=heard}})
+    }
+    else{
+      if(this.leaked<0)this.leaked=this.clock
+      this.below.leak(first?'room':l.sound,span,gain,w.id==='park'?.8:.32)
+    }
     if(held)this.strip.hold(light)
     else this.strip.pulse(seconds,light)
     const o=this.object
@@ -592,11 +617,11 @@ export class Story extends Progress{
     // trail that ends at somebody's feet.
     if(this.laid<2&&++this.frames>1&&this.listeners.present)this.laid++?this.lead(w):this.people(w)
     // Whatever it says, it comes round to say.
-    this.listeners.speaking=this.listening||this.scene.calling||!!this.over?.calling||!!this.elder?.calling
+    this.listeners.speaking=this.listening||this.scene.calling||this.pull.calling||!!this.over?.calling||!!this.elder?.calling
     // And where what it has to say waits on nothing, it goes before whoever walks straight in, along the gold.
     this.listeners.leads=this.scene.pending
     // What it will say next, so that it can come round in front of a walking visitor for it.
-    this.listeners.due=this.scene.due
+    this.listeners.due=this.scene.due||(this.pull.calling?'line':'')
     this.listeners.update(dt,p)
     this.ways?.update(dt,p,this.clock,this.opening<0?1:0)
     this.gifts(w,p)
@@ -610,7 +635,7 @@ export class Story extends Progress{
     if(this.under)this.beneath(dt,w,p)
     if(this.passage.phase==='open')this.passage.frame(dt)
     else this.cord(dt,speed)
-    this.scene.frame(dt,w,p)
+    this.converse(dt,w,p)
     const heft=this.heft
     this.thread.update(dt,heft)
     burden(e,w,heft)
@@ -629,6 +654,15 @@ export class Story extends Progress{
     if(this.listeners.pleading)this.swell=Math.max(this.swell,.5)
     // Kept as first seen, for the room that will remember it.
     if(remembered.has(w.id as RoomId)&&this.age>6&&this.opening<0&&!this.strip.level&&!this.album.has(w.id))this.album.keep(w.id)
+  }
+  // The room's exchange (scene.ts). And the one thing that is said behind a visitor's back: at the Violet Rift, asked
+  // whether they are putting something off, they walk away from the question, and that is the answer. The exchange has
+  // been let go of there without a word, the small one not being in the picture; its line is said to them as they go.
+  // Once, and not to somebody already through the arch (`walked`).
+  private converse(dt:number,w:World,p:T.Vector3){
+    const s=this.scene,q=this.here&&this.beat?.ask?.id==='off'&&s.asking?this.beat.ask:undefined
+    s.frame(dt,w,p)
+    if(q&&!s.asking&&this.data.answers[q.id]===0&&!this.slate.busy)void this.slate.say(q.none)
   }
   // Rooms 16 to 20 are long, open and say little. Each does one thing as the visitor comes in, without a pulse.
   private arrive(w:World,p:T.Vector3){
@@ -649,6 +683,7 @@ export class Story extends Progress{
   }
   private people(w:World){
     this.ways=this.lay?.()
+    if(w.id==='disc'&&this.here&&this.data.stage<4)this.lip=this.ways?.line?.at(-1)?.clone()
     // Residents stood here on the first frame are the dream's, like the gold: the strip has to know them.
     this.dress(w)
     const gold=this.ways
@@ -731,7 +766,10 @@ export class Story extends Progress{
     // At that stretch of the edge, on foot or risen over it, with the disc not in the way; and they must be looking.
     // From the stair it is only a light a long way off.
     const open=Math.hypot(p.x-vantage[0],p.z-vantage[2])<13&&u.seen(p),facing=this.look.dot(this.aim.copy(u.aim).sub(p).normalize())>.92
-    this.gaze=clamp(this.gaze+(open&&facing?dt:-2*dt),0,2)
+    // A step or so short of where the gold ends, standing, is at the edge as well: they are borne up from there, and
+    // from then on it is really seen or it is not.
+    const lip=this.lip,short=!!lip&&this.down<0&&!this.e.flight.active&&w.altitude<.05&&Math.hypot(p.x-lip.x,p.z-lip.z)<=brink&&u.seen(p,tiptoe)
+    this.gaze=clamp(this.gaze+((open||short)&&facing?dt:-2*dt),0,2)
     // Once it has come near enough to be made out, the seconds it is really looked at: nothing is asked before five.
     if(this.down>=0&&u.near>=.95&&open&&facing&&this.inPicture(u.aim))this.watched+=dt
     if(this.down<0&&this.gaze>.7){

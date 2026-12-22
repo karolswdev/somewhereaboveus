@@ -1,0 +1,15 @@
+// As committed (serve.mjs with PLAIN=0): a plain-no key is never shown, spoken or fetched, and the walk home still ends.
+import {open,ticket} from '../../r21/A/lib.mjs'
+const {browser,page,errors,wait}=await open('/private/tmp/claude-501/s/994263197868/scratchpad/keys',{width:1280,height:720})
+const voices=[];page.on('request',r=>{if(r.url().includes('/voice/small/'))voices.push(r.url().split('/').pop())})
+const answers=Object.fromEntries(['window','cold','sky','laugh','off','next','hear','face','eaten'].map(k=>[k,2]))
+await ticket(page,16,4);await page.click('#story');await wait(1500)
+await page.evaluate(()=>{const s=audit.story.slate,o=s.say.bind(s);window.__t=[];s.say=(t,...r)=>{window.__t.push(t);return o(t,...r)}})
+await ticket(page,33,0);await page.evaluate(a=>{Object.assign(audit.story.data,{answers:a,word:''});audit.travel('maze')},answers)
+await page.waitForFunction(()=>audit.engine.world.id==='maze'&&!audit.target&&audit.story.ways);await page.evaluate(a=>{audit.story.data.answers=a},answers);await wait(3000)
+const lines=await page.evaluate(()=>audit.story.passage.lines)
+const back=()=>page.evaluate(()=>{const s=audit.story,e=audit.engine,v=s.thread.home(new e.camera.position.constructor());if(s.passage.phase==='open'){e.yaw=Math.atan2(-v.x,-v.z);e.pitch=-.2}return s.passage.phase})
+await back();await page.keyboard.down('KeyW');let phase='';const t=Date.now()
+while(Date.now()-t<80000&&(phase=await back())!=='home')await wait(100)
+await page.keyboard.up('KeyW');await wait(1500)
+console.log(JSON.stringify({lines,phase,after:+((Date.now()-t)/1000).toFixed(1),said:await page.evaluate(()=>window.__t),voices,errors}));await browser.close()

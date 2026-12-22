@@ -7,7 +7,8 @@ import type {Thread} from './thread'
 import type {Below} from './below'
 import type {Slate} from './slate'
 import type {Listeners} from './listeners'
-import {asks,beats,passage} from './script'
+import {saidBack,passage} from './script'
+import type {Album} from './recall'
 import {archTo} from './ways'
 
 // The last passage. Nothing is asked and nothing is timed. Ahead is an arch,
@@ -30,8 +31,6 @@ const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 const work=40
 /** Metres from the arch ahead at which the small one stops. */
 const line=6.5
-/** Answers said back on the way home, at the most. */
-const most=3
 /** Staying: seconds over which a visitor walking into the small one's line is brought to rest; after their word has
  * been read, the breath before a step can count; and how long that fresh step toward the arch must be kept up. A step
  * is fresh once they have let go of the way they were walking for `loose` seconds. */
@@ -72,7 +71,7 @@ export class Passage{
   landing=false
   private state:''|'open'|'home'|'woke'=''
   private effort=0
-  private lines:{text:string,room:string}[]=[]
+  private lines:{text:string,still:string}[]=[]
   // Brought to rest at the line: since when (-1 not), how far from the arch they may come, when their word had been
   // read (-1 not yet), the seconds they have not been pushing on, whether they let go since, and of a fresh push.
   private clock=0;private halt=-1;private edge=0;private read=-1;private idle=0;private freed=false;private push=0
@@ -96,9 +95,9 @@ export class Passage{
   private wind=0
   private spool=0
   private hush=0
-  // One still of each room that will pass, the ones waiting to, the one that is up, and the seconds before the next.
+  // One still of each room that will pass (by room), and of each answer (by '?' and its question), the ones waiting to, the one that is up, and the seconds before the next.
   private stills=new Map<string,T.Texture>()
-  private reel:{room:string,life:number,peak:number}[]=[]
+  private reel:{still:string,life:number,peak:number}[]=[]
   private shown?:{age:number,life:number,peak:number}
   private wait=0
   // Gone on through: how long since the cord was let go, the room it was let go in, when the small one took it up,
@@ -111,7 +110,7 @@ export class Passage{
   /** Taken on through the arch ahead, once the cord has gone dark behind them (director.ts sends them). */
   onward?:(to:string)=>void
   constructor(private e:Engine,private night:{data:Ticket,save():void},private strip:Strip,private thread:Thread,
-    private below:Below,private slate:Slate,private listeners:Listeners){}
+    private below:Below,private slate:Slate,private listeners:Listeners,private album:Album){}
   /** '': no choice stands. 'open': it does. 'home': drawn out backward, the night running back. 'woke': the last black. */
   get phase(){return this.state}
   /** Set to '' from outside when Story Mode is left: the tape stops where it is and the picture is the dream's again. */
@@ -134,22 +133,23 @@ export class Passage{
     this.door=archTo(w,w.prev)
     this.state='open';this.effort=this.said=this.wind=this.hush=this.wait=0;this.back=this.named=false
     this.halt=this.read=-1;this.idle=this.push=0;this.freed=false
-    // Only what they answered, and never against them: a no that would be said back as "you said" is not said. The
-    // yeses first, in the order they were asked, and three at the most. A question left alone is not said back.
-    const said=asks.flatMap(a=>{
-      const k=d.answers[a.id],text=k?a.held[k-1]:''
-      return text&&!text.startsWith('you said')?[{text,room:beats.find(b=>b.ask===a)!.room as string,yes:k===1}]:[]
-    })
-    this.lines=[...said.filter(l=>l.yes),...said.filter(l=>!l.yes)].slice(0,most).map(({text,room})=>({text,room}))
+    // Only what they answered: two yeses and one plain no at the most (script.ts). A question left alone is not said
+    // back, and neither is a line that has not been written.
+    const said=saidBack(d.answers).filter(l=>l.text)
+    this.lines=said.map(l=>({text:l.text,still:'?'+l.id}))
     // The small one can come no nearer the arch ahead than this.
     this.listeners.bar=g&&{x:g.x,z:g.z,r:line}
-    // The night as the directory keeps it, one small still to a room: the rooms an answer was given in, and the way out.
-    const load=new T.TextureLoader()
-    for(const room of [...this.lines.map(l=>l.room),...homeward.map(h=>h[0])])if(!this.stills.has(room)){
-      const still=load.load('/atlas/'+room+'.webp')
+    // The way out is the night as the directory keeps it, one small still to a room. An answer comes back over what the
+    // visitor was looking at when they were asked, where this browser saw it; else over the directory's still of the room.
+    const load=new T.TextureLoader(),atlas=(room:string)=>'/atlas/'+room+'.webp'
+    const put=(key:string,url:string,other?:string)=>{
+      if(this.stills.has(key))return
+      const still=load.load(url,undefined,undefined,()=>{if(other&&this.stills.get(key)===still){this.stills.delete(key);put(key,other)}})
       still.colorSpace=T.SRGBColorSpace;still.generateMipmaps=false;still.minFilter=T.LinearFilter
-      this.stills.set(room,still)
+      this.stills.set(key,still)
     }
+    for(const l of said)put('?'+l.id,this.album.moment(l.id)??atlas(l.room),atlas(l.room))
+    for(const [room] of homeward)put(room,atlas(room))
   }
   /** The room is going. A choice not made is not held against anyone. */
   detach(){
@@ -228,7 +228,7 @@ export class Passage{
     if(this.said<this.lines.length&&k>=(this.said+.5)/(this.lines.length+1)&&!slate.busy){
       // Each answer comes back over the room it was given in, and the tape is held for it.
       const answer=this.lines[this.said++]
-      this.reel.push({room:answer.room,life:4.7,peak:.6})
+      this.reel.push({still:answer.still,life:4.7,peak:.6})
       this.hush=4.4
       void slate.say(answer.text,{hold:1.9})
     }
@@ -340,7 +340,7 @@ export class Passage{
     this.listeners.company='left'
     this.from.copy(e.camera.position);this.turn.set(e.yaw,e.pitch)
     this.trace()
-    this.reel=homeward.map(([room,life])=>({room,life,peak:.92}))
+    this.reel=homeward.map(([room,life])=>({still:room,life,peak:.92}))
     this.shown=undefined;this.wait=lead
     void slate.say(passage.gone.replace('{span}',span(this.night.data.awayMs)),{hold:2.6})
   }
@@ -481,7 +481,7 @@ export class Passage{
     const home=this.state==='home'
     if(!s){
       if(this.wait>0){this.wait-=dt;u.expose.value=0;return}
-      const next=this.reel.shift(),still=next&&this.stills.get(next.room)
+      const next=this.reel.shift(),still=next&&this.stills.get(next.still)
       if(!next){u.expose.value=0;return}
       s=this.shown={age:0,life:next.life,peak:still?.image?next.peak:0}
       if(still)u.reel.value=still
