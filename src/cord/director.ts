@@ -662,7 +662,11 @@ export class Story extends Progress{
   private converse(dt:number,w:World,p:T.Vector3){
     const s=this.scene,q=this.here&&this.beat?.ask?.id==='off'&&s.asking?this.beat.ask:undefined
     s.frame(dt,w,p)
-    if(q&&!s.asking&&this.data.answers[q.id]===0&&!this.slate.busy)void this.slate.say(q.none)
+    const left=!!q&&!s.asking&&this.data.answers[q.id]===0
+    if(left&&!this.slate.busy)void this.slate.say(q!.none)
+    // For as long as it stands unanswered and they walk off from it, and until that has been said, it does not come
+    // round in front of them. (Answered on the way, it does, as for any reply.)
+    this.listeners.lets=!!q&&s.asking&&this.data.answers[q.id]===undefined||(left||this.listeners.lets&&!s.asking&&!s.due)&&this.slate.busy
   }
   // Rooms 16 to 20 are long, open and say little. Each does one thing as the visitor comes in, without a pulse.
   private arrive(w:World,p:T.Vector3){

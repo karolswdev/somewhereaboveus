@@ -2,7 +2,7 @@
 
 [Visitor guide](guide.md) (no spoilers) · [Story bible](story-bible.md) · [Engine contract](story-engine.md)
 
-**State.** Branch `story/silver-cord`, round 23 merged (streams T, L, S, V and P on top of round 22, plus integration commits), never pushed. The nine walk-home no lines are unapproved drafts with no recording; the full night waits for them. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
+**State.** Branch `story/silver-cord`, round 23 merged (streams T, L, S, V and P on top of round 22, plus integration commits) and played through in full, both endings, never pushed. The nine walk-home no lines are approved, recorded and in. Story Mode is *Silver Cord*. *Last Call* and its files are removed. Production is unchanged.
 
 ## What it is
 
@@ -99,6 +99,36 @@ SKY_URL=http://localhost:5391 node analysis/cord-trails.mjs
 
 The folders `strip/`, `strip2/`, `leaks/`, `disc/`, `listeners/`, `slate/` and `thread/` hold stills from earlier builds. **`run/`, `strip/` and `strip2/` show the first build's stripped picture, which the owner rejected. Do not take them as reference.**
 
+## Round 23, the full night (22 December 2026)
+
+`analysis/qa/cord/r23/playthrough/` (Vite on 5980, `serve.mjs`; harness `cord-run.mjs` and `cord-night.mjs`, copied from the merge; `REPLY=off:2,hear:2` answers those questions otherwise). `night/` and `run.log` are the final code; `night-run1/` and `run1.log` are the night before the Violet Rift fix; `allno/` is the all-no walk home, `nos/` the other two confessions. `sheets/` has every still of each act (title, ticket panel and typed-word frames left out). 0 page or console errors in all of them.
+
+| What | Bar | Result (final code) |
+| --- | --- | --- |
+| Rooms reached on foot | all | 32 of 33 crossings. In the Lunar Rotunda the harness, after walking backward to look at the cord, ended on the wrong side of the stair's rail and steered into it. The first night made all 33, and the Rotunda alone 3 of 3 |
+| Waits needing help | 0 | 0 of 28 (the 27, and the Spores' line, new) |
+| Framed lines, in 3D | 4.5 m or less | 36 of 36, most 4.34 m |
+| Said out of the picture | by design only | the Valley's overlook, the look-up, the Violet Rift's line, the name, `you have been gone …`; the organ's line is seen to the breast |
+| World Disc, walked to | asked | the room came up, `who’s down there.` framed at 4.06 m (3D), the word taken |
+| Walk home, mixed ticket | two yeses, one no | `you didn’t look at the sky today.`, `someone expects to hear from you.`, `you have eaten.`, all voiced |
+| Walk home, all no | one line | `you didn’t look at the sky today.`, voiced, and nothing else |
+| New lines, voiced | all | Spores (in the air, 3.58 m), Terrace sat (2.2 m), the three confessions, Violet Rift from behind |
+| Pyramids | about 18 s | `listen.` 18.5 s after the question |
+| The hold | at its side | as `r23/T/hold-spec.jpg`; `hold-compare.jpg` puts them together |
+| Staying | a fresh step | halted 6.49 m off, held 4.6 s with nothing, stayed 0.44 s into the fresh step |
+
+"Voiced" means the take was really played by the game's voice (logged from it). Nobody has listened.
+
+**Fixed in this pass**
+
+- **The title after the last black** (`passage.ts`). What stream L saw was a night that did *not* go back to the title: a key pressed before 17 s of the black was dropped without a sign, though everything there is up from 14 s. L's harness pressed once, close to 17 s. A press from 14 s on is now kept and answered at 17 s; earlier ones still do nothing. A key only held down (W, from the walk home) no longer ends the black by itself. `black.mjs` reproduces it.
+- **The Violet Rift line is said from behind** (`director.ts` `converse()`, `Listeners.lets`). In earlier full nights the small one overtook the visitor and said it in view, 3.2 m ahead. While that question stands and they walk off, it now stays behind them. Answered on the way, or stopped, it comes round as before (`off.mjs`: pulse, two pulses, a stroll, a stop, a sprint).
+
+**Known, left**
+
+- In the Spores, someone who comes down before the line and then keeps looking more than about 30° down at the floor does not hear it until they look up: at that angle its hood is out of the picture wherever it stands. Risen, or looking anywhere higher, it comes by itself (the first night's one helped wait).
+- A pad's press kept from before 17 s and another on the very frame of 17 s ask for the reload twice (codex). One reload results.
+
 ## Round 23 (22 December 2026): merged, focused checks only
 
 Items 1 to 10 of `analysis/qa/cord/r22/REVIEW.md`, the owner's four story decisions (`r22/OWNER-DECISIONS.md`) and the performance pass. Five streams merged in order T, L, S, V, P with no conflicts; `npx tsc --noEmit` 0 after each. Evidence: `analysis/qa/cord/r23/{T,L,S,V,P}/` and, for the merge, `r23/merge/` (Vite on 5970, `serve.mjs`).
@@ -148,15 +178,13 @@ Eight base-game rooms, 32 fixed-clock frames: 24 identical to the pixel, largest
 
 **Still open after round 23**
 
-- The owner's approval of the nine lines and of which no is said, their takes, then the full night.
-- Nobody has listened to the five new takes or the rewind sound.
-- The held loop's outer end hangs about 0.2 m clear of the robe. `r23/T/hold-variant.jpg` shows it in front of the chest (`loopIn=.22,bodySide=-.04` in `thread.ts`): the owner's choice.
+- Nobody has listened to the nine walk-home takes in the game, or to the rewind sound. (The owner approved the five new takes.)
+- The held loop hangs at the small one's side, its outer end about 0.2 m clear of the robe: the owner chose this over `r23/T/hold-variant.jpg`.
 - From some angles a step edge hides the tip of the villa's hairpin. Bends can be tighter than 0.16 m for a moment while the small one passes through one.
 - At the organ the line comes about 3 s after the third note, not 0.6 s: it has to come round first.
 - Stopped at the World Disc by being put there, the small one can still be on its way when it asks. On foot it is in the picture.
 - Someone sprinting off can see a line begin past 4.5 m (words come up 0.35 s after they are sent).
 - The Processional Way costs about 0.4 ms more of main thread a frame than round 22 (1.7 to 2.1 ms).
-- Stream L's last harness run stopped after the maze's last black, before the return to the title. Not explained: watch for it in the full night.
 - Someone who first pulses in the maze itself, without the cord in sight, does not get the second bead that is otherwise owed: the bead home takes its place (codex, item 4; left).
 - Five unbriefed players for the way home; a human voice; a production build.
 

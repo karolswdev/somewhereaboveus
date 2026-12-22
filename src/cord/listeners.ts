@@ -102,6 +102,8 @@ export class Listeners{
   /** It has something to say in this room that waits on nothing the visitor does. Whoever walks straight in is not
    * followed then but gone before, along `route` (the gold), so that it is in their picture when the time comes. */
   leads=false
+  /** A question it lets them walk away from (the Violet Rift): it does not come round in front of them, but goes on behind. */
+  lets=false
   route?:()=>T.Vector3[]|undefined
   /** The visitor has never given a pulse, and one is wanted. It asks without a word: it comes round as if to
    * speak, looks at their chest, where the cord leaves them, then round at the nearest hood, and back. */
@@ -856,7 +858,7 @@ export class Listeners{
     const h=this.child
     if(h)h.slot=h.road=undefined
     this.crumbs.length=0
-    this.speaking=false
+    this.speaking=this.lets=false
   }
   /** The small one is whole in the visitor's picture, hood and hem, and near enough to be seen looking up. True
    * where there is none. */
@@ -1414,7 +1416,7 @@ export class Listeners{
     }
     const grief=this.grieve(dt,p,live,clear)
     if(grief!==undefined)return grief
-    const says=(this.speaking||this.coax)&&this.speed<1.2,wants=live>0&&!this.shut&&w.altitude<.3&&!w.rides.active&&(says||this.stood>1.5)
+    const says=(this.speaking||this.coax)&&this.speed<(this.lets?.3:1.2),wants=live>0&&!this.shut&&w.altitude<.3&&!w.rides.active&&(says||this.stood>1.5)
     const told=says||this.leads,strict=w.id===route[7],teach=this.teach
     this.hemLow=told||this.greets?hemMeet:hemRule
     const look=this.e.camera.getWorldDirection(this.gaze),fy=w.floor(a.x,a.z)
@@ -1555,7 +1557,7 @@ export class Listeners{
     // (Kept where they have just gone a ledge up or down: that is where it goes up or down after them.)
     if(gap<2.1&&abs(p.y-1.67-a.y)<.45)crumbs.length=0
     else this.record(p)
-    const round=(this.due!==''||this.speaking)&&moving&&!this.shut&&gap<16&&w.altitude<.3&&!w.rides.active&&(!this.coax||this.due!=='')
+    const round=(this.due!==''||this.speaking)&&moving&&!this.lets&&!this.shut&&gap<16&&w.altitude<.3&&!w.rides.active&&(!this.coax||this.due!=='')
     const roundOk=(x:number,z:number)=>(this.fits(x,z)||ground.passes(x,z,a.y))&&hypot(x-p.x,z-p.z)>.6
     // (A long way behind, it catches up along their way first: round the shoulder is from a step or two back.)
     if(round&&(fore<.5||!this.leads||!leading)&&(fore>-2.6||gap<3)&&this.stuck<.4){

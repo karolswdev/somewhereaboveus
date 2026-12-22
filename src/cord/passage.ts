@@ -81,6 +81,8 @@ export class Passage{
   private named=false
   private t=0
   private rest=0
+  // A key pressed in the last black once everything there is up, but before it has had its time.
+  private asked=false
   private toned=0
   private gold?:T.Vector3
   private door?:Gate
@@ -394,7 +396,7 @@ export class Passage{
   }
   private wake(){
     const d=this.night.data,now=new Date()
-    this.state='woke';this.rest=0;this.toned=1.2
+    this.state='woke';this.rest=0;this.asked=false;this.toned=1.2
     d.ending='returned'
     this.night.save()
     // The tape stops. What is left is the room the visitor is sitting in.
@@ -428,11 +430,16 @@ export class Passage{
   private up=(event:Event)=>{
     if(this.state!=='woke'||document.querySelector('dialog[open]'))return
     event.stopPropagation()
-    this.rouse()
+    this.rouse(event instanceof KeyboardEvent&&event.repeat)
   }
-  /** The last black has had its time: the title again. Called for a hand with no key to press (a pad's pulse). */
-  rouse(){
-    if(this.state==='woke'&&this.rest>=17)location.reload()
+  /** The title again, once the last black has had its time (17 s). Asked for a little sooner, with the last word up
+   * already (14 s, WAKE in slate.ts), it is kept and done then: nobody is left pressing at a black that does not
+   * answer (a key only still held down from the walk is not asking). Called for a hand with no key to press too (a
+   * pad's pulse). */
+  rouse(held=false){
+    if(held||this.state!=='woke'||this.rest<14)return
+    if(this.rest>=17)location.reload()
+    else this.asked=true
   }
   /** Every frame the visitor is in a room (not behind a panel): the cord let go of, held, going dark, and the visitor
    * shown it, all on the cord's own clock. */
@@ -449,6 +456,7 @@ export class Passage{
   always(dt:number){
     if(this.state==='woke'){
       this.rest+=dt
+      if(this.asked&&this.rest>=17&&!document.querySelector('dialog[open]')){this.asked=false;location.reload();return}
       // Room tone under the black, with the dream shut off behind it.
       if(this.rest>this.toned){this.toned=this.rest+50;this.below.leak('room',52,.8,0)}
       return
