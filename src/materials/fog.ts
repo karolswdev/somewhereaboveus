@@ -52,6 +52,13 @@ export class Banks {
     field.minFilter=field.magFilter=T.LinearFilter
     field.needsUpdate=true
   }
+  /** A bank has thinned since the room was built (Silver Cord: falls that stop take their haze with them). */
+  rebake(){
+    if(!this.density)return
+    this.extent.expandByScalar(-.35);this.peak=0
+    this.density.dispose()
+    this.bake()
+  }
   dispose(){this.density?.dispose()}
 }
 

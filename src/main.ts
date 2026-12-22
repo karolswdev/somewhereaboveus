@@ -6,18 +6,35 @@ import {zones} from './world'
 import {Controller} from './gamepad'
 import {Soundtrack,type Movement} from './audio'
 import {journey} from './journey'
-import {Story} from './story'
-import {overhears} from './story/overhears'
-import {journal} from './story/journal'
+import {Story} from './cord/director'
+import {ticket} from './cord/ticket'
+import {Met} from './met'
+import {Loading,patience} from './loading'
+import {priming} from './prime'
 
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
 const engine=new Engine()
 const {camera,renderer,arc,deck:{film}}=engine
 const canvas=renderer.domElement
+const met=new Met(renderer),loading=new Loading()
+/** A room and how it is dressed: the story's lamps make other programs of the same walls. */
+const dressed=(id:string)=>story.active?id+'+':id
 const audio=new Soundtrack()
 const buttons=new Set<string>()
 const controller=new Controller()
-const story=new Story()
+const story=new Story(engine,audio,$('cord'),()=>gamepadMode?'pad':touch?'touch':'keys',$('recall'),()=>{
+  // A small still of the finished frame, for a later recall.
+  engine.draw(time,0)
+  const still=document.createElement('canvas')
+  still.width=512;still.height=Math.round(512*canvas.height/canvas.width)
+  still.getContext('2d')!.drawImage(canvas,0,0,still.width,still.height)
+  return still.toDataURL('image/jpeg',.62)
+},id=>travel(id))
+// One more day on which the place was opened. After staying, that is what wears it away.
+story.open()
+// The way up closed behind the visitor. It is open again once the night is over.
+const ascends=()=>!story.active||story.ended
+let quietUntil=0
 let gamepadMode=false
 const stick=new T.Vector2(),forward=new T.Vector3()
 const query=new URLSearchParams(location.search)
@@ -26,6 +43,8 @@ let panel:HTMLDialogElement|undefined
 let time=0,previous=performance.now(),sinceLoad=0
 let slow=false,scale=1,lastSpace=-Infinity
 let target='',transition=0
+// Frames in a row that came in time since the display was put up, and when the new room was first drawn under it.
+let steady=0,opened=Infinity
 let idleMs=180_000,lastInput=previous,quietAt=Infinity
 function activity(){
   lastInput=performance.now()
@@ -38,8 +57,8 @@ for(const name of ['pointermove','pointerdown','keydown','wheel','touchstart'])
   window.addEventListener(name,activity,{capture:true,passive:true})
 const pad=(i:number)=>String(i).padStart(2,'0')
 const zone=(id:string)=>zones.find(z=>z.id===id)!
-let doorMessage='',doorUntil=0
 function load(id:string){
+  if(engine.world)met.learn()
   story.unloaded()
   engine.load(id)
   engine.world.timeScale=scale
@@ -48,17 +67,12 @@ function load(id:string){
   const w=engine.world
   w.play=(kind,pos,value)=>{
     audio.play(kind,pos,value)
-    if(!panel&&!drift&&!target)story.listen(w,kind,value)
+    if(!panel&&!drift&&!target)story.heard(kind,value)
   }
   // Only a visitor who has stepped inside leaves a trace of the journey.
   if(entered)journey.visit(id)
-  if(id==='mall')w.onDiscLit=()=>{
-    if(!drift&&!panel&&!target&&story.advance('call'))renderStory()
-  }
-  if(story.active){
-    if(id==='emerge'&&!drift)story.advance('cross')
-    renderStory()
-  }
+  story.loaded()
+  renderStory()
   audio.setZone(id,w.emitters,w.gates)
   const url=new URL(location.href)
   if(url.searchParams.get('scene')!==id){
@@ -100,6 +114,7 @@ function show(id:string){
   panel=next
   next.showModal()
   if(id==='atlas'){
+    projectRoom(engine.world.id)
     if(entered)next.scrollTop=0
     else $('visit-'+engine.world.id).scrollIntoView({block:'nearest'})
   }
@@ -107,6 +122,14 @@ function show(id:string){
 for(const modal of document.querySelectorAll('dialog')){
   modal.querySelector('button.dismiss')!.addEventListener('click',dismiss)
   modal.oncancel=()=>{panel=undefined}
+  // A double tap on the room can open a question on pointerup. Its
+  // compatibility click belongs to the canvas, even over an answer.
+  let pressed=false
+  modal.addEventListener('pointerdown',()=>{pressed=true})
+  modal.addEventListener('click',event=>{
+    if(event.detail&&!pressed)event.stopImmediatePropagation()
+    pressed=false
+  },true)
   modal.onclick=e=>{
     if(e.target!==modal||!e.detail)return
     const b=modal.getBoundingClientRect()
@@ -117,7 +140,8 @@ for(const modal of document.querySelectorAll('dialog')){
 // one line says how to call them back, and dissolves fifteen seconds later.
 let veilAt=Infinity,hintUntil=Infinity,hinted=false
 function unveil(){
-  document.body.classList.remove('veiled','hidden','hint')
+  document.body.classList.remove('veiled','hidden','hint','walking')
+  quietUntil=0
   hintUntil=Infinity
   veilAt=performance.now()+30_000
 }
@@ -132,70 +156,57 @@ window.addEventListener('pointermove',e=>{
   if(document.body.classList.contains('veiled'))unveil()
   else if(veilAt<Infinity)veilAt=performance.now()+30_000
 },{capture:true,passive:true})
-const journalUI=journal(story,renderStory,dismiss,goTo,n=>audio.play('organ',camera.position,n))
-function openJournal(read=false){
-  if(!story.active||target||arc.active||engine.world.rides.active)return
-  if(panel?.id==='journal'){dismiss();return}
-  show('journal')
-  if(read)journalUI.read()
-  else journalUI.home()
+const ticketUI=ticket(story,$('pages'),()=>{
+  // A ticket was replaced or erased: dress the world again.
+  if(!entered||story.active)startStory()
+  else renderStory()
+},dismiss)
+function openTicket(){
+  if(target||arc.active||engine.world.rides.active)return
+  if(panel?.id==='ticket'){dismiss();return}
+  ticketUI.render()
+  show('ticket')
 }
-$('journalButton').onclick=$('atlasJournal').onclick=()=>openJournal()
-const action=()=>gamepadMode?'X':touch?'double-tap':'E'
+$('ticketButton').onclick=$('atlasTicket').onclick=openTicket
+const eyebrowLine=$('welcome').querySelector('.eyebrow em')!.textContent
 function renderStory(){
-  const {active,scene}=story
-  const here=engine.world.id===scene.room
-  $('story').querySelector('span')!.textContent=story.label
-  $('storyHint').textContent=story.started?'Last Call · '+story.percent+'% complete':'Last Call · A story in 34 chapters'
-  $('modeName').textContent=active?'Last Call · '+story.percent+'%':'Free Explore'
+  const {active}=story
+  if(!entered&&!active){
+    $('story').querySelector('span')!.textContent=story.label
+    $('storyHint').textContent=story.summary
+    // The title's own line is Free Explore's. Only a night that has ended puts its own there, and staying puts none.
+    const eyebrow=$('welcome').querySelector('.eyebrow em')!
+    eyebrow.textContent=story.ended&&story.line||eyebrowLine
+  }
+  $('modeName').textContent=active?story.summary:'Free Explore'
   $('switchMode').textContent=active?'Free Explore':story.label
-  $('checkpoint').hidden=!active
-  $('checkpoint').textContent='Go to '+zone(story.destination).title
+  // A night is never sent on by a button: the way on is walked.
+  $('checkpoint').hidden=true
   $('chapter').hidden=!active||drift
-  $('journalButton').hidden=$('atlasJournal').hidden=!active
+  $('cord').hidden=!active
   $('drift').hidden=active
   $('playNotes').hidden=$('tool').hidden=true
   document.body.classList.toggle('story',active)
-  const sky=engine.world.scene.getObjectByName('Closing light')
-  if(sky)sky.visible=active&&story.done
-  if(!active)return
-  const act=touch&&!gamepadMode?'double-tap':'press '+action()
-  $('line').textContent=scene.line
-  $('objective').textContent=here||story.done&&story.data.relay===-1
-    ?scene.hint.replace('{act}',story.chapter?act:action()).replace('{Act}',act[0].toUpperCase()+act.slice(1))
-    :'Open the Atlas to continue in '+zone(story.destination).title+'.'
-  if(here&&story.chapter==='call'){
-    const walk=gamepadMode?'Use the left stick':touch?'Use the left pad':'Use WASD'
-    $('objective').textContent=walk+' to walk. Stand still on an orange floor disc until it glows.'
-  }
-  if(story.done&&engine.world.id==='mall'){
-    let light=sky as T.HemisphereLight|undefined
-    if(!light){
-      light=new T.HemisphereLight('#fff5cf','#74526a',0)
-      light.name='Closing light'
-      engine.world.scene.add(light)
-    }
-    const dawn=story.percent===100
-    light.color.set(dawn?'#fff5cf':story.data.answers[5]?'#9189f5':'#ffd489')
-    light.intensity=dawn?1.6:.62
-  }
+  if(!active)document.body.classList.remove('listening','walking')
 }
+// Changing mode always rebuilds the room, so nothing the story stood in it
+// (a stand, a collider, a figure) can outlive the story.
 function startStory(){
-  story.start()
+  story.begin()
   if(!entered){
-    if(engine.world.id!==story.scene.room)load(story.scene.room)
+    if(engine.world.id!==story.destination)load(story.destination)
+    else story.loaded()
     enter()
-  }else{
-    // Begin at the chapter entrance, even when resuming from the same world.
-    goTo(story.scene.room)
-  }
+  }else goTo(story.destination)
   renderStory()
   unveil()
 }
 function freeExplore(){
   story.leave()
-  doorMessage=''
   dismiss()
+  // Caught in the second half of a crossing, the room that has just been built was dressed for the story too.
+  if(entered&&target&&transition>=.4){target='';film.u.crossing.value=film.u.dissolve.value=0}
+  if(entered&&!target)travel(engine.world.id)
   renderStory()
   unveil()
 }
@@ -230,7 +241,15 @@ function enter(){
     if(w===engine.world&&w.arrival)audio.play('arrival',{x:0,y:6,z:-6},1)
   }).catch(()=>{$('volume').title='Click to retry audio'})
   w.arrival?.begin()
-  document.body.classList.add('entered')
+  document.body.classList.add('entered','arriving')
+  // Shader compilation can stall the first frame. Start the recording
+  // only once the cover has really cleared, even on a cold renderer.
+  const cover=$('cover')
+  const settled=()=>{
+    if(Number(getComputedStyle(cover).opacity)>.001)requestAnimationFrame(settled)
+    else document.body.classList.remove('arriving')
+  }
+  requestAnimationFrame(settled)
   if(matchMedia('(pointer:fine)').matches) lock()
 }
 $('enter').onclick=enter
@@ -275,15 +294,27 @@ function goTo(id:string){
   audio.resume(true)
   dismiss()
   if(!entered)enter()
+  // Sent, not walked: no crossing is carried into the room.
+  story.forget()
   if(!target)travel(id)
   else if(transition<.4)target=id
   else{target='';film.u.crossing.value=film.u.dissolve.value=0;travel(id)}
 }
 for(const label of document.querySelectorAll('[data-count]'))label.textContent=String(zones.length)
+const projection=$('atlas').querySelector<HTMLElement>('.projection')!
+let projected=''
+function projectRoom(id:string){
+  if(projected===id)return
+  projected=id
+  projection.style.backgroundImage='url(/atlas/'+id+'.webp)'
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    projection.animate([{opacity:0},{opacity:.36}],{duration:940,easing:'ease-out'})
+}
 for(const [i,z] of zones.entries()){
   const b=document.createElement('button')
   b.innerHTML='<img loading="lazy" src="/atlas/'+z.id+'.webp" alt=""/><span><small>'+pad(i+1)+'</small>'+z.title+'</span>'
   b.id='visit-'+z.id
+  b.onfocus=b.onpointerenter=()=>projectRoom(z.id)
   b.onclick=()=>goTo(z.id)
   $('grid').appendChild(b)
 }
@@ -361,6 +392,7 @@ for(const [id,name] of [['grain','Film grain'],['bloom','Bloom'],['halation','Ha
 knob('audio','Master volume','master',.75,v=>audio.setLevels({master:v}))
 knob('audio','Soundtrack','music',1,v=>audio.setLevels({music:v}))
 knob('audio','Environment','ambience',.75,v=>audio.setLevels({ambience:v}))
+knob('audio','Tape','voice',1,v=>audio.setLevels({voice:v}))
 function restore(){
   stock('Worn VHS')
   choose('Auto')
@@ -387,7 +419,7 @@ $('reset').onclick=()=>{
 }
 
 function photograph(){
-  if(!entered||panel)return
+  if(!entered||panel||waiting)return
   const d=new Date()
   const name='skymall-'+engine.world.id+'-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png'
   // Read the finished film pass before the compositor clears the backbuffer.
@@ -481,14 +513,14 @@ function levitate(){
   if(arc.active){arc.cancel(engine);return}
   if(!target){
     engine.flight.toggle(engine.world)
-    if(engine.flight.active)arc.invite(engine,'levitate')
+    if(engine.flight.active&&ascends())arc.invite(engine,'levitate')
     if(arc.active)buttons.clear()
   }
 }
 function resonate(){
   if(!entered||target||panel||drift||arc.active)return
   const w=engine.world
-  if(story.canRead&&!w.rides.active){openJournal(true);return}
+  if(!w.rides.active&&story.press())return
   const chute=w.rides.chute
   if(chute&&!w.rides.active&&chute.crest){
     engine.flight.reset(w)
@@ -502,11 +534,7 @@ function resonate(){
     engine.align()
   }else if(!w.rides.active){
     w.resonance.send()
-    if(w.id==='disc'&&story.advance('reply')){
-      travel('mall')
-      return
-    }
-    arc.invite(engine,'resonate')
+    if(ascends())arc.invite(engine,'resonate')
     if(arc.active)buttons.clear()
   }
 }
@@ -530,7 +558,6 @@ window.onkeydown=e=>{
     if(key==='Enter'&&!panel&&document.activeElement===document.body)enter()
     return
   }
-  if(story.active&&key==='KeyJ'){openJournal();return}
   if(key==='KeyF')show('deck')
   else if(key==='Slash')show('controls')
   else if(!panel){
@@ -540,6 +567,8 @@ window.onkeydown=e=>{
     if(key==='KeyE'||(key==='Escape'&&engine.world.rides.onCoaster))resonate()
     if(key==='BracketLeft'||key==='BracketRight'){
       e.preventDefault()
+      // (Not past a question of the night's: it is answered first.)
+      if(key==='BracketRight'&&story.refuses(engine.world.next))return
       travel(key==='BracketLeft'?engine.world.prev:engine.world.next)
     }
     if(!target&&key==='Space'){
@@ -571,18 +600,16 @@ function padPress(i:number){
     selectNote(0)
     if(story.active)renderStory()
   }
-  if(panel?.id==='journal'&&i!==1){
-    const controls=Array.from(panel.querySelectorAll('button'))
+  if(panel?.id==='ticket'&&i!==1){
+    const controls=Array.from(panel.querySelectorAll<HTMLElement>('button,summary')).filter(b=>b.getClientRects().length)
     const at=controls.indexOf(document.activeElement as HTMLButtonElement)
     if(i===0)controls[Math.max(0,at)]?.click()
     if(i>=12&&i<=15){
-      const cells=controls[at]?.closest<HTMLElement>('.lampGrid')
-      const stride=cells&&i<=13?Number(cells.style.getPropertyValue('--size')):1
-      controls[(Math.max(0,at)+controls.length+((i===12||i===14)?-stride:stride))%controls.length]?.focus()
+      controls[(Math.max(0,at)+controls.length+((i===12||i===14)?-1:1))%controls.length]?.focus()
     }
     return
   }
-  if(i===3&&story.active)openJournal()
+  if(i===3&&!entered&&!panel)openTicket()
   else if(i===9)show('atlas')
   else if(i===2&&panel?.id==='atlas'&&entered)$('switchMode').click()
   else if(i===0&&panel?.id==='atlas'&&story.active&&!$('checkpoint').hidden)$('checkpoint').click()
@@ -602,11 +629,18 @@ function padPress(i:number){
   }
 }
 let resolution=1,interval=0,count=0
-window.onresize=()=>engine.resize(resolution)
+// A new room's programs are being made, and the last frame of the old one is what there is to see.
+let waiting=false,resized=false
+/** Milliseconds. No driver is waited for longer than this before it is simply asked to draw. */
+const longest=9000
+// (Resized, the canvas is cleared: not while nothing can be drawn on it.)
+window.onresize=()=>{if(waiting)resized=true;else engine.resize(resolution)}
 function animate(now:number){
   const elapsed=(now-previous)/1000,dt=T.MathUtils.clamp(elapsed,.0001,.06)
   previous=now;sinceLoad+=dt
-  const rate=arc.active?T.MathUtils.lerp(slow?.35:1,.4,arc.weight):slow?.35:1
+  if(story.active)story.always(dt,elapsed*1000)
+  const dreaming=slow||story.slow
+  const rate=arc.active?T.MathUtils.lerp(dreaming?.35:1,.4,arc.weight):dreaming?.35:1
   scale=T.MathUtils.damp(scale,rate,5.6,dt)
   if(Math.abs(scale-rate)<.001)scale=rate
   time+=dt*scale
@@ -615,12 +649,10 @@ function animate(now:number){
   if(steering&&arc.active)arc.cancel(engine)
   if(steering&&entered)engine.world.arrival?.release()
   arc.update(engine,dt,id=>{
-    // A direct Atlas visit to the Disc is not the ascent from the Hall.
-    if(engine.world.id==='emerge'&&id==='disc')story.advance('rise')
     load(id)
   })
   const w=engine.world
-  if(entered&&!panel&&!target&&!arc.active)arc.listen(w,dt,drift,engine.flight.active,steering)
+  if(entered&&!panel&&!target&&!arc.active&&ascends())arc.listen(w,dt,drift,engine.flight.active,steering)
   $('whisper').style.opacity=String(arc.whisper)
   if(now>=veilAt&&!panel){
     veilAt=Infinity
@@ -658,85 +690,117 @@ function animate(now:number){
   }else if(!panel&&!target&&!arc.active){
     if(drift){
       if(engine.fly(dt))travel(w.next)
-    }else{
+    }else if(!story.carried){
       speed=engine.walk(dt,held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+stick.x+move.x,
         held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-stick.y-move.y,controller.sprint||!!held('ShiftLeft','ShiftRight'),
         Number(buttons.has('Space')||controller.rise)-Number(!!held('ControlLeft','ControlRight')||buttons.has('KeyQ')))
-      if(!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
+      if(ascends()&&!steering&&w.id==='ritual'&&engine.flight.active&&Math.hypot(camera.position.x,camera.position.z)<1.52&&camera.position.y>=3.48)
         arc.invite(engine,'torrent')
-      const gate=engine.nearby(3.2),chute=w.rides.chute
-      $('destination').textContent=w.rides.active?'':chute?.crest?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8?'Sky lift · '+useKey:gate?'↗  '+zone(gate.target).title:w.rides.canBoard()?'Coaster · '+useKey:w.organ?.near()?'Prism Organ · '+(touch?'tap a key':'1–8'):''
-      if(story.active&&story.field(engine,dt,action(),s=>$('objective').textContent=s)){
-        renderStory()
-        unveil()
-      }
+      // A night in progress names nothing: no arch, no ride, no instrument.
+      const gate=engine.nearby(3.2),chute=w.rides.chute,named=ascends(),ride=named||story.offers('ride')
+      $('destination').textContent=w.rides.active||story.active?'':chute?.crest&&ride?'Vertigo Chute · '+useKey:chute&&chute.padDistance<4.8&&ride?'Sky lift · '+useKey:gate&&named?'↗  '+zone(gate.target).title:w.rides.canBoard()&&ride?'Coaster · '+useKey:w.organ?.near()&&(named||story.offers('notes'))?'Prism Organ · '+(touch?'tap a key':'1–8'):''
       const threshold=!w.rides.active&&sinceLoad>.85&&engine.nearby(.59)
-      if(threshold){
-        if(story.active){
-          const relay=story.data.relay
-          story.crossing(w.id,threshold.target)
-          const finished=relay!==-1&&story.data.relay===-1
-          doorMessage=finished?'Relay complete · '+zones[relay].title:overhears[w.id+'/'+threshold.target]??''
-          if(finished)w.play('convergence',camera.position,1)
-          doorUntil=now+7500
-        }
+      if(threshold&&!story.refuses(threshold.target)){
+        if(story.active)story.crossed(w.id,threshold.target,threshold)
         travel(threshold.target)
       }
       else if(chute&&!w.rides.active&&chute.padDistance<1.17)travel(w.id)
     }
   }
-  if(story.active&&!panel&&!target&&!arc.active){
-    $('playNotes').hidden=!(story.reading&&story.page===1&&w.organ?.near()&&!story.canRead)
+  if(story.active&&entered&&!panel&&!target){
+    story.frame(dt,drift||arc.active?0:speed)
+    // The organ's keys are drawn only for hands that have no number row.
+    $('playNotes').hidden=!(story.wantsNotes&&(touch||gamepadMode)&&w.organ?.near())
     const tool=story.tool
     $('tool').hidden=!touch||!tool
     if(tool&&$('tool').textContent!==tool)$('tool').textContent=tool
-    if(doorMessage){
-      if(now<doorUntil){
-        if($('line').textContent!==doorMessage)$('line').textContent=doorMessage
-      }else{
-        doorMessage=''
-        $('line').textContent=story.scene.line
-      }
-    }
+    if(steering||story.listening)quietUntil=now+3000
+    document.body.classList.toggle('walking',now<quietUntil)
+    document.body.classList.toggle('listening',story.listening)
   }
   if(target){
     const pre=transition
     transition+=dt/.99
+    // Asked for before the room is built, and unseen until the wait has been a long one.
+    if(transition>=.3&&transition<.4&&!met.room(dressed(target))){loading.up(patience);opened=Infinity}
     if(transition>=.4&&pre<.4){
       load(target)
       film.u.dissolve.value=1
     }
-    if(transition>=.4)film.u.dissolve.value=1-T.MathUtils.smoothstep(transition,.4,.96)
-    else film.freeze=true
+    if(transition>=.4){
+      film.u.dissolve.value=1-T.MathUtils.smoothstep(transition,.4,.96)
+      // The new room is up: the cord and the small one are already coming through it.
+      if(story.active)story.between(dt)
+    }else film.freeze=true
     film.u.crossing.value=Math.sin(Math.PI*Math.min(transition,1))**3
     if(transition>=1){target='';film.u.crossing.value=0}
-  }
+  }else film.u.crossing.value=engine.world.recall*.14
   if(entered){
     const {rides,presence}=engine.world
-    audio.update(dt,camera.position,camera.getWorldDirection(forward),speed,presence.active&&presence.wet,
+    audio.update(dt,camera.position,camera.getWorldDirection(forward),story.silent?0:speed,presence.active&&presence.wet,
       rides.active&&!rides.onCoaster&&!panel&&!target ? .1+.9*rides.progress:0,engine.world)
   }
-  engine.draw(time,dt*scale)
-  if(!target&&sinceLoad>1.3&&elapsed<.16){
-    interval+=elapsed;count++
-    if(interval>2){
-      const fps=count/interval
-      const next=fps<49?Math.max(.58,resolution-.1):fps>58?Math.min(1,resolution+.05):resolution
-      if(next!==resolution){resolution=next;engine.resize(resolution)}
-      interval=0;count=0
-    }
+  // The tape has caught once the picture runs again: what comes up late in a new room (the small one, a room far
+  // below) can stop it a second time while it is still dissolving in.
+  if(loading.on&&!engine.cold){
+    steady=elapsed<.06?steady+1:0
+    // (Where no frame ever comes in time, it goes all the same.)
+    if(steady>2&&(!target||transition>.5&&!priming())||now-opened>2500)loading.settle()
   }
-  requestAnimationFrame(animate)
+  const resting=story.active&&!steering&&!target&&!arc.active&&!w.rides.active
+  const finish=(opening='')=>{
+    engine.draw(time,dt*scale,resting)
+    if(opening){
+      opened=performance.now()
+      loading.ready()
+      // Not if the mode was changed while it waited: that was the room half undressed.
+      if(opening===dressed(engine.world.id))met.drawn(opening)
+    }
+    if(!target&&sinceLoad>1.3&&elapsed<.16){
+      interval+=elapsed;count++
+      if(interval>2){
+        const fps=count/interval
+        const next=fps<49?Math.max(.58,resolution-.1):fps>58?Math.min(1,resolution+.05):resolution
+        if(next!==resolution){resolution=next;engine.resize(resolution)}
+        interval=0;count=0
+      }
+    }
+    requestAnimationFrame(animate)
+  }
+  if(!engine.cold){finish();return}
+  const room=dressed(engine.world.id)
+  engine.stage(time,dt*scale,loading.on)
+  steady=0;opened=Infinity
+  if(!met.waits()){loading.drop();finish(room);return}
+  // Not foreseen, it goes up now; and from here nobody stands still. The old picture stays while the driver works.
+  // (Continued from the title, the title is given the time to go.)
+  // (The wait began with the frame: the room was built in it.)
+  loading.up(document.body.classList.contains('arriving')?620:Math.max(0,patience-(performance.now()-now)))
+  waiting=true
+  let begun=0
+  const wait=()=>{
+    // The last third is finished while the draw is busy with the others: to wait for all would be to wait twice.
+    const left=engine.unmade()
+    begun||=left
+    if(left>begun*.34&&performance.now()-now<longest){requestAnimationFrame(wait);return}
+    waiting=false
+    if(resized){resized=false;engine.resize(resolution)}
+    finish(room)
+  }
+  requestAnimationFrame(wait)
 }
 load(zones.some(z=>z.id===query.get('scene'))?query.get('scene')!:'mall')
 // The first room waits, dim, until the visitor chooses to enter.
 engine.world.arrival?.hold()
+engine.stage(0,.01)
+met.waits()
 engine.draw(0,.01)
+met.drawn(dressed(engine.world.id))
 renderStory()
 $<HTMLButtonElement>('enter').disabled=false
 $<HTMLButtonElement>('story').disabled=false
 if(import.meta.env.DEV&&query.has('audit'))Object.assign(window,{audit:{
-  engine,audio,load,travel,story,
+  engine,audio,load,travel,story,zones,met,loading,
   get target(){return target},get drift(){return drift},
   get idleMs(){return idleMs},
   set idleMs(ms:number){if(Number.isFinite(ms)&&ms>=0)idleMs=ms}

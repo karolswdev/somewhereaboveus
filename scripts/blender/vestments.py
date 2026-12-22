@@ -228,16 +228,17 @@ def bake(ob,dye):
         stride(ob)
     print(ob.name,len(mesh.vertices),len(mesh.loop_triangles),ob.dimensions[:])
 
-for i in range(5):
-    gown(i)
-for f in range(1,19):
-    scene.frame_set(f)
-robe('Vigil',.5,.28)
-robe('Train',2.1,.71)
-robe('Stride',4.28,.116)
-for ob,dye in garments:
-    bake(ob,dye)
-out = Path(__file__).resolve().parents[2]/'public/models/vestments.glb'
-bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_materials='NONE',
-    export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True,
-    export_morph=True, export_morph_normal=False,export_animations=False)
+if __name__ == '__main__':
+    for i in range(5):
+        gown(i)
+    for f in range(1,19):
+        scene.frame_set(f)
+    robe('Vigil',.5,.28)
+    robe('Train',2.1,.71)
+    robe('Stride',4.28,.116)
+    for ob,dye in garments:
+        bake(ob,dye)
+    out = Path(__file__).resolve().parents[2]/'public/models/vestments.glb'
+    bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_materials='NONE',
+        export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True,
+        export_morph=True, export_morph_normal=False,export_animations=False)

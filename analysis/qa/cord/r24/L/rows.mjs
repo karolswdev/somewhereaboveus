@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs'
+const [,,f,n=8,from=0]=process.argv,r=JSON.parse(readFileSync(f));r.forEach((x,i)=>{if(x.age>=from&&(x.UP||x.LOOK||x.SENT||i%n==0))console.log(x.UP?'UP '+x.UP:x.SENT?'SENT':x.LOOK?'LOOK':'',x.age,x.do,x.due,'sp',+x.sp,'d',x.d3,'fr',+x.fr,'lift',x.lift,'face',x.face,'v',x.v,'rel',x.rel,'spd',x.speed,'spot',''+x.spot,'bar',x.bar,'vain',x.vain,'a',''+x.a,'p',''+x.p,'pi',x.pitch)})

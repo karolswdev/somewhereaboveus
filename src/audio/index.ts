@@ -13,8 +13,8 @@ type Environment = {
   timeScale?: number
   rides?: { cocoon?: number, choir?: number, wind?: number, active?: boolean, progress?: number }
 }
-export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament'
-type Levels = { music: number, ambience: number, master: number, muted: boolean }
+export type SoundKind = 'resonance' | 'monolith' | 'organ' | 'bubble' | 'brush' | 'rustle' | 'wade' | 'lap' | 'splash' | 'shutter' | 'shimmer' | 'swell' | 'arrival' | 'convergence' | 'threshold' | 'filament' | 'handoff' | 'print' | 'projector'
+type Levels = { voice:number, music: number, ambience: number, master: number, muted: boolean }
 const rooms = ['mall','arcade','lobby','suite','wardrobe','procession','curtain','organ','cathedral','maze','emerge','apex']
 const baths = ['ritual','pool','gallery','terrace','masks']
 const night = ['pyramids','forest','temple','citadel','gorge']
@@ -102,6 +102,7 @@ class Room {
       pan.rolloffFactor = .63
       this.bed(kind, pan, Math.max(0, Math.min(2, amount)))
       if (kind === 'pool') this.pools.push(pan)
+      if (kind === 'falls') this.falls.push(pan)
     }
     if (id === 'pool' || id === 'gallery') {
       this.slide = gain(c, 0, this.bus)
@@ -138,6 +139,19 @@ class Room {
       this.bus.disconnect()
       send.disconnect()
     })
+  }
+
+  private falls: PannerNode[] = []
+  private weir?: GainNode
+  /** Story Mode: the room's falling water is turned down to `level` over about `seconds`. Nothing is rewired until it is asked for. */
+  still(level: number, seconds: number) {
+    const c = this.synth.c
+    if (!this.weir) {
+      if (level === 1) return
+      this.weir = gain(c, 1, this.bus)
+      for (const pan of this.falls) { pan.disconnect(this.bus); pan.connect(this.weir) }
+    }
+    this.weir.gain.setTargetAtTime(level, c.currentTime, seconds / 3)
   }
 
   private pan(pos: Point, range: number, out:AudioNode = this.bus) {
@@ -229,6 +243,19 @@ class Room {
         degrees.forEach((key, i) => sources.push(s.tone(timbre, p, t + .34 + .13 * i,
           this.score.pitch(key) * octave, level * v, .22 + .05 * i, .3, release)))
       }
+    } else if (kind === 'projector') {
+      // A few perforations catching at the gate. The same 24 Hz
+      // mechanism is audible in the projectionist's recovered cuts.
+      p.connect(gain(s.c,.42,this.reverb))
+      for(let j=0;j<7;j++){
+        const level=.094*Math.sin((j+1)*Math.PI/8)*v
+        sources.push(s.burst(p,t+j/24,1240,level,.052))
+      }
+      sources.push(s.tone('sine',p,t,144,.034*v,.038,.16,.28))
+    } else if (kind === 'print') {
+      p.connect(gain(s.c, .72, this.reverb))
+      sources.push(s.burst(p,t,225,.29*v,.27),s.burst(p,t+.028,2630,.066*v,.19),
+        s.tone('sine',p,t,159,.059*v,.002,.004,.31,240))
     } else if (kind === 'shimmer') {
       // Pressed glass answering a footstep: a few high partials, barely there.
       const root = this.score.pitch([0, 2, 4, 7][Math.floor(Math.random() * 4)]) * 8
@@ -273,6 +300,17 @@ class Room {
         s.tone('vowel', p, t, root, .012, 1.1, .8, 3.4),
         s.tone('sine', p, t + .2, root * 3, .004, .9, .6, 3.)
       )
+    } else if (kind === 'handoff') {
+      // Paper clicks twice, metal rattles and glass keeps a clear high tail.
+      if(value===1||value===2){
+        const glass=value===2, hz=this.score.pitch(glass?5:1)*4
+        for(const [j,ratio] of (glass?[1,2.01,3.98]:[1,1.31,2.68,1.09]).entries())
+          sources.push(s.tone('sine',p,t+j*(glass?.009:.061),hz*ratio,.039/(1+j),.002,.02,glass?1.62:.26))
+      }else{
+        const cloth=value===3
+        for(let i=0;i<(cloth?5:2);i++)
+          sources.push(s.burst(p,t+i*(cloth?.058:.109),cloth?760+i*115:2400-i*860,.043,cloth?.63:.085))
+      }
     } else if (kind === 'filament') {
       const root = this.score.pitch(Math.round(clamp(value/7)*7)) * 4
       p.connect(gain(s.c, 1.1, this.reverb))
@@ -449,6 +487,17 @@ export class Soundtrack {
   private synth?: Synth
   private score?: Score
   private master?: GainNode
+  private recording?: GainNode
+  private bed?: GainNode
+  /** The tape machine's own channel: dry, ahead of the room, on the Tape fader. */
+  tape(){
+    const c=this.ctx
+    if(!c||!this.recording||!this.synth||!this.bed)return
+    const bed=this.bed
+    return {c,out:this.recording as AudioNode,noise:this.synth.noise,
+      /** Pull the room and the score down under a take. */
+      duck:(level:number,seconds=.3)=>bed.gain.setTargetAtTime(level,c.currentTime,seconds)}
+  }
   private veil?: BiquadFilterNode
   private cocoon = 0
   private music?: GainNode
@@ -461,7 +510,7 @@ export class Soundtrack {
   private gates: Gate[] = []
   private mode: Movement = 'Auto'
   private emitters: Emitter[] = []
-  private levels: Levels = { master: .75, music: 1, ambience: .75, muted: false }
+  private levels: Levels = { voice:1, master: .75, music: 1, ambience: .75, muted: false }
 
   get movement() { return this.mode }
   get activeMovement() { return this.score?.activeMovement ?? (this.mode === 'Auto' ? 'I' : this.mode) }
@@ -473,7 +522,7 @@ export class Soundtrack {
   }
 
   play(kind: SoundKind, pos: Point, value: number) {
-    if (kind !== 'organ' && !(value > 0)) return
+    if (kind !== 'organ' && kind !== 'handoff' && !(value > 0)) return
     if (kind === 'shutter') {
       if (this.ambience) this.synth?.shutter(this.ambience, clamp(value))
     } else this.room?.play(kind, pos, value)
@@ -512,7 +561,8 @@ export class Soundtrack {
     // Both sides of the water curtain share this filter, including the
     // environmental reverb tails. At Nyquist the low-pass is transparent.
     this.veil = filter(c, 'lowpass', c.sampleRate / 2, tape, .68)
-    const input = gain(c, 1 / 3, this.veil)
+    this.recording=gain(c,this.levels.voice/3,tape)
+    const input = this.bed = gain(c,1,gain(c, 1 / 3, this.veil))
     this.music = gain(c, this.levels.music, input)
     this.ambience = gain(c, this.levels.ambience, input)
     this.reverb = hall(c, 3.53, this.ambience)
@@ -526,6 +576,9 @@ export class Soundtrack {
     await unlocked
   }
 
+  /** Story Mode: the falls of the room that is standing stop, or run again. */
+  still(level: number, seconds = 3) { this.room?.still(level, seconds) }
+
   setZone(id: string, emitters: Emitter[] = [], gates: Gate[] = []) {
     this.gates = gates
     this.resume()
@@ -538,6 +591,7 @@ export class Soundtrack {
 
   setLevels(changes: Partial<Levels>) {
     const l = this.levels
+    if(changes.voice!==undefined)l.voice=clamp(changes.voice)
     if (changes.master !== undefined) l.master = clamp(changes.master)
     if (changes.music !== undefined) l.music = clamp(changes.music)
     if (changes.ambience !== undefined) l.ambience = clamp(changes.ambience)
@@ -547,6 +601,7 @@ export class Soundtrack {
     this.master?.gain.setTargetAtTime(l.muted ? 0 : l.master, now, .02)
     this.music?.gain.setTargetAtTime(l.music, now, .05)
     this.ambience?.gain.setTargetAtTime(l.ambience, now, .05)
+    this.recording?.gain.setTargetAtTime(l.voice/3,now,.04)
   }
 
   update(dt: number, pos: Point, dir: Point, speed: number, wet = false, ride = 0, environment?: Environment) {
@@ -581,6 +636,8 @@ export class Soundtrack {
     this.resuming = undefined
     this.score?.dispose()
     this.synth?.dispose()
+    this.recording?.disconnect()
+    this.bed?.disconnect()
     this.master?.disconnect()
     this.veil?.disconnect()
     this.veil = undefined

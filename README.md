@@ -12,7 +12,9 @@ Take the escalator on the right. Walk through the arch on the upper floor. On th
 
 **Somewhere Above** is a first-person journey through 34 connected worlds. Put on headphones. The music follows you through all 114 doorways, and sometimes you can hear the next room before you see it.
 
-Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Last Call*. A child is asking you to turn the lights back on. The voice sounds like yours. Follow the brass lamps through 34 chapters, make six choices and find out who stayed behind after closing.
+Choose **Free Explore** to wander anywhere, or **Story Mode** to play *Silver Cord*. It is one night, walked through all 34 rooms with the controls you already know and one more: **E** sends a pulse. Nothing in it speaks, and nothing tells you where to go. It keeps your own clock in the corner of the picture.
+
+This branch is the story build. The public link points to the earlier release. For a local playthrough, check out `story/silver-cord`, run `npm ci` and `npm run dev`, then open the address Vite prints. The [visitor guide](docs/guide.md) is safe to read before playing. The [story bible](docs/story-bible.md), the [engine contract](docs/story-engine.md) and the [handover](docs/story-handover.md) contain spoilers.
 
 Walk with **WASD** and look with the mouse. On a phone, steer with your left thumb and drag to look around. In Free Explore, press **C** for Dream Drift, put your hands in your lap and see where you end up.
 
@@ -54,6 +56,7 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. The models and Atlas imag
 ```sh
 git clone https://github.com/karolswdev/somewhereaboveus.git
 cd somewhereaboveus
+git switch story/silver-cord
 npm ci
 npm run dev
 ```
@@ -63,7 +66,7 @@ Open the URL Vite prints. For a production build, run `npm run build` followed b
 <details>
 <summary><strong>Testing, deployment and rollback</strong></summary>
 
-With Chrome installed and Vite running on port 5187, run `node analysis/story.mjs` for the prologue, mode changes, first chapter and save transfer. Run `node analysis/story-circuit.mjs` to check physical reachability, progression, puzzle solutions and the path to 100%.
+With Chrome installed and `npm run dev -- --port 5187 --strictPort` running, run `node analysis/cord-trails.mjs` to check that the prints in every room can be walked through the next arch, and `node analysis/cord-run.mjs` to play the first eight rooms of Story Mode on foot and then both endings. The [handover](docs/story-handover.md) lists the other story checks. It contains spoilers.
 
 With Google Chrome installed, run `node analysis/spires/ride.mjs` to check the chute camera, landing and lift. For the full world audit, start `npm run dev -- --port 5187 --strictPort` and run `npm run audit:world` in a second terminal.
 

@@ -10,7 +10,7 @@
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://somewhereabove.us/"/>
   <meta property="og:title" content="Skymall — An interactive dream"/>
-  <meta property="og:description" content="Release the weight of the waking world. Headphones recommended."/>
+  <meta property="og:description" content="The mall is closed. The escalators are still running. Headphones recommended."/>
   <meta property="og:image" content="https://somewhereabove.us/share.jpg"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
@@ -22,6 +22,7 @@
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/second.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/emerge.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/vestments.glb"/>
+  <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/night.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/foliage.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/geology.glb"/>
   <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="/models/skymall_crown.glb"/>
@@ -54,8 +55,9 @@
         <div class="eyebrow"><span>An interactive dream</span><em>Release the weight of the waking world</em></div>
         <div class="modes" role="group" aria-label="Choose how to play">
           <div><button id="enter" disabled>Free Explore <svg aria-hidden="true"><use href="#arrow"/></svg></button><small>Wander all 34 worlds</small></div>
-          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Last Call · A story in 34 chapters</small></div>
+          <div><button id="story" disabled><svg aria-hidden="true"><use href="#book"/></svg><span>Story Mode</span></button><small id="storyHint">Silver Cord · A night away from yourself</small></div>
         </div>
+        <button id="ticketButton">Ticket</button>
       </section>
       <div id="phones"><svg><use href="#ear"/></svg>Headphones recommended</div>
       <a id="creator" href="https://github.com/karolswdev" target="_blank" rel="noopener noreferrer">
@@ -68,16 +70,13 @@
       <button id="volume"><svg><use href="#sound"/></svg><span>Sound on</span></button>
     </header>
     <footer>
-      <button id="journalButton" hidden><svg><use href="#book"/></svg>Journal <kbd>J</kbd></button>
       <button id="drift"><svg><use href="#play"/></svg>Dream Drift <kbd>C</kbd></button>
       <button id="help" aria-label="Controls"><svg><use href="#question"/></svg><span>Controls</span> <kbd>?</kbd></button>
       <button id="fx"><svg><use href="#settings"/></svg>Analog Deck <kbd>F</kbd></button>
       <button id="still" aria-label="Save still" title="Save still (P)"><svg><use href="#camera"/></svg></button>
       <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
     </footer>
-    <section id="chapter" hidden aria-label="Last Call" aria-live="polite" aria-atomic="true">
-      <p id="line"></p>
-      <p id="objective"></p>
+    <section id="chapter" hidden aria-label="Silver Cord">
       <div id="playNotes" hidden aria-label="Organ keys"></div>
       <button id="tool" hidden></button>
     </section>
@@ -87,19 +86,23 @@
     <div id="destination"></div>
     <div id="stick"><i></i></div>
   </main>
+  <div id="cord" hidden></div>
+  <div id="recall" aria-hidden="true"></div>
+  <div id="loading" aria-hidden="true" hidden><b></b><p>loading</p><span><i></i></span></div>
   <div id="exposure" aria-hidden="true"></div>
-  <dialog id="journal" aria-labelledby="journalTitle">
-    <div class="panelHead"><h2 id="journalTitle" tabindex="-1" autofocus>Last Call</h2><button class="dismiss" aria-label="Close journal"><svg><use href="#close"/></svg></button></div>
+  <dialog id="ticket" aria-labelledby="ticketTitle">
+    <div class="panelHead"><h2 id="ticketTitle" tabindex="-1" autofocus>Ticket</h2><button class="dismiss" aria-label="Close ticket"><svg><use href="#close"/></svg></button></div>
     <div id="pages"></div>
   </dialog>
   <dialog id="atlas" aria-labelledby="atlasTitle">
     <div class="panelHead"><div><p class="tag">Skymall &nbsp; / &nbsp; <span data-count>34</span> locations</p><h2 id="atlasTitle">Dimension Atlas</h2></div><button class="dismiss" aria-label="Close atlas"><svg><use href="#close"/></svg></button></div>
     <div id="playMode">
       <span id="modeName">Free Explore</span>
-      <button id="atlasJournal" hidden>Journal</button>
+      <button id="atlasTicket">Ticket</button>
       <button id="checkpoint" hidden></button>
       <button id="switchMode"></button>
     </div>
+    <div class="projection" aria-hidden="true"></div>
     <div id="grid"></div>
   </dialog>
   <dialog id="controls" aria-labelledby="controlsTitle">
@@ -118,7 +121,6 @@
       <span>Save still</span><kbd>P</kbd>
       <span>Previous · Next realm</span><span><kbd>[</kbd> &nbsp; <kbd>]</kbd></span>
       <span>Dimension Atlas</span><kbd>M</kbd>
-      <span>Journal · Story Mode</span><kbd>J</kbd>
       <span>Dream Drift · Free Explore</span><kbd>C</kbd>
       <span>Analog Deck</span><kbd>F</kbd>
       <span>Hide interface · Mute</span><span><kbd>H</kbd> &nbsp; <kbd>V</kbd></span>

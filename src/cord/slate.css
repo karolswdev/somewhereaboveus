@@ -1,0 +1,125 @@
+/* Silver Cord: words on the picture. Cream, slightly soft, never lit from
+   inside. Nothing here is a panel, and nothing takes a pointer but the word. */
+.slate{
+  position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;color:#fff8e9;
+  --ink:0 1px 2px #07041ae6,0 1px 9px #07041aad,0 2px 26px #07041a85;
+  --low:max(13.5vh,100px);--keys:0px
+}
+
+/* The counter sits where a deck prints it: inside the safe area, a row under the instruments. */
+.slate .counter{
+  position:absolute;left:max(var(--pad,20px),env(safe-area-inset-left));top:calc(max(env(safe-area-inset-top),4vh) + 62px);
+  font:500 clamp(13px,1.02vw,16px)/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2em;
+  color:#fbf1df;text-shadow:var(--ink);filter:blur(.35px);opacity:0;transition:opacity 2.4s ease
+}
+.slate .counter.on{opacity:.86;transition-duration:1.4s}
+.slate .counter span{display:block;margin-top:.85em;font-size:max(.74em,10.5px);letter-spacing:.32em;text-transform:lowercase;opacity:.84}
+/* After staying, on the day nothing answers: the counter has lost the hour and is blank. It never names a room. */
+.slate .counter.timeless time{visibility:hidden}
+/* The hour has stopped: what it said stays, and goes, slowly. */
+.slate .counter.on.stopped{opacity:0;transition:opacity 3.4s ease-in}
+
+/* One line, low. A question shares its place and steps back while something is said. */
+.slate .low{
+  position:absolute;inset:auto 0 max(var(--low),calc(var(--keys) + 22px));
+  display:grid;justify-items:center;padding-inline:max(6%,var(--pad,20px));text-align:center;text-wrap:balance
+}
+.slate :is(.line,.ask){
+  grid-area:1/1;align-self:end;margin:0;max-width:27em;
+  font:400 clamp(19px,1.72vw,27px)/1.36 Italiana,Georgia,serif;letter-spacing:.032em;text-transform:lowercase;
+  text-shadow:var(--ink);opacity:0;filter:blur(5px);transition:opacity 1.1s ease,filter 1.1s ease
+}
+.slate :is(.line,.ask).on{opacity:1;filter:blur(0);transition-duration:1.4s}
+.slate .line.dim.on{opacity:.54}
+.slate.saying .ask.on{opacity:0;filter:blur(5px);transition-duration:.5s}
+.slate:has(.ask.on) .line.on{transition-delay:.4s}
+.slate .ask.on span{animation:slate-breath 5.6s ease-in-out infinite alternate}
+@keyframes slate-breath{from{opacity:1}to{opacity:.82}}
+
+/* The word: a thin rule and a bar. Its row opens under the question and closes after it. */
+.slate .word{
+  grid-area:2/1;position:relative;display:grid;grid-template-rows:0fr;
+  font:400 clamp(21px,1.9vw,30px)/1.3 Italiana,Georgia,serif;letter-spacing:.06em;
+  opacity:0;transition:opacity .9s ease,grid-template-rows .9s ease
+}
+.slate .word.on{grid-template-rows:1fr;opacity:1;transition-duration:1.6s,1.1s}
+/* Kept: it stays a moment, goes, and only then gives the row back. */
+.slate .word.kept{grid-template-rows:1fr;transition:opacity 1s ease .5s}
+.slate .word input{
+  appearance:none;display:block;min-height:0;width:min(13.5em,80vw);margin:1.05em 0 0;padding:.1em 0 .42em;
+  border:0;border-radius:0;outline:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff6e39c 16%,#fff6e39c 84%,transparent) bottom/100% 1px no-repeat;
+  font:inherit;letter-spacing:inherit;text-align:center;text-transform:lowercase;
+  color:inherit;-webkit-text-fill-color:currentColor;caret-color:#fff3d6;text-shadow:var(--ink);opacity:1;cursor:default;
+  user-select:text;-webkit-user-select:text
+}
+.slate .word.on input{pointer-events:auto}
+.slate .word input:focus-visible{outline:0}
+/* Until the field has the keys, the bar is ours. After that it is the caret. */
+.slate .word i{position:absolute;left:50%;bottom:.5em;width:1px;height:1.16em;background:#fff3d6;box-shadow:0 0 3px #07041a;opacity:0}
+.slate .word.on.empty:not(:focus-within) i{animation:slate-bar 1.1s steps(1) infinite}
+@keyframes slate-bar{0%{opacity:.9}50%{opacity:0}}
+@media(pointer:coarse){.slate.typing{pointer-events:auto}}
+
+.slate .hint{
+  position:absolute;left:50%;bottom:max(7.4vh,calc(env(safe-area-inset-bottom) + 46px));translate:-50%;
+  display:flex;align-items:center;gap:1.05em;white-space:nowrap;
+  font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;
+  text-shadow:var(--ink);filter:blur(.3px);opacity:0;transition:opacity 2.4s ease
+}
+.slate .hint.on{opacity:.66;transition-duration:3.6s}
+.slate .hint b{font-weight:inherit;padding-left:.3em}
+/* A single letter is a key: it is drawn as one, so that it is read as something to press and not as a word. */
+.slate .hint.cap b{padding:.62em .5em .62em .8em;border:1px solid #fff6e36b;border-radius:5px;font-size:13px;background:#0b071c38}
+/* Beside it, one word in the hand the lines are written in. */
+.slate .hint i{font:400 clamp(16px,1.3vw,20px)/1 Italiana,Georgia,serif;font-style:normal;letter-spacing:.06em;text-transform:lowercase}
+
+/* An answer: one key is yes, two are no. It comes with the small one's head, so it does not dawdle, and every cap has room
+   to go down. A finger's is a word, drawn in the same cap. */
+.slate .hint.answer{gap:.7em}
+.slate .hint.answer.on{opacity:.94;transition-duration:.35s}
+.slate .hint.answer b{padding:.62em .5em .62em .8em;border:1px solid #fff6e36b;border-radius:5px;background:#0b071c38}
+.slate .hint.answer b.given{border-color:#fff3d6;background:#fff3d638}
+.slate .hint.answer i{margin-left:.35em}
+/* Before the tape takes: black, at once. It lifts as slowly as it is told to. */
+.slate .dark{position:absolute;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity 1.6s ease-out,visibility 0s 1.6s}
+.slate .dark.on{opacity:1;visibility:visible;transition:none}
+
+/* A first night opens on the picture and nothing else: no instrument lies on the black or on the bloom.
+   They come back slowly once the tape has taken, and after that fade as they always have. */
+body.cord-opening :is(header,footer,#reticle,#destination,#stick,#chapter){opacity:0!important;pointer-events:none}
+body.cord-opened :is(header,footer,#reticle,#destination,#stick,#chapter){transition:opacity 2.8s ease!important}
+
+/* The last black is not the dream's: plain type, no warmth. Only their word keeps the hand it was written in. */
+.slate .wake{
+  position:absolute;inset:0;display:grid;place-content:center;justify-items:center;padding:0 8% 5vh;text-align:center;
+  background:#000;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s
+}
+.slate .wake.on{opacity:1;visibility:visible;transition:opacity 2.6s ease}
+.slate .wake>*{margin:0;opacity:0;transition:opacity .8s ease}
+.slate .wake>:empty{display:none}
+.slate .wake>.on{opacity:1;transition-duration:4.2s}
+.slate .wake time{font:400 clamp(28px,3.5vw,48px)/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#dfddd8}
+.slate .wake p{margin-top:1.5em;font:400 clamp(16px,1.3vw,20px)/1.4 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:lowercase;color:#dfddd8d1}
+.slate .wake p+p{margin-top:2.4em;font:400 clamp(21px,1.9vw,30px)/1.3 Italiana,Georgia,serif;letter-spacing:.06em;color:#fff3d6}
+
+/* A thumb-stick owns the bottom left of a phone. The words stand above it, or beside it. */
+@media(pointer:coarse) and (max-width:540px) and (min-height:511px){.slate{--low:calc(4vh + 176px)}}
+@media(pointer:coarse) and (min-width:541px){.slate .low{padding-inline:calc(4% + 124px)}}
+/* Where the instruments fold to two rows, the counter and the letter keep clear of both. */
+@media(max-width:720px),(max-height:510px){.slate .counter{top:calc(max(env(safe-area-inset-top),4vh) + 96px)}}
+@media(max-width:720px){.slate .hint{bottom:calc(max(4vh,env(safe-area-inset-bottom)) + 54px)}}
+/* (A finger's two are as wide as the stick is near: under it.) */
+@media(pointer:coarse) and (max-width:720px) and (min-height:511px){.slate .hint.answer{bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px))}}
+@media(max-width:720px){.slate .hint.answer:not(.cap){font-size:10.5px;letter-spacing:.16em}.slate .hint.answer:not(.cap) i{font-size:15px}}
+@media(max-height:510px){.slate{--low:max(13vh,58px)}.slate .hint{bottom:max(4vh,env(safe-area-inset-bottom))}}
+
+/* A panel has the frame to itself, as it did with the old chapter. The last black is not a thing a panel interrupts. */
+body:has(dialog[open]) .slate>:not(.wake,.dark){visibility:hidden}
+
+@media(prefers-reduced-motion:reduce){
+  .slate :is(.counter,.line,.ask,.word,.hint,.wake,.wake>*){transition:none!important}
+  .slate :is(.line,.ask){filter:none!important}
+  .slate .ask.on span{animation:none}
+  .slate .word.on.empty:not(:focus-within) i{animation:none;opacity:.9}
+}
