@@ -420,3 +420,19 @@ body:not(.entered) #playMode{display:none}
 #recall.run{animation:recall 11s ease-out both}
 @keyframes recall{from{transform:scale(1.16) translateX(1.5%)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#recall.run{animation:none}}
+
+
+/* The tape loading (loading.ts): the deck's own display over a stopped picture. The compositor moves it, and it alone:
+   nothing here may be animated but transform and opacity. */
+#loading{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;will-change:opacity;color:#fff8e9}
+#loading :is(p,span){position:absolute;left:50%;margin:0;translate:-50%}
+#loading p{top:59%;filter:blur(.3px);padding:46px 110px 78px;margin-top:-46px;font:500 clamp(17px,1.45vw,23px)/1 'DM Sans',sans-serif;letter-spacing:.24em;text-indent:.24em;
+  text-shadow:0 1px 2px #07041ae6,0 1px 9px #07041aad,0 0 22px #07041a85;background:radial-gradient(closest-side,#160d2454,#160d242e 50%,transparent)}
+/* Seventeen ticks, twelve apart, the middle one tall. */
+#loading span{top:calc(59% + clamp(17px,1.45vw,23px) + 17px);width:194px;height:14px;filter:drop-shadow(0 1px 1px #07041acc) drop-shadow(0 0 5px #07041a80);
+  background:linear-gradient(#fff8e9,#fff8e9) 96px 0/2px 14px no-repeat,repeating-linear-gradient(90deg,#fff8e9b8 0 2px,transparent 2px 12px) 0 5px/194px 5px no-repeat}
+#loading i{position:absolute;left:95px;top:-4px;width:4px;height:22px;border-radius:1px;background:#fffdf6;box-shadow:0 0 0 1px #160d2499,0 0 9px #ffe9c4b3;will-change:transform}
+/* The picture has stopped, the tape under it has not: a soft bar climbs, as on any set filmed by another. */
+#loading b{position:absolute;inset:100% 0 auto;height:24vh;will-change:transform;
+  background:linear-gradient(transparent,#fff3dc1a 14%,#160d2438 30%,#160d2447 56%,transparent)}
+.hidden #loading{display:none}
