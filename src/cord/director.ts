@@ -17,7 +17,7 @@ import {Plan} from './plan'
 import {Passage,span} from './passage'
 import {Scene,patience,type Device} from './scene'
 import {Hold} from './hold'
-import {leakObject} from './leaks'
+import {leakObject,ahead} from './leaks'
 import {release} from './real'
 import {roomBelow,said,vantage} from './disc'
 import {passer,spiral} from './rounds'
@@ -367,14 +367,19 @@ export class Story extends Progress{
     if(group){
       const box=new T.Box3().setFromObject(group),size=box.getSize(new T.Vector3()),[l,r,b,f]=w.bounds
       group.userData.plain=true
+      // Unseen until it is itself: never its primitives in place of the real thing, unless the real thing cannot be had.
+      group.visible=false
       w.scene.add(group)
       this.object={group,at:group.position.clone(),pivot:new T.Vector3((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2),span:box,
         grow:clamp(.3*Math.min(r-l,f-b)/Math.max(size.x,size.y,size.z,.1),2,12),grown:false}
       // Its photograph comes after it (leaks/real.ts), into the same group and box: the strip is told again.
       // Come after its room has gone, it is let go at once.
       ;(group.userData.ready as Promise<boolean>|undefined)?.then(real=>{
-        if(real&&this.object?.group===group&&this.w===w)this.dress(w)
+        group.userData.settled=true
+        if(this.object?.group===group&&this.w===w)this.dress(w)
         else if(real&&this.e.world!==w)release(group)
+        // The next room's is fetched now, quietly, so that it is here before its pulse is.
+        if(real)ahead(route[i+1])
       })
     }
     // On the screen down there: the Skymall as this visitor first saw it.
@@ -455,7 +460,7 @@ export class Story extends Progress{
   /** The strip reads the room as it now stands, and is told what belongs to below. */
   private dress(w:World){
     this.strip.attach(w)
-    if(this.object)this.strip.reveal(this.object.group)
+    if(this.object?.group.userData.settled)this.strip.reveal(this.object.group)
     if(this.elder)this.strip.reveal(this.elder.group)
   }
   /** The room's own sounds, as main hears them played. */

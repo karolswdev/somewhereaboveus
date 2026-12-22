@@ -5,13 +5,37 @@
 // the same frame, and fetched only for the room being stood in. When it arrives it takes the place of the primitives. If it
 // never does, the primitives stay: nothing is ever left empty.
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {World} from '../../world'
 import type {RoomId} from '../script'
 import {wipe} from './wipers'
 
-const loader=new GLTFLoader()
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+
+/** Bytes asked for ahead of their room (the next on the route), kept until that room takes them: one or two at most. */
+const early=new Map<RoomId,Promise<ArrayBuffer>>()
+const url=(room:RoomId)=>`/models/cord/leak-${room}.glb`
+function bytes(room:RoomId):Promise<ArrayBuffer>{
+  return fetch(url(room),{priority:'low'} as RequestInit).then(r=>{
+    if(!r.ok)throw new Error(r.statusText)
+    return r.arrayBuffer()
+  })
+}
+/** Fetch the room's photograph now, quietly, so that it has come before the room is walked into. */
+export function fetchAhead(room:RoomId){
+  if(early.has(room))return
+  while(early.size>1)early.delete(early.keys().next().value!)
+  const p=bytes(room)
+  p.catch(()=>early.delete(room))
+  early.set(room,p)
+}
+function load(room:RoomId):Promise<GLTF>{
+  const got=early.get(room)
+  early.delete(room)
+  return got?got.then(b=>loader.parseAsync(b,'/models/cord/'),()=>loader.loadAsync(url(room))):loader.loadAsync(url(room))
+}
 
 /** Each surface as it was made, its paint, varnish, cloth and glass kept (ghost.ts draws them), and its pictures freed with it:
  * the room's own dispose frees only `map`. */
@@ -87,7 +111,7 @@ function keep(w:World,group:T.Object3D,scene:T.Object3D){
 /** Fetch the room's photograph and, when it comes, stand it in `group` in place of the primitives.
  * Resolves true once it stands there; false where there is none or it could not be had. */
 export function photograph(room:RoomId,w:World,group:T.Group):Promise<boolean>{
-  return loader.loadAsync(`/models/cord/leak-${room}.glb`).then(gltf=>{
+  return load(room).then(gltf=>{
     const scene=gltf.scene,seen=new Set<T.Material>()
     bake(scene)
     scene.traverse(o=>{

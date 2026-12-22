@@ -11,7 +11,7 @@ import {four} from './four'
 import {five} from './five'
 import {six} from './six'
 import {seven} from './seven'
-import {photograph} from './real'
+import {photograph,fetchAhead} from './real'
 
 const builders:Partial<Record<RoomId,(w:World)=>T.Group>>={...one,...two,...three,...four,...five,...six,...seven}
 
@@ -26,4 +26,9 @@ export function leakObject(room:RoomId,w:World):T.Group|undefined{
   const group=beatOf[room].leak?.object?builders[room]?.(w):undefined
   if(group)group.userData.ready=photograph(room,w,group)
   return group
+}
+
+/** The next room's photograph is asked for before the room is: only where that room has an object. */
+export function ahead(room:RoomId|undefined){
+  if(room&&beatOf[room]?.leak?.object&&builders[room])fetchAhead(room)
 }

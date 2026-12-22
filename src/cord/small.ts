@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import type {GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import type {Glide} from './glide'
 import {Cloth,rig,W as across,rows} from './cloth'
@@ -24,7 +25,7 @@ const anchor=new T.Vector3(.05,.055,-.182),stubFrom=new T.Vector3(.08,.04,-.32)
 let model:Promise<GLTF>|undefined
 /** Ask for the model once, ahead of the room it first stands in. Story Mode only. */
 export function prepare(){
-  model??=new GLTFLoader().loadAsync('/models/cord/small-one.glb').then(g=>{
+  model??=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/models/cord/small-one.glb').then(g=>{
     // The model says where its neck and its cord are, so the hood and the stub follow it if it changes.
     const hn=g.scene.getObjectByName('hood'),an=g.scene.getObjectByName('cord_anchor')
     if(hn)neck=hn.position.y

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import type {World} from '../world'
 import {prime} from '../prime'
 
@@ -14,7 +15,7 @@ import {prime} from '../prime'
 const cut=2.36,child=1.02,towering=3.18
 
 /** The pair itself (public/models/cord/shoes.glb): made about the point between them, their toes to +x. */
-const pair=new GLTFLoader()
+const pair=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
 /** Returns what puts the room back as it was built: Story Mode may be left with the room still standing. */
 export function rail(w:World){

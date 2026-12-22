@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 
 // Real things from below: photographed CC0 models in public/models/cord, asked
 // for only when the room that shows them is built (credits in CREDITS.md).
@@ -8,7 +9,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 let loader:GLTFLoader|undefined
 /** The scene of public/models/cord/<name>.glb, a fresh copy each time, to be let go with `release`. */
 export async function real(name:string):Promise<T.Group>{
-  loader??=new GLTFLoader()
+  loader??=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const g=await loader.loadAsync('/models/cord/'+name+'.glb')
   return g.scene
 }
