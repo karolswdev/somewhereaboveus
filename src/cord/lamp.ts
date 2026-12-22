@@ -4,13 +4,13 @@ import type {Story} from './director'
 import {real,release} from './real'
 
 // THE LAMP. A jointed desk lamp, the one on the visitor's own desk below: the
-// same real one (lamp-desk.glb, Poly Haven's desk_lamp_arm_01). The tall one
+// same real one (lamp-desk.glb). The tall one
 // ignores every ghost all night; this is the one it answers to. In the
 // observatory a pulse given beside it lets this lamp through at its feet,
 // switched on, and it lifts its head once, slowly, and lowers it.
 
 /** In the model's own metres about its foot: the bulb, in the mouth of the shade, and where the shade looks. */
-const bulb=new T.Vector3(-.0045,.6955,-.1765),beam=new T.Vector3(-.0045,0,-.32)
+const bulb=new T.Vector3(0,.5118,-.2002),beam=new T.Vector3(0,0,-.479)
 
 /** The tall one's lamp: the real lamp, switched on, lit on the old tape by its own bulb; and a warm light in the dream
  * where its bulb is, as much as the lamp itself is there. */
