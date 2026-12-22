@@ -48,3 +48,5 @@ The CC0 label for `radio` covers the field recording. The underlying broadcast h
 | no | [no.wav](raw/no.wav) | [Freesound 560225](https://freesound.org/people/DanaGarcia/sounds/560225/) · [audio](https://cdn.freesound.org/previews/560/560225_12494212-hq.mp3) | DanaGarcia | CC0 1.0 | 1.57–2.67 | 1.10 | Two successive wooden tabletop knocks from the same take. |
 | tubes | [tubes.wav](raw/tubes.wav) | [Freesound 454098](https://freesound.org/people/kyles/sounds/454098/) · [audio](https://cdn.freesound.org/previews/454/454098_612689-hq.mp3) | kyles | CC0 1.0 | 15.549188–26.716458 | 11.17 | Close, steady electrical buzz of a fluorescent tube. |
 | air | [air.wav](raw/air.wav) | [Freesound 451170](https://freesound.org/people/kyles/sounds/451170/) · [audio](https://cdn.freesound.org/previews/451/451170_612689-hq.mp3) | kyles | CC0 1.0 | 14.221312–25.296667 | 11.08 | Very still cellar room tone with a faint, even noise floor. |
+
+The sounds of the tape turning over under a pulse are credited in [turn/SOURCES.md](turn/SOURCES.md).
